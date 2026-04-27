@@ -71,9 +71,43 @@
 6. Critério de sucesso e como será avaliado
 
 ### 2.1.4. Value Proposition Canvas (sprint 1): 
-*Sem limite de palavras – usar template do curso*
+<img src="../assets/canvasdevalor.png">
 
-*Elaborar o Value Proposition Canvas com base na proposta de solução definida.*
+2.1.4.1 ## Perfil do Cliente: Defesa Civil Santo André
+
+2.1.4.1.1 ## Tarefas (Customer jobs):
+
+- Responder a emergências climáticas e geológicas de forma ágil e coordenada.
+
+- Cadastrar e monitorar famílias e imóveis localizados em áreas de risco.
+
+- Planejar ações preventivas municipais e traçar planos de contingência.
+
+- Coordenar a logística de operação e acolhimento nos abrigos.
+
+- Gerir a logística de recursos, bens, animais e doações recebidas durante as crises.
+
+2.1.4.1.2 ## Dores (Pains):
+
+- Lidar com informações descentralizadas, muitas vezes registradas em papel ou em sistemas não integrados, o que gera a impossibilidade de cruzar dados cruciais.
+
+- Ausência de uma visão em tempo real durante as emergências, resultando em resposta lenta diante das crises.
+
+- Falta de integração e comunicação efetiva entre as diferentes secretarias municipais.
+
+- Gargalos operacionais no acolhimento em abrigos e total falta de logística no controle de bens, animais e donativos.
+
+2.1.4.1.3 ## Ganhos Esperados (Gains):
+
+Obter uma visão em tempo real das ocorrências e do status dos abrigos.
+
+Garantir a integração real e efetiva entre todas as secretarias envolvidas na resposta à emergência.
+
+Ter capacidade para tomada de decisão mais rápida e precisa baseada em dados.
+
+Alcançar um planejamento preventivo eficaz que gere verdadeira resiliência urbana.
+
+Conseguir priorizar grupos vulneráveis (idosos, crianças, PCDs) durante as ações de evacuação.
 
 ### 2.1.5. Matriz de Riscos do Projeto (sprint 1)
 
