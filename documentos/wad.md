@@ -36,13 +36,12 @@
 
 # <a name="c1"></a>1. Introdução (sprints 1 a 5)
 
-*Preencha com até 300 palavras – sem necessidade de fonte*
+  &emsp; A Defesa Civil de Santo André, ligada à Secretaria de Meio Ambiente e Mudanças Climáticas, é responsável por todo o ciclo de gestão de desastres no município  da prevenção à recuperação. Mesmo com essa atuação consolidada, um problema persiste: as informações que sustentam o atendimento emergencial estão espalhadas. Cadastros socioestruturais, controle de abrigos e logística humanitária ainda dependem de planilhas, formulários em papel e sistemas que não conversam entre si. 
 
-*Contextualize aqui a problemática trazida pelo parceiro de projeto.*
+  &emsp; Na prática, cruzar a localização de uma família com seu perfil de vulnerabilidade, ou seja,  se há idosos, gestantes, crianças ou pessoas com deficiência  é um processo lento e sujeito a falhas. O acolhimento em abrigos sofre com a mesma lógica: não existe hoje uma ferramenta que reúna triagem de saúde, composição familiar e demandas de assistência social nos moldes do SUAS. No lado logístico, o controle de donativos, o registro de bens sob custódia e o manejo de animais resgatados funcionam isoladamente, prejudicando a rastreabilidade e a coordenação entre as secretarias de Habitação, Saúde e Assistência Social. Sem uma interface centralizada, a visualização do cenário de crise em tempo real fica comprometida, assim como o planejamento do Plano de Contingência municipal.
+  
+  &emsp; O GeoRisco Santo André nasce para resolver essa fragmentação. Trata-se de uma aplicação web georreferenciada que unifica o atendimento emergencial em uma só plataforma, organizada em módulos complementares: mapeamento socioestrutural com captura de GPS e registro fotográfico para priorização de evacuações; gestão de abrigos com triagem multidisciplinar e prontuário SUAS; e logística humanitária cobrindo donativos, bens patrimoniais e animais. A solução ainda oferece um painel com mapas de calor, filtros operacionais e exportação de dados. O valor central do projeto está em converter informações hoje dispersas em dados estratégicos disponíveis em tempo real, fortalecendo a capacidade de resposta de Santo André e sua resiliência diante de eventos climáticos cada vez mais frequentes.
 
-*Descreva brevemente a solução desenvolvida para o parceiro de negócios. Descreva os aspectos essenciais para a criação de valor do produto, com o objetivo de ajudar a entender melhor a realidade do cliente e entregar uma solução que está alinhado com o que ele espera.*
-
-*Observe a seção 2 e verifique que ali é possível trazer mais detalhes, portanto seja objetivo aqui. Atualize esta descrição até a entrega final, conforme desenvolvimento.*
 
 # <a name="c2"></a>2. Visão Geral da Aplicação Web (sprint 1)
 
