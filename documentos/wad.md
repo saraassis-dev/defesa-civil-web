@@ -47,11 +47,27 @@
 
 ## 2.1. Escopo do Projeto (sprints 1 e 4)
 
-### 2.1.1. Modelo de 5 Forças de Porter (sprint 1)
+### 2.1.1. Modelo de 5 Forças de Porter 
 
-*Preencha com até 400 palavras*
+<div align="center">
+<sub>Figura 1 - 5 forças de porter - Defesa cívil</sub>
+<img src="../assets/5forçasdeporter.png">
+<sup>Fonte: Equipe x, Faculdade Inteli 2026</sup>
+</div>
 
-*Posicione aqui o modelo de 5 Forças de Porter para sustentar o contexto da indústria.*
+A aplicação do modelo das Cinco Forças de Porter, criado em 1979, é uma ferramenta de análise estratégica originalmente empresarial, mas que pode ser adaptada a organizações públicas. A Defesa Civil de Santo André é um órgão público sem fins lucrativos que coordena ações de proteção e defesa civil no município. A análise a seguir adapta cada força ao contexto desse órgão.
+
+A rivalidade entre similares possui intensidade moderada. A Defesa Civil não enfrenta concorrência direta, mas divide o cenário de emergências com órgãos como o Corpo de Bombeiros, o SAMU e a Guarda Civil Municipal. Em Santo André, essa relação é predominantemente colaborativa, com operações conjuntas e compartilhamento de responsabilidades. Ainda assim, todos disputam indiretamente atenção e orçamento governamental, reforçando a necessidade de integração eficiente entre instituições.
+
+O poder de negociação dos fornecedores é alto. O principal fornecedor é o governo: a Prefeitura define o orçamento, o Estado e a União controlam repasses frequentemente condicionados a decretos de emergência. A Defesa Civil também depende de órgãos como o CEMADEN para dados meteorológicos. Essa dependência reduz a autonomia para decisões estratégicas, tornando essencial otimizar os recursos disponíveis com ferramentas que aumentem eficiência.
+
+O poder de negociação dos clientes é baixo a moderado. Os cidadãos não escolhem outro prestador nem negociam preço, mas exercem influência por meio de cobrança pública em emergências, amplificada por redes sociais e imprensa, afetando decisões políticas sobre orçamento e prioridades. Isso evidencia que transparência e eficiência operacional são fundamentais para a legitimidade do órgão.
+
+A ameaça de serviços substitutos é baixa. Aplicativos do INMET e CEMADEN oferecem alertas no celular, seguros cobrem danos patrimoniais e engenheiros privados avaliam riscos estruturais. Contudo, nenhum substitui o conjunto: o app avisa que vai chover, mas quem aciona equipes, remove famílias e coordena abrigos é a Defesa Civil. Essa baixa substituição reforça a necessidade de sistemas próprios para gestão de crises.
+
+A ameaça de novos entrantes é baixa a moderada. ONGs e empresas privadas podem oferecer serviços pontuais como apoio logístico, porém a Lei 12.608/2012 estabelece a proteção civil como dever constitucional dos municípios, limitando novos agentes com atuação completa. Isso mantém a Defesa Civil como ator central, mas exige modernização contínua.
+
+Deste modo, a Defesa Civil de Santo André ocupa posição institucional sólida. O maior desafio é manter relevância e recursos nos períodos sem desastres, quando a atenção política tende a se desviar, reforçando a importância de ferramentas como o GeoRisco para demonstrar resultados contínuos.
 
 ### 2.1.2. Análise SWOT da Instituição Parceira (sprint 1)
 
