@@ -55,19 +55,19 @@
 <sup>Fonte: Equipe x, Faculdade Inteli 2026</sup>
 </div>
 
-A aplicação do modelo das Cinco Forças de Porter, criado em 1979, é uma ferramenta de análise estratégica originalmente empresarial, mas que pode ser adaptada a organizações públicas. A Defesa Civil de Santo André é um órgão público sem fins lucrativos que coordena ações de proteção e defesa civil no município. A análise a seguir adapta cada força ao contexto desse órgão.
+A aplicação do modelo das Cinco Forças de Porter, criado em 1979<sup>1</sup>, é uma ferramenta de análise estratégica originalmente empresarial, mas que pode ser adaptada a organizações públicas<sup>7</sup>. A Defesa Civil de Santo André é um órgão público sem fins lucrativos que coordena ações de proteção e defesa civil no município<sup>5</sup>. A análise a seguir adapta cada força ao contexto desse órgão.
 
-A rivalidade entre similares possui intensidade moderada. A Defesa Civil não enfrenta concorrência direta, mas divide o cenário de emergências com órgãos como o Corpo de Bombeiros, o SAMU e a Guarda Civil Municipal. Em Santo André, essa relação é predominantemente colaborativa, com operações conjuntas e compartilhamento de responsabilidades. Ainda assim, todos disputam indiretamente atenção e orçamento governamental, reforçando a necessidade de integração eficiente entre instituições.
+A rivalidade entre similares possui intensidade moderada. A Defesa Civil não enfrenta concorrência direta, mas divide o cenário de emergências com órgãos como o Corpo de Bombeiros, o SAMU e a Guarda Civil Municipal<sup>5</sup>. Em Santo André, essa relação é predominantemente colaborativa, com operações conjuntas e compartilhamento de responsabilidades<sup>6</sup>. Ainda assim, todos disputam indiretamente atenção e orçamento governamental, reforçando a necessidade de integração eficiente entre instituições<sup>7</sup>.
 
-O poder de negociação dos fornecedores é alto. O principal fornecedor é o governo: a Prefeitura define o orçamento, o Estado e a União controlam repasses frequentemente condicionados a decretos de emergência. A Defesa Civil também depende de órgãos como o CEMADEN para dados meteorológicos. Essa dependência reduz a autonomia para decisões estratégicas, tornando essencial otimizar os recursos disponíveis com ferramentas que aumentem eficiência.
+O poder de negociação dos fornecedores é alto. O principal fornecedor é o governo: a Prefeitura define o orçamento, o Estado e a União controlam repasses frequentemente condicionados a decretos de emergência<sup>2</sup>. A Defesa Civil também depende de órgãos como o CEMADEN para dados meteorológicos<sup>4</sup>. Essa dependência reduz a autonomia para decisões estratégicas, tornando essencial otimizar os recursos disponíveis com ferramentas que aumentem eficiência<sup>7</sup>.
 
-O poder de negociação dos clientes é baixo a moderado. Os cidadãos não escolhem outro prestador nem negociam preço, mas exercem influência por meio de cobrança pública em emergências, amplificada por redes sociais e imprensa, afetando decisões políticas sobre orçamento e prioridades. Isso evidencia que transparência e eficiência operacional são fundamentais para a legitimidade do órgão.
+O poder de negociação dos clientes é baixo a moderado. Os cidadãos não escolhem outro prestador nem negociam preço, mas exercem influência por meio de cobrança pública em emergências, amplificada por redes sociais e imprensa, afetando decisões políticas sobre orçamento e prioridades<sup>7</sup>. Isso evidencia que transparência e eficiência operacional são fundamentais para a legitimidade do órgão<sup>6</sup>.
 
-A ameaça de serviços substitutos é baixa. Aplicativos do INMET e CEMADEN oferecem alertas no celular, seguros cobrem danos patrimoniais e engenheiros privados avaliam riscos estruturais. Contudo, nenhum substitui o conjunto: o app avisa que vai chover, mas quem aciona equipes, remove famílias e coordena abrigos é a Defesa Civil. Essa baixa substituição reforça a necessidade de sistemas próprios para gestão de crises.
+A ameaça de serviços substitutos é baixa. Aplicativos do INMET e CEMADEN oferecem alertas no celular<sup>4</sup>, seguros cobrem danos patrimoniais e engenheiros privados avaliam riscos estruturais. Contudo, nenhum substitui o conjunto: o app avisa que vai chover, mas quem aciona equipes, remove famílias e coordena abrigos é a Defesa Civil<sup>5</sup>. Essa baixa substituição reforça a necessidade de sistemas próprios para gestão de crises<sup>7</sup>.
 
-A ameaça de novos entrantes é baixa a moderada. ONGs e empresas privadas podem oferecer serviços pontuais como apoio logístico, porém a Lei 12.608/2012 estabelece a proteção civil como dever constitucional dos municípios, limitando novos agentes com atuação completa. Isso mantém a Defesa Civil como ator central, mas exige modernização contínua.
+A ameaça de novos entrantes é baixa a moderada. ONGs e empresas privadas podem oferecer serviços pontuais como apoio logístico, porém a Lei 12.608/2012<sup>2</sup> e a Lei 14.750/2023<sup>3</sup> estabelecem a proteção civil como dever constitucional dos municípios, limitando novos agentes com atuação completa. Isso mantém a Defesa Civil como ator central, mas exige modernização contínua<sup>6</sup>.
 
-Deste modo, a Defesa Civil de Santo André ocupa posição institucional sólida. O maior desafio é manter relevância e recursos nos períodos sem desastres, quando a atenção política tende a se desviar, reforçando a importância de ferramentas como o GeoRisco para demonstrar resultados contínuos.
+Deste modo, a Defesa Civil de Santo André ocupa posição institucional sólida<sup>6</sup>. O maior desafio é manter relevância e recursos nos períodos sem desastres, quando a atenção política tende a se desviar, reforçando a importância de ferramentas como o GeoRisco para demonstrar resultados contínuos<sup>7</sup>.
 
 ### 2.1.2. Análise SWOT da Instituição Parceira (sprint 1)
 
@@ -383,13 +383,19 @@ Descreva os principais segmentos de mercado a serem atendidos pela aplicação. 
 
 # <a name="c8"></a>8. Referências (sprints 1 a 5)
 
-_Incluir as principais referências de seu projeto, para que seu parceiro possa consultar caso ele se interessar em aprofundar. Um exemplo de referência de livro e de site:_<br>
+<sup>1</sup> PORTER, Michael E. As Cinco Forças Competitivas que Moldam a Estratégia. *Harvard Business Review*, 1979. <br>
 
-LUCK, Heloisa. Liderança em gestão escolar. 4. ed. Petrópolis: Vozes, 2010. <br>
-SOBRENOME, Nome. Título do livro: subtítulo do livro. Edição. Cidade de publicação: Nome da editora, Ano de publicação. <br>
+<sup>2</sup> BRASIL. Lei nº 12.608, de 10 de abril de 2012. Institui a Política Nacional de Proteção e Defesa Civil. <br>
 
-INTELI. Adalove. Disponível em: https://adalove.inteli.edu.br/feed. Acesso em: 1 out. 2023 <br>
-SOBRENOME, Nome. Título do site. Disponível em: link do site. Acesso em: Dia Mês Ano
+<sup>3</sup> BRASIL. Lei nº 14.750, de 12 de dezembro de 2023. Aprimora instrumentos de prevenção de acidentes ou desastres. <br>
+
+<sup>4</sup> CENTRO NACIONAL DE MONITORAMENTO E ALERTAS DE DESASTRES NATURAIS (Cemaden). Defesa Civil de Santo André realiza visita técnica ao Cemaden. São José dos Campos: Cemaden, 2024. Disponível em: https://www.gov.br/cemaden/pt-br/assuntos/noticias-cemaden/defesa-civil-de-santo-andre-realiza-visita-tecnica-ao-cemaden. Acesso em: 27 abr. 2026. <br>
+
+<sup>5</sup> SANTO ANDRÉ. Portal da Defesa Civil. Disponível em: https://portais.santoandre.sp.gov.br/defesacivil/. <br>
+
+<sup>6</sup> SANTO ANDRÉ. Defesa Civil de Santo André é a segunda melhor do Brasil em índice de capacidade. Nov. 2025. Disponível em: https://web.santoandre.sp.gov.br/portal/noticias/0/3/197. <br>
+
+<sup>7</sup> OLIVEIRA JUNIOR, Nilson José de. Modelo das 5 forças de Porter adaptadas à gestão pública. *Studies in Social Sciences Review*, 2022. Disponível em: https://ojs.studiespublicacoes.com.br/ojs/index.php/sssr/article/view/299. Acesso em: 24 abr. 2026. DOI: https://doi.org/10.54018/sssry3n1-007. <br>
 
 # <a name="c9"></a>Anexos
 
