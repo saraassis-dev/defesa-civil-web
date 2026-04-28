@@ -70,12 +70,12 @@
 5. Benefícios esperados
 6. Critério de sucesso e como será avaliado
 
-### 2.1.4. Value Proposition Canvas (sprint 1): 
-<img src="../assets/canvasdevalor.png">
+### 2.1.4. Value Proposition Canvas: 
+<img src="documentos/assets/canvasdevalor.png">
 
-2.1.4.1 ## Perfil do Cliente: Defesa Civil Santo André
+## 2.1.4.1 Perfil do Cliente: Defesa Civil Santo André
 
-2.1.4.1.1 ## Tarefas (Customer jobs):
+## 2.1.4.1.1 Tarefas (Customer jobs):
 
 - Responder a emergências climáticas e geológicas de forma ágil e coordenada.
 
@@ -87,7 +87,9 @@
 
 - Gerir a logística de recursos, bens, animais e doações recebidas durante as crises.
 
-2.1.4.1.2 ## Dores (Pains):
+- Comunicar e acionar secretarias durante as crises.
+
+## 2.1.4.1.2 Dores (Pains):
 
 - Lidar com informações descentralizadas, muitas vezes registradas em papel ou em sistemas não integrados, o que gera a impossibilidade de cruzar dados cruciais.
 
@@ -97,17 +99,62 @@
 
 - Gargalos operacionais no acolhimento em abrigos e total falta de logística no controle de bens, animais e donativos.
 
-2.1.4.1.3 ## Ganhos Esperados (Gains):
+## 2.1.4.1.3  Ganhos Esperados (Gains):
 
-Obter uma visão em tempo real das ocorrências e do status dos abrigos.
+- Obter uma visão em tempo real das ocorrências e do status dos abrigos.
 
-Garantir a integração real e efetiva entre todas as secretarias envolvidas na resposta à emergência.
+- Garantir a integração real e efetiva entre todas as secretarias envolvidas na resposta à emergência.
 
-Ter capacidade para tomada de decisão mais rápida e precisa baseada em dados.
+- Ter capacidade para tomada de decisão mais rápida e precisa baseada em dados.
 
-Alcançar um planejamento preventivo eficaz que gere verdadeira resiliência urbana.
+- Alcançar um planejamento preventivo eficaz que gere verdadeira resiliência urbana.
 
-Conseguir priorizar grupos vulneráveis (idosos, crianças, PCDs) durante as ações de evacuação.
+- Conseguir priorizar grupos vulneráveis (idosos, crianças, PCDs) durante as ações de evacuação.
+
+## 2.1.4.2 Proposta de Valor
+
+### 2.1.4.2.1 Produtos e serviços
+
+- Aplicação web GeoRisco Santo André — plataforma central de gestão.
+- Módulo de cadastro georreferenciado de famílias e imóveis
+- Módulo de gestão de abrigos (vagas, entrada/saída, perfil).
+- Módulo de logística humanitária (donativos, bens, animais).
+- Painel de visualização de dados em tempo real.
+- Coleta de dados via celular/tablet em campo.
+- Relatórios e filtros para tomada de decisão.
+
+### 2.1.4.2.2 Aliviadores de dores
+
+- Centraliza todas as informações em um único sistema integrado
+- Integra os dados antes separados em papel e sistemas isolados
+- Cruza dados da localização + vulnerabilidade social para priorização
+- Automatiza processos manuais, reduzindo erros e retrabalho
+- Visão real do monitoramento em tempo real de todas as ocorrências
+- Comunica e melhora o fluxo entre Saúde, Habitação e Assistência Social
+- Organiza o controle de bens, animais resgatados e donativos
+
+### 2.1.4.2.3 Criadores de ganho
+
+
+- Identificação imediata de grupos vulneráveis (idosos, crianças, PCDs)
+- Priorização inteligente em evacuações e acolhimentos
+- Monitoramento de abrigos em tempo real (capacidade, fluxo)
+- Relatórios estratégicos para Plano de Contingência
+- Fortalecimento da gestão pública e da resiliência urbana
+- Aumento da segurança da população em situações de emergência
+ 
+### 2.1.4.3 Fit alinhamento dor/ganho ↔ solução 
+
+| Necessidade do cliente | Elemento do GeoRisco que responde | 
+|----------|----------|
+| Informações em papel e sistemas isolados impedem cruzamento de dados | Hall da Loja Cobasi | 
+| Ausência de visão em tempo real gera resposta lenta durante emergências | Painel de monitoramento em tempo real + coleta de campo via celular alimentam o sistema sem atraso |
+| Falta de integração entre secretarias dificulta coordenação | Módulo integra Saúde, Habitação e Assistência Social em uma visão única, com dados compartilhados em tempo real |
+| Gargalo no acolhimento: sem controle de vagas e perfil das famílias | Módulo de gestão de abrigos com vagas, entrada/saída e perfil das famílias resolve o gargalo operacional |
+| Falta de logística no controle de bens, animais e donativos | Módulo de logística humanitária organiza recebimento, estoque e distribuição de donativos e animais resgatados |
+| Desejo de priorizar grupos vulneráveis (idosos, crianças, PCDs) |Cruzamento de georreferenciamento + perfil socioeconômico identifica e prioriza automaticamente os grupos mais vulneráveis |
+| Necessidade de tomada de decisão rápida e baseada em dados | Relatórios estratégicos e filtros customizáveis entregam informação acionável para gestores em tempo real |
+| Planejamento preventivo e construção de resiliência urbana | Histórico de ocorrências + relatórios para Plano de Contingência fundamentam decisões preventivas de longo prazo |
 
 ### 2.1.5. Matriz de Riscos do Projeto
 
@@ -116,7 +163,7 @@ A matriz de riscos é empregada como um instrumento analítico fundamental, por 
 <center>Figura 0x - Matriz de Risco
 
 
-## 2.2. Personas (sprint 1)
+## 2.2. Personas 
 
 *Posicione aqui suas Personas em forma de texto markdown com imagens, ou como imagem de template preenchido. Atualize esta seção ao longo do módulo se necessário.*
 
