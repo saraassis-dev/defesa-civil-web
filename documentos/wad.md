@@ -133,7 +133,11 @@ A matriz de riscos é empregada como um instrumento analítico fundamental, por 
 
 ## 2.2. Personas (sprint 1)
 
-*Posicione aqui suas Personas em forma de texto markdown com imagens, ou como imagem de template preenchido. Atualize esta seção ao longo do módulo se necessário.*
+<img src="../assets/Persona-Jorge-Faria.png">
+
+Jorge Faria, 39 anos, é agente de campo da Defesa Civil de Santo André, com formação técnica em Segurança Pública e quatro anos de experiência em áreas de risco. Sua rotina envolve vistorias, coleta de dados e apoio em evacuações, exigindo rapidez e precisão em cenários muitas vezes imprevisíveis. Apesar da experiência prática, ele ainda depende de processos manuais, como registros em papel e planilhas, o que torna o trabalho mais lento e aumenta as chances de erros, perda de informações e retrabalho.
+Além disso, a ausência de geolocalização nos registros dificulta a identificação precisa das ocorrências, e a falta de um histórico acessível impede consultas rápidas em campo. Isso compromete a tomada de decisão, principalmente em situações emergenciais, onde é essencial identificar rapidamente perfis prioritários, como idosos e famílias em situação de vulnerabilidade. Esses desafios impactam diretamente a eficiência e a segurança das operações realizadas por Jorge e sua equipe.
+Diante desse cenário, Jorge busca soluções que tragam mais agilidade, organização e confiabilidade ao seu trabalho. Ele precisa de ferramentas digitais com formulários inteligentes, captura automática de localização e funcionamento offline, além de um sistema centralizado que permita acesso rápido ao histórico de dados. Suas motivações estão ligadas à redução de erros, otimização do tempo e melhoria no atendimento à população, refletindo seu forte senso de responsabilidade e seu desejo de atuar de forma mais eficiente em situações críticas.
 
 ## 2.3. User Stories (sprints 1 a 5)
 
