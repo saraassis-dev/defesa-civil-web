@@ -75,11 +75,12 @@
 
 *Elaborar o Value Proposition Canvas com base na proposta de solução definida.*
 
-### 2.1.5. Matriz de Riscos do Projeto (sprint 1)
+### 2.1.5. Matriz de Riscos do Projeto
 
-*Sem limite de palavras – usar template do curso*
+A matriz de riscos é empregada como um instrumento analítico fundamental, por meio do qual a chance de ocorrência de um evento e a severidade de suas consequências são correlacionadas. A partir desse cruzamento, as incertezas são categorizadas em níveis de criticidade, de modo que a priorização de esforços e a alocação de recursos para as medidas de mitigação sejam otimizadas. Visto que o ambiente de desenvolvimento é mutável, a ferramenta é revisitada continuamente, para que a adaptação diante de novos cenários seja assegurada e o alinhamento aos objetivos seja mantido. A seguir, o mapeamento de ameaças e oportunidades é apresentado, sendo imediatamente sucedido pelos planos de ação e pelas estratégias de resposta que foram elaborados para o controle das variáveis do projeto.
 
-*Registre na matriz os riscos identificados no projeto.*
+<center>Figura 0x - Matriz de Risco
+
 
 ## 2.2. Personas (sprint 1)
 
@@ -94,8 +95,8 @@
 *Template de User Story*
 Identificação | USXX (troque XX por numeração ordenada das User Stories)
 --- | ---
-Persona | nome da Persona
-User Story | "como (papel/perfil), posso (ação/meta), para (benefício/razão)"
+Persona | Jorge Faria
+User Story | como funcionário da Defesa Civil de Santo André, posso (ação/meta), para (benefício/razão)"
 Critério de aceite 1 | CR1: descrever cenário + testes de aceite
 Critério de aceite 2 | CR2: descrever cenário + testes de aceite
 Critério de aceite ... | CR...
