@@ -94,8 +94,8 @@
 *Template de User Story*
 Identificação | USXX (troque XX por numeração ordenada das User Stories)
 --- | ---
-Persona | Jorge Faria
-User Story | como funcionário da Defesa Civil de Santo André, posso (ação/meta), para (benefício/razão)"
+Persona | nome da Persona
+User Story | "como (papel/perfil), posso (ação/meta), para (benefício/razão)"
 Critério de aceite 1 | CR1: descrever cenário + testes de aceite
 Critério de aceite 2 | CR2: descrever cenário + testes de aceite
 Critério de aceite ... | CR...
