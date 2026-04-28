@@ -404,11 +404,46 @@ As Regras de Negócio (RN) estabelecem as diretrizes, restrições e condições
 
 ## 3.9. Matriz de Rastreabilidade (RTM) (sprints 3 a 5)
 
-*A RTM consolida a rastreabilidade completa do sistema. Um elo quebrado invalida toda a cadeia — mantenha-a atualizada a cada sprint. A partir da sprint 3 não deve haver lacunas nos fluxos centrais.*
+&ensp;A Matriz de Rastreabilidade (RTM) consolida a conexão entre as necessidades dos usuários e os componentes técnicos desenvolvidos, garantindo a cobertura total do sistema em todas as suas etapas. Ela estabelece um fluxo lógico que vincula os requisitos funcionais e as regras de negócio aos seus respectivos endpoints, interfaces e planos de validação. Ao assegurar que cada funcionalidade possua uma comprovação técnica e evidência de teste correspondente, esta matriz atua como uma ferramenta de controle de qualidade que previne lacunas no desenvolvimento e garante que o software atenda rigorosamente aos critérios de segurança e eficiência exigidos na gestão de áreas de risco.
 
 | Persona | RF    | RN   | Endpoint    | Tela     | Teste | Evidência        |
 |---------|-------|------|-------------|----------|-------|------------------|
-| ...     | RF001 | RN01 | `/usuarios` | Cadastro | CT02  | print, log, relatório de cobertura |
+| ...     | RF001 | RN01 |................... | ……..… |...........  |…………….. |
+| ...     | RF002 | RN02 |................... | ……..… |...........  |…………….. |
+| ...     | RF002 | RN03 |................... | ……..… |...........  |…………….. |
+| ...     | RF003 | RN04 |................... | ……..… |...........  |…………….. |
+| ...     | RF004 | RN04 |................... | ……..… |...........  |…………….. |
+| ...     | RF005 | RN0- |................... | ……..… |...........  |…………….. |
+| ...     | RF006 | RN0- |................... | ……..… |...........  |…………….. |
+| ...     | RF007 | RN12 |................... | ……..… |...........  |…………….. |
+| ...     | RF008 | RN06 |................... | ……..… |...........  |…………….. |
+| ...     | RF009 | RN04 |................... | ……..… |...........  |…………….. |
+| ...     | RF010 | RN07 |................... | ……..… |...........  |…………….. |
+| ...     | RF011 | RN06 |................... | ……..… |...........  |…………….. |
+| ...     | RF012 | RN0- |................... | ……..… |...........  |…………….. |
+| ...     | RF013 | RN0- |................... | ……..… |...........  |…………….. |
+| ...     | RF014 | RN0- |................... | ……..… |...........  |…………….. |
+| ...     | RF015 | RN0- |................... | ……..… |...........  |…………….. |
+| ...     | RF016 | RN0- |................... | ……..… |...........  |…………….. |
+| ...     | RF017 | RN0- |................... | ……..… |...........  |…………….. |
+| ...     | RF018 | RN0- |................... | ……..… |...........  |…………….. |
+| ...     | RF019 | RN0- |................... | ……..… |...........  |…………….. |
+| ...     | RF020 | RN09 |................... | ……..… |...........  |…………….. |
+| ...     | RF021 | RN11 |................... | ……..… |...........  |…………….. |
+| ...     | RF022 | RN0- |................... | ……..… |...........  |…………….. |
+| ...     | RF023 | RN05 |................... | ……..… |...........  |…………….. |
+| ...     | RF024 | RN0- |................... | ……..… |...........  |…………….. |
+| ...     | RF025 | RN13 |................... | ……..… |...........  |…………….. |
+| ...     | RF026 | RN0- |................... | ……..… |...........  |…………….. |
+| ...     | RF027 | RN0- |................... | ……..… |...........  |…………….. |
+| ...     | RF028 | RN0- |................... | ……..… |...........  |…………….. |
+| ...     | RF029 | RN0- |................... | ……..… |...........  |…………….. |
+| ...     | RF030 | RN0- |................... | ……..… |...........  |…………….. |
+| ...     | RF031 | RN0- |................... | ……..… |...........  |…………….. |
+| ...     | RF032 | RN08 |................... | ……..… |...........  |…………….. |
+| ...     | RF033 | RN10 |................... | ……..… |...........  |…………….. |
+| ...     | RF034 | RN0- |................... | ……..… |...........  |…………….. |
+| ...     | RF035 | RN0- |................... | ……..… |...........  |…………….. |
 
 # <a name="c4"></a>4. Desenvolvimento da Aplicação Web
 
