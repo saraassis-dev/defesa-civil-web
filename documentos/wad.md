@@ -87,19 +87,138 @@
 
 ## 2.3. User Stories (sprints 1 a 5)
 
-*Posicione aqui a lista de User Stories levantadas para o projeto. Siga o template de User Stories e utilize a mesma referência USXX no roadmap de seu quadro Kanban. Indique todas as User Stories mapeadas, mesmo aquelas que não forem implementadas ao longo do projeto. Não se esqueça de explicar o INVEST das 5 User Stories prioritárias*
+Uma história de usuário (ou User Stories) é curta , específica e orientada a objetivos . É uma declaração de uma frase que geralmente tem uma estrutura. As histórias de usuário são ferramentas de design colaborativo . Espera-se que todos os envolvidos no projeto participem da definição e classificação das histórias de usuário. Assim, elas direcionam o projeto para a perspectiva daqueles que o utilizarão.
 
-*ATUALIZE ESTA SEÇÃO SEMPRE QUE ALGUMA DEMANDA MUDAR EM SEU PROJETO*
+| Identificação | Descrição |
+|---|---|
+| **Identificação** | **US01** |
+| **Persona** | Jorge Faria |
+| **User Story** | Como agente de campo da Defesa Civil, posso cadastrar famílias em áreas de risco com geolocalização automática, para facilitar a identificação e localização rápida em situações de emergência. |
+| **Critério de aceite 1** | CR1: O sistema deve capturar automaticamente latitude e longitude no momento do cadastro da residência. |
+| **Critério de aceite 2** | CR2: O cadastro só poderá ser salvo após o preenchimento dos campos obrigatórios (nome do responsável, localização e setor de risco). |
+| **Critério de aceite 3** | CR3: O sistema deve permitir consultar posteriormente a localização cadastrada da família. |
+| **Critérios INVEST** | **Independente:** pode ser desenvolvida sem depender dos demais módulos.<br><br> **Negociável:** campos complementares podem ser ajustados conforme a necessidade da Defesa Civil.<br><br> **Valiosa:** resolve diretamente o principal problema atual de registros manuais.<br><br> **Estimável:** o esforço técnico para formulário e captura de GPS pode ser previsto.<br><br> **Pequena:** possui escopo bem definido e limitado ao cadastro inicial.<br><br> **Testável:** é possível validar se o cadastro foi salvo corretamente com geolocalização. |
 
-*Template de User Story*
-Identificação | USXX (troque XX por numeração ordenada das User Stories)
---- | ---
-Persona | nome da Persona
-User Story | "como (papel/perfil), posso (ação/meta), para (benefício/razão)"
-Critério de aceite 1 | CR1: descrever cenário + testes de aceite
-Critério de aceite 2 | CR2: descrever cenário + testes de aceite
-Critério de aceite ... | CR...
-Critérios INVEST | *(Por que é Independente? Por que é Negociável? Por que é Valorosa? Por que é Estimável? Por que é Pequena? Por que é Testável?)*
+<br>
+<br>
+
+| Campo | Descrição |
+|---|---|
+| **Identificação** | **US02** |
+| **Persona** | Jorge Faria |
+| **User Story** | Como agente de campo da Defesa Civil, posso registrar informações sobre idosos, crianças, gestantes e pessoas com deficiência, para priorizar evacuações e atendimentos emergenciais. |
+| **Critério de aceite 1** | CR1: O sistema deve possuir campos específicos para identificar perfis de vulnerabilidade. |
+| **Critério de aceite 2** | CR2: Deve ser possível informar o tipo de deficiência e a condição de mobilidade reduzida. |
+| **Critério de aceite 3** | CR3: As informações devem ficar visíveis na consulta do cadastro da família. |
+| **Critérios INVEST** | **Independente:** pode ser implementada junto ao cadastro principal sem depender de dashboards.<br><br> **Negociável:** os tipos de vulnerabilidade podem ser ajustados.<br><br> **Valiosa:** melhora diretamente a priorização em emergências.<br><br> **Estimável:** envolve campos adicionais no formulário.<br><br> **Pequena:** trata apenas de um bloco específico de informações.<br><br> **Testável:** é possível verificar se os dados são registrados corretamente. |
+
+<br>
+<br>
+
+| Campo | Descrição |
+|---|---|
+| **Identificação** | **US03** |
+| **Persona** | Jorge Faria |
+| **User Story** | Como agente de campo da Defesa Civil, posso anexar fotos da residência e do entorno, para melhorar a análise de risco e facilitar futuras consultas. |
+| **Critério de aceite 1** | CR1: O sistema deve permitir upload de pelo menos uma foto da fachada. |
+| **Critério de aceite 2** | CR2: O sistema deve permitir adicionar foto complementar do entorno. |
+| **Critério de aceite 3** | CR3: As imagens devem ficar vinculadas ao cadastro da família. |
+| **Critérios INVEST** | **Independente:** funciona separadamente do restante do sistema.<br><br> **Negociável:** a quantidade de fotos pode ser ajustada.<br><br> **Valiosa:** melhora a análise visual do risco.<br><br> **Estimável:** envolve funcionalidade de upload e armazenamento.<br><br> **Pequena:** trata somente do anexo de imagens.<br><br> **Testável:** é possível verificar se a imagem foi salva corretamente. |
+
+<br>
+<br>
+
+| Campo | Descrição |
+|---|---|
+| **Identificação** | **US04** |
+| **Persona** | Jorge Faria |
+| **User Story** | Como agente de campo da Defesa Civil, posso consultar rapidamente o histórico de uma família já cadastrada, para evitar retrabalho e melhorar a precisão das informações. |
+| **Critério de aceite 1** | CR1: O sistema deve permitir busca por nome do chefe de família. |
+| **Critério de aceite 2** | CR2: O sistema deve permitir busca por bairro e setor de risco. |
+| **Critério de aceite 3** | CR3: O histórico deve exibir informações previamente registradas. |
+| **Critérios INVEST** | **Independente:** não depende do módulo de relatórios.<br><br> **Negociável:** filtros adicionais podem ser incluídos depois.<br><br> **Valiosa:** reduz retrabalho operacional.<br><br> **Estimável:** envolve busca e exibição de dados.<br><br> **Pequena:** limita-se à funcionalidade de consulta.<br><br> **Testável:** pode ser validada pela pesquisa e retorno correto dos dados. |
+
+<br>
+<br>
+
+| Campo | Descrição |
+|---|---|
+| **Identificação** | **US05** |
+| **Persona** | Jorge Faria |
+| **User Story** | Como agente de campo da Defesa Civil, posso registrar informações de animais domésticos e aves, para organizar o resgate e acolhimento em situações de evacuação. |
+| **Critério de aceite 1** | CR1: O sistema deve permitir informar quantidade e tipo de animais. |
+| **Critério de aceite 2** | CR2: Deve ser possível registrar observações sobre saúde ou necessidades específicas. |
+| **Critério de aceite 3** | CR3: Essas informações devem ficar vinculadas ao cadastro familiar. |
+| **Critérios INVEST** | **Independente:** pode ser desenvolvido como parte complementar do cadastro.<br><br> **Negociável:** os campos podem variar conforme necessidade.<br><br> **Valiosa:** auxilia no planejamento de evacuação.<br><br> **Estimável:** envolve apenas novos campos no sistema.<br><br> **Pequena:** trata de uma informação específica.<br><br> **Testável:** é possível verificar o registro correto dos dados. |
+
+<br>
+<br>
+
+| Campo | Descrição |
+|---|---|
+| **Identificação** | **US06** |
+| **Persona** | Nayara Macedo |
+| **User Story** | Como gestora da Defesa Civil, posso visualizar famílias cadastradas por setor de risco e bairro, para organizar ações preventivas e tomadas de decisão estratégicas. |
+| **Critério de aceite 1** | CR1: O sistema deve permitir filtro por bairro. |
+| **Critério de aceite 2** | CR2: O sistema deve permitir filtro por setor de risco. |
+| **Critério de aceite 3** | CR3: A lista filtrada deve apresentar os responsáveis familiares cadastrados. |
+| **Critérios INVEST** | **Independente:** funciona sem depender do dashboard completo.<br><br> **Negociável:** novos filtros podem ser adicionados depois.<br><br> **Valiosa:** melhora a gestão preventiva.<br><br> **Estimável:** envolve filtros e exibição de dados.<br><br> **Pequena:** limita-se à consulta segmentada.<br><br> **Testável:** pode ser validada com filtros funcionando corretamente. |
+
+<br>
+<br>
+
+| Campo | Descrição |
+|---|---|
+| **Identificação** | **US07** |
+| **Persona** | Nayara Macedo |
+| **User Story** | Como gestora da Defesa Civil, posso filtrar moradores por perfil de vulnerabilidade, para priorizar atendimentos em situações críticas. |
+| **Critério de aceite 1** | CR1: O sistema deve permitir filtro por idosos. |
+| **Critério de aceite 2** | CR2: O sistema deve permitir filtro por pessoas com deficiência e gestantes. |
+| **Critério de aceite 3** | CR3: O sistema deve apresentar os resultados de forma clara para rápida tomada de decisão. |
+| **Critérios INVEST** | **Independente:** depende apenas dos dados cadastrados.<br><br> **Negociável:** os filtros podem ser ampliados.<br><br> **Valiosa:** impacta diretamente a resposta emergencial.<br><br> **Estimável:** envolve filtros simples sobre dados existentes.<br><br> **Pequena:** possui escopo objetivo.<br><br> **Testável:** os resultados podem ser comparados com os cadastros. |
+
+<br>
+<br>
+
+| Campo | Descrição |
+|---|---|
+| **Identificação** | **US08** |
+| **Persona** | Nayara Macedo |
+| **User Story** | Como gestora da Defesa Civil, posso acessar relatórios consolidados dos cadastros, para apoiar o Plano de Contingência municipal. |
+| **Critério de aceite 1** | CR1: O sistema deve gerar relatórios com dados consolidados por região. |
+| **Critério de aceite 2** | CR2: O relatório deve apresentar quantitativo de famílias e perfis vulneráveis. |
+| **Critério de aceite 3** | CR3: O sistema deve permitir exportação em PDF ou CSV. |
+| **Critérios INVEST** | **Independente:** pode ser desenvolvido após o cadastro básico.<br><br> **Negociável:** o formato dos relatórios pode ser ajustado.<br><br> **Valiosa:** apoia planejamento estratégico.<br><br> **Estimável:** envolve consolidação e exportação de dados.<br><br> **Pequena:** trata apenas da emissão de relatórios.<br><br> **Testável:** é possível validar a geração correta dos arquivos. |
+
+<br>
+<br>
+
+| Campo | Descrição |
+|---|---|
+| **Identificação** | **US09** |
+| **Persona** | Nayara Macedo |
+| **User Story** | Como gestora da Defesa Civil, posso acompanhar a ocupação dos abrigos emergenciais, para melhorar a gestão de vagas e recursos. |
+| **Critério de aceite 1** | CR1: O sistema deve registrar a capacidade total de cada abrigo. |
+| **Critério de aceite 2** | CR2: O sistema deve exibir a quantidade de vagas ocupadas e disponíveis. |
+| **Critério de aceite 3** | CR3: Deve ser possível atualizar a ocupação em tempo real. |
+| **Critérios INVEST** | **Independente:** é um módulo separado do cadastro inicial.<br><br> **Negociável:** regras de ocupação podem mudar.<br><br> **Valiosa:** melhora a resposta operacional.<br><br> **Estimável:** envolve controle simples de capacidade.<br><br> **Pequena:** trata apenas da ocupação de abrigos.<br><br> **Testável:** pode ser validada com atualização de vagas. |
+
+<br>
+<br>
+
+| Campo | Descrição |
+|---|---|
+| **Identificação** | **US10** |
+| **Persona** | Nayara Macedo |
+| **User Story** | Como gestora da Defesa Civil, posso acessar uma base de dados centralizada e atualizada, para reduzir falhas operacionais e melhorar a integração entre secretarias. |
+| **Critério de aceite 1** | CR1: O sistema deve reunir os dados cadastrais em um único ambiente. |
+| **Critério de aceite 2** | CR2: As atualizações devem ser refletidas imediatamente no sistema. |
+| **Critério de aceite 3** | CR3: Os dados devem estar disponíveis para consulta pelos setores autorizados. |
+| **Critérios INVEST** | **Independente:** representa o objetivo central do sistema.<br><br> **Negociável:** a estrutura de compartilhamento pode evoluir.<br><br> **Valiosa:** resolve a principal dor institucional.<br><br> **Estimável:** depende da consolidação do banco de dados.<br><br> **Pequena:** o foco está na centralização da informação.<br><br> **Testável:** é possível validar se os dados estão acessíveis e atualizados. |
+
+<br>
+<br>
+
 
 # <a name="c3"></a>3. Projeto da Aplicação Web (sprints 1 a 5)
 
