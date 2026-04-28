@@ -109,11 +109,12 @@ Alcançar um planejamento preventivo eficaz que gere verdadeira resiliência urb
 
 Conseguir priorizar grupos vulneráveis (idosos, crianças, PCDs) durante as ações de evacuação.
 
-### 2.1.5. Matriz de Riscos do Projeto (sprint 1)
+### 2.1.5. Matriz de Riscos do Projeto
 
-*Sem limite de palavras – usar template do curso*
+A matriz de riscos é empregada como um instrumento analítico fundamental, por meio do qual a chance de ocorrência de um evento e a severidade de suas consequências são correlacionadas. A partir desse cruzamento, as incertezas são categorizadas em níveis de criticidade, de modo que a priorização de esforços e a alocação de recursos para as medidas de mitigação sejam otimizadas. Visto que o ambiente de desenvolvimento é mutável, a ferramenta é revisitada continuamente, para que a adaptação diante de novos cenários seja assegurada e o alinhamento aos objetivos seja mantido. A seguir, o mapeamento de ameaças e oportunidades é apresentado, sendo imediatamente sucedido pelos planos de ação e pelas estratégias de resposta que foram elaborados para o controle das variáveis do projeto.
 
-*Registre na matriz os riscos identificados no projeto.*
+<center>Figura 0x - Matriz de Risco
+
 
 ## 2.2. Personas (sprint 1)
 
@@ -128,8 +129,8 @@ Conseguir priorizar grupos vulneráveis (idosos, crianças, PCDs) durante as aç
 *Template de User Story*
 Identificação | USXX (troque XX por numeração ordenada das User Stories)
 --- | ---
-Persona | nome da Persona
-User Story | "como (papel/perfil), posso (ação/meta), para (benefício/razão)"
+Persona | Jorge Faria
+User Story | como funcionário da Defesa Civil de Santo André, posso (ação/meta), para (benefício/razão)"
 Critério de aceite 1 | CR1: descrever cenário + testes de aceite
 Critério de aceite 2 | CR2: descrever cenário + testes de aceite
 Critério de aceite ... | CR...
@@ -139,16 +140,51 @@ Critérios INVEST | *(Por que é Independente? Por que é Negociável? Por que �
 
 ## 3.1. Requisitos do Sistema (sprints 1 a 5)
 
-*Esta seção formaliza o que o sistema deve fazer, sob quais regras e com quais qualidades. Atualize a cada sprint conforme os requisitos evoluem.*
+Os requisitos do sistema são descrições do que a aplicação deve fazer e de como ela deve se comportar para atender às necessidades dos usuários. Eles funcionam como um guia para o desenvolvimento, definindo tanto as funcionalidades esperadas quanto as regras e qualidades do sistema.
+Essa seção apresenta os requisitos do sistema de georreferenciamento de Santo André, incluindo os Requisitos Funcionais (RF), que descrevem as funcionalidades da aplicação, as Regras de Negócio (RN), que definem como essas funcionalidades devem operar, e os Requisitos Não Funcionais (RNF), que estabelecem critérios de qualidade, como desempenho e segurança. Esses requisitos foram definidos com base no problema apresentado pela Defesa Civil e nos fluxos principais do sistema, considerando o cadastro socioestrutural, a visualização de dados e a logística humanitária.
 
 ### 3.1.1. Requisitos Funcionais (sprint 1, refinar até sprint 5)
 
-*Liste os RF numerados de forma objetiva e verificável. Cada RF deve poder ser convertido em caso de teste.*
+Os Requisitos Funcionais (RF) definem as funcionalidades que o sistema deve executar, descrevendo de forma objetiva as ações disponíveis aos usuários. Nesse projeto, incluem o cadastro georreferenciado de famílias, o registro de vulnerabilidades e as funcionalidades de consulta, filtragem e visualização de dados. Esses requisitos orientam o desenvolvimento, garantindo que o sistema atenda às necessidades da Defesa Civil de forma clara, verificável e testável.
 
-| ID    | Descrição | Prioridade | Status       |
-|-------|-----------|------------|--------------|
-| RF001 | ...       | Alta       | Implementado |
-| RF002 | ...       | Média      | Planejado    |
+| ID    | Descrição                                                                                                                                   | Prioridade | Status    |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | --------- |
+| RF001 | O sistema deve permitir o cadastro de famílias em áreas de risco com captura obrigatória de coordenadas geográficas (latitude e longitude). | Alta       | Planejado |
+| RF002 | O sistema deve permitir salvar cadastros offline e sincronizar automaticamente quando houver conexão.                                       | Alta       | Planejado |
+| RF003 | O sistema deve permitir inserção manual de localização (referência) quando o GPS não estiver disponível.                                    | Alta       | Planejado |
+| RF004 | O sistema deve permitir o registro completo do núcleo familiar, incluindo dados do responsável e composição familiar.                       | Alta       | Planejado |
+| RF005 | O sistema deve permitir cadastrar múltiplos membros por residência sem limite máximo.                                                       | Alta       | Planejado |
+| RF006 | O sistema deve permitir registrar a quantidade de moradores por faixa etária (crianças, adultos, idosos).                                   | Alta       | Planejado |
+| RF007 | O sistema deve permitir identificar e registrar gestantes e lactantes, incluindo período.                                                   | Alta       | Planejado |
+| RF008 | O sistema deve permitir identificar moradores com mobilidade reduzida ou acamados e classificá-los como prioridade máxima.                  | Alta       | Planejado |
+| RF009 | O sistema deve permitir registrar informações do imóvel (tipo, condição, número de pavimentos).                                             | Alta       | Planejado |
+| RF010 | O sistema deve permitir registrar o setor de risco associado ao imóvel.                                                                     | Alta       | Planejado |
+| RF011 | O sistema deve calcular automaticamente a prioridade de evacuação com base em fatores de vulnerabilidade e risco do imóvel.                 | Alta       | Planejado |
+| RF012 | O sistema deve permitir a consulta de registros cadastrados.                                                                                | Alta       | Planejado |
+| RF013 | O sistema deve permitir busca por nome do responsável familiar.                                                                             | Alta       | Planejado |
+| RF014 | O sistema deve permitir filtrar registros por setor de risco.                                                                               | Alta       | Planejado |
+| RF015 | O sistema deve permitir filtrar por presença de idosos, crianças ou gestantes.                                                              | Alta       | Planejado |
+| RF016 | O sistema deve permitir filtrar por nível de vulnerabilidade.                                                                               | Alta       | Planejado |
+| RF017 | O sistema deve permitir visualizar dados georreferenciados em mapa.                                                                         | Alta       | Planejado |
+| RF018 | O sistema deve permitir identificar, em tempo real, a quantidade de pessoas e o perfil prioritário em cada território monitorado.           | Alta       | Planejado |
+| RF019 | O sistema deve permitir editar dados de cadastros existentes.                                                                               | Alta       | Planejado |
+| RF020 | O sistema deve manter histórico de alterações nos registros.                                                                                | Alta       | Planejado |
+| RF021 | O sistema deve permitir anexar fotos da residência e do entorno.                                                                            | Média      | Planejado |
+| RF022 | O sistema deve permitir registrar CPF quando disponível, sem torná-lo obrigatório.                                                          | Média      | Planejado |
+| RF023 | O sistema deve permitir registrar nome social/apelido do responsável familiar.                                                              | Média      | Planejado |
+| RF024 | O sistema deve permitir registrar tempo de residência no local.                                                                             | Média      | Planejado |
+| RF025 | O sistema deve permitir registrar grau de parentesco entre os membros da família.                                                           | Média      | Planejado |
+| RF026 | O sistema deve permitir registrar sinais de risco observados no local.                                                                      | Média      | Planejado |
+| RF027 | O sistema deve permitir registrar a posse de animais domésticos (pets e aves).                                                              | Média      | Planejado |
+| RF028 | O sistema deve permitir visualizar concentração de vulnerabilidade por região.                                                              | Média      | Planejado |
+| RF029 | O sistema deve permitir visualizar quantidade de pessoas por território.                                                                    | Média      | Planejado |
+| RF030 | O sistema deve permitir exportar dados em formato Excel.                                                                                    | Média      | Planejado |
+| RF031 | O sistema deve alertar cadastros desatualizados.                                                                                            | Média      | Planejado |
+| RF032 | O sistema deve permitir inativar registros mantendo histórico.                                                                              | Média      | Planejado |
+| RF033 | O sistema deve permitir múltiplos perfis de acesso (agente e gestor).                                                                       | Média      | Planejado |
+| RF034 | O sistema deve controlar permissões de visualização e edição.                                                                               | Média      | Planejado |
+
+
 
 ### 3.1.2. Regras de Negócio (sprint 1, refinar até sprint 5)
 
