@@ -51,7 +51,7 @@
 
 <div align="center">
 <sub>Figura 1 - 5 forças de porter - Defesa cívil</sub>
-<img src="../assets/5forçasdeporter.png">
+<img src="./assets/5forçasdeporter.png">
 <sup>Fonte: Equipe x, Faculdade Inteli 2026</sup>
 </div>
 
