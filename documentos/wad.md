@@ -69,11 +69,41 @@ A ameaça de novos entrantes é baixa a moderada. ONGs e empresas privadas podem
 
 Deste modo, a Defesa Civil de Santo André ocupa posição institucional sólida<sup>6</sup>. O maior desafio é manter relevância e recursos nos períodos sem desastres, quando a atenção política tende a se desviar, reforçando a importância de ferramentas como o GeoRisco para demonstrar resultados contínuos<sup>7</sup>.
 
+
 ### 2.1.2. Análise SWOT da Instituição Parceira (sprint 1)
 
-*Preencha com até 100 palavras – sem necessidade de fonte*
+&emsp; Realizou-se a análise SWOT do Departamento de Proteção e Defesa Civil de Santo André com o objetivo de mapear seu posicionamento institucional frente ao contexto de gestão de riscos e desastres urbanos no município.
 
-*Apresente uma visão geral da situação do parceiro com base na matriz SWOT (forças, fraquezas, oportunidades e ameaças). Foque na relação com os concorrentes e o posicionamento da instituição.*
+<div align="center">
+
+<sub>Figura 02 - Matriz SWOT</sub>
+
+<img src="../assets/MatrizSwot.png" width="100%">
+</img>
+
+</div>
+
+**Forças**
+- Segunda melhor Defesa Civil do Brasil no Indicador de Capacidade Municipal 2025 (19/20 pontos), evidenciando excelência técnica e de gestão reconhecida em âmbito nacional.
+- 47 anos de atuação contínua, conferindo tradição institucional e acúmulo de conhecimento operacional consolidado.
+- Uso de inteligência artificial na predição de alagamentos, posicionando o órgão na vanguarda tecnológica do setor público.
+
+**Fraquezas**
+- Dependência de orçamento municipal para manutenção e expansão das operações, limitando a autonomia estratégica do departamento.
+- Capilaridade limitada dos NUPDECs em relação à extensão territorial do município, reduzindo o alcance da atuação comunitária preventiva.
+- Quadro de pessoal enxuto frente à proporção e complexidade do município, gerando sobrecarga operacional nas equipes.
+
+**Oportunidades**
+- Expansão das políticas federais de proteção e defesa civil, ampliando possibilidades de repasse de recursos e cooperação institucional.
+- Crescente disponibilidade de tecnologias de monitoramento climático de baixo custo, viabilizando atualizações contínuas da infraestrutura.
+- Implementação de soluções tecnológicas para monitoramento e comunicação com cidadãos, fortalecendo a resiliência comunitária.
+
+**Ameaças**
+- Intensificação de eventos climáticos extremos decorrentes das mudanças climáticas, elevando a frequência e o impacto dos desastres no município.
+- Ocupação irregular persistente em áreas de risco, ampliando o contingente vulnerável e a complexidade das operações de resposta.
+- Dependência de repasses estaduais e federais em situações de emergência, sujeitando as operações a atrasos burocráticos em momentos críticos.
+
+&emsp; Conclui-se que a instituição apresenta posicionamento sólido e diferenciado em âmbito nacional, com capacidade técnica reconhecida. Os principais desafios concentram-se na expansão territorial das ações preventivas e na resiliência financeira frente a eventos de grande magnitude.
 
 ### 2.1.3. Solução (sprints 1 a 5)
 
