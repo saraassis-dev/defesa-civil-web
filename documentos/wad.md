@@ -218,39 +218,25 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | --------- |
 | RF001 | O sistema deve permitir o cadastro de famílias em áreas de risco com captura obrigatória de coordenadas geográficas (latitude e longitude). | Alta       | Planejado |
 | RF002 | O sistema deve permitir salvar cadastros offline e sincronizar automaticamente quando houver conexão.                                       | Alta       | Planejado |
-| RF003 | O sistema deve permitir inserção manual de localização (referência) quando o GPS não estiver disponível.                                    | Alta       | Planejado |
-| RF004 | O sistema deve permitir o registro completo do núcleo familiar, incluindo dados do responsável e composição familiar.                       | Alta       | Planejado |
-| RF005 | O sistema deve permitir cadastrar múltiplos membros por residência sem limite máximo.                                                       | Alta       | Planejado |
-| RF006 | O sistema deve permitir registrar a quantidade de moradores por faixa etária (crianças, adultos, idosos).                                   | Alta       | Planejado |
-| RF007 | O sistema deve permitir identificar e registrar gestantes e lactantes, incluindo período.                                                   | Alta       | Planejado |
-| RF008 | O sistema deve permitir identificar moradores com mobilidade reduzida ou acamados e classificá-los como prioridade máxima.                  | Alta       | Planejado |
-| RF009 | O sistema deve permitir registrar informações do imóvel (tipo, condição, número de pavimentos).                                             | Alta       | Planejado |
-| RF010 | O sistema deve permitir registrar o setor de risco associado ao imóvel.                                                                     | Alta       | Planejado |
-| RF011 | O sistema deve calcular automaticamente a prioridade de evacuação com base em fatores de vulnerabilidade e risco do imóvel.                 | Alta       | Planejado |
-| RF012 | O sistema deve permitir a consulta de registros cadastrados.                                                                                | Alta     | Planejado |
-| RF013 | O sistema deve permitir busca por nome do responsável familiar.                                                                             | Alta       | Planejado |
-| RF014 | O sistema deve permitir filtrar registros por setor de risco.                                                                               | Alta       | Planejado |
-| RF015 | O sistema deve permitir filtrar por presença de idosos, crianças ou gestantes.                                                              | Alta       | Planejado |
-| RF016 | O sistema deve permitir filtrar por nível de vulnerabilidade.                                                                               | Médio       | Planejado |
-| RF017 | O sistema deve permitir visualizar dados georreferenciados em mapa.                                                                         | Médio       | Planejado |
-| RF018 | O sistema deve permitir identificar, em tempo real, a quantidade de pessoas e o perfil prioritário em cada território monitorado.           | Médio       | Planejado |
-| RF019 | O sistema deve permitir editar dados de cadastros existentes.                                                                               | Médio       | Planejado |
-| RF020 | O sistema deve manter histórico de alterações nos registros.                                                                                | Médio      | Planejado |
-| RF021 | O sistema deve permitir anexar fotos da residência e do entorno.                                                                            | Média      | Planejado |
-| RF022 | O sistema deve permitir registrar CPF quando disponível, sem torná-lo obrigatório.                                                          | Média      | Planejado |
-| RF023 | O sistema deve permitir registrar nome social/apelido do responsável familiar.                                                              | Média      | Planejado |
-| RF024 | O sistema deve permitir registrar tempo de residência no local.                                                                             | Média      | Planejado |
-| RF025 | O sistema deve permitir registrar grau de parentesco entre os membros da família.                                                           | Média      | Planejado |
-| RF026 | O sistema deve permitir registrar sinais de risco observados no local.                                                                      | Média      | Planejado |
-| RF027 | O sistema deve permitir registrar a posse de animais domésticos (pets e aves).                                                              | Média      | Planejado |
-| RF028 | O sistema deve permitir visualizar concentração de vulnerabilidade por região.                                                              | Média      | Planejado |
-| RF029 | O sistema deve permitir visualizar quantidade de pessoas por território.                                                                    | Médio      | Planejado |
-| RF030 | O sistema deve permitir exportar dados em formato Excel.                                                                                    | Baixo      | Planejado |
-| RF031 | O sistema deve alertar cadastros desatualizados.                                                                                            | Baixo      | Planejado |
-| RF032 | O sistema deve permitir inativar registros mantendo histórico.                                                                              | Baixo      | Planejado |
-| RF033 | O sistema deve permitir múltiplos perfis de acesso (agente e gestor).                                                                       | Baixo      | Planejado |
-| RF034 | O sistema deve controlar permissões de visualização e edição.                                                                               | Baixo      | Planejado |
-
+| RF003 | O sistema deve permitir o registro completo do núcleo familiar, incluindo dados do responsável e composição familiar.                       | Alta       | Planejado |
+| RF004 | O sistema deve permitir identificar moradores com mobilidade reduzida ou acamados e classificá-los como prioridade máxima.                  | Alta       | Planejado |
+| RF005 | O sistema deve calcular automaticamente a prioridade de evacuação com base em fatores de vulnerabilidade e risco do imóvel.                 | Alta       | Planejado |
+| RF006 | O sistema deve permitir visualizar dados georreferenciados em mapa.                                                                         | Alta       | Planejado |
+| RF007 | O sistema deve permitir registrar CPF quando disponível, sem torná-lo obrigatório.                                                          | Alta       | Planejado |
+| RF008 | O sistema deve gerenciar permissões de acesso e edição com base nos perfis de agente, analista e gestor.                                    | Alta       | Planejado |
+| RF009 | O sistema deve permitir identificar e registrar gestantes e lactantes, incluindo período.                                                   | Média      | Planejado |
+| RF010 | O sistema deve permitir a consulta de registros cadastrados.                                                                                | Média    | Planejado |
+| RF011 | O sistema deve permitir a busca e filtragem de registros por nome, setor de risco, vulnerabilidades e nível de prioridade.                  | Média     | Planejado |
+| RF012 | O sistema deve permitir identificar a quantidade de pessoas e o perfil prioritário em cada território monitorado.                           | Média      | Planejado |
+| RF013 | O sistema deve permitir anexar fotos da residência e do entorno.                                                                            | Média      | Planejado |
+| RF014 | O sistema deve permitir registrar nome social/apelido do responsável familiar.                                                              | Média      | Planejado |
+| RF015 | O sistema deve permitir registrar tempo de residência no local.                                                                             | Média      | Planejado |
+| RF016 | O sistema deve permitir registrar sinais de risco observados no local.                                                                      | Média      | Planejado |
+| RF017 | O sistema deve permitir a edição de registros, mantendo o histórico de alterações para fins de auditoria                                    | Baixa      | Planejado |
+| RF018 | O sistema deve permitir registrar a posse de animais domésticos (pets e aves).                                                              | Baixa      | Planejado |
+| RF019 | O sistema deve permitir exportar dados em formato Excel.                                                                                    | Baixa      | Planejado |
+| RF020 | O sistema deve alertar cadastros desatualizados.                                                                                            | Baixa      | Planejado |
+| RF021 | O sistema deve permitir inativar registros mantendo histórico.                                                                              | Baixa     | Planejado |
 
 
 ### 3.1.2. Regras de Negócio (sprint 1, refinar até sprint 5)
