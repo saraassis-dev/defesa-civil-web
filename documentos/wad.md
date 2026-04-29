@@ -207,7 +207,7 @@ As Regras de Negócio (RN) estabelecem as diretrizes, restrições e condições
 
 | ID   | Descrição | RF associado |
 |------|-----------|--------------|
-| RN01 | Um cadastro somente pode ser iniciado se o cidadão possuir um endereço residencial; moradores de rua não podem ser registrados. | RF001        |
+| RN01 | Um cadastro somente pode ser iniciado se o cidadão possuir uma moradia; moradores de rua não podem ser registrados. | RF001        |
 | RN02 | As coordenadas GPS somente são enviadas ao sistema quando o dispositivo do agente possuir conexão ativa com a internet.| RF002     |
 | RN03 | Os dados devem ser armazenados localmente se o dispositivo do agente estiver offline e sincroniza automaticamente quando a conexão for restabelecida.| RF002        |
 | RN04 | Cada membro cadastrado pode estar vinculado a somente uma residência ativa por vez. | RF003 |
