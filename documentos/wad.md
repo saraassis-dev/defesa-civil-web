@@ -143,11 +143,11 @@
 - Fortalecimento da gestão pública e da resiliência urbana
 - Aumento da segurança da população em situações de emergência
  
-### 2.1.4.3 Fit alinhamento dor/ganho ↔ solução 
+### 2.1.4.3 Fit alinhamento dor/ganho <-> solução 
 
 | Necessidade do cliente | Elemento do GeoRisco que responde | 
 |----------|----------|
-| Informações em papel e sistemas isolados impedem cruzamento de dados | Hall da Loja Cobasi | 
+| Informações em papel e sistemas isolados impedem cruzamento de dados | Plataforma que integra os dados | 
 | Ausência de visão em tempo real gera resposta lenta durante emergências | Painel de monitoramento em tempo real + coleta de campo via celular alimentam o sistema sem atraso |
 | Falta de integração entre secretarias dificulta coordenação | Módulo integra Saúde, Habitação e Assistência Social em uma visão única, com dados compartilhados em tempo real |
 | Gargalo no acolhimento: sem controle de vagas e perfil das famílias | Módulo de gestão de abrigos com vagas, entrada/saída e perfil das famílias resolve o gargalo operacional |
