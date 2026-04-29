@@ -205,12 +205,12 @@ Critérios INVEST | *(Por que é Independente? Por que é Negociável? Por que �
 
 ## 3.1. Requisitos do Sistema (sprints 1 a 5)
 
-Os requisitos do sistema são descrições do que a aplicação deve fazer e de como ela deve se comportar para atender às necessidades dos usuários. Eles funcionam como um guia para o desenvolvimento, definindo tanto as funcionalidades esperadas quanto as regras e qualidades do sistema.
+&ensp;Os requisitos do sistema são descrições do que a aplicação deve fazer e de como ela deve se comportar para atender às necessidades dos usuários. Eles funcionam como um guia para o desenvolvimento, definindo tanto as funcionalidades esperadas quanto as regras e qualidades do sistema.
 Essa seção apresenta os requisitos do sistema de georreferenciamento de Santo André, incluindo os Requisitos Funcionais (RF), que descrevem as funcionalidades da aplicação, as Regras de Negócio (RN), que definem como essas funcionalidades devem operar, e os Requisitos Não Funcionais (RNF), que estabelecem critérios de qualidade, como desempenho e segurança. Esses requisitos foram definidos com base no problema apresentado pela Defesa Civil e nos fluxos principais do sistema, considerando o cadastro socioestrutural, a visualização de dados e a logística humanitária.
 
 ### 3.1.1. Requisitos Funcionais (sprint 1, refinar até sprint 5)
 
-Os Requisitos Funcionais (RF) definem as funcionalidades que o sistema deve executar, descrevendo de forma objetiva as ações disponíveis aos usuários. Nesse projeto, incluem o cadastro georreferenciado de famílias, o registro de vulnerabilidades e as funcionalidades de consulta, filtragem e visualização de dados. Esses requisitos orientam o desenvolvimento, garantindo que o sistema atenda às necessidades da Defesa Civil de forma clara, verificável e testável.
+&ensp;Os Requisitos Funcionais (RF) definem as funcionalidades que o sistema deve executar, descrevendo de forma objetiva as ações disponíveis aos usuários. Nesse projeto, incluem o cadastro georreferenciado de famílias, o registro de vulnerabilidades e as funcionalidades de consulta, filtragem e visualização de dados. Esses requisitos orientam o desenvolvimento, garantindo que o sistema atenda às necessidades da Defesa Civil de forma clara, verificável e testável.
 
 | ID    | Descrição                                                                                                                                   | Prioridade | Status    |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | --------- |
@@ -225,15 +225,15 @@ Os Requisitos Funcionais (RF) definem as funcionalidades que o sistema deve exec
 | RF009 | O sistema deve permitir registrar informações do imóvel (tipo, condição, número de pavimentos).                                             | Alta       | Planejado |
 | RF010 | O sistema deve permitir registrar o setor de risco associado ao imóvel.                                                                     | Alta       | Planejado |
 | RF011 | O sistema deve calcular automaticamente a prioridade de evacuação com base em fatores de vulnerabilidade e risco do imóvel.                 | Alta       | Planejado |
-| RF012 | O sistema deve permitir a consulta de registros cadastrados.                                                                                | Alta       | Planejado |
+| RF012 | O sistema deve permitir a consulta de registros cadastrados.                                                                                | Alta     | Planejado |
 | RF013 | O sistema deve permitir busca por nome do responsável familiar.                                                                             | Alta       | Planejado |
 | RF014 | O sistema deve permitir filtrar registros por setor de risco.                                                                               | Alta       | Planejado |
 | RF015 | O sistema deve permitir filtrar por presença de idosos, crianças ou gestantes.                                                              | Alta       | Planejado |
-| RF016 | O sistema deve permitir filtrar por nível de vulnerabilidade.                                                                               | Alta       | Planejado |
-| RF017 | O sistema deve permitir visualizar dados georreferenciados em mapa.                                                                         | Alta       | Planejado |
-| RF018 | O sistema deve permitir identificar, em tempo real, a quantidade de pessoas e o perfil prioritário em cada território monitorado.           | Alta       | Planejado |
-| RF019 | O sistema deve permitir editar dados de cadastros existentes.                                                                               | Alta       | Planejado |
-| RF020 | O sistema deve manter histórico de alterações nos registros.                                                                                | Alta       | Planejado |
+| RF016 | O sistema deve permitir filtrar por nível de vulnerabilidade.                                                                               | Médio       | Planejado |
+| RF017 | O sistema deve permitir visualizar dados georreferenciados em mapa.                                                                         | Médio       | Planejado |
+| RF018 | O sistema deve permitir identificar, em tempo real, a quantidade de pessoas e o perfil prioritário em cada território monitorado.           | Médio       | Planejado |
+| RF019 | O sistema deve permitir editar dados de cadastros existentes.                                                                               | Médio       | Planejado |
+| RF020 | O sistema deve manter histórico de alterações nos registros.                                                                                | Médio      | Planejado |
 | RF021 | O sistema deve permitir anexar fotos da residência e do entorno.                                                                            | Média      | Planejado |
 | RF022 | O sistema deve permitir registrar CPF quando disponível, sem torná-lo obrigatório.                                                          | Média      | Planejado |
 | RF023 | O sistema deve permitir registrar nome social/apelido do responsável familiar.                                                              | Média      | Planejado |
@@ -242,18 +242,18 @@ Os Requisitos Funcionais (RF) definem as funcionalidades que o sistema deve exec
 | RF026 | O sistema deve permitir registrar sinais de risco observados no local.                                                                      | Média      | Planejado |
 | RF027 | O sistema deve permitir registrar a posse de animais domésticos (pets e aves).                                                              | Média      | Planejado |
 | RF028 | O sistema deve permitir visualizar concentração de vulnerabilidade por região.                                                              | Média      | Planejado |
-| RF029 | O sistema deve permitir visualizar quantidade de pessoas por território.                                                                    | Média      | Planejado |
-| RF030 | O sistema deve permitir exportar dados em formato Excel.                                                                                    | Média      | Planejado |
-| RF031 | O sistema deve alertar cadastros desatualizados.                                                                                            | Média      | Planejado |
-| RF032 | O sistema deve permitir inativar registros mantendo histórico.                                                                              | Média      | Planejado |
-| RF033 | O sistema deve permitir múltiplos perfis de acesso (agente e gestor).                                                                       | Média      | Planejado |
-| RF034 | O sistema deve controlar permissões de visualização e edição.                                                                               | Média      | Planejado |
+| RF029 | O sistema deve permitir visualizar quantidade de pessoas por território.                                                                    | Médio      | Planejado |
+| RF030 | O sistema deve permitir exportar dados em formato Excel.                                                                                    | Baixo      | Planejado |
+| RF031 | O sistema deve alertar cadastros desatualizados.                                                                                            | Baixo      | Planejado |
+| RF032 | O sistema deve permitir inativar registros mantendo histórico.                                                                              | Baixo      | Planejado |
+| RF033 | O sistema deve permitir múltiplos perfis de acesso (agente e gestor).                                                                       | Baixo      | Planejado |
+| RF034 | O sistema deve controlar permissões de visualização e edição.                                                                               | Baixo      | Planejado |
 
 
 
 ### 3.1.2. Regras de Negócio (sprint 1, refinar até sprint 5)
 
-As Regras de Negócio (RN) estabelecem as diretrizes, restrições e condições lógicas que governam o funcionamento do sistema, garantindo que as operações estejam alinhadas às políticas da Defesa Civil. Elas definem critérios de validação, como a obrigatoriedade de vínculos residenciais e a priorização automática de atendimentos com base em vulnerabilidades específicas. Ao padronizar o comportamento do software diante das decisões operacionais, essas regras asseguram a integridade dos dados e a consistência técnica necessária para o gerenciamento de riscos e a proteção dos cidadãos.
+&ensp;As Regras de Negócio (RN) estabelecem as diretrizes, restrições e condições lógicas que governam o funcionamento do sistema, garantindo que as operações estejam alinhadas às políticas da Defesa Civil. Elas definem critérios de validação, como a obrigatoriedade de vínculos residenciais e a priorização automática de atendimentos com base em vulnerabilidades específicas. Ao padronizar o comportamento do software diante das decisões operacionais, essas regras asseguram a integridade dos dados e a consistência técnica necessária para o gerenciamento de riscos e a proteção dos cidadãos.
 
 | ID   | Descrição | RF associado |
 |------|-----------|--------------|
@@ -288,11 +288,47 @@ As Regras de Negócio (RN) estabelecem as diretrizes, restrições e condições
 
 ### 3.1.4. Matriz RF → RN → Endpoint (sprints 3 a 5)
 
-*Matriz de cobertura mostrando quais RN e endpoints implementam cada RF.*
+&ensp;Essa seção consolida a rastreabilidade técnica do sistema, conectando cada requisito funcional às suas regras de negócio associadas e ao endpoint da API responsável por implementá-lo. Quando um requisito não possui regra de negócio vinculada, significa que aquela operação não apresenta restrição adicional além do próprio requisito, o que é esperado e não representa ausência de planejamento. Essa visão integrada garante que cada rota da aplicação tenha uma justificativa funcional clara e que nenhum requisito seja desenvolvido de forma isolada. No contexto desse projeto, onde decisões de sistema impactam diretamente a priorização de resgates e a integridade dos dados de famílias vulneráveis, esse rastreamento  é de grande responsibilidade do projeto.
 
-| RF    | RN associadas | Endpoint    | Método |
+
+| RF | RN associadas | Endpoint | Método |
 |-------|---------------|-------------|--------|
-| RF001 | RN01, RN02    | `/usuarios` | POST   |
+| RF001 | RN01 | `/familias` | POST |
+| RF002 | RN02, RN03 | `/familias` | POST |
+| RF003 | — | `/familias` | POST |
+| RF004 | — | `/familias` | POST |
+| RF005 | — | `/familias` | POST |
+| RF006 | — | `/familias` | POST |
+| RF007 | RN12 | `/familias` | POST |
+| RF008 | RN06 | `/familias` | POST |
+| RF009 | RN04 | `/familias` | POST |
+| RF010 | RN07 | `/familias` | POST |
+| RF011 | RN06, RN07 | `/familias` | POST |
+| RF012 | — | `/familias` | GET |
+| RF013 | — | `/familias` | GET |
+| RF014 | — | `/familias` | GET |
+| RF015 | — | `/familias` | GET |
+| RF016 | — | `/familias` | GET |
+| RF017 | — | `/familias/mapa` | GET |
+| RF018 | — | `/territorios/{id}/resumo` | GET |
+| RF019 | — | `/familias/{id}` | PUT |
+| RF020 | RN09 | `/familias/{id}/historico` | GET |
+| RF021 | RN11 | `/familias/{id}/fotos` | POST |
+| RF022 | — | `/familias/{id}/responsavel` | PUT |
+| RF023 | RN05 | `/familias/{id}/responsavel` | PUT |
+| RF024 | — | `/familias/{id}/residencia` | PUT |
+| RF025 | RN13 | `/familias/{id}/residencia` | PUT |
+| RF026 | — | `/imoveis/{id}/sinais-risco` | POST |
+| RF027 | — | `/familias/{id}/animais` | POST |
+| RF028 | — | `/territorios/vulnerabilidade` | GET |
+| RF029 | — | `/territorios/{id}/pessoas` | GET |
+| RF030 | RN10 | `/relatorios/exportar` | GET |
+| RF031 | — | `/familias/desatualizadas` | GET |
+| RF032 | RN08 | `/familias/{id}/inativar` | PUT |
+| RF033 | RN10 | `/usuarios/perfis` | GET |
+| RF034 | RN10 | `/usuarios/{id}/permissoes` | PUT |
+
+
 
 ## 3.2. Arquitetura (sprints 1 a 5)
 
