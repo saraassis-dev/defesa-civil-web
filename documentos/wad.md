@@ -86,7 +86,7 @@ Deste modo, a Defesa Civil de Santo André ocupa posição institucional sólida
 6. Critério de sucesso e como será avaliado
 
 ### 2.1.4. Value Proposition Canvas: 
-<img src="documentos/assets/canvasdevalor.png">
+<img src="./assets/canvasdevalor.png">
 
 ## 2.1.4.1 Perfil do Cliente: Defesa Civil Santo André
 
@@ -171,11 +171,53 @@ Deste modo, a Defesa Civil de Santo André ocupa posição institucional sólida
 | Necessidade de tomada de decisão rápida e baseada em dados | Relatórios estratégicos e filtros customizáveis entregam informação acionável para gestores em tempo real |
 | Planejamento preventivo e construção de resiliência urbana | Histórico de ocorrências + relatórios para Plano de Contingência fundamentam decisões preventivas de longo prazo |
 
-### 2.1.5. Matriz de Riscos do Projeto (sprint 1)
+## 2.1.5. Matriz de Riscos
 
-*Sem limite de palavras – usar template do curso*
+A matriz de riscos é uma ferramenta visual e analítica essencial para a gestão de projetos, projetada para identificar e avaliar tanto potenciais adversidades quanto oportunidades que podem impactar nossos objetivos. Ela funciona a partir do cruzamento de dois eixos principais: a probabilidade de ocorrência de um evento e o impacto gerado por ele (Risco = Impacto x Probabilidade). Essa representação gráfica quantifica e classifica cada cenário em diferentes níveis de criticidade, tornando-os transparentes e tangíveis. Dessa forma, é possível priorizar esforços de maneira inteligente e elaborar um plano de ação estratégico para mitigar ameaças ou potencializar benefícios. A seguir, apresentamos a matriz de riscos aplicada ao nosso projeto, ilustrando as situações mapeadas pela equipe e suas respectivas ações de controle:
 
-*Registre na matriz os riscos identificados no projeto.*
+<div align="center">
+
+<sub>Figura 4 - Matriz de Risco</sub>
+
+<img src="./assets/matriz.png">
+
+<sub>Fonte: Equipe 5 - Inteli 2026</sub>
+</div>
+
+
+### 2.1.5.1 Riscos 
+
+Foram identificados seis riscos no projeto GeoRisco Santo André. Os riscos R1 (60%) e R3 (65%) apresentam as maiores probabilidades de ocorrência, ambos com impacto alto, sendo classificados como riscos de criticidade muito alta. O R4, apesar de probabilidade média (55%), possui impacto alto em virtude da exposição de dados sensíveis sob a LGPD. Os riscos R2 (55%) e R5 (45%) apresentam probabilidade média-alta com impacto médio, exigindo monitoramento contínuo. O R6 (25%) é o de menor criticidade e foi formalmente aceito. A soma ponderada das probabilidades indica que ao menos dois riscos críticos irão manifestar-se durante o projeto, demandando respostas preventivas desde a primeira sprint.
+
+| Risco | Descrição | Probabilidade | Impacto | Plano de Ação |
+| :---: | :---: | :---: | :---: | :---: |
+| **R1: Escopo Excessivo** | Múltiplos módulos simultâneos podem comprometer a qualidade do MVP no prazo fixo. | Alta (60%) | Alto | Priorização rigorosa das funcionalidades por valor de negócio, focando no módulo de campo. |
+| **R2: Integridade de Dados** | Nomes coincidentes ou omissão de dados por munícipes podem gerar cadastros duplicados ou incompletos. | Média (55%) | Médio | Implementação de identificação secundária e validações de unicidade no backend. |
+| **R3: Falha de GPS/Conexão** | Áreas de risco com sinal precário podem inviabilizar a captura obrigatória de coordenadas. | Alta (65%) | Alto | Adoção de modo offline-first e permissão para inserção manual de coordenadas em caso de falha. |
+| **R4: Segurança de Dados** | A ausência de autenticação (restrição Inteli) expõe dados sensíveis de populações vulneráveis. | Média (55%) | Alto | Uso de chaves de acesso por setor, anonimização de dados de teste e sigilo de URLs. |
+| **R5: Resistência à Adoção** | Agentes habituados ao papel podem resistir à transição digital em contextos de alta pressão. | Média (45%) | Médio | Foco em UX intuitiva para campo e sessões de validação contínua com os usuários finais. |
+| **R6: Isolamento de Dados** | A falta de integração com APIs externas limita a atualização automática de informações em tempo real. | Baixa (25%) | Baixo | Aceite do risco no âmbito acadêmico, prevendo arquitetura modular para futuras integrações. |
+
+**Risco 1 - Escopo excessivo compromete a qualidade do MVP no prazo semestral**
+A definição de múltiplos módulos simultâneos para uma equipe em formação com prazo acadêmico fixo gera um risco real de entregas incompletas. O impacto é considerado Alto (com 60% de probabilidade), pois compromete o núcleo do produto mínimo viável, um cenário sustentado pelos dados do *CHAOS Report*, que aponta que 52% dos projetos de TI falham por questões de escopo, custo ou prazo. O plano de mitigação foca na priorização rigorosa das funcionalidades por valor de negócio, concentrando as primeiras entregas exclusivamente no módulo de campo e tratando os demais como requisitos desejáveis.
+
+**Risco 2 - Dados incompletos ou duplicados prejudicam a integridade do cadastro**
+Munícipes em situação de vulnerabilidade tendem a omitir informações por receio, o que pode gerar cadastros vazios ou duplicados. O impacto é Médio (55% de probabilidade), pois afeta a qualidade da base de dados, um desafio correlacionado aos dados do *CHAOS Report* sobre as falhas geradas por informações incompletas. Como plano de mitigação, o sistema incluirá campos de identificação secundária (nome dos pais, apelidos, referência comunitária) e implementará validações de unicidade no *backend* para alertar sobre possíveis duplicatas.
+
+**Risco 3 - Instabilidade de GPS e conectividade compromete o georreferenciamento em campo**
+A atuação em áreas de risco (encostas e favelas) esbarra na frequente ausência de sinal de internet e GPS, o que pode inviabilizar o registro georreferenciado, principal função do sistema. O impacto é Alto (65% de probabilidade), exigindo uma ação robusta baseada nas diretrizes técnicas do *PMBOK*. O plano de ação adota uma abordagem híbrida: o sistema tentará capturar o GPS automaticamente, disponibilizará inserção manual em caso de falha, e realizará o armazenamento *offline* temporário dos dados, sincronizando-os automaticamente assim que a conexão for restabelecida.
+
+**Risco 4 - Ausência de autenticação expõe dados sensíveis de populações vulneráveis**
+A restrição institucional de não incluir autenticação individual entra em conflito com o processamento de dados sensíveis da população (saúde, composição familiar, CPF), em desconformidade com a *LGPD* (Lei nº 13.709/2018). O impacto é Alto (55% de probabilidade) devido ao potencial de violação de direitos fundamentais. Para mitigar esse risco sem ferir a restrição do projeto, serão criadas chaves de acesso por setor (senhas compartilhadas), as URLs do sistema não serão públicas e todos os dados de testes serão rigorosamente anonimizados.
+
+**Risco 5 - Resistência dos agentes de campo à adoção do sistema digital**
+Profissionais habituados ao uso de papel podem rejeitar a digitalização em contextos de pressão. O impacto é Médio (45% de probabilidade), fundamentado por pesquisas da *RAP/FGV* que comprovam que a resistência pessoal e cultural é o principal entrave na transformação digital pública. O plano de mitigação baseia-se na criação de uma interface de altíssima usabilidade (tipografia legível, fluxo linear, campos mínimos) e na condução de sessões de validação constante com os próprios agentes para incorporar seus *feedbacks* iterativamente.
+
+**Risco 6 - Isolamento de dados limita a atualização automática de informações externas**
+A restrição do projeto de não integrar *WebAPIs* externas impede o consumo em tempo real de dados climáticos ou de outras secretarias. O impacto é Baixo (25% de probabilidade), pois é uma limitação de escopo previsível e controlável. Seguindo as estratégias do *PMBOK* para riscos menores onde o custo de mitigação não compensa, a abordagem será de Aceite passivo: a arquitetura do sistema será bem documentada e deixará pontos de extensão preparados para que integrações futuras possam ser feitas pós-entrega.
+
+### 2.1.5.2 Oportunidades 
+
 
 ## 2.2. Personas 
 
