@@ -205,8 +205,10 @@ Critérios INVEST | *(Por que é Independente? Por que é Negociável? Por que �
 
 ## 3.1. Requisitos do Sistema (sprints 1 a 5)
 
-&ensp;Os requisitos do sistema são descrições do que a aplicação deve fazer e de como ela deve se comportar para atender às necessidades dos usuários. Eles funcionam como um guia para o desenvolvimento, definindo tanto as funcionalidades esperadas quanto as regras e qualidades do sistema.
-Essa seção apresenta os requisitos do sistema de georreferenciamento de Santo André, incluindo os Requisitos Funcionais (RF), que descrevem as funcionalidades da aplicação, as Regras de Negócio (RN), que definem como essas funcionalidades devem operar, e os Requisitos Não Funcionais (RNF), que estabelecem critérios de qualidade, como desempenho e segurança. Esses requisitos foram definidos com base no problema apresentado pela Defesa Civil e nos fluxos principais do sistema, considerando o cadastro socioestrutural, a visualização de dados e a logística humanitária.
+&ensp;Esse projeto é uma aplicação web da Defesa Civil de Santo André para centralizar informações sobre populações em áreas de risco. O sistema opera em dois contextos: o campo, onde agentes cadastram famílias em regiões vulneráveis via dispositivos móveis, e o centro de operações, onde analistas e gestores consultam e exportam dados para apoiar decisões em emergências.
+O sistema possui três perfis de acesso. O cadastrador registra novas famílias, captura coordenadas GPS, anexa fotos e identifica vulnerabilidades, sem acesso a registros de outros agentes. O visualizador consulta todos os registros e gera relatórios, sem permissão para alterar dados. O administrador tem controle total, podendo registrar, consultar, exportar e corrigir qualquer informação do sistema.
+Os fluxos centrais envolvem o cadastro georreferenciado com identificação de perfis prioritários de evacuação, consulta e filtragem por setor de risco e vulnerabilidade, visualização espacial em mapa e exportação de dados para planejamento de contingência. O sistema deve funcionar offline, armazenando dados localmente e sincronizando quando a conexão for restabelecida.
+As restrições do projeto incluem ausência de autenticação nesta versão, proibição de integração com APIs externas, obrigatoriedade de anonimização de dados pessoais conforme a LGPD e necessidade de funcionamento em dispositivos móveis com conectividade instável.
 
 ### 3.1.1. Requisitos Funcionais (sprint 1, refinar até sprint 5)
 
