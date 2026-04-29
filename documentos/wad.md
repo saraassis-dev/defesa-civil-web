@@ -216,7 +216,7 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 
 | ID    | Descrição                                                                                                                                   | Prioridade | Status    |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | --------- |
-| RF001 | O sistema deve permitir o cadastro de famílias em áreas de risco com captura obrigatória de coordenadas geográficas (latitude e longitude). | Alta       | Planejado |
+| RF001 | O sistema deve permitir o cadastro de famílias em áreas de risco . | Alta       | Planejado |
 | RF002 | O sistema deve permitir salvar cadastros offline e sincronizar automaticamente quando houver conexão.                                       | Alta       | Planejado |
 | RF003 | O sistema deve permitir o registro completo do núcleo familiar, incluindo dados do responsável e composição familiar.                       | Alta       | Planejado |
 | RF004 | O sistema deve permitir identificar moradores com mobilidade reduzida ou acamados e classificá-los como prioridade máxima.                  | Alta       | Planejado |
