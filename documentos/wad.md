@@ -81,6 +81,8 @@ A matriz de riscos é empregada como um instrumento analítico fundamental, por 
 
 <center>Figura 0x - Matriz de Risco
 
+//commit 
+
 
 ## 2.2. Personas (sprint 1)
 
