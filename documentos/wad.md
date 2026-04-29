@@ -77,13 +77,25 @@ Deste modo, a Defesa Civil de Santo André ocupa posição institucional sólida
 
 ### 2.1.3. Solução (sprints 1 a 5)
 
-*Explique detalhadamente os seguintes aspectos (até 60 palavras por item):*
-1. Problema a ser resolvido
-2. Dados disponíveis (mencionar fonte e conteúdo; se não houver, indicar “não se aplica”)
-3. Solução proposta
-4. Forma de utilização da solução
-5. Benefícios esperados
-6. Critério de sucesso e como será avaliado
+ &emsp;A presente seção detalha a resposta tecnológica desenvolvida para mitigar as lacunas operacionais da Defesa Civil de Santo André. O projeto GeoRisco fundamenta-se na integração de dados e na agilidade de resposta, transformando processos manuais e fragmentados em um ecossistema digital georreferenciado voltado à preservação de vidas e à eficiência logística em cenários de crise.
+
+#### 1. Problema a ser resolvido
+&emsp;Identificou-se que a gestão de populações em áreas de risco em Santo André opera de forma fragmentada: cadastros socioestruturais e atendimento de ocorrências são processados em suportes físicos ou sistemas não integrados. Essa desconexão compromete o cruzamento de dados de geolocalização com perfis de vulnerabilidade, prejudicando a priorização de evacuações e a coordenação intersetorial em emergências.
+
+#### 2. Dados disponíveis
+&emsp;Defesa Civil de Santo André: Ficha de Atualização SDUH, Formulário Nacional SUAS, Ficha de resgate de animais domésticos, Registro de Bens e mapas de risco municipais. Os dados abrangem desde perfis socioestruturais até inventários de logística humanitária e estudos de vulnerabilidade populacional que fundamentam a base de conhecimento do sistema.
+
+#### 3. Solução proposta
+&emsp;Desenvolvimento do GeoRisco Santo André, uma aplicação web georreferenciada e unificada. A plataforma estrutura-se em três módulos integrados: mapeamento socioestrutural com captura de GPS e registro fotográfico; gestão de acolhimento em abrigos com triagem multidisciplinar e prontuário SUAS; e logística humanitária para donativos, bens e animais. Inclui painel analítico com mapas de calor.
+
+#### 4. Forma de utilização da solução
+&emsp;Agentes de campo utilizarão dispositivos móveis para cadastros georreferenciados, enquanto operadores de abrigos realizarão triagem e controle de acolhimento via interface web. O painel administrativo será acessado via desktop pela gestão da Defesa Civil para monitoramento do cenário de crise em tempo real, aplicação de filtros operacionais e exportação de relatórios estratégicos para o Plano de Contingência.
+
+#### 5. Benefícios esperados
+&emsp;Centralização das informações emergenciais, eliminando retrabalho e falhas na comunicação intersetorial. A solução viabiliza a identificação imediata de grupos prioritários (idosos, crianças, gestantes e PCDs) para evacuação, otimiza a gestão de vagas em abrigos e garante a rastreabilidade total de bens, donativos e animais resgatados, fortalecendo a resiliência operacional do município de Santo André.
+
+#### 6. Critério de sucesso e como será avaliado
+&emsp;O sucesso será mensurado pela integração funcional dos três módulos e pela redução do tempo de resposta no cruzamento de dados em simulações. A avaliação se dará pela capacidade técnica da equipe em visualizar, em tempo real, o mapa de vulnerabilidades e a ocupação dos abrigos sem dependência de registros físicos ou planilhas isoladas.
 
 ### 2.1.4. Value Proposition Canvas: 
 <img src="documentos/assets/canvasdevalor.png">
