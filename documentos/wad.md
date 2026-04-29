@@ -1,4 +1,4 @@
-<img src="../assets/logointeli.png">
+<img src="./assets/logointeli.png">
 
 
 # WAD - Web Application Document - Módulo 2 - Inteli
@@ -36,23 +36,38 @@
 
 # <a name="c1"></a>1. Introdução (sprints 1 a 5)
 
-*Preencha com até 300 palavras – sem necessidade de fonte*
+  &emsp; A Defesa Civil de Santo André, ligada à Secretaria de Meio Ambiente e Mudanças Climáticas, é responsável por todo o ciclo de gestão de desastres no município  da prevenção à recuperação. Mesmo com essa atuação consolidada, um problema persiste: as informações que sustentam o atendimento emergencial estão espalhadas. Cadastros socioestruturais, controle de abrigos e logística humanitária ainda dependem de planilhas, formulários em papel e sistemas que não conversam entre si. 
 
-*Contextualize aqui a problemática trazida pelo parceiro de projeto.*
+  &emsp; Na prática, cruzar a localização de uma família com seu perfil de vulnerabilidade, ou seja,  se há idosos, gestantes, crianças ou pessoas com deficiência  é um processo lento e sujeito a falhas. O acolhimento em abrigos sofre com a mesma lógica: não existe hoje uma ferramenta que reúna triagem de saúde, composição familiar e demandas de assistência social nos moldes do SUAS. No lado logístico, o controle de donativos, o registro de bens sob custódia e o manejo de animais resgatados funcionam isoladamente, prejudicando a rastreabilidade e a coordenação entre as secretarias de Habitação, Saúde e Assistência Social. Sem uma interface centralizada, a visualização do cenário de crise em tempo real fica comprometida, assim como o planejamento do Plano de Contingência municipal.
+  
+  &emsp; A solução a ser desenvolvida nasce para resolver essa fragmentação. Trata-se de uma aplicação web georreferenciada que unifica o atendimento emergencial em uma só plataforma, organizada em módulos complementares: mapeamento socioestrutural com captura de GPS e registro fotográfico para priorização de evacuações; gestão de abrigos com triagem multidisciplinar e prontuário SUAS; e logística humanitária cobrindo donativos, bens patrimoniais e animais. A solução ainda oferece um painel com mapas de calor, filtros operacionais e exportação de dados. O valor central do projeto está em converter informações hoje dispersas em dados estratégicos disponíveis em tempo real, fortalecendo a capacidade de resposta de Santo André e sua resiliência diante de eventos climáticos cada vez mais frequentes.
 
-*Descreva brevemente a solução desenvolvida para o parceiro de negócios. Descreva os aspectos essenciais para a criação de valor do produto, com o objetivo de ajudar a entender melhor a realidade do cliente e entregar uma solução que está alinhado com o que ele espera.*
-
-*Observe a seção 2 e verifique que ali é possível trazer mais detalhes, portanto seja objetivo aqui. Atualize esta descrição até a entrega final, conforme desenvolvimento.*
 
 # <a name="c2"></a>2. Visão Geral da Aplicação Web (sprint 1)
 
 ## 2.1. Escopo do Projeto (sprints 1 e 4)
 
-### 2.1.1. Modelo de 5 Forças de Porter (sprint 1)
+### 2.1.1. Modelo de 5 Forças de Porter 
 
-*Preencha com até 400 palavras*
+<div align="center">
+<sub>Figura 1 - 5 forças de porter - Defesa cívil</sub>
+<img src="./assets/5forçasdeporter.png">
+<sup>Fonte: Equipe x, Faculdade Inteli 2026</sup>
+</div>
 
-*Posicione aqui o modelo de 5 Forças de Porter para sustentar o contexto da indústria.*
+A aplicação do modelo das Cinco Forças de Porter, criado em 1979<sup>1</sup>, é uma ferramenta de análise estratégica originalmente empresarial, mas que pode ser adaptada a organizações públicas<sup>7</sup>. A Defesa Civil de Santo André é um órgão público sem fins lucrativos que coordena ações de proteção e defesa civil no município<sup>5</sup>. A análise a seguir adapta cada força ao contexto desse órgão.
+
+A rivalidade entre similares possui intensidade moderada. A Defesa Civil não enfrenta concorrência direta, mas divide o cenário de emergências com órgãos como o Corpo de Bombeiros, o SAMU e a Guarda Civil Municipal<sup>5</sup>. Em Santo André, essa relação é predominantemente colaborativa, com operações conjuntas e compartilhamento de responsabilidades<sup>6</sup>. Ainda assim, todos disputam indiretamente atenção e orçamento governamental, reforçando a necessidade de integração eficiente entre instituições<sup>7</sup>.
+
+O poder de negociação dos fornecedores é alto. O principal fornecedor é o governo: a Prefeitura define o orçamento, o Estado e a União controlam repasses frequentemente condicionados a decretos de emergência<sup>2</sup>. A Defesa Civil também depende de órgãos como o CEMADEN para dados meteorológicos<sup>4</sup>. Essa dependência reduz a autonomia para decisões estratégicas, tornando essencial otimizar os recursos disponíveis com ferramentas que aumentem eficiência<sup>7</sup>.
+
+O poder de negociação dos clientes é baixo a moderado. Os cidadãos não escolhem outro prestador nem negociam preço, mas exercem influência por meio de cobrança pública em emergências, amplificada por redes sociais e imprensa, afetando decisões políticas sobre orçamento e prioridades<sup>7</sup>. Isso evidencia que transparência e eficiência operacional são fundamentais para a legitimidade do órgão<sup>6</sup>.
+
+A ameaça de serviços substitutos é baixa. Aplicativos do INMET e CEMADEN oferecem alertas no celular<sup>4</sup>, seguros cobrem danos patrimoniais e engenheiros privados avaliam riscos estruturais. Contudo, nenhum substitui o conjunto: o app avisa que vai chover, mas quem aciona equipes, remove famílias e coordena abrigos é a Defesa Civil<sup>5</sup>. Essa baixa substituição reforça a necessidade de sistemas próprios para gestão de crises<sup>7</sup>.
+
+A ameaça de novos entrantes é baixa a moderada. ONGs e empresas privadas podem oferecer serviços pontuais como apoio logístico, porém a Lei 12.608/2012<sup>2</sup> e a Lei 14.750/2023<sup>3</sup> estabelecem a proteção civil como dever constitucional dos municípios, limitando novos agentes com atuação completa. Isso mantém a Defesa Civil como ator central, mas exige modernização contínua<sup>6</sup>.
+
+Deste modo, a Defesa Civil de Santo André ocupa posição institucional sólida<sup>6</sup>. O maior desafio é manter relevância e recursos nos períodos sem desastres, quando a atenção política tende a se desviar, reforçando a importância de ferramentas como o GeoRisco para demonstrar resultados contínuos<sup>7</sup>.
 
 ### 2.1.2. Análise SWOT da Instituição Parceira (sprint 1)
 
@@ -70,10 +85,91 @@
 5. Benefícios esperados
 6. Critério de sucesso e como será avaliado
 
-### 2.1.4. Value Proposition Canvas (sprint 1): 
-*Sem limite de palavras – usar template do curso*
+### 2.1.4. Value Proposition Canvas: 
+<img src="documentos/assets/canvasdevalor.png">
 
-*Elaborar o Value Proposition Canvas com base na proposta de solução definida.*
+## 2.1.4.1 Perfil do Cliente: Defesa Civil Santo André
+
+## 2.1.4.1.1 Tarefas (Customer jobs):
+
+- Responder a emergências climáticas e geológicas de forma ágil e coordenada.
+
+- Cadastrar e monitorar famílias e imóveis localizados em áreas de risco.
+
+- Planejar ações preventivas municipais e traçar planos de contingência.
+
+- Coordenar a logística de operação e acolhimento nos abrigos.
+
+- Gerir a logística de recursos, bens, animais e doações recebidas durante as crises.
+
+- Comunicar e acionar secretarias durante as crises.
+
+## 2.1.4.1.2 Dores (Pains):
+
+- Lidar com informações descentralizadas, muitas vezes registradas em papel ou em sistemas não integrados, o que gera a impossibilidade de cruzar dados cruciais.
+
+- Ausência de uma visão em tempo real durante as emergências, resultando em resposta lenta diante das crises.
+
+- Falta de integração e comunicação efetiva entre as diferentes secretarias municipais.
+
+- Gargalos operacionais no acolhimento em abrigos e total falta de logística no controle de bens, animais e donativos.
+
+## 2.1.4.1.3  Ganhos Esperados (Gains):
+
+- Obter uma visão em tempo real das ocorrências e do status dos abrigos.
+
+- Garantir a integração real e efetiva entre todas as secretarias envolvidas na resposta à emergência.
+
+- Ter capacidade para tomada de decisão mais rápida e precisa baseada em dados.
+
+- Alcançar um planejamento preventivo eficaz que gere verdadeira resiliência urbana.
+
+- Conseguir priorizar grupos vulneráveis (idosos, crianças, PCDs) durante as ações de evacuação.
+
+## 2.1.4.2 Proposta de Valor
+
+### 2.1.4.2.1 Produtos e serviços
+
+- Aplicação web GeoRisco Santo André — plataforma central de gestão.
+- Módulo de cadastro georreferenciado de famílias e imóveis
+- Módulo de gestão de abrigos (vagas, entrada/saída, perfil).
+- Módulo de logística humanitária (donativos, bens, animais).
+- Painel de visualização de dados em tempo real.
+- Coleta de dados via celular/tablet em campo.
+- Relatórios e filtros para tomada de decisão.
+
+### 2.1.4.2.2 Aliviadores de dores
+
+- Centraliza todas as informações em um único sistema integrado
+- Integra os dados antes separados em papel e sistemas isolados
+- Cruza dados da localização + vulnerabilidade social para priorização
+- Automatiza processos manuais, reduzindo erros e retrabalho
+- Visão real do monitoramento em tempo real de todas as ocorrências
+- Comunica e melhora o fluxo entre Saúde, Habitação e Assistência Social
+- Organiza o controle de bens, animais resgatados e donativos
+
+### 2.1.4.2.3 Criadores de ganho
+
+
+- Identificação imediata de grupos vulneráveis (idosos, crianças, PCDs)
+- Priorização inteligente em evacuações e acolhimentos
+- Monitoramento de abrigos em tempo real (capacidade, fluxo)
+- Relatórios estratégicos para Plano de Contingência
+- Fortalecimento da gestão pública e da resiliência urbana
+- Aumento da segurança da população em situações de emergência
+ 
+### 2.1.4.3 Fit alinhamento dor/ganho ↔ solução 
+
+| Necessidade do cliente | Elemento do GeoRisco que responde | 
+|----------|----------|
+| Informações em papel e sistemas isolados impedem cruzamento de dados | Hall da Loja Cobasi | 
+| Ausência de visão em tempo real gera resposta lenta durante emergências | Painel de monitoramento em tempo real + coleta de campo via celular alimentam o sistema sem atraso |
+| Falta de integração entre secretarias dificulta coordenação | Módulo integra Saúde, Habitação e Assistência Social em uma visão única, com dados compartilhados em tempo real |
+| Gargalo no acolhimento: sem controle de vagas e perfil das famílias | Módulo de gestão de abrigos com vagas, entrada/saída e perfil das famílias resolve o gargalo operacional |
+| Falta de logística no controle de bens, animais e donativos | Módulo de logística humanitária organiza recebimento, estoque e distribuição de donativos e animais resgatados |
+| Desejo de priorizar grupos vulneráveis (idosos, crianças, PCDs) |Cruzamento de georreferenciamento + perfil socioeconômico identifica e prioriza automaticamente os grupos mais vulneráveis |
+| Necessidade de tomada de decisão rápida e baseada em dados | Relatórios estratégicos e filtros customizáveis entregam informação acionável para gestores em tempo real |
+| Planejamento preventivo e construção de resiliência urbana | Histórico de ocorrências + relatórios para Plano de Contingência fundamentam decisões preventivas de longo prazo |
 
 ### 2.1.5. Matriz de Riscos do Projeto (sprint 1)
 
@@ -81,9 +177,13 @@
 
 *Registre na matriz os riscos identificados no projeto.*
 
-## 2.2. Personas (sprint 1)
+## 2.2. Personas 
 
-*Posicione aqui suas Personas em forma de texto markdown com imagens, ou como imagem de template preenchido. Atualize esta seção ao longo do módulo se necessário.*
+<img src="../assets/Persona-Jorge-Faria.png">
+
+Jorge Faria, 39 anos, é agente de campo da Defesa Civil de Santo André, com formação técnica em Segurança Pública e quatro anos de experiência em áreas de risco. Sua rotina envolve vistorias, coleta de dados e apoio em evacuações, exigindo rapidez e precisão em cenários muitas vezes imprevisíveis. Apesar da experiência prática, ele ainda depende de processos manuais, como registros em papel e planilhas, o que torna o trabalho mais lento e aumenta as chances de erros, perda de informações e retrabalho.
+Além disso, a ausência de geolocalização nos registros dificulta a identificação precisa das ocorrências, e a falta de um histórico acessível impede consultas rápidas em campo. Isso compromete a tomada de decisão, principalmente em situações emergenciais, onde é essencial identificar rapidamente perfis prioritários, como idosos e famílias em situação de vulnerabilidade. Esses desafios impactam diretamente a eficiência e a segurança das operações realizadas por Jorge e sua equipe.
+Diante desse cenário, Jorge busca soluções que tragam mais agilidade, organização e confiabilidade ao seu trabalho. Ele precisa de ferramentas digitais com formulários inteligentes, captura automática de localização e funcionamento offline, além de um sistema centralizado que permita acesso rápido ao histórico de dados. Suas motivações estão ligadas à redução de erros, otimização do tempo e melhoria no atendimento à população, refletindo seu forte senso de responsabilidade e seu desejo de atuar de forma mais eficiente em situações críticas.
 
 ## 2.3. User Stories (sprints 1 a 5)
 
@@ -219,30 +319,88 @@ Uma história de usuário (ou User Stories) é curta , específica e orientada a
 <br>
 <br>
 
+<<<<<<< documentos/wad.md
+=======
+*Template de User Story*
+Identificação | USXX (troque XX por numeração ordenada das User Stories)
+--- | ---
+Persona | nome da Persona
+User Story | "como (papel/perfil), posso (ação/meta), para (benefício/razão)"
+Critério de aceite 1 | CR1: descrever cenário + testes de aceite
+Critério de aceite 2 | CR2: descrever cenário + testes de aceite
+Critério de aceite ... | CR...
+Critérios INVEST | *(Por que é Independente? Por que é Negociável? Por que é Valorosa? Por que é Estimável? Por que é Pequena? Por que é Testável?)*
+>>>>>>> documentos/wad.md
 
 # <a name="c3"></a>3. Projeto da Aplicação Web (sprints 1 a 5)
 
 ## 3.1. Requisitos do Sistema (sprints 1 a 5)
 
-*Esta seção formaliza o que o sistema deve fazer, sob quais regras e com quais qualidades. Atualize a cada sprint conforme os requisitos evoluem.*
+Os requisitos do sistema são descrições do que a aplicação deve fazer e de como ela deve se comportar para atender às necessidades dos usuários. Eles funcionam como um guia para o desenvolvimento, definindo tanto as funcionalidades esperadas quanto as regras e qualidades do sistema.
+Essa seção apresenta os requisitos do sistema de georreferenciamento de Santo André, incluindo os Requisitos Funcionais (RF), que descrevem as funcionalidades da aplicação, as Regras de Negócio (RN), que definem como essas funcionalidades devem operar, e os Requisitos Não Funcionais (RNF), que estabelecem critérios de qualidade, como desempenho e segurança. Esses requisitos foram definidos com base no problema apresentado pela Defesa Civil e nos fluxos principais do sistema, considerando o cadastro socioestrutural, a visualização de dados e a logística humanitária.
 
 ### 3.1.1. Requisitos Funcionais (sprint 1, refinar até sprint 5)
 
-*Liste os RF numerados de forma objetiva e verificável. Cada RF deve poder ser convertido em caso de teste.*
+Os Requisitos Funcionais (RF) definem as funcionalidades que o sistema deve executar, descrevendo de forma objetiva as ações disponíveis aos usuários. Nesse projeto, incluem o cadastro georreferenciado de famílias, o registro de vulnerabilidades e as funcionalidades de consulta, filtragem e visualização de dados. Esses requisitos orientam o desenvolvimento, garantindo que o sistema atenda às necessidades da Defesa Civil de forma clara, verificável e testável.
 
-| ID    | Descrição | Prioridade | Status       |
-|-------|-----------|------------|--------------|
-| RF001 | ...       | Alta       | Implementado |
-| RF002 | ...       | Média      | Planejado    |
+| ID    | Descrição                                                                                                                                   | Prioridade | Status    |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | --------- |
+| RF001 | O sistema deve permitir o cadastro de famílias em áreas de risco com captura obrigatória de coordenadas geográficas (latitude e longitude). | Alta       | Planejado |
+| RF002 | O sistema deve permitir salvar cadastros offline e sincronizar automaticamente quando houver conexão.                                       | Alta       | Planejado |
+| RF003 | O sistema deve permitir inserção manual de localização (referência) quando o GPS não estiver disponível.                                    | Alta       | Planejado |
+| RF004 | O sistema deve permitir o registro completo do núcleo familiar, incluindo dados do responsável e composição familiar.                       | Alta       | Planejado |
+| RF005 | O sistema deve permitir cadastrar múltiplos membros por residência sem limite máximo.                                                       | Alta       | Planejado |
+| RF006 | O sistema deve permitir registrar a quantidade de moradores por faixa etária (crianças, adultos, idosos).                                   | Alta       | Planejado |
+| RF007 | O sistema deve permitir identificar e registrar gestantes e lactantes, incluindo período.                                                   | Alta       | Planejado |
+| RF008 | O sistema deve permitir identificar moradores com mobilidade reduzida ou acamados e classificá-los como prioridade máxima.                  | Alta       | Planejado |
+| RF009 | O sistema deve permitir registrar informações do imóvel (tipo, condição, número de pavimentos).                                             | Alta       | Planejado |
+| RF010 | O sistema deve permitir registrar o setor de risco associado ao imóvel.                                                                     | Alta       | Planejado |
+| RF011 | O sistema deve calcular automaticamente a prioridade de evacuação com base em fatores de vulnerabilidade e risco do imóvel.                 | Alta       | Planejado |
+| RF012 | O sistema deve permitir a consulta de registros cadastrados.                                                                                | Alta       | Planejado |
+| RF013 | O sistema deve permitir busca por nome do responsável familiar.                                                                             | Alta       | Planejado |
+| RF014 | O sistema deve permitir filtrar registros por setor de risco.                                                                               | Alta       | Planejado |
+| RF015 | O sistema deve permitir filtrar por presença de idosos, crianças ou gestantes.                                                              | Alta       | Planejado |
+| RF016 | O sistema deve permitir filtrar por nível de vulnerabilidade.                                                                               | Alta       | Planejado |
+| RF017 | O sistema deve permitir visualizar dados georreferenciados em mapa.                                                                         | Alta       | Planejado |
+| RF018 | O sistema deve permitir identificar, em tempo real, a quantidade de pessoas e o perfil prioritário em cada território monitorado.           | Alta       | Planejado |
+| RF019 | O sistema deve permitir editar dados de cadastros existentes.                                                                               | Alta       | Planejado |
+| RF020 | O sistema deve manter histórico de alterações nos registros.                                                                                | Alta       | Planejado |
+| RF021 | O sistema deve permitir anexar fotos da residência e do entorno.                                                                            | Média      | Planejado |
+| RF022 | O sistema deve permitir registrar CPF quando disponível, sem torná-lo obrigatório.                                                          | Média      | Planejado |
+| RF023 | O sistema deve permitir registrar nome social/apelido do responsável familiar.                                                              | Média      | Planejado |
+| RF024 | O sistema deve permitir registrar tempo de residência no local.                                                                             | Média      | Planejado |
+| RF025 | O sistema deve permitir registrar grau de parentesco entre os membros da família.                                                           | Média      | Planejado |
+| RF026 | O sistema deve permitir registrar sinais de risco observados no local.                                                                      | Média      | Planejado |
+| RF027 | O sistema deve permitir registrar a posse de animais domésticos (pets e aves).                                                              | Média      | Planejado |
+| RF028 | O sistema deve permitir visualizar concentração de vulnerabilidade por região.                                                              | Média      | Planejado |
+| RF029 | O sistema deve permitir visualizar quantidade de pessoas por território.                                                                    | Média      | Planejado |
+| RF030 | O sistema deve permitir exportar dados em formato Excel.                                                                                    | Média      | Planejado |
+| RF031 | O sistema deve alertar cadastros desatualizados.                                                                                            | Média      | Planejado |
+| RF032 | O sistema deve permitir inativar registros mantendo histórico.                                                                              | Média      | Planejado |
+| RF033 | O sistema deve permitir múltiplos perfis de acesso (agente e gestor).                                                                       | Média      | Planejado |
+| RF034 | O sistema deve controlar permissões de visualização e edição.                                                                               | Média      | Planejado |
+
+
 
 ### 3.1.2. Regras de Negócio (sprint 1, refinar até sprint 5)
 
-*Numere e redija as RN de forma implementável e testável. Toda RN deve ter pelo menos um teste automatizado associado a partir da sprint 3.*
+As Regras de Negócio (RN) estabelecem as diretrizes, restrições e condições lógicas que governam o funcionamento do sistema, garantindo que as operações estejam alinhadas às políticas da Defesa Civil. Elas definem critérios de validação, como a obrigatoriedade de vínculos residenciais e a priorização automática de atendimentos com base em vulnerabilidades específicas. Ao padronizar o comportamento do software diante das decisões operacionais, essas regras asseguram a integridade dos dados e a consistência técnica necessária para o gerenciamento de riscos e a proteção dos cidadãos.
 
 | ID   | Descrição | RF associado |
 |------|-----------|--------------|
-| RN01 | ...       | RF001        |
-| RN02 | ...       | RF001        |
+| RN01 | Um cadastro somente pode ser iniciado se o cidadão possuir um endereço residencial; moradores de rua não podem ser registrados. | RF001        |
+| RN02 | As coordenadas GPS somente são enviadas ao sistema quando o dispositivo do agente possuir conexão ativa com a internet.| RF002     |
+| RN03 | Os dados devem ser armazenados localmente se o dispositivo do agente estiver offline e sincroniza automaticamente quando a conexão for restabelecida.| RF002        |
+| RN04 | Cada membro cadastrado pode estar vinculado a somente uma residência ativa por vez. | RF009        |
+| RN05 | O nome social/apelido deve ser coletado somente para o chefe de família.| RF023     |
+| RN06 | Moradias com pelo menos um morador classificado como “acamado” ou “mobilidade reduzida” devem ser classificadas automaticamente com nível máximo de prioridade de evacuação. | RF008        |
+| RN07 | O grau de risco do imóvel (classificação R1-R4) deve obrigatoriamente compor o cálculo automático de prioridade. | RF010        |
+| RN08 | Um cadastro somente pode ser inativado, nunca deve ser excluído permanentemente. | RF032        |
+| RN09 | O histórico de todos os moradores que passaram por um imóvel deve ser mantido mesmo após a inativação do registro. | RF020        |
+| RN10 | A geração de relatórios e exportação de dados somente está disponível para usuários com perfil de gestor e analista. Agentes de campo não têm acesso a essa funcionalidade. | RF033        |
+| RN11 | O cadastro só deve ser enviado se for anexada alguma foto da residência/do entorno. | RF021        |
+| RN12 | O registro de uma gestante ou lactante só é considerado completo se o período gestacional ou de amamentação também for informado. | RF007        |
+| RN13 | O grau de parentesco de cada membro somente deve ser expresso em relação ao chefe da família.  | RF025        |
 
 ### 3.1.3. Requisitos Não Funcionais — 8 Eixos ISO/IEC 25010 (sprints 1 a 5)
 
@@ -487,13 +645,19 @@ Descreva os principais segmentos de mercado a serem atendidos pela aplicação. 
 
 # <a name="c8"></a>8. Referências (sprints 1 a 5)
 
-_Incluir as principais referências de seu projeto, para que seu parceiro possa consultar caso ele se interessar em aprofundar. Um exemplo de referência de livro e de site:_<br>
+<sup>1</sup> PORTER, Michael E. As Cinco Forças Competitivas que Moldam a Estratégia. *Harvard Business Review*, 1979. <br>
 
-LUCK, Heloisa. Liderança em gestão escolar. 4. ed. Petrópolis: Vozes, 2010. <br>
-SOBRENOME, Nome. Título do livro: subtítulo do livro. Edição. Cidade de publicação: Nome da editora, Ano de publicação. <br>
+<sup>2</sup> BRASIL. Lei nº 12.608, de 10 de abril de 2012. Institui a Política Nacional de Proteção e Defesa Civil. <br>
 
-INTELI. Adalove. Disponível em: https://adalove.inteli.edu.br/feed. Acesso em: 1 out. 2023 <br>
-SOBRENOME, Nome. Título do site. Disponível em: link do site. Acesso em: Dia Mês Ano
+<sup>3</sup> BRASIL. Lei nº 14.750, de 12 de dezembro de 2023. Aprimora instrumentos de prevenção de acidentes ou desastres. <br>
+
+<sup>4</sup> CENTRO NACIONAL DE MONITORAMENTO E ALERTAS DE DESASTRES NATURAIS (Cemaden). Defesa Civil de Santo André realiza visita técnica ao Cemaden. São José dos Campos: Cemaden, 2024. Disponível em: https://www.gov.br/cemaden/pt-br/assuntos/noticias-cemaden/defesa-civil-de-santo-andre-realiza-visita-tecnica-ao-cemaden. Acesso em: 27 abr. 2026. <br>
+
+<sup>5</sup> SANTO ANDRÉ. Portal da Defesa Civil. Disponível em: https://portais.santoandre.sp.gov.br/defesacivil/. <br>
+
+<sup>6</sup> SANTO ANDRÉ. Defesa Civil de Santo André é a segunda melhor do Brasil em índice de capacidade. Nov. 2025. Disponível em: https://web.santoandre.sp.gov.br/portal/noticias/0/3/197. <br>
+
+<sup>7</sup> OLIVEIRA JUNIOR, Nilson José de. Modelo das 5 forças de Porter adaptadas à gestão pública. *Studies in Social Sciences Review*, 2022. Disponível em: https://ojs.studiespublicacoes.com.br/ojs/index.php/sssr/article/view/299. Acesso em: 24 abr. 2026. DOI: https://doi.org/10.54018/sssry3n1-007. <br>
 
 # <a name="c9"></a>Anexos
 
