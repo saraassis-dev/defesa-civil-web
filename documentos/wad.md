@@ -563,11 +563,34 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 
 ## 3.9. Matriz de Rastreabilidade (RTM) (sprints 3 a 5)
 
-*A RTM consolida a rastreabilidade completa do sistema. Um elo quebrado invalida toda a cadeia — mantenha-a atualizada a cada sprint. A partir da sprint 3 não deve haver lacunas nos fluxos centrais.*
+&ensp;A Matriz de Rastreabilidade (RTM) consolida a conexão entre as necessidades dos usuários e os componentes técnicos desenvolvidos, garantindo a cobertura total do sistema em todas as suas etapas. Ela estabelece um fluxo lógico que vincula os requisitos funcionais e as regras de negócio aos seus respectivos endpoints, interfaces e planos de validação. Ao assegurar que cada funcionalidade possua uma comprovação técnica e evidência de teste correspondente, esta matriz atua como uma ferramenta de controle de qualidade que previne lacunas no desenvolvimento e garante que o software atenda rigorosamente aos critérios de segurança e eficiência exigidos na gestão de áreas de risco.
 
 | Persona | RF    | RN   | Endpoint    | Tela     | Teste | Evidência        |
 |---------|-------|------|-------------|----------|-------|------------------|
-| ...     | RF001 | RN01 | `/usuarios` | Cadastro | CT02  | print, log, relatório de cobertura |
+| Jorge Faria | RF001 | RN01 |................... | ……..… |...........  |…………….. |
+| Jorge Faria | RF001 | RN14 |................... | ……..… |...........  |…………….. |
+| Jorge Faria | RF002 | RN02 |................... | ……..… |...........  |…………….. |
+| Jorge Faria | RF002 | RN03 |................... | ……..… |...........  |…………….. |
+| Jorge Faria | RF003 | RN04 |................... | ……..… |...........  |…………….. |
+| Nayara Macedo | RF004 | RN06 |................... | ……..… |...........  |…………….. |
+| Nayara Macedo | RF005 | RN07 |................... | ……..… |...........  |…………….. |
+| Nayara Macedo | RF006 | RN15 |................... | ……..… |...........  |…………….. |
+| Jorge Faria | RF007 | RN04 |................... | ……..… |...........  |…………….. |
+| Nayara Macedo | RF008 | RN10 |................... | ……..… |...........  |…………….. |
+| Jorge Faria | RF009 | RN11 |................... | ……..… |...........  |…………….. |
+| Nayara Macedo | RF010 | RN07 |................... | ……..… |...........  |…………….. |
+| Nayara Macedo | RF011 | RN06 |................... | ……..… |...........  |…………….. |
+| Jorge Faria | RF012 | RN06 |................... | ……..… |...........  |…………….. |
+| Jorge Faria | RF013 | RN01 |................... | ……..… |...........  |…………….. |
+| Jorge Faria | RF014 | RN05 |................... | ……..… |...........  |…………….. |
+| Jorge Faria | RF015 | RN01 |................... | ……..… |...........  |…………….. |
+| Jorge Faria | RF016 | RN07 |................... | ……..… |...........  |…………….. |
+| Nayara Macedo | RF017 | RN09 |................... | ……..… |...........  |…………….. |
+| Jorge Faria | RF018 | RN16 |................... | ……..… |...........  |…………….. |
+| Nayara Macedo | RF019 | RN10 |................... | ……..… |...........  |…………….. |
+| Nayara Macedo | RF020 | RN17 |................... | ……..… |...........  |…………….. |
+| Nayara Macedo | RF021 | RN08 |................... | ……..… |...........  |…………….. |
+| Jorge Faria | RF021 | RN09 |................... | ……..… |...........  |…………….. |
 
 # <a name="c4"></a>4. Desenvolvimento da Aplicação Web
 
