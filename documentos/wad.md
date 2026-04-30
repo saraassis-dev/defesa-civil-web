@@ -433,18 +433,19 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 
 ### 3.1.3. Requisitos Não Funcionais — 8 Eixos ISO/IEC 25010 (sprints 1 a 5)
 
-*Preencha os 8 eixos. Cada eixo deve ter ao menos um RNF verificável (com métrica, limite ou critério concreto) ou justificativa explícita de ausência. Evolua do conceitual (sprint 1) ao técnico mensurável (sprint 5).*
+Os Requisitos Não Funcionais (RNF) definem os critérios de qualidade e as restrições que orientam o funcionamento do sistema, estabelecendo como as funcionalidades devem ser executadas. Eles contemplam aspectos como usabilidade, desempenho, confiabilidade, segurança, capacidade, suportabilidade, restrições de design e organizacionais, garantindo que o sistema seja eficiente no uso em campo, seguro no controle de acessos, estável em operações offline e capaz de suportar grandes volumes de dados sem degradação, de forma que atenda às necessidades da Defesa Civil.
 
 | Eixo                     | Requisito | Métrica / Critério | Como atendido |
 |--------------------------|-----------|--------------------|---------------|
-| USAB — Usabilidade       | ...       | ...                | ...           |
-| CONF — Confiabilidade    | ...       | ...                | ...           |
-| DES — Desempenho         | ...       | p95 < X ms         | ...           |
-| SUP — Suportabilidade    | ...       | ...                | ...           |
-| SEG — Segurança          | ...       | ...                | ...           |
-| CAP — Capacidade         | ...       | ...                | ...           |
-| REST — Restrições Design | ...       | ...                | ...           |
-| ORG — Organizacionais    | ...       | ...                | ...           |
+| USAB — Usabilidade        | O sistema deve permitir o cadastro completo de uma família em até 10 minutos                          | ≥ 80% dos usuários concluem o cadastro em ≤ 10 min sem erros críticos              | Teste de usabilidade cronometrado com 5 agentes simulando uso em campo                          |
+| CONF — Confiabilidade     | Garantir ausência total de perda de dados em cadastros realizados no modo offline                     | 100% dos registros offline sincronizados corretamente após reconexão                | Teste de integração com 50 cadastros offline seguido de reconexão à rede                        |
+| DES — Desempenho          | A exportação de até 1.000 registros deve ser concluída em no máximo 30 segundos                       | 100% das execuções concluídas em ≤ 30 s                                             | Teste funcional cronometrado com base de dados populada                                         |
+| SUP — Suportabilidade     | O sistema deve funcionar no navegador Chrome (versões dos últimos 18 meses) em múltiplos sistemas operacionais | Zero falhas críticas nas combinações de navegador e dispositivo testadas | Testes de compatibilidade executados nas combinações definidas de navegadores e dispositivos     |
+| SEG — Segurança           | O controle de acesso por perfil deve ser rigoroso, sem possibilidade de bypass                        | 100% das tentativas de acesso indevido resultam em resposta HTTP 403                | Testes de autorização aplicados a todos os endpoints com acesso restrito                        |
+| CAP — Capacidade          | O sistema deve suportar até 10.000 registros sem degradação de desempenho                             | Métricas de desempenho mantidas dentro dos limites definidos no requisito DES        | Teste de carga realizado com base de dados populada ao limite definido                          |
+| REST — Restrições de Design | Utilizar exclusivamente tecnologias open source, sem dependências de APIs pagas                      | Zero dependências que exijam chave de API paga                                      | Revisão automatizada de dependências via arquivo package.json                                   |
+| ORG — Organizacionais     | O sistema deve ser entregue acompanhado de manuais de uso destinados ao agente de campo e ao gestor   | 100% dos requisitos funcionais cobertos na documentação dos manuais                 | Revisão do conteúdo dos manuais e aprovação formal pelo parceiro                                |
+
 
 ### 3.1.4. Matriz RF → RN → Endpoint (sprints 3 a 5)
 
