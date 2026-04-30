@@ -407,7 +407,7 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 | RF016 | O sistema deve permitir registrar sinais de risco observados no local.                                                                      | Média      | Planejado |
 | RF017 | O sistema deve permitir a edição de registros, mantendo o histórico de alterações para fins de auditoria                                    | Baixa      | Planejado |
 | RF018 | O sistema deve permitir registrar a posse de animais domésticos (pets e aves).                                                              | Baixa      | Planejado |
-| RF019 | O sistema deve permitir exportar dados em formato Excel.                                                                                    | Baixa      | Planejado |
+| RF019 | O sistema deve permitir exportar dados em formato CSV.                                                                                    | Baixa      | Planejado |
 | RF020 | O sistema deve alertar cadastros desatualizados.                                                                                            | Baixa      | Planejado |
 | RF021 | O sistema deve permitir inativar registros mantendo histórico.                                                                              | Baixa     | Planejado |
 
@@ -456,42 +456,29 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 &ensp;Essa seção consolida a rastreabilidade técnica do sistema, conectando cada requisito funcional às suas regras de negócio associadas e ao endpoint da API responsável por implementá-lo. Quando um requisito não possui regra de negócio vinculada, significa que aquela operação não apresenta restrição adicional além do próprio requisito, o que é esperado e não representa ausência de planejamento. Essa visão integrada garante que cada rota da aplicação tenha uma justificativa funcional clara e que nenhum requisito seja desenvolvido de forma isolada. No contexto desse projeto, onde decisões de sistema impactam diretamente a priorização de resgates e a integridade dos dados de famílias vulneráveis, esse rastreamento  é de grande responsibilidade do projeto.
 
 
-| RF | RN associadas | Endpoint | Método |
-|-------|---------------|-------------|--------|
-| RF001 | RN01 | `/familias` | POST |
-| RF002 | RN02, RN03 | `/familias` | POST |
-| RF003 | — | `/familias` | POST |
-| RF004 | — | `/familias` | POST |
-| RF005 | — | `/familias` | POST |
-| RF006 | — | `/familias` | POST |
-| RF007 | RN12 | `/familias` | POST |
-| RF008 | RN06 | `/familias` | POST |
-| RF009 | RN04 | `/familias` | POST |
-| RF010 | RN07 | `/familias` | POST |
-| RF011 | RN06, RN07 | `/familias` | POST |
-| RF012 | — | `/familias` | GET |
-| RF013 | — | `/familias` | GET |
-| RF014 | — | `/familias` | GET |
-| RF015 | — | `/familias` | GET |
-| RF016 | — | `/familias` | GET |
-| RF017 | — | `/familias/mapa` | GET |
-| RF018 | — | `/territorios/{id}/resumo` | GET |
-| RF019 | — | `/familias/{id}` | PUT |
-| RF020 | RN09 | `/familias/{id}/historico` | GET |
-| RF021 | RN11 | `/familias/{id}/fotos` | POST |
-| RF022 | — | `/familias/{id}/responsavel` | PUT |
-| RF023 | RN05 | `/familias/{id}/responsavel` | PUT |
-| RF024 | — | `/familias/{id}/residencia` | PUT |
-| RF025 | RN13 | `/familias/{id}/residencia` | PUT |
-| RF026 | — | `/imoveis/{id}/sinais-risco` | POST |
-| RF027 | — | `/familias/{id}/animais` | POST |
-| RF028 | — | `/territorios/vulnerabilidade` | GET |
-| RF029 | — | `/territorios/{id}/pessoas` | GET |
-| RF030 | RN10 | `/relatorios/exportar` | GET |
-| RF031 | — | `/familias/desatualizadas` | GET |
-| RF032 | RN08 | `/familias/{id}/inativar` | PUT |
-| RF033 | RN10 | `/usuarios/perfis` | GET |
-| RF034 | RN10 | `/usuarios/{id}/permissoes` | PUT |
+| RF    | RN associadas          | Endpoint                     | Método |
+| ----- | ---------------------- | ---------------------------- | ------ |
+| RF001 | RN01                   | `/familias`                  | POST   |
+| RF002 | RN02, RN03             | `/familias/sincronizar`      | POST   |
+| RF003 | RN04, RN12, RN13, RN14 | `/familias`                  | POST   |
+| RF004 | RN06                   | `/familias`                  | POST   |
+| RF005 | RN06, RN07             | `/familias/prioridade`       | POST   |
+| RF006 | RN15                   | `/familias/mapa`             | GET    |
+| RF007 | —                      | `/familias`                  | POST   |
+| RF008 | RN10                   | `/usuarios/permissoes`       | GET    |
+| RF009 | RN11                   | `/familias/{id}/saude`       | POST   |
+| RF010 | —                      | `/familias`                  | GET    |
+| RF011 | RN18                   | `/familias/busca`            | GET    |
+| RF012 | —                      | `/territorios/{id}/resumo`   | GET    |
+| RF013 | —                      | `/familias/{id}/fotos`       | POST   |
+| RF014 | RN05                   | `/familias/{id}/responsavel` | PUT    |
+| RF015 | —                      | `/familias/{id}/residencia`  | PUT    |
+| RF016 | —                      | `/imoveis/{id}/sinais-risco` | POST   |
+| RF017 | —                 | `/familias/{id}`             | PUT    |
+| RF018 | RN16                   | `/familias/{id}/animais`     | POST   |
+| RF019 | RN10                   | `/relatorios/exportar`       | GET    |
+| RF020 | RN17                   | `/familias/desatualizadas`   | GET    |
+| RF021 | RN08, RN09             | `/familias/{id}/inativar`    | PUT    |
 
 
 
