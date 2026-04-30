@@ -36,12 +36,9 @@
 
 # <a name="c1"></a>1. Introdução (sprints 1 a 5)
 
-  &emsp; A Defesa Civil de Santo André, ligada à Secretaria de Meio Ambiente e Mudanças Climáticas, é responsável por todo o ciclo de gestão de desastres no município  da prevenção à recuperação. Mesmo com essa atuação consolidada, um problema persiste: as informações que sustentam o atendimento emergencial estão espalhadas. Cadastros socioestruturais, controle de abrigos e logística humanitária ainda dependem de planilhas, formulários em papel e sistemas que não conversam entre si. 
+&emsp; A Defesa Civil de Santo André, vinculada à Secretaria de Meio Ambiente e Mudanças Climáticas, atua em todo o ciclo de gestão de desastres no município, da prevenção à recuperação. Apesar dessa atuação consolidada, as informações que sustentam o atendimento emergencial permanecem fragmentadas. Cadastros socioestruturais, controle de abrigos e dados de assistência humanitária ainda dependem de planilhas, formulários em papel e sistemas que não se comunicam entre si. Na prática, isso significa que cruzar a localização de uma família com seu perfil de vulnerabilidade, identificar se há idosos, gestantes, crianças ou pessoas com deficiência, é um processo lento e sujeito a falhas. A ausência de uma base de dados integrada dificulta a priorização durante evacuações e compromete a visão consolidada do cenário de crise, impactando diretamente o planejamento do Plano de Contingência municipal.
 
-  &emsp; Na prática, cruzar a localização de uma família com seu perfil de vulnerabilidade, ou seja,  se há idosos, gestantes, crianças ou pessoas com deficiência  é um processo lento e sujeito a falhas. O acolhimento em abrigos sofre com a mesma lógica: não existe hoje uma ferramenta que reúna triagem de saúde, composição familiar e demandas de assistência social nos moldes do SUAS. No lado logístico, o controle de donativos, o registro de bens sob custódia e o manejo de animais resgatados funcionam isoladamente, prejudicando a rastreabilidade e a coordenação entre as secretarias de Habitação, Saúde e Assistência Social. Sem uma interface centralizada, a visualização do cenário de crise em tempo real fica comprometida, assim como o planejamento do Plano de Contingência municipal.
-  
-  &emsp; A solução a ser desenvolvida nasce para resolver essa fragmentação. Trata-se de uma aplicação web georreferenciada que unifica o atendimento emergencial em uma só plataforma, organizada em módulos complementares: mapeamento socioestrutural com captura de GPS e registro fotográfico para priorização de evacuações; gestão de abrigos com triagem multidisciplinar e prontuário SUAS; e logística humanitária cobrindo donativos, bens patrimoniais e animais. A solução ainda oferece um painel com mapas de calor, filtros operacionais e exportação de dados. O valor central do projeto está em converter informações hoje dispersas em dados estratégicos disponíveis em tempo real, fortalecendo a capacidade de resposta de Santo André e sua resiliência diante de eventos climáticos cada vez mais frequentes.
-
+&emsp;A solução proposta é uma aplicação web georreferenciada voltada, em sua primeira entrega, ao mapeamento socioestrutural das populações em áreas de risco. O sistema permitirá o cadastro de famílias com captura de coordenadas GPS, registro fotográfico e identificação de perfis prioritários para evacuação, além de um painel de busca com filtros por setor de risco, bairro, faixa etária e condição de vulnerabilidade. O valor central do projeto está em transformar dados hoje dispersos em informações estruturadas e acessíveis, fortalecendo a capacidade de pronta-resposta da Defesa Civil de Santo André. A plataforma foi concebida de forma modular, de modo que funcionalidades futuras, como gestão de abrigos e logística de assistência, possam ser incorporadas a partir dessa base. Esta seção poderá ser atualizada ao longo do módulo conforme o escopo evolui.
 
 # <a name="c2"></a>2. Visão Geral da Aplicação Web (sprint 1)
 
@@ -371,18 +368,6 @@ Uma história de usuário (ou User Stories) é curta , específica e orientada a
 <br>
 <br>
 
-<<<<<<< documentos/wad.md
-=======
-*Template de User Story*
-Identificação | USXX (troque XX por numeração ordenada das User Stories)
---- | ---
-Persona | nome da Persona
-User Story | "como (papel/perfil), posso (ação/meta), para (benefício/razão)"
-Critério de aceite 1 | CR1: descrever cenário + testes de aceite
-Critério de aceite 2 | CR2: descrever cenário + testes de aceite
-Critério de aceite ... | CR...
-Critérios INVEST | *(Por que é Independente? Por que é Negociável? Por que é Valorosa? Por que é Estimável? Por que é Pequena? Por que é Testável?)*
->>>>>>> documentos/wad.md
 
 # <a name="c3"></a>3. Projeto da Aplicação Web (sprints 1 a 5)
 
@@ -498,9 +483,252 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 
 *Posicione aqui o diagrama de arquitetura da solução, indicando as camadas principais (Controller, Service, Repository, Model) e suas responsabilidades. Atualize sempre que necessário.*
 
-### 3.2.2. Diagrama de Casos de Uso (sprint 1)
+### 3.2.2. Diagrama de Casos de Uso 
 
-*Apresente o diagrama de casos de uso com atores (boneco), casos (elipse) e as relações `<<include>>` / `<<extend>>` com semântica correta. Consulte a notação de referência em `in02/suporte/use-case_3.0_v1.0.pdf`.*
+O diagrama de casos de uso a seguir ilustra as principais interações entre os atores e o Módulo de Mapeamento Socioestrutural Georreferenciado (Campo) do sistema GeoRisco Santo André. Ele mapeia visualmente as funcionalidades de ponta a ponta, demonstrando como o Agente de Campo realiza a coleta de dados e registros em campo via dispositivo móvel, como o Sistema GPS interage automaticamente para fornecer a geolocalização, e como o Gestor da Defesa Civil acessa essas informações no painel para aplicar filtros operacionais, visualizar mapas e gerar relatórios, definindo assim o escopo estrutural desta sprint.
+
+<div align="center">
+<sub>Figura 7 - casos de uso - Defesa cívil</sub>
+<img src="./assets/casosdeUso.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+---
+ 
+## Atores
+ 
+| Ator | Tipo | Descrição |
+|------|------|-----------|
+| Agente de Campo | Primário | Profissional da Defesa Civil que realiza vistorias e cadastra famílias em áreas de risco. *(Persona: Jorge Faria)* |
+| Gestor da Defesa Civil | Primário | Coordenador responsável por análise estratégica, relatórios e tomada de decisão. *(Persona: Nayara Macedo)* |
+| Sistema GPS | Secundário | Fornece coordenadas de latitude e longitude automaticamente no momento do cadastro. |
+ 
+---
+
+## Casos de Uso
+ 
+### CSU01 — Cadastrar Família em Área de Risco
+**Ator:** Agente de Campo + Sistema GPS
+ 
+Registra uma nova família em área de risco com geolocalização automática. **Inclui obrigatoriamente** CSU02, CSU03 e CSU06.
+ 
+| | |
+|---|---|
+| **Pré-condições** | Agente autenticado · GPS ativado · Cidadão com endereço residencial (RN01) |
+| **Pós-condições** | Registro salvo com coordenadas · Prioridade de evacuação calculada (RF011) |
+| **Regras de negócio** | RN01, RN02, RN03, RN04, RN07 |
+| **RFs associados** | RF001–005, RF009–011, RF022, RF023 |
+ 
+**Fluxo principal**
+1. Agente acessa novo cadastro → GPS captura latitude/longitude automaticamente.
+2. Agente preenche dados do responsável e composição familiar.
+3. Sistema exige preenchimento dos módulos CSU02, CSU03 e CSU06.
+4. Sistema valida, salva e calcula prioridade de evacuação.
+> **FA01 – Offline:** Dados armazenados localmente (RN03) e sincronizados ao reconectar.  
+> **FE01 – GPS indisponível:** Sistema alerta e permite inserção manual de coordenadas.
+ 
+---
+ 
+### CSU02 — Registrar Perfil de Vulnerabilidade dos Moradores
+**Ator:** Agente de Campo · *Incluído em CSU01*
+ 
+Registra vulnerabilidades dos moradores: idosos, crianças, gestantes, PCDs, acamados.
+ 
+| | |
+|---|---|
+| **Pré-condições** | CSU01 em execução |
+| **Pós-condições** | Perfis vinculados ao cadastro · Acamados recebem prioridade máxima (RN06) |
+| **Regras de negócio** | RN06, RN12 |
+| **RFs associados** | RF006, RF007, RF008, RF011 |
+ 
+**Fluxo principal**
+1. Agente registra moradores por faixa etária e identifica gestantes, PCDs, acamados e doenças crônicas.
+2. Sistema valida e acopla ao cadastro principal.
+> **FA01 – Sem vulnerabilidades:** Agente indica ausência; sistema avança sem prioridades adicionais.  
+> **FE01 – Gestante sem período:** Sistema exige preenchimento do período gestacional (RN12).
+ 
+---
+ 
+### CSU03 — Anexar Registro Fotográfico da Residência
+**Ator:** Agente de Campo · *Incluído em CSU01*
+ 
+Captura e vincula fotografias da fachada e entorno ao cadastro da família.
+ 
+| | |
+|---|---|
+| **Pré-condições** | CSU01 em execução · Dispositivo com câmera funcional |
+| **Pós-condições** | Fotos vinculadas ao registro no banco de dados |
+| **Regras de negócio** | RN11 |
+| **RFs associados** | RF021 |
+ 
+**Fluxo principal**
+1. Agente captura ou seleciona ao menos uma foto da fachada.
+2. Sistema vincula as imagens ao cadastro.
+> **FE01 – Nenhuma foto:** Sistema impede o salvamento final do cadastro (RN11).
+ 
+---
+ 
+### CSU04 — Consultar Histórico de Família Cadastrada
+**Ator:** Agente de Campo / Gestor da Defesa Civil
+ 
+Busca e exibe dados completos de uma família cadastrada. Ponto de partida para **CSU07** (editar) e **CSU11** (inativar).
+ 
+| | |
+|---|---|
+| **Pré-condições** | Usuário autenticado · Ao menos um cadastro existente |
+| **Pós-condições** | Dados completos e histórico de alterações exibidos |
+| **Regras de negócio** | RN09 |
+| **RFs associados** | RF012, RF013, RF014, RF020 |
+ 
+**Fluxo principal**
+1. Usuário informa critério de busca → Sistema retorna resultados.
+2. Usuário seleciona registro → Sistema exibe dados completos.
+> **FA01 – Ações estendidas:** A partir da visualização, usuário pode acionar "Editar" (CSU07) ou "Inativar" (CSU11).
+ 
+---
+ 
+### CSU05 — Registrar Dados de Animais Domésticos
+**Ator:** Agente de Campo · *Estende CSU01 (opcional)*
+ 
+Registra animais de estimação da família para planejamento de resgate.
+ 
+| | |
+|---|---|
+| **Pré-condições** | CSU01 em execução · Família possui animais |
+| **Pós-condições** | Dados dos animais vinculados ao cadastro |
+| **RFs associados** | RF027 |
+ 
+**Fluxo principal**
+1. Agente acessa opção de animais, informa quantidade, tipo e necessidades especiais.
+2. Sistema acopla as informações ao cadastro principal.
+---
+ 
+### CSU06 — Registrar Caracterização do Imóvel e Sinais de Risco
+**Ator:** Agente de Campo · *Incluído em CSU01*
+ 
+Registra dados do imóvel e classifica o grau de risco (R1–R4).
+ 
+| | |
+|---|---|
+| **Pré-condições** | CSU01 em execução |
+| **Pós-condições** | Grau de risco registrado e integrado ao cálculo de prioridade (RN07) |
+| **Regras de negócio** | RN07 |
+| **RFs associados** | RF009, RF010, RF024, RF026 |
+ 
+**Fluxo principal**
+1. Agente informa tipo de construção e número de pavimentos.
+2. Seleciona setor e grau de risco → Sistema valida e acopla ao cadastro.
+> **FE01 – Setor vazio:** Campo destacado como obrigatório; avanço bloqueado.
+ 
+---
+ 
+### CSU07 — Editar Cadastro Existente
+**Ator:** Agente de Campo / Gestor da Defesa Civil · *Estende CSU04*
+ 
+Atualiza dados de um cadastro ativo com registro de auditoria.
+ 
+| | |
+|---|---|
+| **Pré-condições** | Cadastro localizado via CSU04 · Usuário com permissão de edição (RN10) |
+| **Pós-condições** | Dados atualizados · Histórico registrado com data, hora e responsável (RF020) |
+| **Regras de negócio** | RN08, RN09 |
+| **RFs associados** | RF019, RF020 |
+ 
+**Fluxo principal**
+1. Usuário aciona edição na tela de consulta, altera os campos e salva.
+2. Sistema registra a alteração no histórico.
+> **FE01 – Cadastro inativo:** Opção de edição fica desabilitada.
+ 
+---
+ 
+### CSU08 — Filtrar Cadastros por Critérios Operacionais
+**Ator:** Gestor da Defesa Civil
+ 
+Cruza critérios (bairro, risco, vulnerabilidade) para gerar listas operacionais. **Base obrigatória para CSU10**; pode ser estendido por **CSU09**.
+ 
+| | |
+|---|---|
+| **Pré-condições** | Gestor autenticado · Cadastros existentes |
+| **Pós-condições** | Lista filtrada exibida, liberando ações de mapa e relatório |
+| **RFs associados** | RF014, RF015, RF016, RF018, RF028, RF029 |
+ 
+**Fluxo principal**
+1. Gestor define parâmetros no painel de filtros → Sistema processa e exibe lista.
+2. Gestor refina ou aciona ações conectadas (CSU09 ou CSU10).
+> **FA01 – Sem resultados:** Sistema informa e sugere ampliar critérios.
+ 
+---
+ 
+### CSU09 — Visualizar Dados Georreferenciados em Mapa
+**Ator:** Gestor da Defesa Civil · *Estende CSU08 (opcional)*
+ 
+Plota a lista filtrada em mapa interativo com mapa de calor de vulnerabilidade.
+ 
+| | |
+|---|---|
+| **Pré-condições** | Filtro válido aplicado (CSU08) com registros contendo coordenadas GPS |
+| **Pós-condições** | Mapa carregado com pontos da lista filtrada |
+| **RFs associados** | RF017, RF018, RF028, RF029 |
+ 
+**Fluxo principal**
+1. Gestor aciona visualização em mapa → Sistema renderiza pontos com mapa de calor.
+2. Gestor interage com os pontos para ver detalhes.
+> **FE01 – Sem coordenadas:** Cadastros sem GPS são listados como alertas laterais.
+ 
+---
+ 
+### CSU10 — Gerar Relatório Consolidado
+**Ator:** Gestor da Defesa Civil · *Inclui CSU08*
+ 
+Exporta dados quantitativos consolidados a partir de um filtro previamente aplicado.
+ 
+| | |
+|---|---|
+| **Pré-condições** | Filtro operacional aplicado (CSU08) |
+| **Pós-condições** | Arquivo gerado e disponível para download |
+| **Regras de negócio** | RN10 |
+| **RFs associados** | RF030 |
+ 
+**Fluxo principal**
+1. Gestor aciona geração de relatório após aplicar filtros (CSU08).
+2. Escolhe o formato (PDF, CSV ou Excel) → Sistema conclui a exportação.
+---
+ 
+### CSU11 — Inativar Cadastro
+**Ator:** Gestor da Defesa Civil · *Estende CSU04*
+ 
+Altera o status de um cadastro para inativo, preservando o histórico completo.
+ 
+| | |
+|---|---|
+| **Pré-condições** | Cadastro ativo localizado via CSU04 |
+| **Pós-condições** | Cadastro inativo (oculto em buscas padrão, preservado no banco) (RN09) |
+| **Regras de negócio** | RN08, RN09 |
+| **RFs associados** | RF032 |
+ 
+**Fluxo principal**
+1. Gestor aciona inativação na tela de consulta (CSU04).
+2. Sistema exige confirmação → Status alterado com data e auditoria.
+---
+ 
+## Relações Lógicas do Diagrama
+ 
+### `<<include>>` — Etapas obrigatórias
+ 
+| Caso de Uso Base | Inclui | Motivo |
+|---|---|---|
+| CSU01 — Cadastrar Família | CSU02, CSU03, CSU06 | Vulnerabilidades, fotos e caracterização do imóvel são etapas obrigatórias do cadastro |
+| CSU10 — Gerar Relatório | CSU08 | Relatórios exigem obrigatoriamente um filtro prévio; não são gerados em branco |
+ 
+### `<<extend>>` — Etapas opcionais
+ 
+| Extensão | Estende | Motivo |
+|---|---|---|
+| CSU05 — Registrar Animais | CSU01 | Registro de pets é opcional; ocorre apenas se a família possuir animais |
+| CSU07 — Editar Cadastro | CSU04 | Edição parte opcionalmente da tela de consulta |
+| CSU11 — Inativar Cadastro | CSU04 | Inativação parte opcionalmente da tela de consulta |
+| CSU09 — Visualizar em Mapa | CSU08 | Plotagem em mapa é opcional após obter lista filtrada |
+ 
 
 ### 3.2.3. Diagrama de Classes do Domínio (sprint 2)
 
