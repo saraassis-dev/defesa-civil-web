@@ -458,9 +458,9 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 
 | RF    | RN associadas          | Endpoint                     | Método |
 | ----- | ---------------------- | ---------------------------- | ------ |
-| RF001 | RN01                   | `/familias`                  | POST   |
+| RF001 | RN01,14                   | `/familias`                  | POST   |
 | RF002 | RN02, RN03             | `/familias/sincronizar`      | POST   |
-| RF003 | RN04, RN12, RN13, RN14 | `/familias`                  | POST   |
+| RF003 | RN04, RN12, RN13 | `/familias`                  | POST   |
 | RF004 | RN06                   | `/familias`                  | POST   |
 | RF005 | RN06, RN07             | `/familias/prioridade`       | POST   |
 | RF006 | RN15                   | `/familias/mapa`             | GET    |
@@ -468,7 +468,7 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 | RF008 | RN10                   | `/usuarios/permissoes`       | GET    |
 | RF009 | RN11                   | `/familias/{id}/saude`       | POST   |
 | RF010 | —                      | `/familias`                  | GET    |
-| RF011 | RN18                   | `/familias/busca`            | GET    |
+| RF011 | —                | `/familias/busca`            | GET    |
 | RF012 | —                      | `/territorios/{id}/resumo`   | GET    |
 | RF013 | —                      | `/familias/{id}/fotos`       | POST   |
 | RF014 | RN05                   | `/familias/{id}/responsavel` | PUT    |
