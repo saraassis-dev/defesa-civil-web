@@ -71,7 +71,7 @@
 6. Critério de sucesso e como será avaliado
 
 ### 2.1.4. Value Proposition Canvas: 
-<img src="documentos/assets/canvasdevalor.png">
+<img src="./assets/canvasdevalor.png">
 
 ## 2.1.4.1 Perfil do Cliente: Defesa Civil Santo André
 
