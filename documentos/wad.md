@@ -612,7 +612,26 @@ Descreva os principais segmentos de mercado a serem atendidos pela aplicação. 
 
 <sup>6</sup> SANTO ANDRÉ. Defesa Civil de Santo André é a segunda melhor do Brasil em índice de capacidade. Nov. 2025. Disponível em: https://web.santoandre.sp.gov.br/portal/noticias/0/3/197. <br>
 
-<sup>7</sup> OLIVEIRA JUNIOR, Nilson José de. Modelo das 5 forças de Porter adaptadas à gestão pública. *Studies in Social Sciences Review*, 2022. Disponível em: https://ojs.studiespublicacoes.com.br/ojs/index.php/sssr/article/view/299. Acesso em: 24 abr. 2026. DOI: https://doi.org/10.54018/sssry3n1-007. <br>
+<sup>7</sup> OLIVEIRA JUNIOR, Nilson José de. Modelo das 5 forças de Porter adaptadas à gestão pública. *Studies in Social Sciences Review*, 2022. Disponível em: https://ojs.studiespublicacoes.com.br/ojs/index.php/sssr/article/view/299. Acesso em: 24 abr. 2026. DOI: https://doi.org/10.54018/
+sssry3n1-007. <br>
+
+<sup>8</sup>BRASIL. Lei nº 13.709, de 14 de agosto de 2018. Lei Geral de Proteção de Dados Pessoais (LGPD). Diário Oficial da União, Brasília, DF, 15 ago. 2018. Disponível em: https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm. Acesso em: 29 abr. 2026. <br>
+
+<sup>9</sup>BRASIL. Decreto nº 11.350, de 1º de janeiro de 2023. Aprova a Estratégia de Governo Digital 2023–2026. Diário Oficial da União, Brasília, DF, 1 jan. 2023. Disponível em: https://www.in.gov.br/en/web/dou/-/decreto-n-11.350-de-1-de-janeiro-de-2023-458603054. Acesso em: 29 abr. 2026. <br>
+
+<sup>10</sup>CARVALHO, M. M.; RABECHINI JR., R. Fundamentos em Gestão de Projetos: Construindo Competências para Gerenciar Projetos. 4. ed. São Paulo: Atlas, 2015. <br>
+
+<sup>11</sup>DUTRA, J. et al. Transformação digital no setor público: resistência do usuário ao sistema de contratações federais. Revista de Administração Pública (RAP), Rio de Janeiro, v. 57, n. 5, 2023. Disponível em: https://periodicos.fgv.br/rap/article/view/94578. Acesso em: 29 abr. 2026. <br>
+
+<sup>12</sup>ORGANIZAÇÃO DAS NAÇÕES UNIDAS (ONU). Transformar nosso mundo: a Agenda 2030 para o Desenvolvimento Sustentável. Nova York: ONU, 2015. Disponível em: https://brasil.un.org/pt-br/91863-agenda-2030-para-o-desenvolvimento-sustent%C3%A1vel. Acesso em: 29 abr. 2026. <br>
+
+<sup>13</sup>PROJECT MANAGEMENT INSTITUTE (PMI). Um Guia do Conhecimento em Gerenciamento de Projetos (Guia PMBOK®). 6. ed. Newtown Square, PA: PMI, 2017. <br>
+
+<sup>14</sup>SILVA, J. R. da et al. Os impactos da adoção de soluções digitais na otimização da gestão pública no Brasil. COGNITIONIS Scientific Journal, v. 8, n. 1, 2025. Disponível em: https://revista.cognitioniss.org/index.php/cogn/article/view/640. Acesso em: 29 abr. 2026. <br>
+
+<sup>15</sup>STANDISH GROUP. CHAOS Report. West Yarmouth, MA: Standish Group International, 1994–2013. Disponível em: https://www.standishgroup.com. Acesso em: 29 abr. 2026. [Síntese disponível em: https://caosdeuso.wordpress.com/2010/05/31/relatorio-do-caos/] <br>
+
+<sup>16</sup>TEIXEIRA, E. et al. RAPHE: Um Framework para Gestão de Riscos em Projetos Acadêmicos. Revista Ibérica de Sistemas e Tecnologias de Informação (RISTI), n. E59, p. 51–66, set. 2023. Disponível em: https://scielo.pt/scielo.php?script=sci_arttext&pid=S1646-98952023000300051. Acesso em: 29 abr. 2026. <br>
 
 # <a name="c9"></a>Anexos
 
