@@ -85,12 +85,12 @@ Deste modo, a Defesa Civil de Santo André ocupa posição institucional sólida
 
 **Forças**
 - Segunda melhor Defesa Civil do Brasil no Indicador de Capacidade Municipal 2025 (19/20 pontos), evidenciando excelência técnica e de gestão reconhecida em âmbito nacional.
-- 47 anos de atuação contínua, conferindo tradição institucional e acúmulo de conhecimento operacional consolidado.
+- 50 anos de atuação contínua, conferindo tradição institucional e acúmulo de conhecimento operacional consolidado.
 - Uso de inteligência artificial na predição de alagamentos, posicionando o órgão na vanguarda tecnológica do setor público.
 
 **Fraquezas**
 - Dependência de orçamento municipal para manutenção e expansão das operações, limitando a autonomia estratégica do departamento.
-- Capilaridade limitada dos NUPDECs em relação à extensão territorial do município, reduzindo o alcance da atuação comunitária preventiva.
+- Capilaridade limitada dos NUPDECs (Núcleos Comunitários de Proteção e Defesa Civil) em relação à extensão territorial do município, reduzindo o alcance da atuação comunitária preventiva.
 - Quadro de pessoal enxuto frente à proporção e complexidade do município, gerando sobrecarga operacional nas equipes.
 
 **Oportunidades**
@@ -101,9 +101,9 @@ Deste modo, a Defesa Civil de Santo André ocupa posição institucional sólida
 **Ameaças**
 - Intensificação de eventos climáticos extremos decorrentes das mudanças climáticas, elevando a frequência e o impacto dos desastres no município.
 - Ocupação irregular persistente em áreas de risco, ampliando o contingente vulnerável e a complexidade das operações de resposta.
-- Dependência de repasses estaduais e federais em situações de emergência, sujeitando as operações a atrasos burocráticos em momentos críticos.
+- Baixa adesão da população ao cadastramento voluntário em áreas de risco por desconfiança de consequências negativas.
 
-&emsp; Conclui-se que a instituição apresenta posicionamento sólido e diferenciado em âmbito nacional, com capacidade técnica reconhecida. Os principais desafios concentram-se na expansão territorial das ações preventivas e na resiliência financeira frente a eventos de grande magnitude.
+&emsp; Conclui-se que a instituição apresenta posicionamento sólido e diferenciado em âmbito nacional, com capacidade técnica reconhecida. Os principais desafios concentram-se na tecnlogias de monitoramento de eventos climáticos e na coleta e gestão dos dados dos cidadãos.
 
 ### 2.1.3. Solução (sprints 1 a 5)
 
@@ -128,7 +128,7 @@ Deste modo, a Defesa Civil de Santo André ocupa posição institucional sólida
 &emsp;O sucesso será mensurado pela integração funcional dos três módulos e pela redução do tempo de resposta no cruzamento de dados em simulações. A avaliação se dará pela capacidade técnica da equipe em visualizar, em tempo real, o mapa de vulnerabilidades e a ocupação dos abrigos sem dependência de registros físicos ou planilhas isoladas.
 
 ### 2.1.4. Value Proposition Canvas: 
-<img src="documentos/assets/canvasdevalor.png">
+<img src="./assets/canvasdevalor.png">
 
 ## 2.1.4.1 Perfil do Cliente: Defesa Civil Santo André
 
@@ -200,11 +200,11 @@ Deste modo, a Defesa Civil de Santo André ocupa posição institucional sólida
 - Fortalecimento da gestão pública e da resiliência urbana
 - Aumento da segurança da população em situações de emergência
  
-### 2.1.4.3 Fit alinhamento dor/ganho ↔ solução 
+### 2.1.4.3 Fit alinhamento dor/ganho <-> solução 
 
 | Necessidade do cliente | Elemento do GeoRisco que responde | 
 |----------|----------|
-| Informações em papel e sistemas isolados impedem cruzamento de dados | Hall da Loja Cobasi | 
+| Informações em papel e sistemas isolados impedem cruzamento de dados | Plataforma que integra os dados | 
 | Ausência de visão em tempo real gera resposta lenta durante emergências | Painel de monitoramento em tempo real + coleta de campo via celular alimentam o sistema sem atraso |
 | Falta de integração entre secretarias dificulta coordenação | Módulo integra Saúde, Habitação e Assistência Social em uma visão única, com dados compartilhados em tempo real |
 | Gargalo no acolhimento: sem controle de vagas e perfil das famílias | Módulo de gestão de abrigos com vagas, entrada/saída e perfil das famílias resolve o gargalo operacional |
@@ -389,7 +389,7 @@ Critérios INVEST | *(Por que é Independente? Por que é Negociável? Por que �
 ## 3.1. Requisitos do Sistema (sprints 1 a 5)
 
 &ensp;Esse projeto é uma aplicação web da Defesa Civil de Santo André para centralizar informações sobre populações em áreas de risco. O sistema opera em dois contextos: o campo, onde agentes cadastram famílias em regiões vulneráveis via dispositivos móveis, e o centro de operações, onde analistas e gestores consultam e exportam dados para apoiar decisões em emergências.
-O sistema possui três perfis de acesso. O cadastrador registra novas famílias, captura coordenadas GPS, anexa fotos e identifica vulnerabilidades, sem acesso a registros de outros agentes. O visualizador consulta todos os registros e gera relatórios, sem permissão para alterar dados. O administrador tem controle total, podendo registrar, consultar, exportar e corrigir qualquer informação do sistema.
+O sistema possui dois perfis de acesso. O cadastrador registra novas famílias, captura coordenadas GPS, anexa fotos e identifica vulnerabilidades, sem acesso a registros de outros agentes. O administrador tem controle total, podendo registrar, consultar, exportar e corrigir qualquer informação do sistema.
 Os fluxos centrais envolvem o cadastro georreferenciado com identificação de perfis prioritários de evacuação, consulta e filtragem por setor de risco e vulnerabilidade, visualização espacial em mapa e exportação de dados para planejamento de contingência. O sistema deve funcionar offline, armazenando dados localmente e sincronizando quando a conexão for restabelecida.
 As restrições do projeto incluem ausência de autenticação nesta versão, proibição de integração com APIs externas, obrigatoriedade de anonimização de dados pessoais conforme a LGPD e necessidade de funcionamento em dispositivos móveis com conectividade instável.
 
@@ -417,7 +417,7 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 | RF016 | O sistema deve permitir registrar sinais de risco observados no local.                                                                      | Média      | Planejado |
 | RF017 | O sistema deve permitir a edição de registros, mantendo o histórico de alterações para fins de auditoria                                    | Baixa      | Planejado |
 | RF018 | O sistema deve permitir registrar a posse de animais domésticos (pets e aves).                                                              | Baixa      | Planejado |
-| RF019 | O sistema deve permitir exportar dados em formato Excel.                                                                                    | Baixa      | Planejado |
+| RF019 | O sistema deve permitir exportar dados em formato CSV.                                                                                    | Baixa      | Planejado |
 | RF020 | O sistema deve alertar cadastros desatualizados.                                                                                            | Baixa      | Planejado |
 | RF021 | O sistema deve permitir inativar registros mantendo histórico.                                                                              | Baixa     | Planejado |
 
@@ -428,13 +428,13 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 
 | ID   | Descrição | RF associado |
 |------|-----------|--------------|
-| RN01 | Um cadastro somente pode ser iniciado se o cidadão possuir um endereço residencial; moradores de rua não podem ser registrados. | RF001        |
+| RN01 | Um cadastro somente pode ser iniciado se o cidadão possuir uma moradia; moradores de rua não podem ser registrados. | RF001        |
 | RN02 | As coordenadas GPS somente são enviadas ao sistema quando o dispositivo do agente possuir conexão ativa com a internet.| RF002     |
 | RN03 | Os dados devem ser armazenados localmente se o dispositivo do agente estiver offline e sincroniza automaticamente quando a conexão for restabelecida.| RF002        |
 | RN04 | Cada membro cadastrado pode estar vinculado a somente uma residência ativa por vez. | RF003 |
 | RN05 | O nome social/apelido deve ser coletado somente para o chefe de família.| RF014   |
-| RN06 | Moradias com pelo menos um morador classificado como “acamado” ou “mobilidade reduzida” devem ser classificadas automaticamente com nível máximo de prioridade de evacuação. | RF012       |
-| RN07 | O grau de risco do imóvel (classificação R1-R4) deve obrigatoriamente compor o cálculo automático de prioridade. | RF005        |
+| RN06 | Moradias com pelo menos um morador classificado como “acamado” ou “mobilidade reduzida” devem ser classificadas automaticamente com nível máximo de prioridade de evacuação. | RF004       |
+| RN07 | O grau de risco do imóvel (classificação R1-R4) deve obrigatoriamente compor o cálculo automático de prioridade. | RF00        |
 | RN08 | Um cadastro somente pode ser inativado, nunca deve ser excluído permanentemente. | RF021      |
 | RN09 | O histórico de todos os moradores que passaram por um imóvel deve ser mantido mesmo após a inativação do registro. | RF021        |
 | RN10 | A geração de relatórios e exportação de dados somente está disponível para usuários com perfil de gestor e analista. Agentes de campo não têm acesso a essa funcionalidade. | RF008        |
@@ -442,7 +442,7 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 | RN12 | O grau de parentesco de cada membro somente deve ser expresso em relação ao chefe da família.  | RF003  |
 | RN13 | A contagem de moradores por faixa etária deve ser calculada automaticamente pelo sistema a partir da data de nascimento dos membros. | RF003| 
 | RN14  |A inserção manual de localização é permitida apenas em caso de falha técnica ou baixa precisão do sinal de GPS. | RF001|
-| RN15 | A visualização em mapa deve agrupar os marcadores de localização por residência, exibindo o total de moradores e perfis prioritários ao selecionar o ponto geográfico. | RF005 |
+| RN15 | A visualização em mapa deve agrupar os marcadores de localização por residência, exibindo o total de moradores e perfis prioritários ao selecionar o ponto geográfico. | RF006 |
 | RN16 | O cadastro de animais domésticos deve especificar a espécie para fins de planejamento de logística de resgate. |RF018 |
 | RN17 |O sistema deve disparar alerta de desatualização para registros que não sofram interação ou confirmação de dados há mais de 12 meses. |RF020| 
 
@@ -466,42 +466,29 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 &ensp;Essa seção consolida a rastreabilidade técnica do sistema, conectando cada requisito funcional às suas regras de negócio associadas e ao endpoint da API responsável por implementá-lo. Quando um requisito não possui regra de negócio vinculada, significa que aquela operação não apresenta restrição adicional além do próprio requisito, o que é esperado e não representa ausência de planejamento. Essa visão integrada garante que cada rota da aplicação tenha uma justificativa funcional clara e que nenhum requisito seja desenvolvido de forma isolada. No contexto desse projeto, onde decisões de sistema impactam diretamente a priorização de resgates e a integridade dos dados de famílias vulneráveis, esse rastreamento  é de grande responsibilidade do projeto.
 
 
-| RF | RN associadas | Endpoint | Método |
-|-------|---------------|-------------|--------|
-| RF001 | RN01 | `/familias` | POST |
-| RF002 | RN02, RN03 | `/familias` | POST |
-| RF003 | — | `/familias` | POST |
-| RF004 | — | `/familias` | POST |
-| RF005 | — | `/familias` | POST |
-| RF006 | — | `/familias` | POST |
-| RF007 | RN12 | `/familias` | POST |
-| RF008 | RN06 | `/familias` | POST |
-| RF009 | RN04 | `/familias` | POST |
-| RF010 | RN07 | `/familias` | POST |
-| RF011 | RN06, RN07 | `/familias` | POST |
-| RF012 | — | `/familias` | GET |
-| RF013 | — | `/familias` | GET |
-| RF014 | — | `/familias` | GET |
-| RF015 | — | `/familias` | GET |
-| RF016 | — | `/familias` | GET |
-| RF017 | — | `/familias/mapa` | GET |
-| RF018 | — | `/territorios/{id}/resumo` | GET |
-| RF019 | — | `/familias/{id}` | PUT |
-| RF020 | RN09 | `/familias/{id}/historico` | GET |
-| RF021 | RN11 | `/familias/{id}/fotos` | POST |
-| RF022 | — | `/familias/{id}/responsavel` | PUT |
-| RF023 | RN05 | `/familias/{id}/responsavel` | PUT |
-| RF024 | — | `/familias/{id}/residencia` | PUT |
-| RF025 | RN13 | `/familias/{id}/residencia` | PUT |
-| RF026 | — | `/imoveis/{id}/sinais-risco` | POST |
-| RF027 | — | `/familias/{id}/animais` | POST |
-| RF028 | — | `/territorios/vulnerabilidade` | GET |
-| RF029 | — | `/territorios/{id}/pessoas` | GET |
-| RF030 | RN10 | `/relatorios/exportar` | GET |
-| RF031 | — | `/familias/desatualizadas` | GET |
-| RF032 | RN08 | `/familias/{id}/inativar` | PUT |
-| RF033 | RN10 | `/usuarios/perfis` | GET |
-| RF034 | RN10 | `/usuarios/{id}/permissoes` | PUT |
+| RF    | RN associadas          | Endpoint                     | Método |
+| ----- | ---------------------- | ---------------------------- | ------ |
+| RF001 | RN01,14                   | `/familias`                  | POST   |
+| RF002 | RN02, RN03             | `/familias/sincronizar`      | POST   |
+| RF003 | RN04, RN12, RN13 | `/familias`                  | POST   |
+| RF004 | RN06                   | `/familias`                  | POST   |
+| RF005 | RN06, RN07             | `/familias/prioridade`       | POST   |
+| RF006 | RN15                   | `/familias/mapa`             | GET    |
+| RF007 | —                      | `/familias`                  | POST   |
+| RF008 | RN10                   | `/usuarios/permissoes`       | GET    |
+| RF009 | RN11                   | `/familias/{id}/saude`       | POST   |
+| RF010 | —                      | `/familias`                  | GET    |
+| RF011 | —                | `/familias/busca`            | GET    |
+| RF012 | —                      | `/territorios/{id}/resumo`   | GET    |
+| RF013 | —                      | `/familias/{id}/fotos`       | POST   |
+| RF014 | RN05                   | `/familias/{id}/responsavel` | PUT    |
+| RF015 | —                      | `/familias/{id}/residencia`  | PUT    |
+| RF016 | —                      | `/imoveis/{id}/sinais-risco` | POST   |
+| RF017 | —                 | `/familias/{id}`             | PUT    |
+| RF018 | RN16                   | `/familias/{id}/animais`     | POST   |
+| RF019 | RN10                   | `/relatorios/exportar`       | GET    |
+| RF020 | RN17                   | `/familias/desatualizadas`   | GET    |
+| RF021 | RN08, RN09             | `/familias/{id}/inativar`    | PUT    |
 
 
 
