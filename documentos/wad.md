@@ -85,12 +85,12 @@ Deste modo, a Defesa Civil de Santo André ocupa posição institucional sólida
 
 **Forças**
 - Segunda melhor Defesa Civil do Brasil no Indicador de Capacidade Municipal 2025 (19/20 pontos), evidenciando excelência técnica e de gestão reconhecida em âmbito nacional.
-- 47 anos de atuação contínua, conferindo tradição institucional e acúmulo de conhecimento operacional consolidado.
+- 50 anos de atuação contínua, conferindo tradição institucional e acúmulo de conhecimento operacional consolidado.
 - Uso de inteligência artificial na predição de alagamentos, posicionando o órgão na vanguarda tecnológica do setor público.
 
 **Fraquezas**
 - Dependência de orçamento municipal para manutenção e expansão das operações, limitando a autonomia estratégica do departamento.
-- Capilaridade limitada dos NUPDECs em relação à extensão territorial do município, reduzindo o alcance da atuação comunitária preventiva.
+- Capilaridade limitada dos NUPDECs (Núcleos Comunitários de Proteção e Defesa Civil) em relação à extensão territorial do município, reduzindo o alcance da atuação comunitária preventiva.
 - Quadro de pessoal enxuto frente à proporção e complexidade do município, gerando sobrecarga operacional nas equipes.
 
 **Oportunidades**
@@ -101,9 +101,9 @@ Deste modo, a Defesa Civil de Santo André ocupa posição institucional sólida
 **Ameaças**
 - Intensificação de eventos climáticos extremos decorrentes das mudanças climáticas, elevando a frequência e o impacto dos desastres no município.
 - Ocupação irregular persistente em áreas de risco, ampliando o contingente vulnerável e a complexidade das operações de resposta.
-- Dependência de repasses estaduais e federais em situações de emergência, sujeitando as operações a atrasos burocráticos em momentos críticos.
+- Baixa adesão da população ao cadastramento voluntário em áreas de risco por desconfiança de consequências negativas.
 
-&emsp; Conclui-se que a instituição apresenta posicionamento sólido e diferenciado em âmbito nacional, com capacidade técnica reconhecida. Os principais desafios concentram-se na expansão territorial das ações preventivas e na resiliência financeira frente a eventos de grande magnitude.
+&emsp; Conclui-se que a instituição apresenta posicionamento sólido e diferenciado em âmbito nacional, com capacidade técnica reconhecida. Os principais desafios concentram-se na tecnlogias de monitoramento de eventos climáticos e na coleta e gestão dos dados dos cidadãos.
 
 ### 2.1.3. Solução (sprints 1 a 5)
 
