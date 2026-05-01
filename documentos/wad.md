@@ -125,7 +125,17 @@ Deste modo, a Defesa Civil de Santo André ocupa posição institucional sólida
 &emsp;O sucesso será mensurado pela capacidade do sistema de registrar cadastros georreferenciados completos e gerar classificações de prioridade consistentes. A avaliação irá se realizar por meio de simulações operacionais, verificando se os filtros do painel retornam corretamente os perfis de vulnerabilidade cadastrados, sem uso de registros físicos.
 
 ### 2.1.4. Value Proposition Canvas: 
-<img src="./assets/canvasdevalor.png">
+
+&emsp;A estruturação da proposta de valor do GeoRisco Santo André foi realizada por meio do Value Proposition Canvas. O método organiza, em dois blocos complementares, o perfil do cliente e a proposta de valor da solução, permitindo identificar com precisão o alinhamento denominado Fit entre as necessidades reais do público-alvo e os elementos entregues pelo produto ou serviço. A ferramenta é considerada eficaz porque força uma conexão explícita entre problema e solução, evitando que o desenvolvimento de produto parta de premissas desconectadas da realidade do usuário. 
+
+
+
+<div align="center">
+<sub>Figura 3 - Canvas de Proposta de Valor - Defesa Civil Santo André</sub>
+<img src="./assets/canvasdevalor.png"> 
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
 
 ## 2.1.4.1 Perfil do Cliente: Defesa Civil Santo André
 
@@ -148,7 +158,6 @@ Deste modo, a Defesa Civil de Santo André ocupa posição institucional sólida
 - Falta de integração e comunicação efetiva entre as diferentes secretarias municipais.
 
 ## 2.1.4.1.3  Ganhos Esperados (Gains):
-
 
 - Garantir a integração real e efetiva entre todas as secretarias envolvidas na resposta à emergência.
 
@@ -280,13 +289,13 @@ Vincular dados georreferenciados a perfis sensíveis (idosos, PCDs, crianças, g
 <div align="center">
 <sub>Figura n - proto-persona Jorge Faria - Defesa cívil</sub>
 <img src="./assets/PersonaJorge.png">
-<sup>Fonte: Equipe x, Faculdade Inteli 2026</sup>
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
 <div align="center">
 <sub>Figura n + 1 - proto-persona Nayara Macedo - Defesa cívil</sub>
 <img src="./assets/PersonaNayara.png">
-<sup>Fonte: Equipe x, Faculdade Inteli 2026</sup>
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
 &ensp;As personas desenvolvidas foram fundamentais para orientar o projeto, pois ajudaram a transformar problemas abstratos em necessidades concretas, permitindo uma compreensão mais profunda do contexto real de uso da solução. Além disso, contribuíram para alinhar as soluções propostas às demandas reais dos usuários, garantindo maior coerência entre o problema e a proposta desenvolvida. Dessa forma, as personas auxiliaram na construção de uma aplicação mais funcional, integrada e centrada no usuário, aumentando a qualidade e a relevância do projeto como um todo.
