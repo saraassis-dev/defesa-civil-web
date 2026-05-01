@@ -3,12 +3,19 @@
 
 # WAD - Web Application Document - Módulo 2 - Inteli
 
-**_Os trechos em itálico servem apenas como guia para o preenchimento da seção. Por esse motivo, não devem fazer parte da documentação final_**
 
-## Nome do Grupo
+## Garotas do ENIAC
 
-#### Nomes dos integrantes do grupo
+#### Integrantes
 
+- Ana Célia Augusta Santos do Amaral
+- Beatriz da Silva Queiroz
+- Isabella Cristhini Ferreira de Assis
+- Laís Victoria Lopes de Araújo
+- Ligia Mendes Correa
+- Mell Carneiro Aguiar
+- Sara Nunes de Assis
+- Yasmin Mineiro de Pinho
 
 
 ## Sumário
@@ -34,20 +41,20 @@
 <br>
 
 
-# <a name="c1"></a>1. Introdução (sprints 1 a 5)
+# <a name="c1"></a>1. Introdução
 
 &emsp; A Defesa Civil de Santo André, vinculada à Secretaria de Meio Ambiente e Mudanças Climáticas, atua em todo o ciclo de gestão de desastres no município, da prevenção à recuperação. Apesar dessa atuação consolidada, as informações que sustentam o atendimento emergencial permanecem fragmentadas. Cadastros socioestruturais, controle de abrigos e dados de assistência humanitária ainda dependem de planilhas, formulários em papel e sistemas que não se comunicam entre si. Na prática, isso significa que cruzar a localização de uma família com seu perfil de vulnerabilidade, identificar se há idosos, gestantes, crianças ou pessoas com deficiência, é um processo lento e sujeito a falhas. A ausência de uma base de dados integrada dificulta a priorização durante evacuações e compromete a visão consolidada do cenário de crise, impactando diretamente o planejamento do Plano de Contingência municipal.
 
 &emsp;A solução proposta é uma aplicação web georreferenciada voltada, em sua primeira entrega, ao mapeamento socioestrutural das populações em áreas de risco. O sistema permitirá o cadastro de famílias com captura de coordenadas GPS, registro fotográfico e identificação de perfis prioritários para evacuação, além de um painel de busca com filtros por setor de risco, bairro, faixa etária e condição de vulnerabilidade. O valor central do projeto está em transformar dados hoje dispersos em informações estruturadas e acessíveis, fortalecendo a capacidade de pronta-resposta da Defesa Civil de Santo André. A plataforma foi concebida de forma modular, de modo que funcionalidades futuras, como gestão de abrigos e logística de assistência, possam ser incorporadas a partir dessa base. Esta seção poderá ser atualizada ao longo do módulo conforme o escopo evolui.
 
-# <a name="c2"></a>2. Visão Geral da Aplicação Web (sprint 1)
+# <a name="c2"></a>2. Visão Geral da Aplicação Web 
 
 ## 2.1. Escopo do Projeto (sprints 1 e 4)
 
 ### 2.1.1. Modelo de 5 Forças de Porter 
 
 <div align="center">
-<sub>Figura 1 - 5 forças de porter - Defesa cívil</sub>
+<sub>Figura 01 - 5 Forças de Porter - Defesa Civil</sub>
 <img src="./assets/5forçasdeporter.png">
 <sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
 </div>
@@ -67,7 +74,7 @@ A ameaça de novos entrantes é baixa a moderada. ONGs e empresas privadas podem
 Deste modo, a Defesa Civil de Santo André ocupa posição institucional sólida<sup>6</sup>. O maior desafio é manter relevância e recursos nos períodos sem desastres, quando a atenção política tende a se desviar, reforçando a importância de ferramentas como o GeoRisco para demonstrar resultados contínuos<sup>7</sup>.
 
 
-### 2.1.2. Análise SWOT da Instituição Parceira (sprint 1)
+### 2.1.2. Análise SWOT da Instituição Parceira 
 
 &emsp; Realizou-se a análise SWOT do Departamento de Proteção e Defesa Civil de Santo André com o objetivo de mapear seu posicionamento institucional frente ao contexto de gestão de riscos e desastres urbanos no município.
 
@@ -77,7 +84,7 @@ Deste modo, a Defesa Civil de Santo André ocupa posição institucional sólida
 
 <img src="../assets/MatrizSwot.png" width="100%">
 </img>
-
+<sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
 </div>
 
 **Forças**
@@ -131,7 +138,7 @@ Deste modo, a Defesa Civil de Santo André ocupa posição institucional sólida
 
 
 <div align="center">
-<sub>Figura 3 - Canvas de Proposta de Valor - Defesa Civil Santo André</sub>
+<sub>Figura 03 - Canvas de Proposta de Valor - Defesa Civil Santo André</sub>
 <img src="./assets/canvasdevalor.png"> 
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -211,10 +218,13 @@ Deste modo, a Defesa Civil de Santo André ocupa posição institucional sólida
 Foram identificados seis riscos no projeto GeoRisco Santo André. Os riscos R1 (60%) e R3 (65%) apresentam as maiores probabilidades de ocorrência, ambos com impacto alto, sendo classificados como riscos de criticidade muito alta. O R4, apesar de probabilidade média (55%), possui impacto alto em virtude da exposição de dados sensíveis sob a LGPD. Os riscos R2 (55%) e R5 (45%) apresentam probabilidade média-alta com impacto médio, exigindo monitoramento contínuo. O R6 (25%) é o de menor criticidade e foi formalmente aceito. A soma ponderada das probabilidades indica que ao menos dois riscos críticos irão manifestar-se durante o projeto, demandando respostas preventivas desde a primeira sprint.
 
 <div align="center">
-<sub>Figura 4 - Matriz de Riscos - Defesa cívil</sub>
+<sub>Figura 04 - Matriz de Riscos - Defesa cívil</sub>
 <img src="./assets/matriz.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
+
+&emsp;
 
 | Risco | Descrição | Probabilidade | Impacto | Plano de Ação |
 | :---: | :---: | :---: | :---: | :---: |
@@ -287,14 +297,14 @@ Vincular dados georreferenciados a perfis sensíveis (idosos, PCDs, crianças, g
 &ensp;A definição de proto-persona descreve uma representação inicial de um usuário, construída a partir de suposições, conhecimentos prévios e alinhamento da equipe, sem necessariamente se basear em pesquisas aprofundadas. Trata-se de uma ferramenta utilizada no design de experiência do usuário para orientar decisões de forma mais rápida em contextos iniciais, tornando explícitas as hipóteses sobre comportamento, necessidades e objetivos dos usuários. As proto-personas sintetizam percepções existentes dentro da equipe, permitindo que todos compartilhem uma visão comum sobre o público-alvo. Dessa forma, contribuem para dar ao desenvolvimento de soluções, reduzindo desalinhamentos internos, embora ainda precisem ser validadas por pesquisas futuras para garantir maior precisão.
 
 <div align="center">
-<sub>Figura n - proto-persona Jorge Faria - Defesa cívil</sub>
-<img src="./assets/PersonaJorge.png">
+<sub>Figura 05 - proto-persona Jorge Faria - Defesa Civil</sub>
+<img src="./assets/PersonaJorgeF.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
 <div align="center">
-<sub>Figura n + 1 - proto-persona Nayara Macedo - Defesa cívil</sub>
-<img src="./assets/PersonaNayara.png">
+<sub>Figura 06 - Proto-persona Nayara Macedo - Defesa Civil</sub>
+<img src="./assets/PersonaNayaraM.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
