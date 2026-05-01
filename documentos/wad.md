@@ -205,11 +205,21 @@ Deste modo, a Defesa Civil de Santo André ocupa posição institucional sólida
 
 ## 2.2. Personas 
 
-<img src="../assets/Persona-Jorge-Faria.png">
+&ensp;A definição de proto-persona descreve uma representação inicial de um usuário, construída a partir de suposições, conhecimentos prévios e alinhamento da equipe, sem necessariamente se basear em pesquisas aprofundadas. Trata-se de uma ferramenta utilizada no design de experiência do usuário para orientar decisões de forma mais rápida em contextos iniciais, tornando explícitas as hipóteses sobre comportamento, necessidades e objetivos dos usuários. As proto-personas sintetizam percepções existentes dentro da equipe, permitindo que todos compartilhem uma visão comum sobre o público-alvo. Dessa forma, contribuem para dar ao desenvolvimento de soluções, reduzindo desalinhamentos internos, embora ainda precisem ser validadas por pesquisas futuras para garantir maior precisão<sup>8</sup>.
 
-Jorge Faria, 39 anos, é agente de campo da Defesa Civil de Santo André, com formação técnica em Segurança Pública e quatro anos de experiência em áreas de risco. Sua rotina envolve vistorias, coleta de dados e apoio em evacuações, exigindo rapidez e precisão em cenários muitas vezes imprevisíveis. Apesar da experiência prática, ele ainda depende de processos manuais, como registros em papel e planilhas, o que torna o trabalho mais lento e aumenta as chances de erros, perda de informações e retrabalho.
-Além disso, a ausência de geolocalização nos registros dificulta a identificação precisa das ocorrências, e a falta de um histórico acessível impede consultas rápidas em campo. Isso compromete a tomada de decisão, principalmente em situações emergenciais, onde é essencial identificar rapidamente perfis prioritários, como idosos e famílias em situação de vulnerabilidade. Esses desafios impactam diretamente a eficiência e a segurança das operações realizadas por Jorge e sua equipe.
-Diante desse cenário, Jorge busca soluções que tragam mais agilidade, organização e confiabilidade ao seu trabalho. Ele precisa de ferramentas digitais com formulários inteligentes, captura automática de localização e funcionamento offline, além de um sistema centralizado que permita acesso rápido ao histórico de dados. Suas motivações estão ligadas à redução de erros, otimização do tempo e melhoria no atendimento à população, refletindo seu forte senso de responsabilidade e seu desejo de atuar de forma mais eficiente em situações críticas.
+<div align="center">
+<sub>Figura n - proto-persona Jorge Faria - Defesa cívil</sub>
+<img src="./assets/PersonaJorge.png">
+<sup>Fonte: Equipe x, Faculdade Inteli 2026</sup>
+</div>
+
+<div align="center">
+<sub>Figura n + 1 - proto-persona Nayara Macedo - Defesa cívil</sub>
+<img src="./assets/PersonaNayara.png">
+<sup>Fonte: Equipe x, Faculdade Inteli 2026</sup>
+</div>
+
+&ensp;As personas desenvolvidas foram fundamentais para orientar o projeto, pois ajudaram a transformar problemas abstratos em necessidades concretas, permitindo uma compreensão mais profunda do contexto real de uso da solução. Além disso, contribuíram para alinhar as soluções propostas às demandas reais dos usuários, garantindo maior coerência entre o problema e a proposta desenvolvida. Dessa forma, as personas auxiliaram na construção de uma aplicação mais funcional, integrada e centrada no usuário, aumentando a qualidade e a relevância do projeto como um todo.
 
 ## 2.3. User Stories (sprints 1 a 5)
 
