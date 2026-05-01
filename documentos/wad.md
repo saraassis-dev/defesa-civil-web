@@ -199,13 +199,83 @@ Deste modo, a Defesa Civil de Santo André ocupa posição institucional sólida
 
 ### 2.1.5. Matriz de Riscos do Projeto (sprint 1)
 
-*Sem limite de palavras – usar template do curso*
+Foram identificados seis riscos no projeto GeoRisco Santo André. Os riscos R1 (60%) e R3 (65%) apresentam as maiores probabilidades de ocorrência, ambos com impacto alto, sendo classificados como riscos de criticidade muito alta. O R4, apesar de probabilidade média (55%), possui impacto alto em virtude da exposição de dados sensíveis sob a LGPD. Os riscos R2 (55%) e R5 (45%) apresentam probabilidade média-alta com impacto médio, exigindo monitoramento contínuo. O R6 (25%) é o de menor criticidade e foi formalmente aceito. A soma ponderada das probabilidades indica que ao menos dois riscos críticos irão manifestar-se durante o projeto, demandando respostas preventivas desde a primeira sprint.
 
-*Registre na matriz os riscos identificados no projeto.*
+<div align="center">
+<sub>Figura 4 - Matriz de Riscos - Defesa cívil</sub>
+<img src="./assets/matriz.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+| Risco | Descrição | Probabilidade | Impacto | Plano de Ação |
+| :---: | :---: | :---: | :---: | :---: |
+| **R1: Escopo Excessivo** | Múltiplos módulos simultâneos podem comprometer a qualidade do MVP no prazo fixo. | Alta (60%) | Alto | Priorização rigorosa das funcionalidades por valor de negócio, focando no módulo de campo. |
+| **R2: Integridade de Dados** | Nomes coincidentes ou omissão de dados por munícipes podem gerar cadastros duplicados ou incompletos. | Média (55%) | Médio | Implementação de identificação secundária e validações de unicidade no backend. |
+| **R3: Falha de GPS/Conexão** | Áreas de risco com sinal precário podem inviabilizar a captura obrigatória de coordenadas. | Alta (65%) | Alto | Adoção de modo offline-first e permissão para inserção manual de coordenadas em caso de falha. |
+| **R4: Segurança de Dados** | A ausência de autenticação (restrição Inteli) expõe dados sensíveis de populações vulneráveis. | Média (55%) | Alto | Uso de chaves de acesso por setor, anonimização de dados de teste e sigilo de URLs. |
+| **R5: Resistência à Adoção** | Agentes habituados ao papel podem resistir à transição digital em contextos de alta pressão. | Média (45%) | Médio | Foco em UX intuitiva para campo e sessões de validação contínua com os usuários finais. |
+| **R6: Isolamento de Dados** | A falta de integração com APIs externas limita a atualização automática de informações em tempo real. | Baixa (25%) | Baixo | Aceite do risco no âmbito acadêmico, prevendo arquitetura modular para futuras integrações. |
+
+
+**Risco 1 - Escopo excessivo compromete a qualidade do MVP no prazo semestral**
+A definição de múltiplos módulos simultâneos para uma equipe em formação com prazo acadêmico fixo gera um risco real de entregas incompletas. O impacto é considerado Alto (com 60% de probabilidade), pois compromete o núcleo do produto mínimo viável, um cenário sustentado pelos dados do *CHAOS Report*, que aponta que 52% dos projetos de TI falham por questões de escopo, custo ou prazo. O plano de mitigação foca na priorização rigorosa das funcionalidades por valor de negócio, concentrando as primeiras entregas exclusivamente no módulo de campo e tratando os demais como requisitos desejáveis.
+
+**Risco 2 - Dados incompletos ou duplicados prejudicam a integridade do cadastro**
+
+Munícipes em situação de vulnerabilidade tendem a omitir informações por receio, o que pode gerar cadastros vazios ou duplicados. O impacto é Médio (55% de probabilidade), pois afeta a qualidade da base de dados, um desafio correlacionado aos dados do *CHAOS Report* sobre as falhas geradas por informações incompletas. Como plano de mitigação, o sistema incluirá campos de identificação secundária (nome dos pais, apelidos, referência comunitária) e implementará validações de unicidade no *backend* para alertar sobre possíveis duplicatas.
+
+**Risco 3 - Instabilidade de GPS e conectividade compromete o georreferenciamento em campo**
+
+A atuação em áreas de risco (encostas e favelas) esbarra na frequente ausência de sinal de internet e GPS, o que pode inviabilizar o registro georreferenciado, principal função do sistema. O impacto é Alto (65% de probabilidade), exigindo uma ação robusta baseada nas diretrizes técnicas do *PMBOK*. O plano de ação adota uma abordagem híbrida: o sistema tentará capturar o GPS automaticamente, disponibilizará inserção manual em caso de falha, e realizará o armazenamento *offline* temporário dos dados, sincronizando-os automaticamente assim que a conexão for restabelecida.
+
+**Risco 4 - Ausência de autenticação expõe dados sensíveis de populações vulneráveis**
+
+A restrição institucional de não incluir autenticação individual entra em conflito com o processamento de dados sensíveis da população (saúde, composição familiar, CPF), em desconformidade com a *LGPD* (Lei nº 13.709/2018). O impacto é Alto (55% de probabilidade) devido ao potencial de violação de direitos fundamentais. Para mitigar esse risco sem ferir a restrição do projeto, serão criadas chaves de acesso por setor (senhas compartilhadas), as URLs do sistema não serão públicas e todos os dados de testes serão rigorosamente anonimizados.
+
+**Risco 5 - Resistência dos agentes de campo à adoção do sistema digital**
+
+Profissionais habituados ao uso de papel podem rejeitar a digitalização em contextos de pressão. O impacto é Médio (45% de probabilidade), fundamentado por pesquisas da *RAP/FGV* que comprovam que a resistência pessoal e cultural é o principal entrave na transformação digital pública. O plano de mitigação baseia-se na criação de uma interface de altíssima usabilidade (tipografia legível, fluxo linear, campos mínimos) e na condução de sessões de validação constante com os próprios agentes para incorporar seus *feedbacks* iterativamente.
+
+**Risco 6 - Isolamento de dados limita a atualização automática de informações externas**
+
+A restrição do projeto de não integrar *WebAPIs* externas impede o consumo em tempo real de dados climáticos ou de outras secretarias. O impacto é Baixo (25% de probabilidade), pois é uma limitação de escopo previsível e controlável. Seguindo as estratégias do *PMBOK* para riscos menores onde o custo de mitigação não compensa, a abordagem será de Aceite passivo: a arquitetura do sistema será bem documentada e deixará pontos de extensão preparados para que integrações futuras possam ser feitas pós-entrega.
+
+### 2.1.5.2 Oportunidades 
+
+Foram identificadas cinco oportunidades estratégicas. A O4 (alinhamento ODS) apresenta a maior probabilidade de realização (80%), constituindo um diferencial institucional de baixo custo de exploração. A O5 (priorização por vulnerabilidade) combina alta probabilidade (70%) com impacto potencial muito alto, sendo a oportunidade de maior valor estratégico para o parceiro. As oportunidades O1 (escalabilidade) e O3 (interoperabilidade) têm probabilidade média (50–55%) e impacto alto, dependendo da qualidade da documentação técnica entregue. A O2 (dashboard) apresenta probabilidade média-alta (65%) e alto impacto, sendo tratada como entregável desejável prioritário após o MVP.
+
+| Oportunidade | Descrição | Probabilidade | Impacto | Plano de Ação |
+| :--- | :--- | :--- | :--- | :--- |
+| **O1: Escalabilidade** | Arquitetura modular que permite a replicação do sistema em outros municípios brasileiros. | Média (55%) | Alto | Elaborar documentação técnica detalhada e guia de implantação genérico para o GeoRisco. |
+| **O2: Inteligência Estratégica** | Dashboards interativos que transformam dados dispersos em visualizações para tomada de decisão. | Média-Alta (65%) | Alto | Priorizar filtros por setor de risco e vulnerabilidade (idosos, PCDs) após a entrega do MVP. |
+| **O3: Interoperabilidade** | Banco de dados unificado que serve de base para integração futura entre secretarias municipais. | Média (50%) | Alto | Modelar banco de dados com esquemas padronizados para facilitar futuras integrações e exportações. |
+| **O4: Visibilidade Institucional** | Alinhamento com múltiplos ODS da Agenda 2030, fortalecendo a imagem pública do projeto. | Alta (80%) | Médio | Incluir referências explícitas aos ODS na documentação e apresentações finais do projeto. |
+| **O5: Agilidade na Resposta** | Cruzamento de geolocalização com perfis de vulnerabilidade para otimizar protocolos de evacuação. | Alta (70%) | Muito Alto | Implementar sinalização visual clara para grupos prioritários no painel de busca já no MVP. |
+
+
+**Oportunidade 1 - Arquitetura modular viabiliza escalabilidade para outros municípios brasileiros**
+
+A carência de soluções integradas na Defesa Civil nacional permite que o sistema seja replicado por outras prefeituras ou organizações. O impacto é Alto (55% de probabilidade), fundamentado por estudos de Silva et al. (2025) que evidenciam o forte potencial de replicação de soluções digitais municipais bem-sucedidas no Brasil. O plano de aproveitamento consiste em elaborar uma documentação técnica detalhada e um guia de implantação genérico, separando as configurações específicas de Santo André do núcleo da aplicação.
+
+**Oportunidade 2 - Dashboard visual transforma dados fragmentados em inteligência estratégica para o município**
+
+A criação de um painel interativo com mapas de calor e filtros de dados apoia diretamente a revisão do Plano de Contingência municipal da Defesa Civil. O impacto é Alto (65% de probabilidade), alinhando-se ao PMBOK, que classifica a geração de valor estratégico ao stakeholder como uma oportunidade (risco positivo) a ser explorada ativamente. O plano de ação priorizará o desenvolvimento deste dashboard logo após o MVP, focando em filtros operacionais críticos, como setor de risco, faixa etária e níveis de vulnerabilidade.
+
+**Oportunidade 3 - Banco de dados unificado serve de base para interoperabilidade futura entre secretarias municipais**
+
+A estruturação de um banco de dados coeso pode servir como fundação técnica para a integração futura com outras secretarias (Saúde, Habitação, Assistência Social). O impacto é Alto (50% de probabilidade), indo diretamente ao encontro da Estratégia de Governo Digital 2023–2026 (Decreto nº 11.350/2023), que estabelece a interoperabilidade entre sistemas públicos como diretriz nacional. O plano foca em uma modelagem de dados com separação de domínios e esquemas padronizados, facilitando exportações e integrações posteriores.
+
+**Oportunidade 4 - Alinhamento com múltiplos ODS confere visibilidade institucional ao projeto e ao parceiro**
+
+O sistema atende diretamente a metas globais de desenvolvimento sustentável e gestão humanitária. O impacto é Médio, mas com altíssima probabilidade (80%), ancorado nas diretrizes da Agenda 2030 da ONU (especialmente os ODS 1, 3, 11, 13, 16 e 17). Para aproveitar essa oportunidade, a documentação final e as apresentações incluirão referências explícitas a esses ODS, demonstrando com exemplos práticos como as funcionalidades da solução contribuem para as metas globais, fortalecendo o discurso político e institucional da Prefeitura.
+
+**Oportunidade 5 - Cruzamento de geolocalização com perfis de vulnerabilidade agiliza protocolos de evacuação**
+
+Vincular dados georreferenciados a perfis sensíveis (idosos, PCDs, crianças, gestantes) permite que a Defesa Civil priorize o resgate dessas populações de forma imediata durante desastres. O impacto é Muito Alto (70% de probabilidade), pois tem o potencial real de agilizar respostas e salvar vidas, sendo classificado pela literatura de Carvalho e Rabechini Jr. (2015) e pelo PMI como uma oportunidade de extrema relevância. O plano determina a implementação e sinalização visual clara desses filtros logo no painel de busca do MVP, destacando essa funcionalidade como o principal diferencial operacional da entrega.
 
 ## 2.2. Personas 
 
-&ensp;A definição de proto-persona descreve uma representação inicial de um usuário, construída a partir de suposições, conhecimentos prévios e alinhamento da equipe, sem necessariamente se basear em pesquisas aprofundadas. Trata-se de uma ferramenta utilizada no design de experiência do usuário para orientar decisões de forma mais rápida em contextos iniciais, tornando explícitas as hipóteses sobre comportamento, necessidades e objetivos dos usuários. As proto-personas sintetizam percepções existentes dentro da equipe, permitindo que todos compartilhem uma visão comum sobre o público-alvo. Dessa forma, contribuem para dar ao desenvolvimento de soluções, reduzindo desalinhamentos internos, embora ainda precisem ser validadas por pesquisas futuras para garantir maior precisão<sup>8</sup>.
+&ensp;A definição de proto-persona descreve uma representação inicial de um usuário, construída a partir de suposições, conhecimentos prévios e alinhamento da equipe, sem necessariamente se basear em pesquisas aprofundadas. Trata-se de uma ferramenta utilizada no design de experiência do usuário para orientar decisões de forma mais rápida em contextos iniciais, tornando explícitas as hipóteses sobre comportamento, necessidades e objetivos dos usuários. As proto-personas sintetizam percepções existentes dentro da equipe, permitindo que todos compartilhem uma visão comum sobre o público-alvo. Dessa forma, contribuem para dar ao desenvolvimento de soluções, reduzindo desalinhamentos internos, embora ainda precisem ser validadas por pesquisas futuras para garantir maior precisão.
 
 <div align="center">
 <sub>Figura n - proto-persona Jorge Faria - Defesa cívil</sub>
@@ -420,18 +490,19 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 
 ### 3.1.3. Requisitos Não Funcionais — 8 Eixos ISO/IEC 25010 (sprints 1 a 5)
 
-*Preencha os 8 eixos. Cada eixo deve ter ao menos um RNF verificável (com métrica, limite ou critério concreto) ou justificativa explícita de ausência. Evolua do conceitual (sprint 1) ao técnico mensurável (sprint 5).*
+Os Requisitos Não Funcionais (RNF) definem os critérios de qualidade e as restrições que orientam o funcionamento do sistema, estabelecendo como as funcionalidades devem ser executadas. Eles contemplam aspectos como usabilidade, desempenho, confiabilidade, segurança, capacidade, suportabilidade, restrições de design e organizacionais, garantindo que o sistema seja eficiente no uso em campo, seguro no controle de acessos, estável em operações offline e capaz de suportar grandes volumes de dados sem degradação, de forma que atenda às necessidades da Defesa Civil.
 
-| Eixo                     | Requisito | Métrica / Critério | Como atendido |
-|--------------------------|-----------|--------------------|---------------|
-| USAB — Usabilidade       | ...       | ...                | ...           |
-| CONF — Confiabilidade    | ...       | ...                | ...           |
-| DES — Desempenho         | ...       | p95 < X ms         | ...           |
-| SUP — Suportabilidade    | ...       | ...                | ...           |
-| SEG — Segurança          | ...       | ...                | ...           |
-| CAP — Capacidade         | ...       | ...                | ...           |
-| REST — Restrições Design | ...       | ...                | ...           |
-| ORG — Organizacionais    | ...       | ...                | ...           |
+| Eixo                     | Requisito | Métrica / Critério | Como atendido | RF associado |
+|--------------------------|-----------|--------------------|---------------|--------------|
+| USAB — Usabilidade        | O sistema deve permitir que um agente de campo realize o cadastro completo de uma família em até 10 minutos                      | ≥ 80% dos usuários concluem o cadastro em ≤ 10 min sem erros críticos        | Teste de usabilidade cronometrado com 5 agentes simulando uso em campo        | RF001, RFOO3, RF007, RF009, RF013, RF014, RF015, RF016 e RF018 |
+| CONF — Confiabilidade     | O sistema deve garantir que nenhum cadastro seja perdido ou corrompido após perda de conexão             | 100% dos registros offline sincronizados corretamente após reconexão                | Teste de integração com 50 cadastros offline seguido de reconexão à rede                        | RF002 |
+| DES — Desempenho          | O sistema deve concluir a exportação de até 1.000 registros completos em formato CSV, incluindo todos os campos cadastrais, em no máximo 30 segundos          | 100% das execuções concluídas em ≤ 30 s                                             | Teste funcional cronometrado com base de dados populada                                         | RF019 |
+| SUP — Suportabilidade     | O sistema deve funcionar no navegador Chrome (versões dos últimos 18 meses) em múltiplos sistemas operacionais | Zero falhas críticas nas combinações de navegador e dispositivo testadas | Testes de compatibilidade executados nas combinações definidas de navegadores e dispositivos     | RF001, RF002, RF006, RF013 e RF019 |
+| SEG — Segurança           | O controle de acesso por perfil deve ser rigoroso, sem possibilidade de bypass                        | 100% das tentativas de acesso indevido resultam em resposta HTTP 403                | Testes de autorização aplicados a todos os endpoints com acesso restrito                        | RF008 |
+| CAP — Capacidade          | O sistema deve suportar até 10.000 registros sem degradação de desempenho                             | Métricas de desempenho mantidas dentro dos limites definidos no requisito DES        | Teste de carga realizado com base de dados populada ao limite definido                          | RF010 |
+| REST — Restrições de Design | O sistema deve ser desenvolvido utilizando exclusivamente tecnologias, bibliotecas e serviços de código aberto, sem dependência de APIs externas pagas        | Zero dependências que exijam chave de API paga                                      | Revisão automatizada de dependências via arquivo package.json                                   | RF006 e RF019 |
+| ORG — Organizacionais     | O sistema deve ser entregue acompanhado de manuais de uso destinados ao agente de campo e ao gestor   | 100% dos requisitos funcionais cobertos na documentação dos manuais                 | Revisão do conteúdo dos manuais e aprovação formal pelo parceiro                                | RF001 a RFO21 |
+
 
 ### 3.1.4. Matriz RF → RN → Endpoint (sprints 3 a 5)
 
@@ -962,7 +1033,26 @@ Descreva os principais segmentos de mercado a serem atendidos pela aplicação. 
 
 <sup>6</sup> SANTO ANDRÉ. Defesa Civil de Santo André é a segunda melhor do Brasil em índice de capacidade. Nov. 2025. Disponível em: https://web.santoandre.sp.gov.br/portal/noticias/0/3/197. <br>
 
-<sup>7</sup> OLIVEIRA JUNIOR, Nilson José de. Modelo das 5 forças de Porter adaptadas à gestão pública. *Studies in Social Sciences Review*, 2022. Disponível em: https://ojs.studiespublicacoes.com.br/ojs/index.php/sssr/article/view/299. Acesso em: 24 abr. 2026. DOI: https://doi.org/10.54018/sssry3n1-007. <br>
+<sup>7</sup> OLIVEIRA JUNIOR, Nilson José de. Modelo das 5 forças de Porter adaptadas à gestão pública. *Studies in Social Sciences Review*, 2022. Disponível em: https://ojs.studiespublicacoes.com.br/ojs/index.php/sssr/article/view/299. Acesso em: 24 abr. 2026. DOI: https://doi.org/10.54018/
+sssry3n1-007. <br>
+
+<sup>8</sup>BRASIL. Lei nº 13.709, de 14 de agosto de 2018. Lei Geral de Proteção de Dados Pessoais (LGPD). Diário Oficial da União, Brasília, DF, 15 ago. 2018. Disponível em: https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm. Acesso em: 29 abr. 2026. <br>
+
+<sup>9</sup>BRASIL. Decreto nº 11.350, de 1º de janeiro de 2023. Aprova a Estratégia de Governo Digital 2023–2026. Diário Oficial da União, Brasília, DF, 1 jan. 2023. Disponível em: https://www.in.gov.br/en/web/dou/-/decreto-n-11.350-de-1-de-janeiro-de-2023-458603054. Acesso em: 29 abr. 2026. <br>
+
+<sup>10</sup>CARVALHO, M. M.; RABECHINI JR., R. Fundamentos em Gestão de Projetos: Construindo Competências para Gerenciar Projetos. 4. ed. São Paulo: Atlas, 2015. <br>
+
+<sup>11</sup>DUTRA, J. et al. Transformação digital no setor público: resistência do usuário ao sistema de contratações federais. Revista de Administração Pública (RAP), Rio de Janeiro, v. 57, n. 5, 2023. Disponível em: https://periodicos.fgv.br/rap/article/view/94578. Acesso em: 29 abr. 2026. <br>
+
+<sup>12</sup>ORGANIZAÇÃO DAS NAÇÕES UNIDAS (ONU). Transformar nosso mundo: a Agenda 2030 para o Desenvolvimento Sustentável. Nova York: ONU, 2015. Disponível em: https://brasil.un.org/pt-br/91863-agenda-2030-para-o-desenvolvimento-sustent%C3%A1vel. Acesso em: 29 abr. 2026. <br>
+
+<sup>13</sup>PROJECT MANAGEMENT INSTITUTE (PMI). Um Guia do Conhecimento em Gerenciamento de Projetos (Guia PMBOK®). 6. ed. Newtown Square, PA: PMI, 2017. <br>
+
+<sup>14</sup>SILVA, J. R. da et al. Os impactos da adoção de soluções digitais na otimização da gestão pública no Brasil. COGNITIONIS Scientific Journal, v. 8, n. 1, 2025. Disponível em: https://revista.cognitioniss.org/index.php/cogn/article/view/640. Acesso em: 29 abr. 2026. <br>
+
+<sup>15</sup>STANDISH GROUP. CHAOS Report. West Yarmouth, MA: Standish Group International, 1994–2013. Disponível em: https://www.standishgroup.com. Acesso em: 29 abr. 2026. [Síntese disponível em: https://caosdeuso.wordpress.com/2010/05/31/relatorio-do-caos/] <br>
+
+<sup>16</sup>TEIXEIRA, E. et al. RAPHE: Um Framework para Gestão de Riscos em Projetos Acadêmicos. Revista Ibérica de Sistemas e Tecnologias de Informação (RISTI), n. E59, p. 51–66, set. 2023. Disponível em: https://scielo.pt/scielo.php?script=sci_arttext&pid=S1646-98952023000300051. Acesso em: 29 abr. 2026. <br>
 
 # <a name="c9"></a>Anexos
 
