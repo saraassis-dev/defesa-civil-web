@@ -49,7 +49,7 @@
 <div align="center">
 <sub>Figura 1 - 5 forças de porter - Defesa cívil</sub>
 <img src="./assets/5forçasdeporter.png">
-<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+<sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
 </div>
 
 A aplicação do modelo das Cinco Forças de Porter, criado em 1979<sup>1</sup>, é uma ferramenta de análise estratégica originalmente empresarial, mas que pode ser adaptada a organizações públicas<sup>7</sup>. A Defesa Civil de Santo André é um órgão público sem fins lucrativos que coordena ações de proteção e defesa civil no município<sup>5</sup>. A análise a seguir adapta cada força ao contexto desse órgão.
