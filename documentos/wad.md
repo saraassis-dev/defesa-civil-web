@@ -314,136 +314,147 @@ Vincular dados georreferenciados a perfis sensíveis (idosos, PCDs, crianças, g
 
 Uma história de usuário (ou User Stories) é curta , específica e orientada a objetivos . É uma declaração de uma frase que geralmente tem uma estrutura. As histórias de usuário são ferramentas de design colaborativo . Espera-se que todos os envolvidos no projeto participem da definição e classificação das histórias de usuário. Assim, elas direcionam o projeto para a perspectiva daqueles que o utilizarão.
 
-| Identificação | Descrição |
+&nbsp;  
+
+| Campo | Descrição |
 |---|---|
 | **Identificação** | **US01** |
 | **Persona** | Jorge Faria |
-| **User Story** | Como agente de campo da Defesa Civil, posso cadastrar famílias em áreas de risco com geolocalização automática, para facilitar a identificação e localização rápida em situações de emergência. |
+| **User Story** | Como agente de campo da Defesa Civil, quero cadastrar famílias em áreas de risco com geolocalização automática, para facilitar a identificação e localização rápida em situações de emergência. |
 | **Critério de aceite 1** | CR1: O sistema deve capturar automaticamente latitude e longitude no momento do cadastro da residência. |
-| **Critério de aceite 2** | CR2: O cadastro só poderá ser salvo após o preenchimento dos campos obrigatórios (nome do responsável, localização e setor de risco). |
-| **Critério de aceite 3** | CR3: O sistema deve permitir consultar posteriormente a localização cadastrada da família. |
-| **Critérios INVEST** | **Independente:** pode ser desenvolvida sem depender dos demais módulos.<br><br> **Negociável:** campos complementares podem ser ajustados conforme a necessidade da Defesa Civil.<br><br> **Valiosa:** resolve diretamente o principal problema atual de registros manuais.<br><br> **Estimável:** o esforço técnico para formulário e captura de GPS pode ser previsto.<br><br> **Pequena:** possui escopo bem definido e limitado ao cadastro inicial.<br><br> **Testável:** é possível validar se o cadastro foi salvo corretamente com geolocalização. |
+| **Critério de aceite 2** | CR2: O cadastro só poderá ser salvo após o preenchimento dos campos obrigatórios: nome do responsável, composição familiar, coordenadas GPS e setor de risco). |
+| **Critério de aceite 3** | CR3: O sistema deve salvar o cadastro localmente quando offline e sincronizá-lo automaticamente ao restabelecer a conexão. |
+| **Critérios INVEST** | **Independente:** O formulário primário é estruturado sem dependência de módulos de visualização ou dashboards.<br><br>**Negociável:** Os dados coletados do responsável familiar podem ser ajustados conforme diretrizes da Defesa Civil.<br><br>**Valiosa:** A captura georreferenciada mitiga falhas operacionais e agiliza a identificação territorial em emergências.<br><br>**Estimável:** O esforço técnico compreende a integração da API de GPS do dispositivo e a construção de um formulário com armazenamento local.<br><br>**Pequena:** O escopo foca exclusivamente na inserção do imóvel e do responsável e sua família na base de dados.<br><br>**Testável:** A validação é realizada mediante a confirmação do salvamento de coordenadas precisas com e sem conectividade de rede. |
 
-<br>
-<br>
+&nbsp;  
+&nbsp;  
+&nbsp;  
 
 | Campo | Descrição |
 |---|---|
 | **Identificação** | **US02** |
 | **Persona** | Jorge Faria |
-| **User Story** | Como agente de campo da Defesa Civil, posso registrar informações sobre idosos, crianças, gestantes e pessoas com deficiência, para priorizar evacuações e atendimentos emergenciais. |
-| **Critério de aceite 1** | CR1: O sistema deve possuir campos específicos para identificar perfis de vulnerabilidade. |
-| **Critério de aceite 2** | CR2: Deve ser possível informar o tipo de deficiência e a condição de mobilidade reduzida. |
-| **Critério de aceite 3** | CR3: As informações devem ficar visíveis na consulta do cadastro da família. |
-| **Critérios INVEST** | **Independente:** pode ser implementada junto ao cadastro principal sem depender de dashboards.<br><br> **Negociável:** os tipos de vulnerabilidade podem ser ajustados.<br><br> **Valiosa:** melhora diretamente a priorização em emergências.<br><br> **Estimável:** envolve campos adicionais no formulário.<br><br> **Pequena:** trata apenas de um bloco específico de informações.<br><br> **Testável:** é possível verificar se os dados são registrados corretamente. |
+| **User Story** | Como agente de campo da Defesa Civil, quero registrar a presença de idosos, crianças, gestantes e lactantes no núcleo familiar, para mapear perfis demográficos vulneráveis que exigem atenção específica em emergências. |
+| **Critério de aceite 1** | CR1: O sistema deve possuir campos quantitativos e qualitativos para registrar moradores por faixa etária (ênfase em crianças de 0 a 12 anos e idosos acima de 60 anos). |
+| **Critério de aceite 2** | CR2: O registro de gestante ou lactante só poderá ser salvo se o período gestacional ou de amamentação for informado. |
+| **Critério de aceite 3** | CR3: As informações de perfil demográfico devem ficar visíveis na aba de composição familiar durante a consulta do cadastro. |
+| **Critério INVEST** | **Independente:** O módulo demográfico é implementado de forma autônoma, sem dependência de módulos paralelos, como o mapeamento de restrições físicas.<br><br>**Negociável:** As faixas etárias de corte e as opções de composição familiar podem ser revisadas conforme normas da instituição.<br><br>**Valiosa:** A identificação estruturada de vulnerabilidades possibilita o planejamento logístico prévio para abrigamento e evacuação.<br><br>**Estimável:** O esforço técnico restringe-se à adição de campos quantitativos e condicionais lógicas simples de validação.<br><br>**Pequena:** O escopo é estritamente focado na coleta demográfica e vinculação da condição gestacional.<br><br>**Testável:** A verificação é atestada pelo bloqueio bem-sucedido de salvamento quando dados obrigatórios de gestantes são omitidos. |
 
-<br>
-<br>
+&nbsp;  
+&nbsp;  
+&nbsp;  
 
 | Campo | Descrição |
 |---|---|
 | **Identificação** | **US03** |
 | **Persona** | Jorge Faria |
-| **User Story** | Como agente de campo da Defesa Civil, posso anexar fotos da residência e do entorno, para melhorar a análise de risco e facilitar futuras consultas. |
-| **Critério de aceite 1** | CR1: O sistema deve permitir upload de pelo menos uma foto da fachada. |
-| **Critério de aceite 2** | CR2: O sistema deve permitir adicionar foto complementar do entorno. |
-| **Critério de aceite 3** | CR3: As imagens devem ficar vinculadas ao cadastro da família. |
-| **Critérios INVEST** | **Independente:** funciona separadamente do restante do sistema.<br><br> **Negociável:** a quantidade de fotos pode ser ajustada.<br><br> **Valiosa:** melhora a análise visual do risco.<br><br> **Estimável:** envolve funcionalidade de upload e armazenamento.<br><br> **Pequena:** trata somente do anexo de imagens.<br><br> **Testável:** é possível verificar se a imagem foi salva corretamente. |
+| **User Story** | Como agente de campo da Defesa Civil, quero registrar detalhadamente as condições de saúde, deficiências (PCD) e restrições de mobilidade dos moradores, para garantir o cálculo automático de prioridade máxima de resgate. |
+| **Critério de aceite 1** | CR1: O sistema deve permitir especificar o tipo de deficiência do morador (motora, visual, auditiva ou intelectual) e eventuais doenças crônicas. |
+| **Critério de aceite 2** | CR2: O sistema deve fornecer opções claras e exclusivas para identificar moradores como "acamados" ou com "mobilidade reduzida". |
+| **Critério de aceite 3** | CR3: Ao salvar o cadastro com um morador acamado ou com mobilidade reduzida, o sistema deve classificar automaticamente a residência com nível máximo de prioridade de evacuação. |
+| **Critério INVEST** | **Independente:** O cálculo de prioridade e saúde é executado separadamente da coleta de dados demográficos básicos.<br><br>**Negociável:** As categorias de deficiências e patologias acompanhadas podem ser expandidas conforme o aprimoramento dos protocolos emergenciais.<br><br>**Valiosa:** A automação da classificação de risco elimina inconsistências de julgamento humano e acelera a triagem em desastres.<br><br>**Estimável:** A implementação abrange opções de interface simples acopladas a uma regra de negócio condicional de atualização no back-end.<br><br>**Pequena:** O desenvolvimento delimita-se à captura das restrições físicas e atualização imediata do status de prioridade.<br><br>**Testável:** A validação é comprovada pela alteração automática da "flag" de prioridade máxima no banco de dados ao salvar um paciente acamado. |
 
-<br>
-<br>
+&nbsp;  
+&nbsp;  
+&nbsp;  
 
 | Campo | Descrição |
 |---|---|
 | **Identificação** | **US04** |
-| **Persona** | Jorge Faria |
-| **User Story** | Como agente de campo da Defesa Civil, posso consultar rapidamente o histórico de uma família já cadastrada, para evitar retrabalho e melhorar a precisão das informações. |
-| **Critério de aceite 1** | CR1: O sistema deve permitir busca por nome do chefe de família. |
-| **Critério de aceite 2** | CR2: O sistema deve permitir busca por bairro e setor de risco. |
-| **Critério de aceite 3** | CR3: O histórico deve exibir informações previamente registradas. |
-| **Critérios INVEST** | **Independente:** não depende do módulo de relatórios.<br><br> **Negociável:** filtros adicionais podem ser incluídos depois.<br><br> **Valiosa:** reduz retrabalho operacional.<br><br> **Estimável:** envolve busca e exibição de dados.<br><br> **Pequena:** limita-se à funcionalidade de consulta.<br><br> **Testável:** pode ser validada pela pesquisa e retorno correto dos dados. |
+| **Persona** | Nayara Macedo |
+| **User Story** | Como gestora da Defesa Civil, quero visualizar os dados consolidados de todas as famílias cadastradas em uma única interface, para agilizar o cruzamento de informações e a tomada de decisão durante uma emergência. |
+| **Critério de aceite 1** | CR1: O sistema deve exibir uma listagem unificada de todos os registros realizados pelos agentes em campo. |
+| **Critério de aceite 2** | CR2: O sistema deve refletir os novos cadastros ou alterações sincronizadas pelos agentes sem a necessidade de intervenção manual da gestora. |
+| **Critério de aceite 3** | CR3: O sistema deve permitir que a gestora aplique filtros nos dados consolidados (ex: por setor de risco ou nível de prioridade). |
+| **Critério INVEST** | **Independente:** A listagem tabular é gerada sem a obrigatoriedade de conclusão do módulo de mapas espaciais ou relatórios.<br><br>**Negociável:** As colunas exibidas e a ordenação primária dos dados podem ser refinadas mediante o feedback operacional da gestão.<br><br>**Valiosa:** A centralização unificada de dados mitiga a fragmentação de processos e fornece inteligência situacional imediata para operações.<br><br>**Estimável:** O trabalho é mensurável, consistindo na renderização de uma interface conectada ao banco de dados centralizado.<br><br>**Pequena:** O foco da história reside apenas na apresentação tabular de informações já processadas e consolidadas.<br><br>**Testável:** A homologação é concluída ao certificar que um registro recém-criado em um tablet de campo é exibido corretamente na tela da gestão. |
 
-<br>
-<br>
+&nbsp;  
+&nbsp;  
+&nbsp;  
 
 | Campo | Descrição |
 |---|---|
 | **Identificação** | **US05** |
-| **Persona** | Jorge Faria |
-| **User Story** | Como agente de campo da Defesa Civil, posso registrar informações de animais domésticos e aves, para organizar o resgate e acolhimento em situações de evacuação. |
-| **Critério de aceite 1** | CR1: O sistema deve permitir informar quantidade e tipo de animais. |
-| **Critério de aceite 2** | CR2: Deve ser possível registrar observações sobre saúde ou necessidades específicas. |
-| **Critério de aceite 3** | CR3: Essas informações devem ficar vinculadas ao cadastro familiar. |
-| **Critérios INVEST** | **Independente:** pode ser desenvolvido como parte complementar do cadastro.<br><br> **Negociável:** os campos podem variar conforme necessidade.<br><br> **Valiosa:** auxilia no planejamento de evacuação.<br><br> **Estimável:** envolve apenas novos campos no sistema.<br><br> **Pequena:** trata de uma informação específica.<br><br> **Testável:** é possível verificar o registro correto dos dados. |
+| **Persona** | Nayara Macedo |
+| **User Story** | Como gestora da Defesa Civil, quero visualizar famílias cadastradas por setor de risco e bairro, para organizar ações preventivas e tomadas de decisão estratégicas. |
+| **Critério de aceite 1** | CR1: O sistema deve permitir filtro por bairro e setor de risco. |
+| **Critério de aceite 2** | CR2: O sistema deve exibir os resultados filtrados em visualização georreferenciada no mapa, agrupando residências e indicando áreas de vulnerabilidade. |
+| **Critério de aceite 3** | CR3: A lista filtrada deve apresentar os responsáveis familiares cadastrados ( nome, bairro, quantidade de membros vulneráveis e nível de prioridade de evacuação). |
+| **Critérios INVEST** | **Independente:** O consumo de dados geográficos para visualização no mapa não depende da exportação de relatórios em CSV.<br><br>**Negociável:** A escolha da API de mapas e as cores que representam as severidades de risco podem ser decididas em reuniões de design.<br><br>**Valiosa:** O mapeamento espacial traduz tabelas em inteligência territorial, essencial para a alocação de veículos de resgate e recursos físicos.<br><br>**Estimável:** A complexidade é previsível, exigindo consultas baseadas em filtros e integração com bibliotecas de renderização de mapas.<br><br>**Pequena:** O esforço é limitado à plotagem de coordenadas coletadas sobre uma interface gráfica existente.<br><br>**Testável:** É possível validar tecnicamente se os pinos plotados no mapa refletem exatamente as coordenadas lat/long vinculadas ao filtro selecionado. |
 
-<br>
-<br>
+&nbsp;  
+&nbsp;  
+&nbsp;  
 
 | Campo | Descrição |
 |---|---|
 | **Identificação** | **US06** |
 | **Persona** | Nayara Macedo |
-| **User Story** | Como gestora da Defesa Civil, posso visualizar famílias cadastradas por setor de risco e bairro, para organizar ações preventivas e tomadas de decisão estratégicas. |
-| **Critério de aceite 1** | CR1: O sistema deve permitir filtro por bairro. |
-| **Critério de aceite 2** | CR2: O sistema deve permitir filtro por setor de risco. |
-| **Critério de aceite 3** | CR3: A lista filtrada deve apresentar os responsáveis familiares cadastrados. |
-| **Critérios INVEST** | **Independente:** funciona sem depender do dashboard completo.<br><br> **Negociável:** novos filtros podem ser adicionados depois.<br><br> **Valiosa:** melhora a gestão preventiva.<br><br> **Estimável:** envolve filtros e exibição de dados.<br><br> **Pequena:** limita-se à consulta segmentada.<br><br> **Testável:** pode ser validada com filtros funcionando corretamente. |
+| **User Story** | Como gestora da Defesa Civil, quero filtrar moradores por perfil de vulnerabilidade, para priorizar atendimentos em situações críticas. |
+| **Critério de aceite 1** | CR1: O sistema deve permitir filtro por idosos e crianças. |
+| **Critério de aceite 2** | CR2: O sistema deve permitir filtro por pessoas com deficiência e gestantes. |
+| **Critério de aceite 3** | CR3: Os resultados devem exibir nome, setor, tipo de vulnerabilidade, localização e nível de prioridade de evacuação calculado automaticamente, ordenados do maior para o menor risco. |
+| **Critérios INVEST** | **Independente:** A filtragem de vulnerabilidades baseando-se apenas nos dados de entrada consolidados, sem depender das funções de geolocalização gráfica.<br><br>**Negociável:** O cruzamento de variáveis (ex: idosos vs. deficiências) e a ordenação dos resultados exibidos podem ser customizados ao longo das próximas iterações do sistema.<br><br>**Valiosa:** A segmentação focada de indivíduos vulneráveis maximiza a eficiência operacional das equipes zonas de desastre.<br><br>**Estimável:** A carga de trabalho técnica é clara, abrangendo o desenvolvimento de endpoints de busca estruturada e ordenação lógica no banco de dados já existente.<br><br>**Pequena:** A funcionalidade foca estritamente na exibição de dados filtrados e ordenados pelo critério de criticidade de evacuação.<br><br>**Testável:** É possível validar se o retorno da listagem apresenta apenas as famílias que contêm exatamente o perfil demográfico ou de saúde exigido nos critérios de pesquisa. |
 
-<br>
-<br>
+&nbsp;  
+&nbsp;  
+&nbsp;  
 
 | Campo | Descrição |
 |---|---|
 | **Identificação** | **US07** |
-| **Persona** | Nayara Macedo |
-| **User Story** | Como gestora da Defesa Civil, posso filtrar moradores por perfil de vulnerabilidade, para priorizar atendimentos em situações críticas. |
-| **Critério de aceite 1** | CR1: O sistema deve permitir filtro por idosos. |
-| **Critério de aceite 2** | CR2: O sistema deve permitir filtro por pessoas com deficiência e gestantes. |
-| **Critério de aceite 3** | CR3: O sistema deve apresentar os resultados de forma clara para rápida tomada de decisão. |
-| **Critérios INVEST** | **Independente:** depende apenas dos dados cadastrados.<br><br> **Negociável:** os filtros podem ser ampliados.<br><br> **Valiosa:** impacta diretamente a resposta emergencial.<br><br> **Estimável:** envolve filtros simples sobre dados existentes.<br><br> **Pequena:** possui escopo objetivo.<br><br> **Testável:** os resultados podem ser comparados com os cadastros. |
+| **Persona** | Jorge Faria |
+| **User Story** | Como agente de campo da Defesa Civil, quero anexar fotos da residência e do entorno, para melhorar a análise de risco e facilitar futuras consultas. |
+| **Critério de aceite 1** | CR1: O sistema deve permitir upload de ao menos uma foto da fachada nos formatos JPG ou PNG. |
+| **Critério de aceite 2** | CR2: O sistema deve permitir registrar junto às fotos os sinais de risco observados no local. |
+| **Critério de aceite 3** | CR3: As imagens devem ficar vinculadas ao cadastro da família. |
+| **Critérios INVEST** | **Independente:** O envio e processamento de arquivos de mídia ocorrem de forma independente do formulário textual, não interferindo na lógica de geolocalização ou nas regras de prioridade.<br><br>**Negociável:** A limitação do tamanho do arquivo, as extensões aceitas e a quantidade máxima de fotos armazenadas por residência podem ser redefinidas pela infraestrutura técnica.<br><br>**Valiosa:** O registro fotográfico agrega evidências visuais do nível de degradação da moradia e do entorno, facilitando a análise de risco remota.<br><br>**Estimável:** Consiste na integração com o sistema de arquivos do dispositivo móvel e no roteamento seguro para o servidor de armazenamento.<br><br>**Pequena:** A implementação restringe-se exclusivamente à ação de upload de arquivos, validação de formato e vínculo do ID da imagem ao respectivo núcleo familiar.<br><br>**Testável:** É possível constatar de maneira prática se um arquivo nos formatos JPG ou PNG é carregado adequadamente e fica associado ao cadastro correto para consultas posteriores. |
 
-<br>
-<br>
+&nbsp;  
+&nbsp;  
+&nbsp;  
 
 | Campo | Descrição |
 |---|---|
 | **Identificação** | **US08** |
-| **Persona** | Nayara Macedo |
-| **User Story** | Como gestora da Defesa Civil, posso acessar relatórios consolidados dos cadastros, para apoiar o Plano de Contingência municipal. |
-| **Critério de aceite 1** | CR1: O sistema deve gerar relatórios com dados consolidados por região. |
-| **Critério de aceite 2** | CR2: O relatório deve apresentar quantitativo de famílias e perfis vulneráveis. |
-| **Critério de aceite 3** | CR3: O sistema deve permitir exportação em PDF ou CSV. |
-| **Critérios INVEST** | **Independente:** pode ser desenvolvido após o cadastro básico.<br><br> **Negociável:** o formato dos relatórios pode ser ajustado.<br><br> **Valiosa:** apoia planejamento estratégico.<br><br> **Estimável:** envolve consolidação e exportação de dados.<br><br> **Pequena:** trata apenas da emissão de relatórios.<br><br> **Testável:** é possível validar a geração correta dos arquivos. |
+| **Persona** | Jorge Faria |
+| **User Story** | Como agente de campo da Defesa Civil, quero consultar rapidamente o histórico de uma família já cadastrada, para evitar retrabalho e melhorar a precisão das informações. |
+| **Critério de aceite 1** | CR1: O sistema deve permitir busca por nome do chefe de família. |
+| **Critério de aceite 2** | CR2: O sistema deve permitir busca por bairro, setor de risco e nível de prioridade. |
+| **Critério de aceite 3** | CR3: O histórico deve exibir informações previamente registradas e o log de alterações com data, campo alterado e responsável pela edição. |
+| **Critérios INVEST** | **Independente:** A funcionalidade de consulta e histórico pode ser implementada de forma independente, sem depender de exportações, dashboards ou módulo de mapa.<br><br>**Negociável:** Os campos exibidos no histórico e os critérios de busca disponíveis podem ser ajustados conforme a necessidade dos agentes de campo.<br><br>**Valiosa:** A disponibilidade do histórico de alterações evita retrabalho, reduz inconsistências nos dados e assegura rastreabilidade das informações registradas ao longo do tempo.<br><br>**Estimável:** Envolve funcionalidades de busca sobre registros existentes e exibição de log de alterações, ambos com escopo técnico definido.<br><br>**Pequena:** O escopo está limitado à consulta por nome, bairro, setor de risco e nível de prioridade, bem como à visualização do histórico de modificações do cadastro.<br><br>**Testável:** É possível verificar se a busca retorna os registros corretos e se o log exibe com precisão a data, o campo alterado e o responsável por cada modificação.|
 
-<br>
-<br>
+&nbsp;  
+&nbsp;  
+&nbsp;  
 
 | Campo | Descrição |
 |---|---|
 | **Identificação** | **US09** |
-| **Persona** | Nayara Macedo |
-| **User Story** | Como gestora da Defesa Civil, posso acompanhar a ocupação dos abrigos emergenciais, para melhorar a gestão de vagas e recursos. |
-| **Critério de aceite 1** | CR1: O sistema deve registrar a capacidade total de cada abrigo. |
-| **Critério de aceite 2** | CR2: O sistema deve exibir a quantidade de vagas ocupadas e disponíveis. |
-| **Critério de aceite 3** | CR3: Deve ser possível atualizar a ocupação em tempo real. |
-| **Critérios INVEST** | **Independente:** é um módulo separado do cadastro inicial.<br><br> **Negociável:** regras de ocupação podem mudar.<br><br> **Valiosa:** melhora a resposta operacional.<br><br> **Estimável:** envolve controle simples de capacidade.<br><br> **Pequena:** trata apenas da ocupação de abrigos.<br><br> **Testável:** pode ser validada com atualização de vagas. |
+| **Persona** | Jorge Faria |
+| **User Story** | Como agente de campo da Defesa Civil, quero registrar informações de animais domésticos e aves, para organizar o resgate e acolhimento em situações de evacuação. |
+| **Critério de aceite 1** | CR1: O sistema deve permitir informar quantidade e especificação de espécie para logística de resgate. |
+| **Critério de aceite 2** | CR2: Deve ser possível registrar observações sobre saúde ou necessidades específicas. |
+| **Critério de aceite 3** | CR3: Essas informações devem ficar vinculadas ao cadastro familiar. |
+| **Critérios INVEST** | **Independente:** O módulo de registro de animais pode ser desenvolvido e entregue de forma isolada, sem dependência de funcionalidades de mapa, relatórios ou controle de perfis de acesso.<br><br>**Negociável:** As espécies listadas para cadastro e os campos de observação podem ser ampliados ou ajustados conforme as diretrizes logísticas da Defesa Civil.<br><br>**Valiosa:** O registro estruturado de animais domésticos e aves viabiliza o planejamento logístico de resgates, evitando que moradores se recusem a evacuar por receio de deixar seus animais para trás.<br><br>**Estimável:** Envolve a adição de campos específicos no formulário de cadastro já existente, sem a necessidade de novos módulos estruturais.<br><br>**Pequena:** O escopo está restrito ao registro de espécie, quantidade e observações sobre os animais, vinculados ao cadastro familiar.<br><br>**Testável:** É possível verificar se as informações de espécie e quantidade são registradas corretamente e se ficam devidamente vinculadas ao cadastro da família correspondente.|
 
-<br>
-<br>
+&nbsp;  
+&nbsp;  
+&nbsp;  
 
 | Campo | Descrição |
 |---|---|
 | **Identificação** | **US10** |
 | **Persona** | Nayara Macedo |
-| **User Story** | Como gestora da Defesa Civil, posso acessar uma base de dados centralizada e atualizada, para reduzir falhas operacionais e melhorar a integração entre secretarias. |
-| **Critério de aceite 1** | CR1: O sistema deve reunir os dados cadastrais em um único ambiente. |
-| **Critério de aceite 2** | CR2: As atualizações devem ser refletidas imediatamente no sistema. |
-| **Critério de aceite 3** | CR3: Os dados devem estar disponíveis para consulta pelos setores autorizados. |
-| **Critérios INVEST** | **Independente:** representa o objetivo central do sistema.<br><br> **Negociável:** a estrutura de compartilhamento pode evoluir.<br><br> **Valiosa:** resolve a principal dor institucional.<br><br> **Estimável:** depende da consolidação do banco de dados.<br><br> **Pequena:** o foco está na centralização da informação.<br><br> **Testável:** é possível validar se os dados estão acessíveis e atualizados. |
+| **User Story** | Como gestora da Defesa Civil, quero gerar relatórios consolidados das famílias cadastradas, para apoiar decisões estratégicas e prestação de contas. |
+| **Critério de aceite 1** | CR1: O sistema deve permitir a aplicação de filtros (como bairro, setor de risco e nível de prioridade) antes da geração do arquivo, exportando apenas o escopo de dados selecionado. |
+| **Critério de aceite 2** | CR2: O sistema deve permitir exportação em CSV. |
+| **Critério de aceite 3** | CR3: Os relatórios devem refletir o estado dos dados no momento da exportação, com data e hora de geração visíveis. |
+| **Critérios INVEST** | **Independente:** A funcionalidade de exportação de relatórios pode ser desenvolvida sem dependência de novas funcionalidades de cadastro ou visualização em mapa, utilizando os dados já persistidos no sistema.<br><br>**Negociável:** Os formatos de exportação disponíveis, os filtros aplicáveis aos relatórios e os campos exibidos podem ser ajustados conforme as necessidades de prestação de contas da instituição.<br><br>**Valiosa:** A geração de relatórios consolidados subsidia decisões estratégicas da gestão e atende a requisitos de transparência e prestação de contas junto a órgãos superiores.<br><br>**Estimável:** O esforço de implementação é mensurável, pois envolve funcionalidades de exportação de dados em formatos padronizados (CSV) a partir de registros já estruturados no banco de dados.<br><br>**Pequena:** O escopo está limitado à exportação dos dados consolidados nos formatos definidos, com registro de data e hora de geração.<br><br>**Testável:** É possível verificar se os arquivos exportados refletem corretamente o estado dos dados no momento da geração e se a data e hora de exportação são exibidas com precisão.|
 
-<br>
-<br>
-
+&nbsp;  
+&nbsp;  
+&nbsp;  
 
 # <a name="c3"></a>3. Projeto da Aplicação Web (sprints 1 a 5)
 
