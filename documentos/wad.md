@@ -876,7 +876,8 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 
 ### 3.6.3. Modelo Relacional e Modelo Físico (sprints 2 e 4)
 
-*Posicione aqui os diagramas de modelos relacionais do banco de dados, apresentando todos os esquemas de tabelas e suas relações. Inclua as migrations DDL numeradas e reproduzíveis (`CREATE TABLE`, `CREATE INDEX`, constraints `NOT NULL`, `UNIQUE`, `FOREIGN KEY`, `CHECK`). Utilize texto para complementar suas explicações quando necessário.*
+O modelo relacional traduz o diagrama ER em uma estrutura concreta de tabelas, colunas, tipos de dados e restrições que o banco de dados executa. Enquanto o ER responde "quais entidades existem e como se relacionam?", o modelo físico responde "como isso vai existir de fato no banco?" — com chaves primárias, chaves estrangeiras, índices e validações. No GeoRisco, essa camada é especialmente crítica pois os dados representam famílias vulneráveis e perfis de evacuação consultados em tempo real durante emergências, tornando qualquer inconsistência estrutural um risco operacional direto.
+O modelo físico é representado pelas migrations DDL (Data Definition Language): scripts SQL numerados e reproduzíveis que recriam toda a estrutura do banco do zero em qualquer ambiente. Cada migration cobre a criação de tabelas (CREATE TABLE), restrições de integridade (NOT NULL, UNIQUE, FOREIGN KEY, CHECK) e índices (CREATE INDEX) voltados a otimizar as consultas mais frequentes do sistema, como buscas por setor de risco, nível de prioridade e perfil de vulnerabilidade.
 
 ### 3.6.4. Consultas SQL e lógica proposicional (sprint 2)
 
