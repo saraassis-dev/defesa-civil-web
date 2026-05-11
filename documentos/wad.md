@@ -842,6 +842,22 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 
 *Posicione aqui as imagens do wireframe construído para sua solução e, opcionalmente, o link para acesso (mantenha o link sempre público para visualização)*
 
+<sub>Figura 08 - WireFrame tela de acesso</sub>
+<img src="/assets/wireFrameAcesso.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+
+<sub>Figura 09 - WireFrame tela inicial (gestor)</sub>
+<img src="/assets/wireFrameGestor1.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+
+<sub>Figura 10 - WireFrame pop-Up dos filtros (gestor) </sub>
+<img src="/assets/wireFramePopUpFiltros.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+
+<sub>Figura 11 - WireFrame tela de detalhes dos cadastros (gestor)</sub>
+<img src="/assets/wireFrameGestor2.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+
 ## 3.4. Guia de estilos (sprint 3)
 
 *Descreva aqui orientações gerais para o leitor sobre como utilizar os componentes do guia de estilos de sua solução*
