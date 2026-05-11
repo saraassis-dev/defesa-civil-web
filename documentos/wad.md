@@ -820,6 +820,8 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 
 ### 3.2.3. Diagrama de Classes do Domínio (sprint 2)
 
+&ensp;O diagrama UML de classes representa a estrutura estática do sistema, mostrando as principais entidades, seus atributos, responsabilidades e os relacionamentos entre elas. Ele auxilia na visualização da organização do sistema e no entendimento das regras de negócio implementadas.
+
 <img src="./assets/diagrama_de_classes.jpeg"> 
 
 
