@@ -843,7 +843,43 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 
 ## 3.3. Wireframes (sprint 2)
 
-*Posicione aqui as imagens do wireframe construído para sua solução e, opcionalmente, o link para acesso (mantenha o link sempre público para visualização)*
+## 3. Análise dos Wireframes
+
+### 3.1 Wireframe 1: Login e Autenticação
+
+#### 3.1.1 Identificação
+**Localização:** Primeira tela à esquerda da sequência de wireframes
+
+#### 3.1.2 Descrição Geral
+O wireframe inicial de acesso ao sistema Georisco representa o ponto de entrada da aplicação, destinado a autenticar usuários antes de conceder acesso ao aplicativo. Este wireframe estabelece o primeiro contato do usuário com a plataforma e implementa mecanismos de segurança essenciais para proteger dados sensíveis de famílias vulneráveis.
+
+#### 3.1.3 Componentes Principais
+
+| Componente | Descrição |
+|---|---|
+| **Cabeçalho Superior** | Área reservada para logo, branding ou identidade visual do sistema |
+| **Campo de Entrada de Texto** | "Insira seu código" - caixa de texto para inserção de código de autenticação ou matrícula |
+| **Botão de Ação** | Ícone visual (seta, triângulo ou ícone de progresso) para prosseguir com autenticação |
+| **Layout** | Design minimalista focado em usabilidade e clareza, sem distrações visuais |
+| **Rodapé** | Espaço potencial para links de suporte, recuperação de senha ou informações sobre a aplicação |
+
+#### 3.1.4 Fluxo de Interação
+
+```
+INÍCIO
+  ↓
+Usuário insere código de autenticação
+  ↓
+Clica no botão de progresso
+  ↓
+Sistema valida as credenciais no banco de dados
+  ↓
+  ├─ Se válido → Acesso ao Menu Principal (Dashboard)
+  │
+  └─ Se inválido → Exibe mensagem de erro
+                   Retorna ao campo de entrada
+```
+
 
 ## 3.4. Guia de estilos (sprint 3)
 
