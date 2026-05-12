@@ -874,10 +874,226 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 
 *Posicione aqui o DER com cardinalidades explícitas em ambos os lados de cada relação e identificação de PK/FK. O DER deve ser coerente com o diagrama de classes (3.2.3).*
 
-### 3.6.3. Modelo Relacional e Modelo Físico (sprints 2 e 4)
+### 3.6.3. Modelo Relacional e Modelo Físico 
+Esta seção apresenta o modelo relacional completo do sistema GeoRisco Santo André, seguido das migrations DDL numeradas e reproduzíveis prontas para execução no Supabase (PostgreSQL). As tabelas foram criadas em ordem de dependência (tabelas referenciadas antes das que as referenciam), com constraints NOT NULL, UNIQUE, FOREIGN KEY e CHECK refletindo as Regras de Negócio levantadas na seção 3.1.2.
 
-O modelo relacional traduz o diagrama ER em uma estrutura concreta de tabelas, colunas, tipos de dados e restrições que o banco de dados executa. Enquanto o ER responde "quais entidades existem e como se relacionam?", o modelo físico responde "como isso vai existir de fato no banco?" — com chaves primárias, chaves estrangeiras, índices e validações. No GeoRisco, essa camada é especialmente crítica pois os dados representam famílias vulneráveis e perfis de evacuação consultados em tempo real durante emergências, tornando qualquer inconsistência estrutural um risco operacional direto.
-O modelo físico é representado pelas migrations DDL (Data Definition Language): scripts SQL numerados e reproduzíveis que recriam toda a estrutura do banco do zero em qualquer ambiente. Cada migration cobre a criação de tabelas (CREATE TABLE), restrições de integridade (NOT NULL, UNIQUE, FOREIGN KEY, CHECK) e índices (CREATE INDEX) voltados a otimizar as consultas mais frequentes do sistema, como buscas por setor de risco, nível de prioridade e perfil de vulnerabilidade.
+#### 3.6.3.1. Modelo Relacional - Esquema de Tabelas e Relações
+
+O modelo é composto por 12 tabelas organizadas em torno da entidade central MORADIA. Cada tabela tem responsabilidade única e as relações entre elas são explicitadas a seguir.
+
+
+**3.6.3.1.1 Diagrama de Relações**
+
+
+| Tabela Origem | Tabela Destino | Cardinalidade | Constraint / Regra |
+| ----- | ----- | :---: | ----- |
+| **profissional** | **moradia** | 1 : N | Um profissional cadastra várias moradias. FK id\_profissional. |
+| **moradia** | **endereco** | 1 : 1 | Uma moradia tem exatamente um endereço (UNIQUE FK). |
+| **moradia** | **informacoes\_construcao** | 1 : 1 | Uma moradia tem exatamente um registro construtivo (UNIQUE FK). |
+| **moradia** | **avaliacao\_risco** | 1 : 1 | Uma moradia tem exatamente uma avaliação de risco (UNIQUE FK). |
+| **moradia** | **pessoa** | 1 : N | Uma moradia abriga vários moradores (RN04). |
+| **moradia** | **chefe\_de\_familia** | 1 : 1 | Cada moradia tem somente um chefe (UNIQUE FK id\_moradia). |
+| **moradia** | **animal** | 1 : N | Uma moradia pode ter vários animais (RN16). |
+| **moradia** | **historico\_alteracao** | 1 : N | Todas as alterações de uma moradia são auditadas (RN08, RN09). |
+| **pessoa** | **chefe\_de\_familia** | 1 : 1 | Um pessoa pode ser chefe de somente um núcleo (UNIQUE FK id\_pessoa). |
+| **pessoa** | **vulnerabilidade** | 1 : 1 | Cada pessoa tem no máximo um registro de vulnerabilidade (UNIQUE FK). |
+| **chefe\_de\_familia** | **membro** | 1 : N | Um chefe tem vários membros vinculados (RN12). |
+| **pessoa** | **membro** | 1 : N | Cada membro referencia uma pessoa da tabela pessoa. |
+| **endereco** | **foto** | 1 : N | Um endereço pode ter várias fotos (RF013). |
+| **profissional** | **historico\_alteracao** | 1 : N | Todo histórico registra o profissional responsável pela edição. |
+
+<br>
+
+**3.6.3.1.2 Esquema Detalhado por Tabela**
+
+
+**Tabela: profissional - Migration 01**
+
+
+| Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
+| ----- | ----- | ----- | ----- |
+| id | BIGSERIAL | PRIMARY KEY | Identificador sequencial único. |
+| cpf | VARCHAR(14) | NOT NULL, UNIQUE, CHECK (regex) | CPF no formato XXX.XXX.XXX-XX. |
+| nome\_completo | VARCHAR(255) | NOT NULL, CHECK (len \>= 2\) | Nome completo do profissional. |
+| cargo | VARCHAR(100) | NOT NULL, CHECK (enum) | agente\_campo | analista | gestor (RN10). |
+
+<br>
+
+**Tabela: moradia - Migration 02**
+
+
+| Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
+| ----- | ----- | ----- | ----- |
+| id | BIGSERIAL | PRIMARY KEY | Identificador único da moradia. |
+| id\_profissional | BIGINT | NOT NULL, FK → profissional.id | Profissional que cadastrou (RESTRICT delete). |
+| destino\_evacuacao | TEXT | — | Abrigo ou destino de evacuação planejado. |
+| data\_criacao | TIMESTAMP | NOT NULL, DEFAULT NOW() | Data/hora de criação do registro. |
+| meio\_recebimento\_alerta | VARCHAR(100) | — | Canal de alerta da família. |
+| status | VARCHAR(20) | NOT NULL, DEFAULT 'ativo', CHECK (enum) | ativo | inativo. Nunca deletar (RN08). |
+
+<br>
+
+**Tabela: endereco - Migration 03**
+
+
+| Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
+| ----- | ----- | ----- | ----- |
+| id | BIGSERIAL | PRIMARY KEY | Identificador. |
+| id\_moradia | BIGINT | NOT NULL, UNIQUE, FK → moradia.id | Relação 1:1 com moradia (CASCADE delete). |
+| rua | VARCHAR(255) | NOT NULL, CHECK (len \>= 2\) | Logradouro. |
+| numero | VARCHAR(20) | NOT NULL | Número do imóvel. |
+| bairro | VARCHAR(150) | NOT NULL, CHECK (len \>= 2\) | Bairro — filtro RF011, RF005. |
+| complemento | TEXT | — | Complemento opcional. |
+| cidade | VARCHAR(150) | NOT NULL, DEFAULT 'Santo André' | Cidade. |
+| cep | VARCHAR(9) | CHECK (regex ou NULL) | Formato XXXXX-XXX. |
+| referencia | TEXT | — | Ponto de referência local. |
+| coordenadas | POINT | — (índice GIST) | GPS (long, lat). NULL quando indisponível (RN14). |
+| estado | VARCHAR(2) | NOT NULL, DEFAULT 'SP', CHECK regex | Sigla UF. |
+
+<br>
+
+**Tabela: informacoes\_construcao - Migration 04**
+
+
+| Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
+| ----- | ----- | ----- | ----- |
+| id | BIGSERIAL | PRIMARY KEY | Identificador. |
+| id\_moradia | BIGINT | NOT NULL, UNIQUE, FK → moradia.id | Relação 1:1 com moradia. |
+| numero\_pavimentos | VARCHAR(10) | NOT NULL, CHECK (enum) | 1 | 2 | 3 | 4 | 5 | 6+. |
+| tipo\_construcao | VARCHAR(100) | NOT NULL, CHECK (enum) | alvenaria | madeira | misto | metalica | outro. |
+| uso\_imovel | VARCHAR(100) | NOT NULL, CHECK (enum) | residencial | comercial | misto | abandonado. |
+| condicao\_ocupacao | VARCHAR(100) | NOT NULL, CHECK (enum) | proprio | alugado | cedido | irregular | invasao. |
+| tempo\_residencia | VARCHAR(50) | — | Tempo de residência declarado. |
+| grau\_risco | VARCHAR(2) | NOT NULL, CHECK (R1|R2|R3|R4) | Grau de risco: R1–R4. Obrigatório (RN07). |
+
+<br>
+
+**Tabela: avaliacao\_risco - Migration 05**
+
+
+| Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
+| ----- | ----- | ----- | ----- |
+| id | BIGSERIAL | PRIMARY KEY | Identificador. |
+| id\_moradia | BIGINT | NOT NULL, UNIQUE, FK → moradia.id | Relação 1:1 com moradia. |
+| observacoes | TEXT | — | Observações técnicas da avaliação. |
+| historico\_ocorrencias | TEXT | — | Ocorrências anteriores no local. |
+| area\_risco | VARCHAR(150) | NOT NULL | Nome da área de risco (ex: 'Encosta Norte'). |
+
+<br>
+
+**Tabela: pessoa - Migration 06**
+
+
+| Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
+| ----- | ----- | ----- | ----- |
+| id | BIGSERIAL | PRIMARY KEY | Identificador. |
+| id\_moradia | BIGINT | NOT NULL, FK → moradia.id | Moradia atual (uma por vez — RN04). RESTRICT delete. |
+| nome\_completo | VARCHAR(255) | NOT NULL, CHECK (len \>= 2\) | Nome do morador. |
+| data\_nascimento | DATE | NOT NULL, CHECK (\<= hoje) | Base p/ cálculo de faixa etária (RN13). |
+| sexo | VARCHAR(20) | NOT NULL, CHECK (enum) | masculino | feminino | nao\_informado. |
+| renda | NUMERIC(10,2) | CHECK (\>= 0 ou NULL) | Renda mensal declarada. |
+| escolaridade | VARCHAR(100) | — | Nível de escolaridade. |
+| status\_vida | VARCHAR(20) | NOT NULL, DEFAULT 'ativo', CHECK | ativo | falecido | evacuado | desaparecido. |
+
+<br>
+
+**Tabela: chefe\_de\_familia - Migration 07**
+
+
+| Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
+| ----- | ----- | ----- | ----- |
+| id | BIGSERIAL | PRIMARY KEY | Identificador. |
+| id\_moradia | BIGINT | NOT NULL, UNIQUE, FK → moradia.id | Somente um chefe por moradia. RESTRICT delete. |
+| id\_pessoa | BIGINT | NOT NULL, UNIQUE, FK → pessoa.id | Uma pessoa só pode ser chefe em um núcleo. |
+| nome\_social | VARCHAR(255) | — | Somente coletado para o chefe (RN05). |
+| cpf | VARCHAR(14) | UNIQUE, CHECK (regex ou NULL) | Opcional (RF007). Único quando preenchido. |
+| rg | VARCHAR(20) | — | RG do responsável. |
+| telefone | VARCHAR(20) | — | Contato principal. |
+| email | VARCHAR(255) | — | E-mail do responsável. |
+| nis | VARCHAR(11) | CHECK (11 dígitos ou NULL) | NIS/PIS do responsável. |
+| cor\_raca | VARCHAR(50) | CHECK (enum ou NULL) | branca | preta | parda | amarela | indigena. |
+| estado\_civil | VARCHAR(30) | CHECK (enum ou NULL) | solteiro | casado | divorciado | viuvo | etc. |
+| nome\_pai | VARCHAR(255) | — | Nome do pai (identificação secundária — R2). |
+| nome\_mae | VARCHAR(255) | — | Nome da mãe (identificação secundária — R2). |
+| profissao | VARCHAR(150) | — | Profissão declarada. |
+| tempo\_residencia | VARCHAR(50) | — | Tempo no endereço (RF015). |
+| telefone\_emergencia | VARCHAR(20) | — | Contato alternativo de emergência. |
+
+<br>
+
+**Tabela: membro - Migration 08**
+
+
+| Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
+| ----- | ----- | ----- | ----- |
+| id | BIGSERIAL | PRIMARY KEY | Identificador. |
+| id\_chefe | BIGINT | NOT NULL, FK → chefe\_de\_familia.id | Chefe ao qual o membro está vinculado. CASCADE. |
+| id\_pessoa | BIGINT | NOT NULL, FK → pessoa.id | Pessoa referenciada. |
+| parentesco | VARCHAR(100) | NOT NULL, CHECK (enum) | Em relação ao chefe (RN12). Filho, cônjuge, etc. |
+| situacao\_operacional | VARCHAR(50) | DEFAULT 'presente', CHECK (enum) | presente | evacuado | desaparecido | etc. |
+| — UNIQUE | (id\_chefe, id\_pessoa) | UNIQUE | Impede duplicação do mesmo membro no núcleo. |
+
+<br>
+
+**Tabela: vulnerabilidade - Migration 09**
+
+
+| Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
+| ----- | ----- | ----- | ----- |
+| id | BIGSERIAL | PRIMARY KEY | Identificador. |
+| id\_pessoa | BIGINT | NOT NULL, UNIQUE, FK → pessoa.id | Relação 1:1. CASCADE delete. |
+| tipo\_deficiencia | VARCHAR(50) | CHECK (enum ou NULL) | motora | visual | auditiva | intelectual | multipla. |
+| observacao | TEXT | — | Observações adicionais. |
+| tipo\_mobilidade | VARCHAR(50) | NOT NULL, DEFAULT 'normal', CHECK | normal | reduzida | acamado → prioridade máx (RN06). |
+| necessita\_medicacao | BOOLEAN | NOT NULL, DEFAULT FALSE | Indica uso de medicação contínua. |
+| medicacao | TEXT | CHECK (NULL se não necessita) | Nomes dos medicamentos. |
+| gestante | BOOLEAN | NOT NULL, DEFAULT FALSE | Indica gestação em curso. |
+| periodo\_gestacional | VARCHAR(50) | CHECK (NOT NULL se gestante \= TRUE) | Obrigatório quando gestante (RN11). |
+| lactante | BOOLEAN | NOT NULL, DEFAULT FALSE | Indica amamentação em curso. |
+| periodo\_amamentacao | VARCHAR(50) | CHECK (NOT NULL se lactante \= TRUE) | Obrigatório quando lactante (RN11). |
+
+<br>
+
+**Tabela: animal - Migration 10**
+
+
+| Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
+| ----- | ----- | ----- | ----- |
+| id | BIGSERIAL | PRIMARY KEY | Identificador. |
+| id\_moradia | BIGINT | NOT NULL, FK → moradia.id | Moradia proprietária. CASCADE delete. |
+| especie | VARCHAR(100) | NOT NULL, CHECK (enum) | cao | gato | ave | roedor | reptil | outro (RN16). |
+| porte | VARCHAR(20) | CHECK (enum ou NULL) | pequeno | medio | grande | nao\_aplicavel. |
+| quantidade | INTEGER | NOT NULL, DEFAULT 1, CHECK \> 0 | Quantidade de animais desta espécie. |
+| observacoes | TEXT | — | Necessidades especiais do animal. |
+
+<br>
+
+**Tabela: foto - Migration 11**
+
+
+| Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
+| ----- | ----- | ----- | ----- |
+| id | BIGSERIAL | PRIMARY KEY | Identificador. |
+| id\_endereco | BIGINT | NOT NULL, FK → endereco.id | Endereço ao qual a foto está vinculada. CASCADE. |
+| tipo | VARCHAR(50) | NOT NULL, CHECK (enum) | fachada | entorno | interior | sinal\_risco | outro. |
+| url | TEXT | NOT NULL, CHECK (len \> 0\) | URL do arquivo no Supabase Storage. |
+
+<br>
+
+**Tabela: historico\_alteracao - Migration 12**
+
+
+| Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
+| ----- | ----- | ----- | ----- |
+| id | BIGSERIAL | PRIMARY KEY | Identificador. |
+| id\_moradia | BIGINT | NOT NULL, FK → moradia.id, RESTRICT | Moradia à qual a alteração se refere. |
+| id\_profissional | BIGINT | NOT NULL, FK → profissional.id, RESTRICT | Profissional que realizou a edição. |
+| data\_alteracao | TIMESTAMP | NOT NULL, DEFAULT NOW() | Data e hora da alteração. |
+| entidade\_alterada | VARCHAR(100) | NOT NULL | Nome da tabela modificada. |
+| campo\_alterado | VARCHAR(100) | NOT NULL | Nome do campo modificado. |
+| valor\_anterior | TEXT | — | Valor antes da edição. |
+| valor\_novo | TEXT | — | Valor após a edição. |
+| motivo\_alteracao | TEXT | — | Justificativa opcional para a mudança. |
 
 ### 3.6.4. Consultas SQL e lógica proposicional (sprint 2)
 
