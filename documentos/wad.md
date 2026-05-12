@@ -820,7 +820,12 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 
 ### 3.2.3. Diagrama de Classes do Domínio (sprint 2)
 
-*Diagrama UML de classes com entidades, atributos, relacionamentos e responsabilidades. Diferencie **associação**, **agregação** (losango vazio), **composição** (losango cheio) e **herança** (triângulo vazio). Multiplicidade explícita em toda associação.*
+O Diagrama de Classes é uma representação visual utilizada na UML (Unified Modeling Language) para modelar a estrutura de um sistema orientado a objetos. Ele permite representar as principais entidades do domínio, seus atributos, métodos e os relacionamentos existentes entre elas, funcionando como uma visão conceitual da organização do sistema antes da implementação.
+
+Esse tipo de diagrama auxilia na compreensão das regras de negócio, na definição das responsabilidades de cada entidade e na organização das informações que serão utilizadas durante o desenvolvimento da aplicação e da modelagem do banco de dados. Além disso, contribui para reduzir inconsistências estruturais e facilitar a comunicação entre as equipes de análise, desenvolvimento e documentação.
+
+No sistema da Defesa Civil, o Diagrama UML de Classes foi utilizado para representar elementos relacionados ao cadastro de moradias, moradores, vulnerabilidades, avaliações de risco e controle das alterações realizadas pelos agentes responsáveis. A modelagem utiliza conceitos da UML como associação, agregação, composição, herança e multiplicidades explícitas nos relacionamentos.
+O objetivo dessa modelagem é estruturar o domínio do sistema de forma clara e organizada, garantindo alinhamento com os Requisitos Funcionais (RFs) e servindo como base para a implementação da aplicação e do banco de dados.
 
 ### 3.2.4. Diagrama de Sequência UML (sprint 3)
 
