@@ -843,17 +843,18 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 
 ## 3.3. Wireframes (sprint 2)
 
-## 3. Análise dos Wireframes
+### 3.3.1 Wireframe 1: Login e Autenticação
 
-### 3.1 Wireframe 1: Login e Autenticação
+<div align="center">
+<sub>Figura 10 - Wireframe Acesso US01 - Defesa cívil</sub>
+<img src="./assets/01. Acesso · Mobile.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
 
-#### 3.1.1 Identificação
-**Localização:** Primeira tela à esquerda da sequência de wireframes
-
-#### 3.1.2 Descrição Geral
+#### 3.3.1.2 Descrição Geral
 O wireframe inicial de acesso ao sistema Georisco representa o ponto de entrada da aplicação, destinado a autenticar usuários antes de conceder acesso ao aplicativo. Este wireframe estabelece o primeiro contato do usuário com a plataforma e implementa mecanismos de segurança essenciais para proteger dados sensíveis de famílias vulneráveis.
 
-#### 3.1.3 Componentes Principais
+#### 3.3.1.3 Componentes Principais
 
 | Componente | Descrição |
 |---|---|
@@ -863,7 +864,7 @@ O wireframe inicial de acesso ao sistema Georisco representa o ponto de entrada 
 | **Layout** | Design minimalista focado em usabilidade e clareza, sem distrações visuais |
 | **Rodapé** | Espaço potencial para links de suporte, recuperação de senha ou informações sobre a aplicação |
 
-#### 3.1.4 Fluxo de Interação
+#### 3.3.1.4 Fluxo de Interação
 
 ```
 INÍCIO
@@ -880,6 +881,67 @@ Sistema valida as credenciais no banco de dados
                    Retorna ao campo de entrada
 ```
 
+### 3.3.2 Wireframe 2: Menu Principal
+
+<div align="center">
+<sub>Figura 10 - Wireframe Home US01 - Defesa cívil</sub>
+<img src="./assets/01. Home · Mobile.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+#### 3.3.2.1 Descrição Geral
+O Menu Principal funciona como painel central e hub de navegação após autenticação bem-sucedida. Este wireframe apresenta as opções de navegação principais e oferece acesso rápido às funcionalidades core do sistema. É neste wireframe que o usuário compreende as principais ações que pode realizar: criar novo cadastro, buscar famílias existentes ou acessar registros recentes.
+
+#### 3.3.2.2 Arquitetura Informacional
+
+A tela organiza-se em quatro seções principais de navegação:
+
+| Seção | Elemento Visual | Função | Navegação | Importância |
+|---|---|---|---|---|
+| **A. Novo Cadastro de Família** | Botão principal destacado | Iniciar processo de registro de uma nova família | Redireciona para Wireframe 3 (Formulário de Localização) | Ação crítica para entrada de novos dados |
+| **B. Buscar Família** | Input de texto + 2 Dropdowns (Setor, Procedência) + Botão "Buscar" | Localizar famílias já cadastradas mediante critérios específicos | Retorna lista de resultados ou mensagem "nenhum resultado encontrado" | Essencial para acesso a dados existentes |
+| **C. Meus Cadastros Recentes** | Cards/miniaturas com ícone, nome, descrição e data | Acesso rápido aos registros mais frequentes sem necessidade de busca | Clique em card redireciona para Wireframe 6 (Detalhe) | Reduz tempo de acesso e melhora eficiência em campo |
+| **D. Rodapé de Navegação** | Barra inferior com 3 ícones (Home, Busca, Menu) | Navegação contextual entre áreas principais | Permite acesso rápido a funcionalidades principais | Segue padrão mobile/responsivo |
+
+#### 3.3.2.3 Fluxo de Navegação
+
+```
+DASHBOARD (Menu Principal)
+    │
+    ├─→ "+ Novo Cadastro de Família"
+    │   └─→ Tela 3 (Formulário - Localização)
+    │
+    ├─→ "Buscar Família"
+    │   ├─→ Digita critérios de busca
+    │   └─→ Exibe resultados
+    │       └─→ Seleciona resultado
+    │           └─→ Tela 6 (Detalhe da Família)
+    │
+    ├─→ "Cadastros Recentes"
+    │   └─→ Clica em card
+    │       └─→ Tela 6 (Detalhe da Família)
+    │
+    └─→ Ícones de navegação rodapé
+        ├─→ Home → Permanece no Dashboard
+        ├─→ Busca → Foca campo de busca
+        └─→ Menu → Abre menu lateral/adicional
+```
+
+#### 3.3.2.4 Princípios de Design UX
+
+O dashboard segue os seguintes princípios:
+
+1. **Ação Direta:** Acesso imediato às ações principais sem passos intermediários
+2. **Eficiência:** Reduz cliques necessários para tarefas frequentes
+3. **Responsividade:** Adapta-se a diferentes tamanhos de tela
+4. **Informação Contextual:** Apresenta recentes para acelerar acesso
+5. **Descoberta:** Botão principal destacado visa incentivar novos cadastros
+
+#### 3.3.2.5 Objetivo Estratégico
+
+Oferecer uma experiência intuitiva de acesso a todas as funcionalidades, otimizada especialmente para **usuários em campo** que precisam localizar ou criar cadastros rapidamente, muitas vezes em condições de tempo limitado e conectividade instável.
+
+---
 
 ## 3.4. Guia de estilos (sprint 3)
 
