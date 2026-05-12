@@ -874,6 +874,12 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 
 *Posicione aqui o DER com cardinalidades explícitas em ambos os lados de cada relação e identificação de PK/FK. O DER deve ser coerente com o diagrama de classes (3.2.3).*
 
+<div align="center">
+<sub>Figura x - 5 Diagrama entidade-relacionamento - Defesa Civil</sub>
+<img src="./assets/Diagrama er.png">
+<sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
+</div>
+
 ### 3.6.3. Modelo Relacional e Modelo Físico (sprints 2 e 4)
 
 *Posicione aqui os diagramas de modelos relacionais do banco de dados, apresentando todos os esquemas de tabelas e suas relações. Inclua as migrations DDL numeradas e reproduzíveis (`CREATE TABLE`, `CREATE INDEX`, constraints `NOT NULL`, `UNIQUE`, `FOREIGN KEY`, `CHECK`). Utilize texto para complementar suas explicações quando necessário.*
