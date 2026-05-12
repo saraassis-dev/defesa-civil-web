@@ -824,7 +824,14 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 
 ### 3.2.4. Diagrama de Sequência UML (sprint 3)
 
-*Ao menos um fluxo prioritário, mostrando a interação entre as camadas Controller → Service → Repository → Banco. Linhas de vida verticais, ativação correta, mensagens síncronas e assíncronas diferenciadas, retornos tracejados.*
+&emsp;O Diagrama de Sequência UML é um diagrama comportamental utilizado para representar a interação entre os componentes de um sistema durante a execução de um fluxo específico. Ele demonstra, de forma cronológica, a troca de mensagens entre atores e camadas da aplicação, permitindo visualizar como as informações percorrem a arquitetura do sistema.
+&emsp;No projeto, os diagramas foram utilizados para representar a comunicação entre as camadas Frontend, Controller, Service, Repository e Banco de Dados, evidenciando o funcionamento dos fluxos principais da aplicação e a aplicação das regras de negócio definidas no WAD.
+
+## 3.2.4.1 Fluxo 1 - Cadastro de Família em Área de Risco
+&emsp;O primeiro fluxo modelado corresponde ao CSU01 - Cadastro de Família em Área de Risco, associado ao endpoint POST /familias. Esse fluxo foi priorizado por representar uma das funcionalidades centrais do sistema GeoRisco, sendo responsável pelo registro das famílias atendidas pela Defesa Civil em campo.
+&emsp;A modelagem desse fluxo permite representar o funcionamento principal da arquitetura da aplicação, incluindo o envio das informações pelo Frontend, o processamento das regras de negócio na camada Service, a persistência dos dados no Banco de Dados e o retorno da operação ao usuário.
+&emsp;Além do fluxo principal, também foram considerados cenários alternativos importantes para o contexto operacional do projeto, como funcionamento offline e indisponibilidade do GPS, garantindo aderência às necessidades da Defesa Civil em situações de campo.
+
 
 ### 3.2.5. Diagrama de Atividades ou Estados (sprint 3)
 
