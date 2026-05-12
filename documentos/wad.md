@@ -868,7 +868,16 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 
 ### 3.6.1. Modelo Entidade-Relacionamento (ER) (sprint 2)
 
-*Apresente o modelo ER conceitual com entidades, atributos e relacionamentos. Use notação consistente (Chen ou Crow's Foot — não misture).*
+
+
+<div align="center">
+<sub>Figura 8 - Modelo de Entidade - Relacionamento</sub>
+<img src="./assets/modeloEntidade.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+
+
 
 ### 3.6.2. Diagrama Entidade-Relacionamento (DER) (sprint 2)
 
