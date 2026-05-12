@@ -832,6 +832,12 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 &emsp;A modelagem desse fluxo permite representar o funcionamento principal da arquitetura da aplicação, incluindo o envio das informações pelo Frontend, o processamento das regras de negócio na camada Service, a persistência dos dados no Banco de Dados e o retorno da operação ao usuário.
 &emsp;Além do fluxo principal, também foram considerados cenários alternativos importantes para o contexto operacional do projeto, como funcionamento offline e indisponibilidade do GPS, garantindo aderência às necessidades da Defesa Civil em situações de campo.
 
+<div align="center">
+<sub>Figura 05- Diagrama de sequência UML, fluxo 1- Defesa Civil</sub>
+<img src="./assets/DiagramaFluxo1.jpg.jpg">
+<sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
+</div>
+
 
 ### 3.2.5. Diagrama de Atividades ou Estados (sprint 3)
 
