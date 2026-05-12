@@ -864,19 +864,23 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 **Painel de Controle do Gestor (US04):** Reúne, em uma única visualização, todos os registros coletados em campo. Conta com barra de pesquisa e recursos de filtragem ágil, favorecendo a tomada de decisões em cenários que exigem rapidez.
 
 
-<div <sub>Figura 09 - WireFrame painel do gestor</sub>
+<div align="center"> 
+<sub>Figura 09 - WireFrame painel do gestor</sub>
 <img src="/assets/wireFrameGestor1.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup> </div>
 
 
 **Filtros Avançados (US06 e US10):** Ambiente dedicado à segmentação detalhada dos cadastros, possibilitando a aplicação de filtros por perfis de vulnerabilidade (como idosos, gestantes e PCDs) e por áreas classificadas como de risco, servindo também como base para a geração de relatórios operacionais.
 
-<div <sub>Figura 10 - WireFrame pop-Up dos filtros avançados (gestor) </sub>
+<div align="center"> 
+<sub>Figura 10 - WireFrame pop-Up dos filtros avançados (gestor) </sub>
 <img src="/assets/wireFramePopUpFiltros.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup> </div>
 
 **Detalhes do Cadastro:** Tela destinada à visualização completa das informações de cada núcleo familiar, permitindo ações administrativas como edição, exclusão e exportação individual de dados para utilização em planos de contingência.
-<div <sub>Figura 11 - WireFrame tela de detalhes dos cadastros (gestor)</sub>
+
+<div align="center"> 
+<sub>Figura 11 - WireFrame tela de detalhes dos cadastros (gestor)</sub>
 <img src="/assets/wireFrameGestor2.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup> </div>
 
