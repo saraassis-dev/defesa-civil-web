@@ -841,13 +841,17 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 ## 3.3. Wireframes 
 
 &emsp;Nesta subseção, são apresentados os wireframes elaborados para representar a concepção inicial da interface da aplicação. Esses wireframes consistem em representações visuais simplificadas da interface que auxiliam no planejamento da estrutura do sistema, na organização dos elementos em tela e na definição do fluxo de navegação entre as páginas, antes do início do desenvolvimento definitivo. Seu propósito é evidenciar as principais funcionalidades da solução e a forma como as informações estão organizadas visualmente.
+
+
 &emsp;O projeto visual foi pensado com foco na usabilidade e na clareza da apresentação dos dados, adotando um sistema de grid que orienta a disposição dos componentes de busca, listagem e visualização detalhada.
+
+
 &emsp;A seguir, são apresentadas algumas telas do wireframe, acompanhadas de suas respectivas descrições nas versões desktop e mobile.
 
-&emsp;Para visualizar o conjunto completo de telas, acesse:[wireframes](https://www.figma.com/design/GA3Uq6pswzdLWKpfna9QvL/WireFrames?node-id=10-12&t=Dnmkv3M7etUqteuz-1). 
+&emsp;Para visualizar o conjunto completo de telas, acesse: [wireframes](https://www.figma.com/design/GA3Uq6pswzdLWKpfna9QvL/WireFrames?node-id=10-12&t=Dnmkv3M7etUqteuz-1). 
 
 
-Tela de Acesso: interface simples e objetiva, desenvolvida para permitir autenticação rápida por meio de código de identificação.
+**Tela de Acesso:** Interface simples e objetiva, desenvolvida para permitir autenticação rápida por meio de código de identificação.
 
 
 <div align="center"> 
@@ -857,7 +861,7 @@ Tela de Acesso: interface simples e objetiva, desenvolvida para permitir autenti
 
 
 
-&emsp; Painel de Controle do Gestor (US04): reúne, em uma única visualização, todos os registros coletados em campo. Conta com barra de pesquisa e recursos de filtragem ágil, favorecendo a tomada de decisões em cenários que exigem rapidez.
+**Painel de Controle do Gestor (US04):** Reúne, em uma única visualização, todos os registros coletados em campo. Conta com barra de pesquisa e recursos de filtragem ágil, favorecendo a tomada de decisões em cenários que exigem rapidez.
 
 
 <div <sub>Figura 09 - WireFrame painel do gestor</sub>
@@ -865,13 +869,13 @@ Tela de Acesso: interface simples e objetiva, desenvolvida para permitir autenti
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup> </div>
 
 
-&emsp; Filtros Avançados (US06 e US10): ambiente dedicado à segmentação detalhada dos cadastros, possibilitando a aplicação de filtros por perfis de vulnerabilidade (como idosos, gestantes e PCDs) e por áreas classificadas como de risco, servindo também como base para a geração de relatórios operacionais.
+**Filtros Avançados (US06 e US10):** Ambiente dedicado à segmentação detalhada dos cadastros, possibilitando a aplicação de filtros por perfis de vulnerabilidade (como idosos, gestantes e PCDs) e por áreas classificadas como de risco, servindo também como base para a geração de relatórios operacionais.
 
 <div <sub>Figura 10 - WireFrame pop-Up dos filtros avançados (gestor) </sub>
 <img src="/assets/wireFramePopUpFiltros.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup> </div>
 
-Detalhes do Cadastro: tela destinada à visualização completa das informações de cada núcleo familiar, permitindo ações administrativas como edição, exclusão e exportação individual de dados para utilização em planos de contingência.
+**Detalhes do Cadastro:** Tela destinada à visualização completa das informações de cada núcleo familiar, permitindo ações administrativas como edição, exclusão e exportação individual de dados para utilização em planos de contingência.
 <div <sub>Figura 11 - WireFrame tela de detalhes dos cadastros (gestor)</sub>
 <img src="/assets/wireFrameGestor2.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup> </div>
