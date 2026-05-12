@@ -942,6 +942,115 @@ O dashboard segue os seguintes princípios:
 Oferecer uma experiência intuitiva de acesso a todas as funcionalidades, otimizada especialmente para **usuários em campo** que precisam localizar ou criar cadastros rapidamente, muitas vezes em condições de tempo limitado e conectividade instável.
 
 ---
+### 3.3.3 Wireframe 3: Novo Cadastro de Família (Etapa 1 - Localização)
+
+<div align="center">
+<sub>Figura 10 - Wireframe Cadastro 01 - Defesa cívil</sub>
+<img src="./assets/02. Cadastro · Passo 1 · Mobile.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+#### 3.3.3.1 Descrição Geral
+Este wireframe representa a primeira etapa de um formulário multi-etapa (wizard) para registro de uma nova família no sistema. O foco é exclusivamente em **dados geográficos e de localização da residência**, aproveitando tecnologia GPS para georreferenciamento preciso. A estrutura segue padrão de formulário progressivo, indicando ao usuário que há mais etapas subsequentes.
+
+#### 3.3.3.2 Organização do Formulário
+
+O formulário divide-se em quatro seções principais, cada uma com propósito específico:
+
+##### Seção 1: Localização da Residência (Componente Crítico)
+
+Esta seção utiliza tecnologia moderna de posicionamento geográfico:
+
+| Elemento | Descrição | Funcionalidade |
+|---|---|---|
+| **Mapa estático** | Pequeno widget de visualização cartográfica | Permite ao usuário visualizar e confirmar ponto selecionado |
+| **Botão "Recuperar GPS"** | Botão de ação para captura automática | Obtém coordenadas automáticas via sensor GPS do dispositivo móvel |
+| **Botão "Insere Manual"** | Botão para entrada manual de coordenadas | Permite digitação direta de Latitude e Longitude em cenários sem sinal GPS |
+| **Campo de Display** | "GPS: Latitude - Longitude" | Exibe coordenadas capturadas no formato decimal ou DMS |
+
+**Importância:** Este é o componente que diferencia Georisco de sistemas convencionais, permitindo mapeamento preciso para análise espacial de riscos.
+
+##### Seção 2: Informações de Endereço (Contextualização Geográfica)
+
+Complementa as coordenadas GPS com informações administrativas e descritivas:
+
+- **Campo Complemento:** Descrição adicional ou referências de localização
+- Exemplos: "próximo ao mercadinho", "entrada de serviço"
+- **Campo Bairro:** Identificação do bairro ou região de interesse
+- **Campo Setor:** Classificação administrativa ou geográfica do território
+ - **Campo Tipo de Construção:** Informação sobre material/tipologia da edificação
+  - Exemplos: Alvenaria, Madeira, Mista, Improvisada
+
+##### Seção 3: Dados do Responsável Familiar (Identificação)
+
+Estabelece o primeiro contato oficial com a família:
+
+- **Nome Completo:** Campo obrigatório (indicado com asterisco "*")
+  - Validação: Mínimo de caracteres, sem números
+  - Importância: Base para identificação única da família
+  
+- **Nome Social / Apelido:** Campo opcional
+  - Destinado a inclusão de nomes sociais (respeitando identidade de gênero)
+  - Sensibilidade social importante para população vulnerável
+
+##### Seção 4: Contato (Comunicação)
+
+- **Telefone / Celular:** Campo para contato direto com a família
+  - Validação: Formato de telefone válido
+  - Uso posterior: Comunicações urgentes
+
+#### 3.3.3.3 Fluxo de Preenchimento
+
+```
+NOVA FAMILIA - ETAPA 1: LOCALIZAÇÃO
+    ↓
+Usuário clica em "Recuperar GPS"
+    ├─ Se GPS disponível
+    │  ├─ Captura coordenadas automáticas
+    │  └─ Popula campo de exibição
+    │
+    └─ Se GPS indisponível
+       └─ Usuário clica em "Insere Manual"
+          └─ Abre teclado para digitação de coordenadas
+    ↓
+Usuário preenche informações de endereço
+    ├─ Complemento
+    ├─ Bairro (possível dropdown pré-existente)
+    ├─ Setor (possível dropdown)
+    └─ Tipo de Construção
+    ↓
+Usuário insere dados do responsável
+    ├─ Nome Completo * (obrigatório)
+    └─ Nome Social (opcional)
+    ↓
+Usuário insere telefone de contato
+    ↓
+Sistema valida campos obrigatórios
+    ├─ Se válido → Ativa botão "Próximo →"
+    └─ Se inválido → Destaca campos em erro
+    ↓
+Usuário clica "Próximo →"
+    └─→ Tela 4 (Dados Familiares)
+```
+
+#### 3.3.3.4 Validações e Regras de Negócio
+
+| Campo | Validação | Mensagem de Erro |
+|---|---|---|
+| Nome Completo | Obrigatório, mín. 3 caracteres | "Nome é obrigatório" |
+| GPS | Pelo menos uma coordenada válida | "Insira GPS automático ou manual" |
+| Telefone | Formato válido (XX) XXXXX-XXXX | "Telefone inválido" |
+| Bairro | Obrigatório | "Selecione um bairro" |
+
+#### 3.3.3.5 Botões de Ação
+
+- **Cancelar:** Volta ao Menu Principal (Dashboard) sem salvar nenhuma informação
+- **Próximo →:** Valida formulário e avança para Wireframe 4 (Dados Familiares)
+
+#### 3.3.3.6 Objetivo Estratégico
+
+Capturar dados geográficos precisos de residências e informações básicas da família, **utilizando tecnologia GPS para georreferenciamento automático**. Esta etapa é essencial para o aspecto geoespacial do sistema Georisco, permitindo posterior análise de concentração de riscos por território.
+---
 
 ## 3.4. Guia de estilos (sprint 3)
 
