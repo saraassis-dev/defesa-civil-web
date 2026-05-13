@@ -827,6 +827,302 @@ Esse tipo de diagrama auxilia na compreensão das regras de negócio, na defini�
 No sistema da Defesa Civil, o Diagrama UML de Classes foi utilizado para representar elementos relacionados ao cadastro de moradias, moradores, vulnerabilidades, avaliações de risco e controle das alterações realizadas pelos agentes responsáveis. A modelagem utiliza conceitos da UML como associação, agregação, composição, herança e multiplicidades explícitas nos relacionamentos.
 O objetivo dessa modelagem é estruturar o domínio do sistema de forma clara e organizada, garantindo alinhamento com os Requisitos Funcionais (RFs) e servindo como base para a implementação da aplicação e do banco de dados.
 
+```mermaid
+
+classDiagram
+
+    class Pessoa {
+        - id: int
+        - nome_completo: string
+        - data_nascimento: Date
+        - sexo: Sexo
+        - renda: decimal
+        - escolaridade: Escolaridade
+        - status_vida: StatusVida
+        + atualizarParentesco(): void
+        + consultarResponsavel(): void
+    }
+
+    class ChefeDeFamilia {
+        - id: int
+        - nome_social: string
+        - cpf: string
+        - rg: string
+        - telefone: string
+        - email: string
+        - nis: string
+        - cor_raca: CorRaca
+        - estado_civil: EstadoCivil
+        - nome_pai: string
+        - nome_mae: string
+        - profissao: string
+        - programas_sociais: string
+        - telefone_emergencia: number
+        - tempo_residencia: int
+        - possui_veiculo: bool
+        + definirResponsavel(): void
+        + adicionarPessoa(): void
+        + removerPessoa(): void
+    }
+
+    class Membro {
+        - id: int
+        - parentesco: string
+        - situacao_ocupacional: string
+    }
+
+    class Moradia {
+        - id: int
+        - status: bool
+        - destino_evacuacao: string
+        - meio_recebimento_alerta: string
+        - data_criacao: Date
+        - data_atualizacao: Date
+        + cadastrarMoradia(): void
+        + atualizarMoradia(): void
+        + consultarHistorico(): void
+    }
+
+    class Endereco {
+        - id: int
+        - cep: string
+        - numero_casa: string
+        - rua: string
+        - bairro: string
+        - cidade: string
+        - estado: string
+        - complemento: string
+        - referencia: string
+        - coordenadas: string
+        + validarEndereco(): void
+        + atualizarEndereco(): void
+    }
+
+    class Foto {
+        - id: int
+        - url: string
+        - tipo: TipoFoto
+    }
+
+    class Vulnerabilidade {
+        - id: int
+        - tipo_mobilidade: TipoMobilidade
+        - necessita_medicacao: bool
+        - medicacao: string
+        - observacoes: string
+        - gestante: bool
+        - lactante: bool
+        - tempo_gestacao: Date
+        - tipos_pcd: List~TipoPCD~
+        + registrarVulnerabilidade(): void
+        + atualizarVulnerabilidade(): void
+    }
+
+    class AvaliacaoRisco {
+        - id: int
+        - area_risco: AreaRisco
+        - historico_ocorrencia: string
+        - observacoes: string
+        + registrarOcorrencia(): void
+        + atualizarAvaliacao(): void
+    }
+
+    class InformacoesConstrucao {
+        - id: int
+        - numero_pavimentos: number
+        - tipo_construcao: TipoConstrucao
+        - uso_imovel: UsoImovel
+        - condicao_ocupacao: CondicaoOcupacao
+        - tempo_residencia: number
+        - grau_risco_casa: GrauRiscoCasa
+        + atualizarInformacoes(): void
+    }
+
+    class HistoricoAlteracao {
+        - id: int
+        - entidade_alterada: string
+        - campo_alterado: string
+        - valor_anterior: string
+        - valor_novo: string
+        - motivo_alteracao: string
+        - data_alteracao: Date
+        + registrarAlteracao(): void
+        + consultarAlteracoes(): void
+    }
+
+    class Profissional {
+        - id: int
+        - nome_completo: string
+        - cpf: string
+        - cargo: string
+        + cadastrarMoradia(): void
+        + editarCadastro(): void
+        + registrarAlteracao(): void
+        + atualizarDados(): void
+        + consultarHistorico(): void
+    }
+
+    class Animal {
+        - id: int
+        - porte: string
+        - especie: string
+        - quantidade: int
+        - observacoes: string
+        + cadastrarAnimal(): void
+        + atualizarQuantidade(): void
+    }
+
+    class Sexo {
+        <<enumeration>>
+        FEMININO
+        MASCULINO
+        OUTRO
+    }
+
+    class Escolaridade {
+        <<enumeration>>
+        FUNDAMENTAL_1_INCOMPLETO
+        FUNDAMENTAL_1_COMPLETO
+        FUNDAMENTAL_2_INCOMPLETO
+        FUNDAMENTAL_2_COMPLETO
+        ENSINO_MEDIO_INCOMPLETO
+        ENSINO_MEDIO_COMPLETO
+        ENSINO_SUPERIOR_INCOMPLETO
+        ENSINO_SUPERIOR_COMPLETO
+    }
+
+    class StatusVida {
+        <<enumeration>>
+        MORTO
+        VIVO
+        DESAPARECIDO
+    }
+
+    class TipoFoto {
+        <<enumeration>>
+        FACHADA
+        ENTORNO
+    }
+
+    class AreaRisco {
+        <<enumeration>>
+        R1
+        R2
+        R3
+    }
+
+    class TipoConstrucao {
+        <<enumeration>>
+        ALVENARIA
+        MADEIRA
+        MISTO
+    }
+
+    class UsoImovel {
+        <<enumeration>>
+        RESIDENCIAL
+        COMERCIAL
+        MISTO
+    }
+
+    class CondicaoOcupacao {
+        <<enumeration>>
+        ALUGADO
+        CEDIDO
+        PROPRIO
+        IRREGULAR
+    }
+
+    class GrauRiscoCasa {
+        <<enumeration>>
+        R1
+        R2
+        R3
+        R4
+    }
+
+    class CorRaca {
+        <<enumeration>>
+        BRANCO
+        AMARELO
+        PARDO
+        PRETO
+        VERMELHO
+    }
+
+    class EstadoCivil {
+        <<enumeration>>
+        SOLTEIRO
+        CASADO
+        VIUVO
+        DIVORCIADO
+    }
+
+    class TipoMobilidade {
+        <<enumeration>>
+        ACAMADO
+        MOBILIDADE_REDUZIDA
+        SEM_RESTRICAO
+    }
+
+    class TipoPCD {
+        <<enumeration>>
+        FISICA
+        AUDITIVA
+        VISUAL
+        INTELECTUAL
+    }
+
+    %% HERANÇA
+    ChefeDeFamilia --|> Pessoa
+    Membro --|> Pessoa
+
+    %% RELACIONAMENTOS
+    Moradia "1" o-- "1..*" Pessoa : abriga
+
+    Moradia "1" --> "1" ChefeDeFamilia : responsavel
+
+    ChefeDeFamilia "1" --> "0..*" Membro : responsavel_por
+
+    Pessoa "1" *-- "0..*" Vulnerabilidade : possui
+
+    Moradia "1" *-- "1" Endereco : possui
+
+    Endereco "1" *-- "0..*" Foto : possui
+
+    Moradia "1" o-- "1..*" AvaliacaoRisco : possui
+
+    Moradia "1" *-- "1" InformacoesConstrucao : possui
+
+    Moradia "1" *-- "0..*" HistoricoAlteracao : possui
+
+    Profissional "1" --> "0..*" HistoricoAlteracao : realiza
+
+    Profissional "1" --> "0..*" Moradia : cadastra
+
+    Moradia "1" o-- "0..*" Animal : possui
+
+    %% DEPENDÊNCIAS ENUM
+    Pessoa ..> Sexo
+    Pessoa ..> Escolaridade
+    Pessoa ..> StatusVida
+
+    Foto ..> TipoFoto
+
+    AvaliacaoRisco ..> AreaRisco
+
+    InformacoesConstrucao ..> TipoConstrucao
+    InformacoesConstrucao ..> UsoImovel
+    InformacoesConstrucao ..> CondicaoOcupacao
+    InformacoesConstrucao ..> GrauRiscoCasa
+
+    ChefeDeFamilia ..> CorRaca
+    ChefeDeFamilia ..> EstadoCivil
+
+    Vulnerabilidade ..> TipoMobilidade
+    Vulnerabilidade ..> TipoPCD
+    ```
+
 ### 3.2.4. Diagrama de Sequência UML (sprint 3)
 
 *Ao menos um fluxo prioritário, mostrando a interação entre as camadas Controller → Service → Repository → Banco. Linhas de vida verticais, ativação correta, mensagens síncronas e assíncronas diferenciadas, retornos tracejados.*
