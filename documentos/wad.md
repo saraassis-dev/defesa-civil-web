@@ -506,13 +506,13 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 | RN04 | Cada membro cadastrado pode estar vinculado a somente uma residência ativa por vez. | RF003 |
 | RN05 | O nome social/apelido deve ser coletado somente para o chefe de família.| RF014   |
 | RN06 | Moradias com pelo menos um morador classificado como “acamado” ou “mobilidade reduzida” devem ser classificadas automaticamente com nível máximo de prioridade de evacuação. | RF004       |
-| RN07 | O grau de risco do imóvel (classificação R1-R4) deve obrigatoriamente compor o cálculo automático de prioridade. | RF00        |
+| RN07 | O grau de risco do imóvel (classificação R1-R4) deve obrigatoriamente compor o cálculo automático de prioridade. | RF005        |
 | RN08 | Um cadastro somente pode ser inativado, nunca deve ser excluído permanentemente. | RF021      |
 | RN09 | O histórico de todos os moradores que passaram por um imóvel deve ser mantido mesmo após a inativação do registro. | RF021        |
-| RN10 | A geração de relatórios e exportação de dados somente está disponível para usuários com perfil de gestor e analista. Agentes de campo não têm acesso a essa funcionalidade. | RF008        |
+| RN10 | A geração de relatórios e exportação de dados somente está disponível para usuários com perfil de gestor e analista. Agentes de campo não têm acesso a essa funcionalidade. | RF008, RF019     |
 | RN11 | O registro de uma gestante ou lactante só é considerado completo se o período gestacional ou de amamentação também for informado. | RF009        |
 | RN12 | O grau de parentesco de cada membro somente deve ser expresso em relação ao chefe da família.  | RF003  |
-| RN13 | A contagem de moradores por faixa etária deve ser calculada automaticamente pelo sistema a partir da data de nascimento dos membros. | RF003| 
+| RN13 | A contagem de moradores por faixa etária deve ser calculada automaticamente pelo sistema a partir da data de nascimento dos membros. | RF012| 
 | RN14  |A inserção manual de localização é permitida apenas em caso de falha técnica ou baixa precisão do sinal de GPS. | RF001|
 | RN15 | A visualização em mapa deve agrupar os marcadores de localização por residência, exibindo o total de moradores e perfis prioritários ao selecionar o ponto geográfico. | RF006 |
 | RN16 | O cadastro de animais domésticos deve especificar a espécie para fins de planejamento de logística de resgate. |RF018 |
@@ -524,13 +524,13 @@ Os Requisitos Não Funcionais (RNF) definem os critérios de qualidade e as rest
 
 | Eixo                     | Requisito | Métrica / Critério | Como atendido | RF associado |
 |--------------------------|-----------|--------------------|---------------|--------------|
-| USAB — Usabilidade        | O sistema deve permitir que um agente de campo realize o cadastro completo de uma família em até 10 minutos                      | ≥ 80% dos usuários concluem o cadastro em ≤ 10 min sem erros críticos        | Teste de usabilidade cronometrado com 5 agentes simulando uso em campo        | RF001, RFOO3, RF007, RF009, RF013, RF014, RF015, RF016 e RF018 |
+| USAB — Usabilidade        | O sistema deve permitir que um agente de campo realize o cadastro completo de uma família em até 10 minutos                      | ≥ 80% dos usuários concluem o cadastro em ≤ 10 min sem erros críticos        | Teste de usabilidade cronometrado com 5 agentes simulando uso em campo        | RF001, RF003, RF004, RF009, RF013, RF016 e RF018.|
 | CONF — Confiabilidade     | O sistema deve garantir que nenhum cadastro seja perdido ou corrompido após perda de conexão             | 100% dos registros offline sincronizados corretamente após reconexão                | Teste de integração com 50 cadastros offline seguido de reconexão à rede                        | RF002 |
 | DES — Desempenho          | O sistema deve concluir a exportação de até 1.000 registros completos em formato CSV, incluindo todos os campos cadastrais, em no máximo 30 segundos          | 100% das execuções concluídas em ≤ 30 s                                             | Teste funcional cronometrado com base de dados populada                                         | RF019 |
-| SUP — Suportabilidade     | O sistema deve funcionar no navegador Chrome (versões dos últimos 18 meses) em múltiplos sistemas operacionais | Zero falhas críticas nas combinações de navegador e dispositivo testadas | Testes de compatibilidade executados nas combinações definidas de navegadores e dispositivos     | RF001, RF002, RF006, RF013 e RF019 |
+| SUP — Suportabilidade     | O sistema deve funcionar no navegador Chrome (versões dos últimos 18 meses) em múltiplos sistemas operacionais | Zero falhas críticas nas combinações de navegador e dispositivo testadas | Testes de compatibilidade executados nas combinações definidas de navegadores e dispositivos     | RF001 a RF021. |
 | SEG — Segurança           | O controle de acesso por perfil deve ser rigoroso, sem possibilidade de bypass                        | 100% das tentativas de acesso indevido resultam em resposta HTTP 403                | Testes de autorização aplicados a todos os endpoints com acesso restrito                        | RF008 |
 | CAP — Capacidade          | O sistema deve suportar até 10.000 registros sem degradação de desempenho                             | Métricas de desempenho mantidas dentro dos limites definidos no requisito DES        | Teste de carga realizado com base de dados populada ao limite definido                          | RF010 |
-| REST — Restrições de Design | O sistema deve ser desenvolvido utilizando exclusivamente tecnologias, bibliotecas e serviços de código aberto, sem dependência de APIs externas pagas        | Zero dependências que exijam chave de API paga                                      | Revisão automatizada de dependências via arquivo package.json                                   | RF006 e RF019 |
+| REST — Restrições de Design | O sistema deve ser desenvolvido utilizando exclusivamente tecnologias, bibliotecas e serviços de código aberto, sem dependência de APIs externas pagas        | Zero dependências que exijam chave de API paga                                      | Revisão automatizada de dependências via arquivo package.json                                   | RF001 a RF021. |
 | ORG — Organizacionais     | O sistema deve ser entregue acompanhado de manuais de uso destinados ao agente de campo e ao gestor   | 100% dos requisitos funcionais cobertos na documentação dos manuais                 | Revisão do conteúdo dos manuais e aprovação formal pelo parceiro                                | RF001 a RFO21 |
 
 
@@ -543,7 +543,7 @@ Os Requisitos Não Funcionais (RNF) definem os critérios de qualidade e as rest
 | ----- | ---------------------- | ---------------------------- | ------ |
 | RF001 | RN01,14                   | `/familias`                  | POST   |
 | RF002 | RN02, RN03             | `/familias/sincronizar`      | POST   |
-| RF003 | RN04, RN12, RN13 | `/familias`                  | POST   |
+| RF003 | RN04, RN12 | `/familias`                  | POST   |
 | RF004 | RN06                   | `/familias`                  | POST   |
 | RF005 | RN06, RN07             | `/familias/prioridade`       | POST   |
 | RF006 | RN15                   | `/familias/mapa`             | GET    |
@@ -551,13 +551,13 @@ Os Requisitos Não Funcionais (RNF) definem os critérios de qualidade e as rest
 | RF008 | RN10                   | `/usuarios/permissoes`       | GET    |
 | RF009 | RN11                   | `/familias/{id}/saude`       | POST   |
 | RF010 | —                      | `/familias`                  | GET    |
-| RF011 | —                | `/familias/busca`            | GET    |
-| RF012 | —                      | `/territorios/{id}/resumo`   | GET    |
-| RF013 | —                      | `/familias/{id}/fotos`       | POST   |
+| RF011 | RN10               | `/familias/busca`            | GET    |
+| RF012 | RN13                    | `/territorios/{id}/resumo`   | GET    |
+| RF013 | —                   | `/familias/{id}/fotos`       | POST   |
 | RF014 | RN05                   | `/familias/{id}/responsavel` | PUT    |
 | RF015 | —                      | `/familias/{id}/residencia`  | PUT    |
 | RF016 | —                      | `/imoveis/{id}/sinais-risco` | POST   |
-| RF017 | —                 | `/familias/{id}`             | PUT    |
+| RF017 | RN08 e RN09               | `/familias/{id}`             | PUT    |
 | RF018 | RN16                   | `/familias/{id}/animais`     | POST   |
 | RF019 | RN10                   | `/relatorios/exportar`       | GET    |
 | RF020 | RN17                   | `/familias/desatualizadas`   | GET    |
@@ -603,9 +603,9 @@ Registra uma nova família em área de risco com geolocalização automática. *
 | | |
 |---|---|
 | **Pré-condições** | Agente autenticado · GPS ativado · Cidadão com endereço residencial (RN01) |
-| **Pós-condições** | Registro salvo com coordenadas · Prioridade de evacuação calculada (RF011) |
-| **Regras de negócio** | RN01, RN02, RN03, RN04, RN07 |
-| **RFs associados** | RF001–005, RF009–011, RF022, RF023 |
+| **Pós-condições** | Registro salvo com coordenadas · Prioridade de evacuação calculada automaticamente (RF005) |
+| **Regras de negócio** | RN01, RN02, RN03, RN04, RN05, RN06, RN07 |
+| **RFs associados** | RF001, RF002, RF003, RF004, RF005, RF007, RF014, RF015, RF016 |
  
 **Fluxo principal**
 1. Agente acessa novo cadastro → GPS captura latitude/longitude automaticamente.
@@ -625,9 +625,9 @@ Registra vulnerabilidades dos moradores: idosos, crianças, gestantes, PCDs, aca
 | | |
 |---|---|
 | **Pré-condições** | CSU01 em execução |
-| **Pós-condições** | Perfis vinculados ao cadastro · Acamados recebem prioridade máxima (RN06) |
-| **Regras de negócio** | RN06, RN12 |
-| **RFs associados** | RF006, RF007, RF008, RF011 |
+| **Pós-condições** | Perfis vinculados ao cadastro e prioridade de evacuação recalculada automaticamente (RF005, RN06, RN07) |
+| **Regras de negócio** | RN06, RN07, RN12|
+| **RFs associados** |RF004, RF005, RF009|
  
 **Fluxo principal**
 1. Agente registra moradores por faixa etária e identifica gestantes, PCDs, acamados e doenças crônicas.
@@ -646,8 +646,8 @@ Captura e vincula fotografias da fachada e entorno ao cadastro da família.
 |---|---|
 | **Pré-condições** | CSU01 em execução · Dispositivo com câmera funcional |
 | **Pós-condições** | Fotos vinculadas ao registro no banco de dados |
-| **Regras de negócio** | RN11 |
-| **RFs associados** | RF021 |
+| **Regras de negócio** | RN03 |
+| **RFs associados** | RF013 |
  
 **Fluxo principal**
 1. Agente captura ou seleciona ao menos uma foto da fachada.
@@ -665,8 +665,8 @@ Busca e exibe dados completos de uma família cadastrada. Ponto de partida para 
 |---|---|
 | **Pré-condições** | Usuário autenticado · Ao menos um cadastro existente |
 | **Pós-condições** | Dados completos e histórico de alterações exibidos |
-| **Regras de negócio** | RN09 |
-| **RFs associados** | RF012, RF013, RF014, RF020 |
+| **Regras de negócio** | RN09, RN10 |
+| **RFs associados** | RF010, RF011 |
  
 **Fluxo principal**
 1. Usuário informa critério de busca → Sistema retorna resultados.
@@ -684,7 +684,8 @@ Registra animais de estimação da família para planejamento de resgate.
 |---|---|
 | **Pré-condições** | CSU01 em execução · Família possui animais |
 | **Pós-condições** | Dados dos animais vinculados ao cadastro |
-| **RFs associados** | RF027 |
+| **Regras de negócio** | RN16|
+| **RFs associados** | RF018 |
  
 **Fluxo principal**
 1. Agente acessa opção de animais, informa quantidade, tipo e necessidades especiais.
@@ -700,8 +701,8 @@ Registra dados do imóvel e classifica o grau de risco (R1–R4).
 |---|---|
 | **Pré-condições** | CSU01 em execução |
 | **Pós-condições** | Grau de risco registrado e integrado ao cálculo de prioridade (RN07) |
-| **Regras de negócio** | RN07 |
-| **RFs associados** | RF009, RF010, RF024, RF026 |
+| **Regras de negócio** | RN01, RN07 |
+| **RFs associados** | RF005, RF016|
  
 **Fluxo principal**
 1. Agente informa tipo de construção e número de pavimentos.
@@ -717,10 +718,10 @@ Atualiza dados de um cadastro ativo com registro de auditoria.
  
 | | |
 |---|---|
-| **Pré-condições** | Cadastro localizado via CSU04 · Usuário com permissão de edição (RN10) |
+| **Pré-condições** | Cadastro localizado via CSU04 · Usuário com permissão de edição (RF017, RN09) |
 | **Pós-condições** | Dados atualizados · Histórico registrado com data, hora e responsável (RF020) |
-| **Regras de negócio** | RN08, RN09 |
-| **RFs associados** | RF019, RF020 |
+| **Regras de negócio** | RN08, RN09, RN10 |
+| **RFs associados** | RF017 |
  
 **Fluxo principal**
 1. Usuário aciona edição na tela de consulta, altera os campos e salva.
@@ -737,8 +738,9 @@ Cruza critérios (bairro, risco, vulnerabilidade) para gerar listas operacionais
 | | |
 |---|---|
 | **Pré-condições** | Gestor autenticado · Cadastros existentes |
-| **Pós-condições** | Lista filtrada exibida, liberando ações de mapa e relatório |
-| **RFs associados** | RF014, RF015, RF016, RF018, RF028, RF029 |
+| **Pós-condições** | Lista filtrada exibida(RF011), liberando ações de mapa e relatório |
+| **Regras de negócio** | RN10 |
+| **RFs associados** |RF011, RF012|
  
 **Fluxo principal**
 1. Gestor define parâmetros no painel de filtros → Sistema processa e exibe lista.
@@ -756,7 +758,8 @@ Plota a lista filtrada em mapa interativo com mapa de calor de vulnerabilidade.
 |---|---|
 | **Pré-condições** | Filtro válido aplicado (CSU08) com registros contendo coordenadas GPS |
 | **Pós-condições** | Mapa carregado com pontos da lista filtrada |
-| **RFs associados** | RF017, RF018, RF028, RF029 |
+| **Regras de negócio** | RN15 |
+| **RFs associados** | RF006 |
  
 **Fluxo principal**
 1. Gestor aciona visualização em mapa → Sistema renderiza pontos com mapa de calor.
@@ -775,7 +778,7 @@ Exporta dados quantitativos consolidados a partir de um filtro previamente aplic
 | **Pré-condições** | Filtro operacional aplicado (CSU08) |
 | **Pós-condições** | Arquivo gerado e disponível para download |
 | **Regras de negócio** | RN10 |
-| **RFs associados** | RF030 |
+| **RFs associados** | RF019 |
  
 **Fluxo principal**
 1. Gestor aciona geração de relatório após aplicar filtros (CSU08).
@@ -791,8 +794,8 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 |---|---|
 | **Pré-condições** | Cadastro ativo localizado via CSU04 |
 | **Pós-condições** | Cadastro inativo (oculto em buscas padrão, preservado no banco) (RN09) |
-| **Regras de negócio** | RN08, RN09 |
-| **RFs associados** | RF032 |
+| **Regras de negócio** | RN08, RN09, RN10 |
+| **RFs associados** | RF021 |
  
 **Fluxo principal**
 1. Gestor aciona inativação na tela de consulta (CSU04).
@@ -933,14 +936,14 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 | Jorge Faria | RF007 | RN04 |................... | ……..… |...........  |…………….. |
 | Nayara Macedo | RF008 | RN10 |................... | ……..… |...........  |…………….. |
 | Jorge Faria | RF009 | RN11 |................... | ……..… |...........  |…………….. |
-| Nayara Macedo | RF010 | RN07 |................... | ……..… |...........  |…………….. |
-| Nayara Macedo | RF011 | RN06 |................... | ……..… |...........  |…………….. |
-| Jorge Faria | RF012 | RN06 |................... | ……..… |...........  |…………….. |
+| Nayara Macedo | RF010 | RN10 |................... | ……..… |...........  |…………….. |
+| Nayara Macedo | RF011 | RN10 |................... | ……..… |...........  |…………….. |
+| Nayara Macedo | RF012 | RN13 |................... | ……..… |...........  |…………….. |
 | Jorge Faria | RF013 | RN01 |................... | ……..… |...........  |…………….. |
 | Jorge Faria | RF014 | RN05 |................... | ……..… |...........  |…………….. |
 | Jorge Faria | RF015 | RN01 |................... | ……..… |...........  |…………….. |
 | Jorge Faria | RF016 | RN07 |................... | ……..… |...........  |…………….. |
-| Nayara Macedo | RF017 | RN09 |................... | ……..… |...........  |…………….. |
+| Nayara Macedo | RF017 | RN08 e RN10 |................... | ……..… |...........  |…………….. |
 | Jorge Faria | RF018 | RN16 |................... | ……..… |...........  |…………….. |
 | Nayara Macedo | RF019 | RN10 |................... | ……..… |...........  |…………….. |
 | Nayara Macedo | RF020 | RN17 |................... | ……..… |...........  |…………….. |
