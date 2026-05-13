@@ -1051,6 +1051,133 @@ Usuário clica "Próximo →"
 
 Capturar dados geográficos precisos de residências e informações básicas da família, **utilizando tecnologia GPS para georreferenciamento automático**. Esta etapa é essencial para o aspecto geoespacial do sistema Georisco, permitindo posterior análise de concentração de riscos por território.
 ---
+### 3.3.4 Wireframe 4: Novo Cadastro de Família (Etapa 2 - Dados Familiares)
+
+<div align="center">
+<sub>Figura 10 - Wireframe Cadastro 02 - Defesa cívil</sub>
+<img src="./assets/03. Cadastro · Passo 2 · Mobile.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+#### 3.3.4.1 Descrição Geral
+A segunda etapa do formulário multi-etapa (wizard) concentra-se no registro da **estrutura e composição familiar**, identificando membros da família e suas características especiais de saúde e mobilidade. Este wireframe é crítico para avaliação de vulnerabilidades, pois permite identificar grupos populacionais especiais que demandam atenção intensificada: crianças, idosos, pessoas com deficiência.
+
+#### 3.3.4.2 Indicadores de Progresso
+
+Este wireframe apresenta sistema visual de abas para indicar progresso no formulário:
+
+```
+[1. Residência ✓] → [2. Família ●] → [3. Fotos]
+```
+
+- **Aba 1 - Residência:** Marcada com checkmark (✓) indicando conclusão
+- **Aba 2 - Família:** Destacada com círculo preenchido (●) indicando etapa atual
+- **Aba 3 - Fotos:** Não destacada, indicando próxima etapa
+
+Esta interface fornece **feedback visual de progresso**, aumentando confiança do usuário de que há um fim definido no processo.
+
+#### 3.3.4.3 Componentes Principais
+
+##### Seção A: Composição Familiar
+
+**Descrição:** Seção dedicada ao registro de membros que compõem a unidade familiar.
+
+- **Botão de Ação:** "+ Adicionar Membro"
+  - Função: Abre modal ou nova tela para inserir membro familiar
+  - Campo subsequente requeridos para cada membro:
+    - Nome completo
+    - Relação familiar (Responsável, Cônjuge, Filho, Filha, Neto(a), Avó, etc.)
+    - Data de nascimento (para cálculo automático de idade)
+    
+- **Listagem Visual:** Exibe membros já inseridos em formato de:
+  - Cards horizontais ou linhas em tabela
+  - Cada item contém:
+    - Nome do membro
+    - Relação familiar
+    - Idade (derivada de data de nascimento)
+    - Ícone de edição (lápis)
+    - Menu de opções (três pontos ou ⋮)
+
+**Padrão UX:** Permite adicionar membros iterativamente, oferecendo flexibilidade para famílias de qualquer tamanho.
+
+##### Seção B: Saúde, Deficiência e Mobilidade
+
+Esta seção implementa **triage de risco** baseado em características de saúde e capacidade funcional:
+
+**Campo Principal:** Dropdown/seletor para escolher tipo de condição especial
+
+**Opções de Tipo de Deficiência (Checkboxes múltiplos selecionáveis):**
+
+| Tipo | Descrição |
+|---|---|
+| □ Motora | Limitações ou paralisia motora, dificuldades de locomoção |
+| □ Visual | Cegueira ou baixa visão |
+| □ Auditiva | Surdez ou deficiência auditiva |
+| □ Intelectual | Deficiência intelectual ou cognitiva |
+
+**Campo Adicional - Mobilidade (Nível de Restrição):**
+
+- **Rótulo:** "Mobilidade:"
+- **Opções (Radio buttons - seleção única):**
+  - ○ Sem restrição
+  - ○ Mobilidade reduzida
+  - ○ Acamado
+
+**Lógica de Negócio:** A seleção de "Acamado" deve marcar alto risco e possibilitar alertas para planejamento de intervenção (ex: risco de úlcera de pressão).
+
+##### Seção C: Tipo de Deficiência (PCD) - Classificação Formal
+
+Seção complementar para registro formal de Pessoas com Deficiência (PCD) conforme legislação brasileira (Lei Brasileira de Inclusão):
+
+- **Campo Numérico:** "Tipo de Deficiência (PCD)"
+- **Checkboxes para Classificação:**
+  - □ Motora
+  - □ Visual
+  - □ Auditiva
+  - □ Intelectual
+
+**Nota Importante:** Duplicação aparente desta seção com a seção B responde a diferenças regulatórias/administrativas entre dados clínicos e dados para fins de benefício/atendimento público.
+
+#### 3.3.4.4 Fluxo de Interação
+
+```
+NOVA FAMILIA - ETAPA 2: DADOS FAMILIARES
+    ↓
+Sistema exibe tela com aba 2 destacada
+    ↓
+Usuário clica "+ Adicionar Membro"
+    │
+    ├─→ Abre modal/subformulário para inserir membro
+    │   ├─ Nome Completo *
+    │   ├─ Data de Nascimento *
+    │   ├─ Relação Familiar * (dropdown)
+    │   └─ Botão "Adicionar"
+    │
+    └─ Modal fecha e membro aparece na listagem
+    ↓
+Usuário seleciona tipo de deficiência (se aplicável)
+    ├─ Checkboxes de tipos (Motora, Visual, Auditiva, Intelectual)
+    └─ Seleciona nível de mobilidade (Sem restrição / Reduzida / Acamado)
+    ↓
+Usuário clica "Próximo →"
+    └─→ Tela 5 (Fotos e Detalhe)
+```
+
+#### 3.3.4.5 Objetivo Estratégico
+
+Registrar a estrutura familiar completa e **identificar membros com necessidades especiais**, deficiências ou limitações de mobilidade. Estas informações são essenciais para:
+
+1. **Triage de Risco:** Identificar famílias de alta complexidade
+2. **Planejamento de Recursos:** Direcionar ações para populações vulneráveis
+3. **Indicadores de Saúde Pública:** Epidemiologia de deficiência no território
+4. **Elegibilidade de Programas:** Determinar acesso a benefícios e programas sociais
+
+#### 3.3.4.6 Integração com Outras Telas
+
+- **Entrada:** Dados do Wireframe 3 (Localização) já foram salvos
+- **Saída:** Dados familiares são temporariamente armazenados, a serem finalizados no Wireframe 5
+
+---
 
 ## 3.4. Guia de estilos (sprint 3)
 
