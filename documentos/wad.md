@@ -855,6 +855,11 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 
 &emsp;O banco retorna lista vazia. O Service sinaliza `nenhumResultado()`, o Controller responde com `consultaVazia()` e devolve `HTTP 200` com lista vazia. O FrontEnd exibe ao Gestor a mensagem de ausência de resultado com sugestão de ampliar os critérios de busca.
 
+<div align="center">
+<sub>Figura 06- Diagrama de sequência UML, fluxo 2- Defesa Civil</sub>
+<img src="./assets/DiagramaFluxo2.jpg">
+<sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
+</div>
 
 ### 3.2.5. Diagrama de Atividades ou Estados (sprint 3)
 
