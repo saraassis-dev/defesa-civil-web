@@ -864,9 +864,14 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 
 *posicione aqui algumas imagens demonstrativas de seu protótipo de alta fidelidade e o link para acesso ao protótipo completo (mantenha o link sempre público para visualização)*
 
-## 3.6. Modelagem do banco de dados (sprints 2 e 4)
+## 3.6. Modelagem do banco de dados 
 
-### 3.6.1. Modelo Entidade-Relacionamento (ER) (sprint 2)
+### 3.6.1. Modelo Entidade-Relacionamento (ER) 
+
+### 3.6.1.1. Introdução da Modelagem
+O Modelo Entidade-Relacionamento (MER) apresentado constitui o alicerce estrutural para a persistência e o gerenciamento de dados da aplicação web destinada à Defesa Civil de Santo André. A principal finalidade deste modelo é abstrair e organizar as informações coletadas em campo, garantindo que a base de dados reflita com precisão a realidade das populações em áreas de risco. A modelagem é vital para assegurar a integridade, a consistência e a disponibilidade dos dados, requisitos indispensáveis para um sistema que atua como suporte à tomada de decisão em situações de emergência.
+
+Este modelo foi rigorosamente projetado para atender aos Requisitos Funcionais (RF) e às Regras de Negócio (RN) estabelecidos no escopo do projeto. O diagrama reflete restrições críticas, como a obrigatoriedade de vinculação de cidadãos a uma moradia (RN01), o rastreamento de auditoria para inativações lógicas (RN08) e a estruturação de dados georreferenciados essenciais para o planejamento de contingência (RF001 e RF006). Dessa forma, o MER traduz as diretrizes operacionais da Defesa Civil em um esquema de dados tecnicamente viável e seguro.
 
 
 
@@ -877,6 +882,13 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 </div>
 
 
+
+
+1. Núcleo de Localização e Estrutura
+A entidade Moradia funciona como o ponto central de convergência do modelo. Ela está diretamente vinculada ao Endereço, que armazena coordenadas geográficas e detalhes logísticos, e à Foto, que permite o registro visual da unidade. A dimensão física é complementada pela entidade Informações da Construção, que cataloga dados técnicos como o tipo de construção, número de pavimentos e o grau de risco específico da edificação.
+
+2. Dimensão Social e Humana
+O aspecto humano é gerenciado pela entidade Pessoa, que se relaciona com a Moradia através de um vínculo de abrigo. O modelo utiliza uma especialização para distinguir o Chefe de Família (detentor de informações socioeconômicas sensíveis como NIS, profissão e renda) dos demais Membros (identificados pelo grau de parentesco). Adicionalmente, a entidade Vulnerabilidade monitora condições críticas de saúde e mobilidade (como gestantes, lactantes e PCDs), permitindo priorização em casos de evacuação.
 
 
 ### 3.6.2. Diagrama Entidade-Relacionamento (DER) (sprint 2)
