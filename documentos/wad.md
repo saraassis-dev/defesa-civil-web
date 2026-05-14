@@ -1289,7 +1289,7 @@ Usuário adiciona animais (opcional)
 Usuário captura ou seleciona fotos
     ├─ Clica em quadrante "Fachada"
     ├─ Escolhe entre "Tirar Foto" ou "Galeria"
-    └─ Repete para Entorno, Interior, Espaços adicionais
+    └─ Repete para Entorno, Interior e áreas adicionais
     ↓
 Usuário seleciona sinais de risco observados
     ├─ Marca checkboxes aplicáveis
@@ -1336,6 +1336,258 @@ Consolidar registro visual e **documentar riscos ambientais específicos** da pr
 - **Armazenamento:** Servidor local
 
 ---
+
+### 3.3.6 Wireframe 6: Detalhe da Família (Visualização Completa)
+
+<div align="center">
+<sub>Figura 12 - Wireframe Destalhes do cadastro - Defesa cívil</sub>
+<img src="./assets/05. Detalhe da Família · Mobile.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+
+#### 3.3.6.1 Descrição Geral
+O wireframe de Detalhe da Família representa a **visualização consolidada e holística** de todos os dados cadastrados para uma unidade familiar. Este wireframe é a "fonte única da verdade" (single source of truth) para informações sobre uma família específica. Acessa-se este wireframe após:
+
+1. Concluir cadastro em Wireframe 5 (novo fluxo)
+2. Buscar e selecionar família em Wireframe 2 (consulta de existente)
+3. Selecionar cadastro recente em Wireframe 2 (acesso rápido)
+
+#### 3.3.6.2 Cabeçalho da Tela
+
+- **Título Principal:** "Detalhe da Família"
+- **Dados Principais Visíveis:**
+  - Nome da família (responsável)
+  - Data de cadastro
+  - Identificador único (ID)
+  - Possível ícone de status (crítico, atenção, normal)
+
+#### 3.3.6.3 Organização das Seções
+
+A tela organiza-se em **5 seções principais** (abas ou painel rolável), cada uma consolidando informações de um aspecto específico:
+
+##### Seção A: Dados da Residência
+
+**Objetivo:** Resumo de informações geográficas e de localização.
+
+**Campos Exibidos:**
+
+| Campo | Dados Associados |
+|---|---|
+| Localização | Endereço completo |
+| Bairro | Nome do bairro |
+| Endereço | Rua, número, complemento |
+| Setor | Classificação administrativa (PIA, IPI, RPL) |
+| Grupo | Possível sub-classificação |
+| GPS | Latitude e Longitude em decimal ou DMS |
+| Mapa | Widget com pin visual da localização no mapa |
+
+**Funcionalidade Extra:** Clique no GPS pode abrir mapa em tela cheia ou aplicativo de navegação (Google Maps).
+
+##### Seção B: Família e Vulnerabilidade
+
+**Objetivo:** Perfil demográfico e identificação de membros especiais.
+
+**Subsseções:**
+
+1. **Membros:** Listagem de todos os componentes familiares com:
+   - Nome completo
+   - Relação familiar
+   - Idade ou data de nascimento
+   - Ícone de sexo/gênero (opcional)
+
+2. **Indicadores de Vulnerabilidade:** Sumário automático de grupos especiais
+
+| Indicador | Descrição |
+|---|---|
+| Maiores | Membros acima de 60 anos (grupo etário idoso) |
+| Crianças | Menores de 12 anos (requer atenção especial) |
+| Idosos | Acima de 80 anos (risco demográfico extremo) |
+| Portadores de necessidades especiais | Contagem de membros com deficiência ou mobilidade reduzida |
+
+**Apresentação:** Possível cards com ícones visuais e contadores (ex: "2 idosos", "1 criança", "1 pessoa com deficiência").
+
+##### Seção C: Fotos
+
+**Objetivo:** Galeria visual de imagens capturadas durante cadastro.
+
+**Estrutura:**
+
+- **Galeria de Fotos:** Múltiplos quadrantes/cards com miniaturas de imagens
+- **Organização:** Agrupa fotos por tipo (Fachada, Entorno, Interior)
+- **Legenda:** Rótulo identificando tipo de imagem
+- **Interatividade:** Clique na foto abre em tela cheia ou lightbox
+- **Metadata:** Possível exibição de timestamp ou responsável que capturou
+
+**UX:** Permite revisão rápida de condições visuais sem necessidade de fazer novo cadastro.
+
+##### Seção D: Histórico de Alterações
+
+**Objetivo:** Auditoria temporal completa de alterações.
+
+**Informações Exibidas:**
+
+| Campo | Descrição |
+|---|---|
+| Data / Hora | Quando a alteração ocorreu |
+| Ação realizada | Criação, edição, exclusão de dados |
+| Responsável | Usuário que executou a ação |
+| Descrição detalhada | Resumo das mudanças executadas |
+
+**Formato:** Possível visualização em lista cronológica inversa (mais recente primeiro) ou timeline visual.
+
+**Exemplo de Entrada:**
+```
+2024-01-15 14:35 | João da Silva | Edição | Atualizou mobilidade de "Sem restrição" para "Acamado"
+2024-01-15 14:32 | João da Silva | Edição | Adicionou foto de fachada
+2024-01-15 14:20 | João da Silva | Criação | Nova família cadastrada
+```
+
+##### Seção E: Análise de Riscos
+
+**Objetivo:** Consolidação de todos os fatores de risco identificados.
+
+**Componentes:**
+
+1. **Sinais de Risco Observados:** Listagem completa de riscos marcados na Tela 5
+
+2. **Score de Risco Geral:** Métrica agregada (ex: 1-5, baixo-médio-alto, ou percentual)
+
+3. **Categorizações de Risco:**
+   - **Risco Ambiental/Geográfico:** Riscos relacionados ao terreno, clima, estrutura
+     - Exemplos: Erosão, alagamento, encosta instável
+   - **Risco Social:** Fatores socioeconômicos e ambientais
+     - Exemplos: Proximidade com via de trânsito, área de conflito
+   - **Risco de Saúde:** Fatores relacionados a saúde e deficiência
+     - Exemplos: Pessoa acamada sem cuidador, múltiplas deficiências
+
+4. **Recomendações Automáticas:** Sistema pode sugerir ações
+   - "Encaminhar para avaliação estrutural"
+   - "Agendamento de visita especialista"
+   - "Elegibilidade para programa de contenção de risco"
+
+#### 3.3.6.4 Botões de Ação
+
+Barra de ações inferior com opções operacionais:
+
+| Botão | Função | Confirmação |
+|---|---|---|
+| **Voltar** | Retorna à tela anterior (Menu ou Busca) | Não |
+| **Editar** | Abre formulário para modificação de dados | Não |
+| **Excluir** | Remove o cadastro do sistema | **Sim** - Modal de confirmação |
+| **Mais Opções** | Menu adicional com ações avançadas | Depende |
+
+**Ações Avançadas Possíveis (Menu Mais Opções):**
+- Exportar dados em PDF
+- Gerar relatório de risco
+- Compartilhar com especialista
+- Agendamento de visita
+- Atribuir a usuário específico
+- Reabrir/arquivar cadastro
+
+#### 3.3.6.5 Fluxo de Visualização
+
+```
+DETALHE DA FAMILIA
+    │
+    ├─→ Usuário visualiza Seção A (Residência)
+    │   └─ Entende localização exata da família
+    │
+    ├─→ Usuário visualiza Seção B (Vulnerabilidade)
+    │   └─ Identifica grupos especiais
+    │
+    ├─→ Usuário visualiza Seção C (Fotos)
+    │   └─ Confirma condições visuais observadas
+    │
+    ├─→ Usuário visualiza Seção D (Histórico)
+    │   └─ Rastreia quem fez o quê e quando
+    │
+    └─→ Usuário visualiza Seção E (Riscos)
+        └─ Compreende vulnerabilidade geral da família
+           └─ Clica em "Editar" para atualizar dados
+              OU
+              Clica em "Mais Opções" para agendamento
+```
+
+#### 3.3.6.6 Objetivo Estratégico
+
+Proporcionar **visualização holística e integrada** de todos os dados familiares e de risco geográfico, servindo como base para:
+
+1. **Análise:** Gestores entendem situação completa da família
+2. **Planejamento:** Equipes identificam prioridades de intervenção
+3. **Tomada de Decisão:** Profissionais fundamentam decisões em dados consolidados
+4. **Comunicação:** Facilita discussão entre especialistas (médico, engenheiro, assistente social)
+
+#### 3.3.6.7 Integração com Outras Telas
+
+- **Entrada:** Dados agregados dos Wireframes 3, 4 e 5
+- **Saída:** Permite edição (volta a Wireframes 3-5 em modo de edição) ou exclusão
+
+### 3.3.7 Fluxo Geral do Sistema (Diagrama de Navegação)
+
+A seguir, apresenta-se o fluxo integrado de navegação entre os seis wireframes:
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                         SISTEMA GEORISCO                              │
+│                         FLUXO DE NAVEGAÇÃO                            │
+└─────────────────────────────────────────────────────────────────────┘
+
+                         WIREFRAME 1: LOGIN
+                                  │
+                                  ↓
+                      Usuário insere código
+                                  │
+                                  ↓
+                    ┌─────────────────────────┐
+                    │    WIREFRAME 2: Home    │
+                    │     (Menu Principal)    │
+                    └─────────────────────────┘
+                         │      │      │
+            ┌────────────┼──────┼──────┼────────────┐
+            │            │      │      │            │
+            ↓            ↓      ↓      ↓            ↓
+        [1]NOVO      [2]BUSCAR [3]   [4]        [5]MENU
+        CADASTRO    FAMILIA  RECENTE NAVBAR     LATERAL
+            │            │      │
+            └────────────┴──────┘
+                 │
+                 ↓
+        ┌─────────────────────────────────────────────────────┐
+        │ WIREFRAME 3: NOVO CADASTRO - LOCALIZAÇÃO (GPS)      │
+        │ [1. Residência ●] [2. Família] [3. Fotos]           │
+        └─────────────────────────────────────────────────────┘
+                         │
+                    [Cancelar] [Próximo]
+                         │
+                         ↓
+        ┌─────────────────────────────────────────────────────┐
+        │ WIREFRAME 4: NOVO CADASTRO - DADOS FAMILIARES       │
+        │ [1. Residência ✓] [2. Família ●] [3. Fotos]         │
+        └─────────────────────────────────────────────────────┘
+                         │
+                    [Voltar] [Próximo]
+                         │
+                         ↓
+        ┌─────────────────────────────────────────────────────┐
+        │ WIREFRAME 5: NOVO CADASTRO - FOTOS E RISCOS         │
+        │ [1. Residência ✓] [2. Família ✓] [3. Fotos ●]       │
+        └─────────────────────────────────────────────────────┘
+                         │
+                    [Voltar] [Salvar]
+                         │
+                         ↓
+        ┌─────────────────────────────────────────────────────┐
+        │ WIREFRAME 6: DETALHE DA FAMÍLIA (Visualização)      │
+        │ (Dados consolidados + histórico + riscos)           │
+        └─────────────────────────────────────────────────────┘
+                    │       │       │
+                    ↓       ↓       ↓
+                [Voltar] [Editar] [Excluir]
+                    │       │
+                    │       └──→ (Volta ao formulário de edição)
+                    │
+                    └──→ WIREFRAME 2 (Dashboard)
 
 ## 3.4. Guia de estilos (sprint 3)
 
