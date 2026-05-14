@@ -869,14 +869,25 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 ### 3.6.1. Modelo Entidade-Relacionamento (ER) 
 
 ### 3.6.1.1. Introdução da Modelagem
-O Modelo Entidade-Relacionamento (MER) apresentado constitui o alicerce estrutural para a persistência e o gerenciamento de dados da aplicação web destinada à Defesa Civil de Santo André. A principal finalidade deste modelo é abstrair e organizar as informações coletadas em campo, garantindo que a base de dados reflita com precisão a realidade das populações em áreas de risco. A modelagem é vital para assegurar a integridade, a consistência e a disponibilidade dos dados, requisitos indispensáveis para um sistema que atua como suporte à tomada de decisão em situações de emergência.
+O Modelo Entidade-Relacionamento (MER) estabelece a arquitetura de persistência da aplicação da Defesa Civil. Sua finalidade é mapear os Requisitos Funcionais (RF) e Regras de Negócio (RN) em um esquema relacional íntegro e escalável. O modelo suporta funcionalidades críticas como o georreferenciamento, a sincronização de dados offline e o processamento de algoritmos para priorização de evacuação.
 
-Este modelo foi rigorosamente projetado para atender aos Requisitos Funcionais (RF) e às Regras de Negócio (RN) estabelecidos no escopo do projeto. O diagrama reflete restrições críticas, como a obrigatoriedade de vinculação de cidadãos a uma moradia (RN01), o rastreamento de auditoria para inativações lógicas (RN08) e a estruturação de dados georreferenciados essenciais para o planejamento de contingência (RF001 e RF006). Dessa forma, o MER traduz as diretrizes operacionais da Defesa Civil em um esquema de dados tecnicamente viável e seguro.
+### 3.6.1.2. Estrutura das Entidades
+As entidades foram modeladas para garantir alta coesão e isolamento de domínios:
+
+**Moradia**: Entidade centralizadora. Justifica-se pela RN01, que define o domicílio como unidade base operacional.
+
+**Pessoa, Chefe de Família e Membro**: Utilizam arquitetura de herança. Pessoa retém dados comuns (superclasse), evitando valores nulos (NULLs) para dependentes, enquanto Chefe de Família armazena dados de governança específicos (NIS, nome social).
+
+**Endereço e Informações da Construção**: Segregam atributos espaciais e físicos da moradia para otimização do banco.
+
+**Vulnerabilidade e Avaliação de Risco**: Isolam as condições limitantes de saúde e os registros de ocorrências para viabilizar o cálculo de risco.
+
+**Profissional e Histórico de Alteração**: Garantem o controle de acesso e a auditoria de modificações lógicas (RN08 e RN09).
 
 
 
 <div align="center">
-<sub>Figura 8 - Modelo de Entidade - Relacionamento</sub>
+<sub>Figura 8 - Modelo de Entidade - Relacionamento (MER)</sub>
 <img src="./assets/modeloEntidade.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -884,11 +895,6 @@ Este modelo foi rigorosamente projetado para atender aos Requisitos Funcionais (
 
 
 
-1. Núcleo de Localização e Estrutura
-A entidade Moradia funciona como o ponto central de convergência do modelo. Ela está diretamente vinculada ao Endereço, que armazena coordenadas geográficas e detalhes logísticos, e à Foto, que permite o registro visual da unidade. A dimensão física é complementada pela entidade Informações da Construção, que cataloga dados técnicos como o tipo de construção, número de pavimentos e o grau de risco específico da edificação.
-
-2. Dimensão Social e Humana
-O aspecto humano é gerenciado pela entidade Pessoa, que se relaciona com a Moradia através de um vínculo de abrigo. O modelo utiliza uma especialização para distinguir o Chefe de Família (detentor de informações socioeconômicas sensíveis como NIS, profissão e renda) dos demais Membros (identificados pelo grau de parentesco). Adicionalmente, a entidade Vulnerabilidade monitora condições críticas de saúde e mobilidade (como gestantes, lactantes e PCDs), permitindo priorização em casos de evacuação.
 
 
 ### 3.6.2. Diagrama Entidade-Relacionamento (DER) (sprint 2)
