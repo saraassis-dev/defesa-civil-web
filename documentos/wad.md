@@ -871,57 +871,117 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 ### 3.6.1.1. Introdução da Modelagem
 O Modelo Entidade-Relacionamento (MER) estabelece a arquitetura de persistência da aplicação da Defesa Civil. Sua finalidade é mapear os Requisitos Funcionais (RF) e Regras de Negócio (RN) em um esquema relacional íntegro e escalável. O modelo suporta funcionalidades críticas como o georreferenciamento, a sincronização de dados offline e o processamento de algoritmos para priorização de evacuação.
 
-### 3.6.1.2. Estrutura das Entidades
-As entidades foram modeladas para garantir alta coesão e isolamento de domínios:
-
-**Moradia**: Entidade centralizadora. Justifica-se pela RN01, que define o domicílio como unidade base operacional.
-
-**Pessoa, Chefe de Família e Membro**: Utilizam arquitetura de herança. Pessoa retém dados comuns (superclasse), evitando valores nulos (NULLs) para dependentes, enquanto Chefe de Família armazena dados de governança específicos (NIS, nome social).
-
-**Endereço e Informações da Construção**: Segregam atributos espaciais e físicos da moradia para otimização do banco.
-
-**Vulnerabilidade e Avaliação de Risco**: Isolam as condições limitantes de saúde e os registros de ocorrências para viabilizar o cálculo de risco.
-
-**Profissional e Histórico de Alteração**: Garantem o controle de acesso e a auditoria de modificações lógicas (RN08 e RN09).
-
-### 3.6.1.3. Atributos das Entidades
-Os atributos focam na utilidade algorítmica e na conformidade com a LGPD:
-
-Data de nascimento (Pessoa): Substitui a idade estática, permitindo o cálculo dinâmico de faixas etárias (RN13).
-
-Coordenadas (Endereço): Viabiliza a renderização de mapas georreferenciados (RF006).
-
-CPF e Nome Social: Atributos opcionais para garantir flexibilidade no cadastro de campo (RF007 e RF014).
-
-Tipo de mobilidade / Gestante (Vulnerabilidade): Atuam como gatilhos lógicos (booleanos ou categóricos) para elevar o nível de prioridade (RN06).
-
-### 3.6.1.4. Chaves Primárias 
-Chaves Primárias (PK): O uso de identificadores artificiais (atributo id) garante a unicidade em um sistema distribuído, evitando colisões durante a sincronização de dados gerados offline (RF002).
-
-
-### 3.6.1.5. Relacionamentos
-1:N (Um-para-Muitos): Moradia abriga múltiplas instâncias de Pessoa, cumprindo a restrição de que um cidadão só tem uma residência ativa (RN04). Um Profissional cadastra múltiplas moradias (rastreabilidade). Uma Pessoa apresenta múltiplas Vulnerabilidades.
-
-1:1 (Um-para-Um): Uma Moradia possui um Endereço, uma Informação da Construção e um Chefe de Família. Essa cardinalidade garante a estrutura hierárquica e unívoca do imóvel.
-
-6. Normalização e Organização dos Dados
-O modelo alcança a Terceira Forma Normal (3FN). A segregação de dados estruturais em Informações da Construção e Endereço elimina dependências transitivas que inflariam a tabela Moradia. O isolamento do Histórico de Alteração otimiza a performance (I/O) das consultas de leitura (SELECTs) na tabela principal, suportando o volume de até 10.000 registros sem degradação, conforme o requisito de Capacidade (CAP).
-
-7. Integração com o Sistema
-A estrutura mapeia de forma direta para a camada de persistência orientada a objetos (via ORM). O isolamento de sub-entidades facilita a construção de payloads JSON para armazenamento local (IndexedDB/SQLite) e posterior sincronização via API (RN02). Em nível de banco, junções (JOINs) eficientes entre Moradia, Construção e Vulnerabilidade alimentarão a lógica de backend responsável por calcular o nível de alerta do RF005.
-
-8. Conclusão Técnica
-O MER apresenta um banco de dados altamente normalizado, livre de anomalias de atualização ou exclusão. A modelagem provê a base estrutural exata para suportar os desafios técnicos do sistema: consistência referencial estrita, auditoria transparente e arquitetura de dados otimizada para processamento offline.
 
 
 <div align="center">
 <sub>Figura 8 - Modelo de Entidade - Relacionamento (MER)</sub>
-<img src="./assets/modeloEntidade.png">
+<img src="./assets/modeloEntidade.png"  width="700">
+
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
+### 3.6.1.2. Estrutura das Entidades
+As entidades foram modeladas para garantir alta coesão e 
+isolamento de domínios:
 
 
+**Moradia**: Entidade centralizadora. Justifica-se pela 
+RN01, que define o domicílio como unidade base operacional.
+
+
+**Pessoa, Chefe de Família e Membro**: Utilizam arquitetura 
+de herança. Pessoa retém dados comuns (superclasse), 
+evitando valores nulos (NULLs) para dependentes, enquanto 
+Chefe de Família armazena dados de governança específicos 
+(NIS, nome social).
+
+
+**Endereço e Informações da Construção**: Segregam atributos 
+espaciais e físicos da moradia para otimização do banco.
+
+
+**Vulnerabilidade e Avaliação de Risco**: Isolam as 
+condições limitantes de saúde e os registros de ocorrências 
+para viabilizar o cálculo de risco.
+
+
+**Profissional e Histórico de Alteração**: Garantem o 
+controle de acesso e a auditoria de modificações lógicas 
+(RN08 e RN09).
+
+
+### 3.6.1.3. Atributos das Entidades
+Os atributos focam na utilidade algorítmica e na 
+conformidade com a LGPD:
+
+
+Data de nascimento (Pessoa): Substitui a idade estática, 
+permitindo o cálculo dinâmico de faixas etárias (RN13).
+
+
+Coordenadas (Endereço): Viabiliza a renderização de mapas 
+georreferenciados (RF006).
+
+
+CPF e Nome Social: Atributos opcionais para garantir 
+flexibilidade no cadastro de campo (RF007 e RF014).
+
+
+Tipo de mobilidade / Gestante (Vulnerabilidade): Atuam como 
+gatilhos lógicos (booleanos ou categóricos) para elevar o 
+nível de prioridade (RN06).
+
+
+### 3.6.1.4. Chaves Primárias 
+Chaves Primárias (PK): O uso de identificadores artificiais 
+(atributo id) garante a unicidade em um sistema distribuído, 
+evitando colisões durante a sincronização de dados gerados 
+offline (RF002).
+
+
+### 3.6.1.5. Relacionamentos
+1:N (Um-para-Muitos): Moradia abriga múltiplas instâncias de 
+Pessoa, cumprindo a restrição de que um cidadão só tem uma 
+residência ativa (RN04). Um Profissional cadastra múltiplas 
+moradias (rastreabilidade). Uma Pessoa apresenta múltiplas 
+Vulnerabilidades.
+
+
+1:1 (Um-para-Um): Uma Moradia possui um Endereço, uma 
+Informação da Construção e um Chefe de Família. Essa 
+cardinalidade garante a estrutura hierárquica e unívoca do 
+imóvel.
+
+
+### 3.6.1.6. Normalização e Organização dos Dados
+O modelo alcança a Terceira Forma Normal (3FN). A segregação 
+de dados estruturais em Informações da Construção e Endereço 
+elimina dependências transitivas que inflariam a tabela 
+Moradia. O isolamento do Histórico de Alteração otimiza a 
+performance (I/O) das consultas de leitura (SELECTs) na 
+tabela principal, suportando o volume de até 10.000 
+registros sem degradação, conforme o requisito de Capacidade 
+(CAP).
+
+
+### 3.6.1.7. Integração com o Sistema
+A estrutura mapeia de forma direta para a camada de 
+persistência orientada a objetos (via ORM). O isolamento de 
+sub-entidades facilita a construção de payloads JSON para 
+armazenamento local (IndexedDB/SQLite) e posterior 
+sincronização via API (RN02). Em nível de banco, junções 
+(JOINs) eficientes entre Moradia, Construção e 
+Vulnerabilidade alimentarão a lógica de backend responsável 
+por calcular o nível de alerta do RF005.
+
+
+### 3.6.1.8. Conclusão Técnica
+O MER apresenta um banco de dados altamente normalizado, 
+livre de anomalias de atualização ou exclusão. A modelagem 
+provê a base estrutural exata para suportar os desafios 
+técnicos do sistema: consistência referencial estrita, 
+auditoria transparente e arquitetura de dados otimizada para 
+processamento offline.
 
 
 
