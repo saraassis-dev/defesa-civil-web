@@ -1179,6 +1179,164 @@ Registrar a estrutura familiar completa e **identificar membros com necessidades
 
 ---
 
+### 3.3.5 Wireframe 5: Novo Cadastro de Família (Etapa 3 - Fotos e Riscos)
+
+<div align="center">
+<sub>Figura 11 - Wireframe Cadastro 03 - Defesa cívil</sub>
+<img src="./assets/04. Cadastro · Passo 3 · Mobile.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+
+#### 3.3.5.1 Descrição Geral
+A terceira e final etapa do formulário de cadastro sintetiza a **captura visual e documentação de risco ambiental**. Este wireframe é crítico pois consolida registros fotográficos da residência e ambiente, complementando dados textuais com evidência visual. Fotografias de risco geográfico servem como base para análise posterior por especialistas e justificação de intervenções.
+
+#### 3.3.5.2 Indicadores de Progresso
+
+```
+[1. Residência ✓] → [2. Família ✓] → [3. Fotos ●]
+```
+
+Todas as abas anteriores marcadas como concluídas (✓), indicando que o usuário está na etapa final.
+
+#### 3.3.5.3 Componentes Principais
+
+##### Seção A: Animais Domésticos e Aves
+
+**Descrição:** Registro de animais de estimação presentes na residência.
+
+- **Botão de Ação:** "+ Adicionar Animal"
+  - Abre formulário para:
+    - Espécie (Cão, Gato, Pássaro, Outros)
+    - Quantidade
+    - Porte (Pequeno, Médio, Grande)
+    - Comportamento (Agressivo, Dócil, Indiferente) - opcional
+
+- **Listagem:** Exibe animais cadastrados com campos:
+  - Espécie
+  - Quantidade
+  - Porte
+  - Ícones de edição (lápis) e exclusão (lixeira)
+
+
+##### Seção B: Fotos da Residência e Entorno
+
+**Descrição:** Galeria estruturada para captura visual sistemática da propriedade.
+
+- **Estrutura Visual:** Quadrantes/seções para diferentes tipos de foto:
+  - **Fachada:** Frente da residência
+  - **Entorno:** Área circundante, rua, vizinhança
+  - **Interior:** Cômodos principais (Em caso de algum risco evidente pela parte interna)
+
+- **Botões de Ação:**
+  - **"Tirar Foto":** Acessa câmera do dispositivo em tempo real
+  - **"Selecionar da Galeria":** Permite escolher foto já existente no álbum do telefone
+
+- **Metadados Capturados Automaticamente:**
+  - Timestamp (data/hora da foto)
+  - Coordenadas GPS (se disponível)
+  - Identificação do setor/quadrante
+
+**Importância:** Fotografias servem como:
+1. **Documentação:** Prova visual de condições observadas
+2. **Comunicação:** Facilita compreensão de cenário para a gestão 
+3. **Análise:** Base para estudos espaciais de riscos geográficos
+
+##### Seção C: Sinais de Risco Observados
+
+**Descrição:** Catalogação estruturada de indicadores ambientais/geográficos de risco.
+
+**Checkboxes de Risco (Múltipla seleção):**
+
+| Tipo de Risco | Descrição |
+|---|---|
+| □ Rachadura | Fissuras em estrutura de parede, piso ou fundação |
+| □ Encosta instável | Inclinação do terreno com sinais de instabilidade |
+| □ Erosão | Remoção de solo, formação de voçocas ou cicatrizes |
+| □ Alagamento recorrente | Inundação frequente da área em períodos de chuva |
+| □ Vegetação solta | Árvores ou plantas em risco de queda |
+| □ Atropelamento em área de risco | Proximidade com via de trânsito perigosa |
+
+- **Campo Observacional:** Textarea livre para "Detalhes do risco observado"
+  - Permite descrição narrativa complementar às checkboxes
+  - Exemplo: "Rachadura observada na parede principal, aproximadamente 50cm, com profundidade maior nas chuvas"
+
+##### Seção D: Histórico de Alterações
+
+**Descrição:** Registro de auditoria automático para rastreabilidade.
+
+- **Informações Capturadas pelo Sistema (não editáveis):**
+  - **Data / Hora:** Timestamp de quando registro foi criado/modificado
+  - **Responsável:** Agente que executou alteração
+  - **Ação realizada:** Criação, edição, exclusão
+  - **Descrição de mudanças:** Resumo do que foi alterado
+
+**Importância:** Essencial para:
+1. **Auditoria:** Rastrear quem fez o quê e quando
+2. **Acompanhamento:** Responsabilização de profissionais
+3. **Conformidade:** Atender legislação de proteção de dados (LGPD)
+
+#### 3.3.5.4 Fluxo de Interação
+
+```
+NOVA FAMILIA - ETAPA 3: FOTOS E RISCOS
+    ↓
+Usuário adiciona animais (opcional)
+    ├─ Clica "+ Adicionar Animal"
+    ├─ Preenche espécie, quantidade, porte
+    └─ Clica "Adicionar"
+    ↓
+Usuário captura ou seleciona fotos
+    ├─ Clica em quadrante "Fachada"
+    ├─ Escolhe entre "Tirar Foto" ou "Galeria"
+    └─ Repete para Entorno, Interior, Espaços adicionais
+    ↓
+Usuário seleciona sinais de risco observados
+    ├─ Marca checkboxes aplicáveis
+    ├─ Escreve descrição detalhada em campo de texto
+    └─ Sistema calcula score de risco automaticamente
+    ↓
+Sistema registra no histórico de alterações
+    ├─ Data/Hora: [timestamp]
+    ├─ Responsável: [usuário logado]
+    ├─ Ação: "Cadastro criado"
+    └─ Descrição: "Nova família cadastrada - Setor PIA"
+    ↓
+Usuário clica "Salvar Cadastro"
+    └─→ Sistema valida todos os campos obrigatórios
+       ├─ Se válido → Salva no BD
+       │             Redireciona para Tela 6 (Detalhe)
+       │             Exibe mensagem de sucesso
+       │
+       └─ Se inválido → Destaca campos faltantes
+                        Exibe mensagem de erro
+```
+
+#### 3.3.5.5 Validações Críticas
+
+| Validação | Impacto |
+|---|---|
+| Pelo menos 1 foto capturada | Obrigatório para evidência visual |
+| Coordenadas GPS válidas (Tela 3) | Crítico para georreferenciamento |
+| Ao menos 1 membro familiar (Tela 4) | Obrigatório para unidade familiar |
+| Se risco selecionado, descrição deve ter mín. 10 caracteres | Garante qualidade de documentação |
+
+#### 3.3.5.6 Objetivo Estratégico
+
+Consolidar registro visual e **documentar riscos ambientais específicos** da propriedade, criando base de dados geográfica e fotográfica para:
+
+1. **Análise Espacial:** Mapear concentração de riscos por setor
+2. **Planejamento:** Priorizar ocorrências (drenagem, contenção, retirada)
+3. **Monitoramento:** Acompanhar evolução temporal de riscos
+
+#### 3.3.5.7 Tecnologias Envolvidas
+
+- **Câmera:** Acesso a dispositivo de captura
+- **Geolocalização:** GPS vinculado a fotos (metadata EXIF)
+- **Armazenamento:** Servidor local
+
+---
+
 ## 3.4. Guia de estilos (sprint 3)
 
 *Descreva aqui orientações gerais para o leitor sobre como utilizar os componentes do guia de estilos de sua solução*
