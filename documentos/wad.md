@@ -856,22 +856,15 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 &emsp;O banco retorna lista vazia. O Service sinaliza `nenhumResultado()`, o Controller responde com `consultaVazia()` e devolve `HTTP 200` com lista vazia. O FrontEnd exibe ao Gestor a mensagem de ausência de resultado com sugestão de ampliar os critérios de busca.
 
 
-#### 3.2.4.2 Fluxo 2 - Filtrar Cadastros por Critérios Operacionais:
+#### 3.2.4.2 Fluxo 3 - Editar Cadastro Existente
 
-&emsp;O **CSU07** é o caso de uso responsável por permitir que o Agente de Campo ou Gestor da Defesa Civil atualizem os dados de um cadastro de família já registrado no sistema. Ele foi escolhido por ser essencial para manter a integridade e a atualidade das informações operacionais, garantindo que decisões de evacuação e priorização sejam tomadas com base em dados verídicos. O caso de uso estende o CSU04 (consulta de cadastros) e exige como pré-condições que o cadastro tenha sido previamente localizado e que o usuário possua permissão de edição (RN10). Como pós-condição, produz um registro de auditoria com data, hora e responsável pela alteração (RF020).
+&emsp;O CSU07 - Editar Cadastro Existente é o caso de uso responsável por permitir que o Agente de Campo ou Gestor da Defesa Civil atualizem os dados de um cadastro de família já registrado no sistema. Ele foi escolhido por ser essencial para manter a integridade e a atualidade das informações operacionais, garantindo que decisões de evacuação e priorização sejam tomadas com base em dados verídicos. O caso de uso estende o CSU04 (consulta de cadastros) e exige como pré-condições que o cadastro tenha sido previamente localizado e que o usuário possua permissão de edição (RN10). Como pós-condição, produz um registro do histórico de alterações para fins de auditoria, com data, hora e responsável (RF017).
 
-&emsp;O fluxo se inicia quando o usuário aciona a edição e altera os campos. O FrontEnd dispara `PUT /familias/{id}` ao `FamilyController` com os dados atualizados. O Controller delega ao `FamilyService` via `validarPermissãoEdicao(id)`, aplicando a RN10 (controle de acesso por perfil). O Service consulta o `FamilyRepository` via `consultarStatusCadastro(id)`, que executa `SELECT status` no banco. O banco retorna `statusCadastro` ao Repository, que devolve `cadastroEncontrado` ao Service. O Service executa a auto-chamada `validarAlteracoes()` aplicando RN08 e RN09, e em seguida chama `atualizarFamilia(dados)` no Repository, que executa o `UPDATE familia` no banco. Após a `confirmacaoAtualizacao`, o Repository retorna `dadosAtualizados` ao Service, que executa a auto-chamada `registrarHistorico()` e dispara o `INSERT historico_edicao` (RF020) com data, hora e responsável. O banco confirma com `historicoRegistrado`, o Service responde `auditoriaConcluida` ao Controller, que devolve `cadastroAtualizado` ao FrontEnd com `HTTP 200 OK`. O usuário visualiza a confirmação da atualização.
+&emsp;O fluxo se inicia quando o usuário aciona a edição e altera os campos. O FrontEnd dispara `PUT /familias/{id}` ao `FamilyController` com os dados atualizados. O Controller delega ao `FamilyService` via `validarPermissãoEdicao(id)`, aplicando a RN10 (controle de acesso por perfil). O Service consulta o `FamilyRepository` via `consultarStatusCadastro(id)`, que executa `SELECT status` no banco. O banco retorna `statusCadastro` ao Repository, que devolve `cadastroEncontrado` ao Service. O Service executa a auto-chamada `validarAlteracoes()` aplicando RN08 e RN09, e em seguida chama `atualizarFamilia(dados)` no Repository, que executa o `UPDATE familia` no banco. Após a `confirmacaoAtualizacao`, o Repository retorna `dadosAtualizados` ao Service, que executa a auto-chamada `registrarHistorico()` e dispara o `INSERT historico_edicao` (RF017) com data, hora e responsável. O banco confirma com `historicoRegistrado`, o Service responde `auditoriaConcluida` ao Controller, que devolve `cadastroAtualizado` ao FrontEnd com `HTTP 200 OK`. O usuário visualiza a confirmação da atualização.
 
-##### Fluxo alternativo cadastro inativo (FE01):
+### Fluxo alternativo cadastro inativo (FE01)
 
 &emsp;Caso o cadastro consultado esteja inativo, o `FamilyService` sinaliza `edicaoNaoPermitida` ao Controller, que responde ao FrontEnd com `HTTP 403` indicando edição bloqueada. O FrontEnd desabilita a opção de edição para o usuário, conforme FE01 do CSU07.
-
-<div align="center">
-<sub>Figura 06- Diagrama de sequência UML, fluxo 2- Defesa Civil</sub>
-<img src="./assets/DiagramaFluxo3.jpg">
-<sup>Fonte: Grupo 7, Faculdade Inteli 2026</sup>
-</div>
-
 
 ### 3.2.5. Diagrama de Atividades ou Estados (sprint 3)
 
