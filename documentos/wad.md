@@ -711,7 +711,7 @@ Registra dados do imóvel e classifica o grau de risco (R1–R4).
 ---
  
 ### CSU07 — Editar Cadastro Existente
-**Ator:** Agente de Campo / Gestor da Defesa Civil · *Estende CSU04*
+**Ator:** Gestor da Defesa Civil · *Estende CSU04*
  
 Atualiza dados de um cadastro ativo com registro de auditoria.
  
