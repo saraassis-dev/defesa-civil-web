@@ -872,7 +872,7 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 
 ### 3.6.2. Diagrama Entidade-Relacionamento (DER) (sprint 2)
 
-O Diagrama de Entidade e Relacionamento (DER) é uma representação gráfica utilizada em bancos de dados para organizar e visualizar as informações de um sistema, mostrando as entidades, seus atributos e os relacionamentos entre elas. As entidades representam elementos principais, como clientes, produtos ou pedidos, enquanto os atributos correspondem às características dessas entidades, como nome, idade ou preço. Já os relacionamentos indicam como essas informações se conectam, permitindo compreender o funcionamento do sistema de forma mais clara. O DER é essencial para a criação das tabelas em bancos de dados relacionais, pois auxilia na definição da estrutura, das chaves primárias e estrangeiras, garantindo organização, integridade e eficiência no armazenamento dos dados, além de facilitar a comunicação entre os envolvidos no desenvolvimento do projeto.
+O Diagrama de Entidade e Relacionamento (DER) é uma representação gráfica utilizada em bancos de dados para organizar e visualizar as informações de um sistema, mostrando as entidades, seus atributos e os relacionamentos entre elas. As entidades representam elementos principais, como clientes, produtos ou pedidos, enquanto os atributos correspondem às características dessas entidades
 
 <div align="center">
 <sub>Figura x - 5 Diagrama entidade-relacionamento - Defesa Civil</sub>
