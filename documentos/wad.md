@@ -1007,7 +1007,7 @@ Os relacionamentos foram definidos de acordo com a lógica do negócio, consider
 <p align="center"><sub>Figura 13 - Wireframe Detalhes do Cadastro</sub></p>
 
 <p align="center">
-  <img src="/assets/05. Detalhe · Mobile.png" alt="Wireframe Detalhes Cadastro">
+  <img src="./assets/05. Detalhe da Família · Mobile.png" alt="Wireframe Detalhes Cadastro">
 </p>
 
 <p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
@@ -1032,7 +1032,7 @@ Os relacionamentos foram definidos de acordo com a lógica do negócio, consider
 <p align="center"><sub>Figura 14 - Wireframe Painel do Gestor</sub></p>
 
 <p align="center">
-  <img src="/assets/wireframesGestor.png" alt="Wireframe Painel do Gestor">
+  <img src="./assets/wireframesGestor.png" alt="Wireframe Painel do Gestor">
 </p>
 
 <p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
