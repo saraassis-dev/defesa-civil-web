@@ -892,7 +892,9 @@ Ao selecionar a opção de novo cadastro, o agente é conduzido a um formulário
 
 <div align="center"> 
 <sub>Figura 11 - WireFrame painel Agente de campo</sub>
+
 <img src="/assets/wireframesAgente.png">
+
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup> </div>
 
 
