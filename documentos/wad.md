@@ -853,11 +853,13 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 ### Tela de acesso:
 &emsp;Interface simples e objetiva, desenvolvida para permitir autenticação rápida por meio de código de identificação.
 
-<div align="center"> 
-<sub>Figura 08 - WireFrame tela de acesso</sub>
-<img src="/assets/wireframeAcessoGeral.png">
-<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup> </div>
+<p align="center"><sub>Figura 08 - Wireframe Tela de Acesso</sub></p>
 
+<p align="center">
+  <img src="/assets/wireframeAcessoGeral.png" alt="Wireframe Tela de Acesso">
+</p>
+
+<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
 
 &emsp;O fluxo principal de navegação foi estruturado para garantir agilidade tanto no uso em campo quanto no ambiente administrativo. O processo se inicia na Tela de Acesso, onde o gestor realiza sua autenticação por meio do código funcional. Após a validação, o usuário é direcionado ao Painel do Gestor ou ao Painel de Cadastro do Agente de campo.
 
@@ -866,10 +868,13 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 &emsp;A partir deste painel, o gestor pode utilizar o campo de busca para localizar registros específicos ou acionar o ícone de filtros, que abre um pop-up com opções de filtragem avançada. Ao selecionar um dos cadastros listados, o usuário é direcionado à tela de Detalhes do Cadastro, onde pode visualizar informações completas do núcleo familiar, como foto, etiquetas de prioridade e demais dados associados. Nessa tela, também é possível executar ações administrativas, como editar, arquivar e exportar o registro. Ao retornar ao painel principal, o usuário pode continuar a navegação aplicando novas buscas ou filtros conforme a necessidade.
 
 
-<div align="center"> 
-<sub>Figura 09 - WireFrame painel do gestor</sub>
-<img src="/assets/wireframesGestor.png">
-<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup> </div>
+<p align="center"><sub>Figura 09 - Wireframe Painel do Gestor</sub></p>
+
+<p align="center">
+  <img src="/assets/wireframesGestor.png" alt="Wireframe Painel do Gestor">
+</p>
+
+<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
 
 
 **Painel de Controle do Gestor (US04):** Reúne, em uma única visualização, todos os registros coletados em campo. Conta com barra de pesquisa e recursos de filtragem ágil, favorecendo a tomada de decisões em cenários que exigem rapidez.
@@ -889,13 +894,13 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 
 Ao selecionar a opção de novo cadastro, o agente é conduzido a um formulário em etapas que orienta o preenchimento das informações de localização, composição familiar e registro visual dos riscos observados. Caso opte pela busca ou pelos registros recentes, o usuário é direcionado à tela de Detalhes do Cadastro, onde pode visualizar todas as informações consolidadas da família e, se necessário, realizar edições. Ao retornar ao painel principal, o agente pode continuar a navegação iniciando novos registros ou consultando outros cadastros conforme a demanda da operação.  
 
+<p align="center"><sub>Figura 11 - Wireframe Painel do Agente de Campo</sub></p>
 
-<div align="center"> 
-<sub>Figura 11 - WireFrame painel Agente de campo</sub>
+<p align="center">
+  <img src="/assets/wireframesAgente.png" alt="Wireframe Painel do Agente">
+</p>
 
-<img src="/assets/wireframesAgente.png">
-
-<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup> </div>
+<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
 
 
 **Painel Principal do Agente (US01):** Reúne, em uma única visualização, as ações essenciais para atuação em campo. Conta com acesso direto ao novo cadastro de família, campo de busca simplificado e listagem de cadastros recentes, favorecendo rapidez na coleta e consulta de dados durante as vistorias.
