@@ -832,8 +832,6 @@ As classes principais representam os atores e elementos essenciais do sistema, c
 
 Os relacionamentos foram definidos de acordo com a lógica do negócio, considerando dependência entre entidades, especializações por herança e composição de objetos que não existem de forma independente, como endereço e informações construtivas vinculadas à moradia.
 
-As multiplicidades foram estabelecidas com base nas regras operacionais do sistema, como a possibilidade de uma moradia possuir múltiplas vulnerabilidades, vários animais e diferentes registros históricos de alteração.
-
 ### 3.2.4. Diagrama de Sequência UML (sprint 3)
 
 *Ao menos um fluxo prioritário, mostrando a interação entre as camadas Controller → Service → Repository → Banco. Linhas de vida verticais, ativação correta, mensagens síncronas e assíncronas diferenciadas, retornos tracejados.*
