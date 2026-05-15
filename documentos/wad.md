@@ -1156,6 +1156,17 @@ Vulnerabilidade ..> TipoPCD
 ```
 
 
+## Decisões de Modelagem
+
+A herança entre as classes Pessoa, Membro e ChefeDeFamilia foi aplicada para representar características compartilhadas entre os indivíduos cadastrados no sistema, como nome, data de nascimento, sexo, renda, escolaridade e status de vida. Esses atributos foram centralizados na classe abstrata Pessoa com o objetivo de evitar redundância de dados e melhorar a reutilização estrutural da modelagem. As classes Membro e ChefeDeFamilia especializam a entidade Pessoa, porém o ChefeDeFamilia possui atributos adicionais por representar oficialmente a unidade familiar nos formulários da Defesa Civil, concentrando informações cadastrais, sociais e administrativas relacionadas à residência e aos demais moradores.
+
+A entidade Moradia foi definida como elemento central da modelagem, relacionando-se diretamente com Endereco, Foto, InformacoesConstrucao e HistoricoAlteracao, pois todas essas informações pertencem ao contexto da residência monitorada pela Defesa Civil. Apesar disso, essas entidades foram separadas em estruturas próprias para melhorar a organização dos dados, reduzir redundâncias e facilitar consultas específicas, filtros e futuras manutenções do sistema. No caso de Foto, a separação também se justifica pela possibilidade de uma mesma moradia possuir múltiplos registros de imagem, como fachada, entorno e áreas afetadas, caracterizando um relacionamento naturalmente multivalorado.
+
+A entidade Vulnerabilidade foi modelada separadamente para representar condições de risco social, física ou médica associadas às pessoas cadastradas. A relação foi realizada diretamente com Pessoa, e não apenas com Membro, porque tanto membros familiares quanto chefes de família podem possuir vulnerabilidades. Além disso, a modelagem considera que uma mesma pessoa pode apresentar múltiplas condições simultaneamente, como mobilidade reduzida, deficiência, necessidade contínua de medicação, gestação ou lactação. Por esse motivo, a entidade foi estruturada de forma independente, permitindo concentrar diferentes condições vulneráveis associadas a um mesmo indivíduo.
+
+A entidade Animal foi relacionada diretamente com Moradia porque o vínculo do animal está associado ao contexto físico da residência e não exclusivamente ao responsável familiar. Essa decisão busca representar de forma mais fiel o cenário operacional da Defesa Civil, considerando situações em que o chefe da família possa desaparecer, falecer ou ser substituído no cadastro, sem que isso implique necessariamente na remoção dos animais associados à moradia. Dessa forma, o relacionamento preserva a continuidade das informações relacionadas aos animais presentes na residência monitorada.
+
+
 
 ### 3.2.4. Diagrama de Sequência UML (sprint 3)
 
