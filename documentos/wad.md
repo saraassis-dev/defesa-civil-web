@@ -506,13 +506,13 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 | RN04 | Cada membro cadastrado pode estar vinculado a somente uma residência ativa por vez. | RF003 |
 | RN05 | O nome social/apelido deve ser coletado somente para o chefe de família.| RF014   |
 | RN06 | Moradias com pelo menos um morador classificado como “acamado” ou “mobilidade reduzida” devem ser classificadas automaticamente com nível máximo de prioridade de evacuação. | RF004       |
-| RN07 | O grau de risco do imóvel (classificação R1-R4) deve obrigatoriamente compor o cálculo automático de prioridade. | RF00        |
+| RN07 | O grau de risco do imóvel (classificação R1-R4) deve obrigatoriamente compor o cálculo automático de prioridade. | RF005        |
 | RN08 | Um cadastro somente pode ser inativado, nunca deve ser excluído permanentemente. | RF021      |
 | RN09 | O histórico de todos os moradores que passaram por um imóvel deve ser mantido mesmo após a inativação do registro. | RF021        |
-| RN10 | A geração de relatórios e exportação de dados somente está disponível para usuários com perfil de gestor e analista. Agentes de campo não têm acesso a essa funcionalidade. | RF008        |
+| RN10 | A geração de relatórios e exportação de dados somente está disponível para usuários com perfil de gestor e analista. Agentes de campo não têm acesso a essa funcionalidade. | RF008, RF019     |
 | RN11 | O registro de uma gestante ou lactante só é considerado completo se o período gestacional ou de amamentação também for informado. | RF009        |
 | RN12 | O grau de parentesco de cada membro somente deve ser expresso em relação ao chefe da família.  | RF003  |
-| RN13 | A contagem de moradores por faixa etária deve ser calculada automaticamente pelo sistema a partir da data de nascimento dos membros. | RF003| 
+| RN13 | A contagem de moradores por faixa etária deve ser calculada automaticamente pelo sistema a partir da data de nascimento dos membros. | RF012| 
 | RN14  |A inserção manual de localização é permitida apenas em caso de falha técnica ou baixa precisão do sinal de GPS. | RF001|
 | RN15 | A visualização em mapa deve agrupar os marcadores de localização por residência, exibindo o total de moradores e perfis prioritários ao selecionar o ponto geográfico. | RF006 |
 | RN16 | O cadastro de animais domésticos deve especificar a espécie para fins de planejamento de logística de resgate. |RF018 |
@@ -520,17 +520,17 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 
 ### 3.1.3. Requisitos Não Funcionais — 8 Eixos ISO/IEC 25010 (sprints 1 a 5)
 
-Os Requisitos Não Funcionais (RNF) definem os critérios de qualidade e as restrições que orientam o funcionamento do sistema, estabelecendo como as funcionalidades devem ser executadas. Eles contemplam aspectos como usabilidade, desempenho, confiabilidade, segurança, capacidade, suportabilidade, restrições de design e organizacionais, garantindo que o sistema seja eficiente no uso em campo, seguro no controle de acessos, estável em operações offline e capaz de suportar grandes volumes de dados sem degradação, de forma que atenda às necessidades da Defesa Civil.
+&emsp;Os Requisitos Não Funcionais (RNF) definem os critérios de qualidade e as restrições que orientam o funcionamento do sistema, estabelecendo como as funcionalidades devem ser executadas. Eles contemplam aspectos como usabilidade, desempenho, confiabilidade, segurança, capacidade, suportabilidade, restrições de design e organizacionais, garantindo que o sistema seja eficiente no uso em campo, seguro no controle de acessos, estável em operações offline e capaz de suportar grandes volumes de dados sem degradação, de forma que atenda às necessidades da Defesa Civil.
 
 | Eixo                     | Requisito | Métrica / Critério | Como atendido | RF associado |
 |--------------------------|-----------|--------------------|---------------|--------------|
-| USAB — Usabilidade        | O sistema deve permitir que um agente de campo realize o cadastro completo de uma família em até 10 minutos                      | ≥ 80% dos usuários concluem o cadastro em ≤ 10 min sem erros críticos        | Teste de usabilidade cronometrado com 5 agentes simulando uso em campo        | RF001, RFOO3, RF007, RF009, RF013, RF014, RF015, RF016 e RF018 |
+| USAB — Usabilidade        | O sistema deve permitir que um agente de campo realize o cadastro completo de uma família em até 10 minutos                      | ≥ 80% dos usuários concluem o cadastro em ≤ 10 min sem erros críticos        | Teste de usabilidade cronometrado com 5 agentes simulando uso em campo        | RF001, RF003, RF004, RF009, RF013, RF016 e RF018.|
 | CONF — Confiabilidade     | O sistema deve garantir que nenhum cadastro seja perdido ou corrompido após perda de conexão             | 100% dos registros offline sincronizados corretamente após reconexão                | Teste de integração com 50 cadastros offline seguido de reconexão à rede                        | RF002 |
 | DES — Desempenho          | O sistema deve concluir a exportação de até 1.000 registros completos em formato CSV, incluindo todos os campos cadastrais, em no máximo 30 segundos          | 100% das execuções concluídas em ≤ 30 s                                             | Teste funcional cronometrado com base de dados populada                                         | RF019 |
-| SUP — Suportabilidade     | O sistema deve funcionar no navegador Chrome (versões dos últimos 18 meses) em múltiplos sistemas operacionais | Zero falhas críticas nas combinações de navegador e dispositivo testadas | Testes de compatibilidade executados nas combinações definidas de navegadores e dispositivos     | RF001, RF002, RF006, RF013 e RF019 |
+| SUP — Suportabilidade     | O sistema deve funcionar no navegador Chrome (versões dos últimos 18 meses) em múltiplos sistemas operacionais | Zero falhas críticas nas combinações de navegador e dispositivo testadas | Testes de compatibilidade executados nas combinações definidas de navegadores e dispositivos     | RF001 a RF021. |
 | SEG — Segurança           | O controle de acesso por perfil deve ser rigoroso, sem possibilidade de bypass                        | 100% das tentativas de acesso indevido resultam em resposta HTTP 403                | Testes de autorização aplicados a todos os endpoints com acesso restrito                        | RF008 |
 | CAP — Capacidade          | O sistema deve suportar até 10.000 registros sem degradação de desempenho                             | Métricas de desempenho mantidas dentro dos limites definidos no requisito DES        | Teste de carga realizado com base de dados populada ao limite definido                          | RF010 |
-| REST — Restrições de Design | O sistema deve ser desenvolvido utilizando exclusivamente tecnologias, bibliotecas e serviços de código aberto, sem dependência de APIs externas pagas        | Zero dependências que exijam chave de API paga                                      | Revisão automatizada de dependências via arquivo package.json                                   | RF006 e RF019 |
+| REST — Restrições de Design | O sistema deve ser desenvolvido utilizando exclusivamente tecnologias, bibliotecas e serviços de código aberto, sem dependência de APIs externas pagas        | Zero dependências que exijam chave de API paga                                      | Revisão automatizada de dependências via arquivo package.json                                   | RF001 a RF021. |
 | ORG — Organizacionais     | O sistema deve ser entregue acompanhado de manuais de uso destinados ao agente de campo e ao gestor   | 100% dos requisitos funcionais cobertos na documentação dos manuais                 | Revisão do conteúdo dos manuais e aprovação formal pelo parceiro                                | RF001 a RFO21 |
 
 
@@ -543,7 +543,7 @@ Os Requisitos Não Funcionais (RNF) definem os critérios de qualidade e as rest
 | ----- | ---------------------- | ---------------------------- | ------ |
 | RF001 | RN01,14                   | `/familias`                  | POST   |
 | RF002 | RN02, RN03             | `/familias/sincronizar`      | POST   |
-| RF003 | RN04, RN12, RN13 | `/familias`                  | POST   |
+| RF003 | RN04, RN12 | `/familias`                  | POST   |
 | RF004 | RN06                   | `/familias`                  | POST   |
 | RF005 | RN06, RN07             | `/familias/prioridade`       | POST   |
 | RF006 | RN15                   | `/familias/mapa`             | GET    |
@@ -551,13 +551,13 @@ Os Requisitos Não Funcionais (RNF) definem os critérios de qualidade e as rest
 | RF008 | RN10                   | `/usuarios/permissoes`       | GET    |
 | RF009 | RN11                   | `/familias/{id}/saude`       | POST   |
 | RF010 | —                      | `/familias`                  | GET    |
-| RF011 | —                | `/familias/busca`            | GET    |
-| RF012 | —                      | `/territorios/{id}/resumo`   | GET    |
-| RF013 | —                      | `/familias/{id}/fotos`       | POST   |
+| RF011 | RN10               | `/familias/busca`            | GET    |
+| RF012 | RN13                    | `/territorios/{id}/resumo`   | GET    |
+| RF013 | —                   | `/familias/{id}/fotos`       | POST   |
 | RF014 | RN05                   | `/familias/{id}/responsavel` | PUT    |
 | RF015 | —                      | `/familias/{id}/residencia`  | PUT    |
 | RF016 | —                      | `/imoveis/{id}/sinais-risco` | POST   |
-| RF017 | —                 | `/familias/{id}`             | PUT    |
+| RF017 | RN08 e RN09               | `/familias/{id}`             | PUT    |
 | RF018 | RN16                   | `/familias/{id}/animais`     | POST   |
 | RF019 | RN10                   | `/relatorios/exportar`       | GET    |
 | RF020 | RN17                   | `/familias/desatualizadas`   | GET    |
@@ -603,9 +603,9 @@ Registra uma nova família em área de risco com geolocalização automática. *
 | | |
 |---|---|
 | **Pré-condições** | Agente autenticado · GPS ativado · Cidadão com endereço residencial (RN01) |
-| **Pós-condições** | Registro salvo com coordenadas · Prioridade de evacuação calculada (RF011) |
-| **Regras de negócio** | RN01, RN02, RN03, RN04, RN07 |
-| **RFs associados** | RF001–005, RF009–011, RF022, RF023 |
+| **Pós-condições** | Registro salvo com coordenadas · Prioridade de evacuação calculada automaticamente (RF005) |
+| **Regras de negócio** | RN01, RN02, RN03, RN04, RN05, RN06, RN07 |
+| **RFs associados** | RF001, RF002, RF003, RF004, RF005, RF007, RF014, RF015, RF016 |
  
 **Fluxo principal**
 1. Agente acessa novo cadastro → GPS captura latitude/longitude automaticamente.
@@ -625,9 +625,9 @@ Registra vulnerabilidades dos moradores: idosos, crianças, gestantes, PCDs, aca
 | | |
 |---|---|
 | **Pré-condições** | CSU01 em execução |
-| **Pós-condições** | Perfis vinculados ao cadastro · Acamados recebem prioridade máxima (RN06) |
-| **Regras de negócio** | RN06, RN12 |
-| **RFs associados** | RF006, RF007, RF008, RF011 |
+| **Pós-condições** | Perfis vinculados ao cadastro e prioridade de evacuação recalculada automaticamente (RF005, RN06, RN07) |
+| **Regras de negócio** | RN06, RN07, RN12|
+| **RFs associados** |RF004, RF005, RF009|
  
 **Fluxo principal**
 1. Agente registra moradores por faixa etária e identifica gestantes, PCDs, acamados e doenças crônicas.
@@ -646,8 +646,8 @@ Captura e vincula fotografias da fachada e entorno ao cadastro da família.
 |---|---|
 | **Pré-condições** | CSU01 em execução · Dispositivo com câmera funcional |
 | **Pós-condições** | Fotos vinculadas ao registro no banco de dados |
-| **Regras de negócio** | RN11 |
-| **RFs associados** | RF021 |
+| **Regras de negócio** | RN03 |
+| **RFs associados** | RF013 |
  
 **Fluxo principal**
 1. Agente captura ou seleciona ao menos uma foto da fachada.
@@ -665,8 +665,8 @@ Busca e exibe dados completos de uma família cadastrada. Ponto de partida para 
 |---|---|
 | **Pré-condições** | Usuário autenticado · Ao menos um cadastro existente |
 | **Pós-condições** | Dados completos e histórico de alterações exibidos |
-| **Regras de negócio** | RN09 |
-| **RFs associados** | RF012, RF013, RF014, RF020 |
+| **Regras de negócio** | RN09, RN10 |
+| **RFs associados** | RF010, RF011 |
  
 **Fluxo principal**
 1. Usuário informa critério de busca → Sistema retorna resultados.
@@ -684,7 +684,8 @@ Registra animais de estimação da família para planejamento de resgate.
 |---|---|
 | **Pré-condições** | CSU01 em execução · Família possui animais |
 | **Pós-condições** | Dados dos animais vinculados ao cadastro |
-| **RFs associados** | RF027 |
+| **Regras de negócio** | RN16|
+| **RFs associados** | RF018 |
  
 **Fluxo principal**
 1. Agente acessa opção de animais, informa quantidade, tipo e necessidades especiais.
@@ -700,8 +701,8 @@ Registra dados do imóvel e classifica o grau de risco (R1–R4).
 |---|---|
 | **Pré-condições** | CSU01 em execução |
 | **Pós-condições** | Grau de risco registrado e integrado ao cálculo de prioridade (RN07) |
-| **Regras de negócio** | RN07 |
-| **RFs associados** | RF009, RF010, RF024, RF026 |
+| **Regras de negócio** | RN01, RN07 |
+| **RFs associados** | RF005, RF016|
  
 **Fluxo principal**
 1. Agente informa tipo de construção e número de pavimentos.
@@ -717,10 +718,10 @@ Atualiza dados de um cadastro ativo com registro de auditoria.
  
 | | |
 |---|---|
-| **Pré-condições** | Cadastro localizado via CSU04 · Usuário com permissão de edição (RN10) |
+| **Pré-condições** | Cadastro localizado via CSU04 · Usuário com permissão de edição (RF017, RN09) |
 | **Pós-condições** | Dados atualizados · Histórico registrado com data, hora e responsável (RF020) |
-| **Regras de negócio** | RN08, RN09 |
-| **RFs associados** | RF019, RF020 |
+| **Regras de negócio** | RN08, RN09, RN10 |
+| **RFs associados** | RF017 |
  
 **Fluxo principal**
 1. Usuário aciona edição na tela de consulta, altera os campos e salva.
@@ -737,8 +738,9 @@ Cruza critérios (bairro, risco, vulnerabilidade) para gerar listas operacionais
 | | |
 |---|---|
 | **Pré-condições** | Gestor autenticado · Cadastros existentes |
-| **Pós-condições** | Lista filtrada exibida, liberando ações de mapa e relatório |
-| **RFs associados** | RF014, RF015, RF016, RF018, RF028, RF029 |
+| **Pós-condições** | Lista filtrada exibida(RF011), liberando ações de mapa e relatório |
+| **Regras de negócio** | RN10 |
+| **RFs associados** |RF011, RF012|
  
 **Fluxo principal**
 1. Gestor define parâmetros no painel de filtros → Sistema processa e exibe lista.
@@ -756,7 +758,8 @@ Plota a lista filtrada em mapa interativo com mapa de calor de vulnerabilidade.
 |---|---|
 | **Pré-condições** | Filtro válido aplicado (CSU08) com registros contendo coordenadas GPS |
 | **Pós-condições** | Mapa carregado com pontos da lista filtrada |
-| **RFs associados** | RF017, RF018, RF028, RF029 |
+| **Regras de negócio** | RN15 |
+| **RFs associados** | RF006 |
  
 **Fluxo principal**
 1. Gestor aciona visualização em mapa → Sistema renderiza pontos com mapa de calor.
@@ -775,7 +778,7 @@ Exporta dados quantitativos consolidados a partir de um filtro previamente aplic
 | **Pré-condições** | Filtro operacional aplicado (CSU08) |
 | **Pós-condições** | Arquivo gerado e disponível para download |
 | **Regras de negócio** | RN10 |
-| **RFs associados** | RF030 |
+| **RFs associados** | RF019 |
  
 **Fluxo principal**
 1. Gestor aciona geração de relatório após aplicar filtros (CSU08).
@@ -791,8 +794,8 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 |---|---|
 | **Pré-condições** | Cadastro ativo localizado via CSU04 |
 | **Pós-condições** | Cadastro inativo (oculto em buscas padrão, preservado no banco) (RN09) |
-| **Regras de negócio** | RN08, RN09 |
-| **RFs associados** | RF032 |
+| **Regras de negócio** | RN08, RN09, RN10 |
+| **RFs associados** | RF021 |
  
 **Fluxo principal**
 1. Gestor aciona inativação na tela de consulta (CSU04).
@@ -1186,9 +1189,53 @@ Em resumo, o diagrama foi construído com base nos requisitos funcionais e nos c
 
 *Documente os design patterns utilizados (Repository, Strategy, Factory, DTO etc.) e quais princípios SOLID se aplicam. Justifique a adoção de cada padrão com base em uma necessidade real do projeto.*
 
-## 3.3. Wireframes (sprint 2)
+## 3.3. Wireframes 
 
-*Posicione aqui as imagens do wireframe construído para sua solução e, opcionalmente, o link para acesso (mantenha o link sempre público para visualização)*
+
+&emsp;Nesta subseção, são apresentados os wireframes elaborados para representar a concepção inicial da interface da aplicação. Esses wireframes consistem em representações visuais simplificadas da interface que auxiliam no planejamento da estrutura do sistema, na organização dos elementos em tela e na definição do fluxo de navegação entre as páginas, antes do início do desenvolvimento definitivo. Seu propósito é evidenciar as principais funcionalidades da solução e a forma como as informações estão organizadas visualmente.
+
+
+&emsp;A organização visual das interfaces foi concebida com base em um grid responsivo, garantindo consistência entre as versões desktop e mobile, melhor hierarquia das informações e menor sobrecarga cognitiva em cenários de uso crítico. A disposição estratégica de elementos como barra de busca, filtros, listagens, botões de ação e blocos de detalhamento prioriza a escaneabilidade e a eficiência operacional. Os conjuntos de telas apresentados a seguir foram organizados de acordo com as User Stories que implementam, evidenciando como a interface proposta materializa os requisitos funcionais definidos anteriormente.
+
+
+&emsp;A seguir, são apresentados os principais fluxos de navegação do sistema, ilustrados por meio dos wireframes desenvolvidos, acompanhadas de suas respectivas descrições nas versões desktop e mobile. Para visualizar o conjunto completo de telas, acesse: [wireframes](https://www.figma.com/design/GA3Uq6pswzdLWKpfna9QvL/WireFrames?node-id=10-12&t=Dnmkv3M7etUqteuz-1). 
+
+
+### Tela de acesso:
+&emsp;Interface simples e objetiva, desenvolvida para permitir autenticação rápida por meio de código de identificação.
+
+<p align="center"><sub>Figura 08 - Wireframe Tela de Acesso</sub></p>
+
+<p align="center">
+  <img src="/assets/wireframeAcessoGeral.png" alt="Wireframe Tela de Acesso">
+</p>
+
+<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
+
+&emsp;O fluxo principal de navegação foi estruturado para garantir agilidade tanto no uso em campo quanto no ambiente administrativo. O processo se inicia na Tela de Acesso, onde o gestor realiza sua autenticação por meio do código funcional. Após a validação, o usuário é direcionado ao Painel do Gestor ou ao Painel de Cadastro do Agente de campo.
+
+
+### Painel do Gestor:
+&emsp;A partir deste painel, o gestor pode utilizar o campo de busca para localizar registros específicos ou acionar o ícone de filtros, que abre um pop-up com opções de filtragem avançada. Ao selecionar um dos cadastros listados, o usuário é direcionado à tela de Detalhes do Cadastro, onde pode visualizar informações completas do núcleo familiar, como foto, etiquetas de prioridade e demais dados associados. Nessa tela, também é possível executar ações administrativas, como editar, arquivar e exportar o registro. Ao retornar ao painel principal, o usuário pode continuar a navegação aplicando novas buscas ou filtros conforme a necessidade.
+
+
+<p align="center"><sub>Figura 09 - Wireframe Painel do Gestor</sub></p>
+
+<p align="center">
+  <img src="/assets/wireframesGestor.png" alt="Wireframe Painel do Gestor">
+</p>
+
+<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
+
+
+**Painel de Controle do Gestor (US04):** Reúne, em uma única visualização, todos os registros coletados em campo. Conta com barra de pesquisa e recursos de filtragem ágil, favorecendo a tomada de decisões em cenários que exigem rapidez.
+
+
+**Filtros Avançados (US06 e US10):** Ambiente dedicado à segmentação detalhada dos cadastros, possibilitando a aplicação de filtros por perfis de vulnerabilidade (como idosos, gestantes e PCDs) e por áreas classificadas como de risco, servindo também como base para a geração de relatórios operacionais.
+
+
+**Detalhes do Cadastro:** Tela destinada à visualização completa das informações de cada núcleo familiar, permitindo ações administrativas como edição, exclusão e exportação individual de dados para utilização em planos de contingência.
+
 
 ## 3.4. Guia de estilos (sprint 3)
 
@@ -1222,9 +1269,602 @@ Em resumo, o diagrama foi construído com base nos requisitos funcionais e nos c
 
 *Posicione aqui o DER com cardinalidades explícitas em ambos os lados de cada relação e identificação de PK/FK. O DER deve ser coerente com o diagrama de classes (3.2.3).*
 
-### 3.6.3. Modelo Relacional e Modelo Físico (sprints 2 e 4)
+### 3.6.3. Modelo Relacional e Modelo Físico 
+Esta seção apresenta o modelo relacional completo do sistema GeoRisco Santo André, seguido das migrations DDL numeradas e reproduzíveis prontas para execução no Supabase (PostgreSQL). As tabelas foram criadas em ordem de dependência (tabelas referenciadas antes das que as referenciam), com constraints NOT NULL, UNIQUE, FOREIGN KEY e CHECK refletindo as Regras de Negócio levantadas na seção 3.1.2.
 
-*Posicione aqui os diagramas de modelos relacionais do banco de dados, apresentando todos os esquemas de tabelas e suas relações. Inclua as migrations DDL numeradas e reproduzíveis (`CREATE TABLE`, `CREATE INDEX`, constraints `NOT NULL`, `UNIQUE`, `FOREIGN KEY`, `CHECK`). Utilize texto para complementar suas explicações quando necessário.*
+#### 3.6.3.1. Modelo Relacional - Esquema de Tabelas e Relações
+
+O modelo é composto por 12 tabelas organizadas em torno da entidade central MORADIA. Cada tabela tem responsabilidade única e as relações entre elas são explicitadas a seguir.
+
+
+**3.6.3.1.1 Diagrama de Relações**
+
+
+| Tabela Origem | Tabela Destino | Cardinalidade | Constraint / Regra |
+| ----- | ----- | :---: | ----- |
+| **profissional** | **moradia** | 1 : N | Um profissional cadastra várias moradias. FK id\_profissional. |
+| **moradia** | **endereco** | 1 : 1 | Uma moradia tem exatamente um endereço (UNIQUE FK). |
+| **moradia** | **informacoes\_construcao** | 1 : 1 | Uma moradia tem exatamente um registro construtivo (UNIQUE FK). |
+| **moradia** | **avaliacao\_risco** | 1 : 1 | Uma moradia tem exatamente uma avaliação de risco (UNIQUE FK). |
+| **moradia** | **pessoa** | 1 : N | Uma moradia abriga vários moradores (RN04). |
+| **moradia** | **chefe\_de\_familia** | 1 : 1 | Cada moradia tem somente um chefe (UNIQUE FK id\_moradia). |
+| **moradia** | **animal** | 1 : N | Uma moradia pode ter vários animais (RN16). |
+| **moradia** | **historico\_alteracao** | 1 : N | Todas as alterações de uma moradia são auditadas (RN08, RN09). |
+| **pessoa** | **chefe\_de\_familia** | 1 : 1 | Um pessoa pode ser chefe de somente um núcleo (UNIQUE FK id\_pessoa). |
+| **pessoa** | **vulnerabilidade** | 1 : 1 | Cada pessoa tem no máximo um registro de vulnerabilidade (UNIQUE FK). |
+| **chefe\_de\_familia** | **membro** | 1 : N | Um chefe tem vários membros vinculados (RN12). |
+| **pessoa** | **membro** | 1 : N | Cada membro referencia uma pessoa da tabela pessoa. |
+| **endereco** | **foto** | 1 : N | Um endereço pode ter várias fotos (RF013). |
+| **profissional** | **historico\_alteracao** | 1 : N | Todo histórico registra o profissional responsável pela edição. |
+
+<br>
+
+**3.6.3.1.2 Esquema Detalhado por Tabela**
+
+<div align="center">
+<sub>Figura 0x - Modelo Relacional - Defesa Civil</sub>
+<img src="./assets/relacional.png">
+
+<sup>Fonte: Equipe 5 
+Faculdade Inteli 2026</sup>
+</div>
+
+**Tabela: profissional - Migration 01**
+
+De modo geral, a tabela profissional armazena os dados dos usuários operadores do sistema da Defesa Civil, categorizando-os pelos cargos de agente de campo, analista ou gestor. Além do cargo, menciona-se o id (chave primária), cpf e nome_completo, que são essenciais para a identificação da equipe. Esta tabela se relaciona diretamente com as tabelas moradia e historico_alteracao. Dessa forma, esses relacionamentos garantem a rastreabilidade, permitindo auditar qual profissional foi responsável por criar ou editar os dados de uma família em área de risco.
+
+| Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
+| ----- | ----- | ----- | ----- |
+| id | BIGSERIAL | PRIMARY KEY | Identificador sequencial único. |
+| cpf | VARCHAR(14) | NOT NULL, UNIQUE, CHECK (regex) | CPF no formato XXX.XXX.XXX-XX. |
+| nome\_completo | VARCHAR(255) | NOT NULL, CHECK (len \>= 2\) | Nome completo do profissional. |
+| cargo | VARCHAR(100) | NOT NULL, CHECK (enum) | agente\_campo | analista | gestor (RN10). |
+
+<br>
+
+**Tabela: moradia - Migration 02**
+
+A tabela moradia atua como a entidade central do sistema, representando o núcleo familiar e seu respectivo imóvel cadastrado. Ela possui atributos como o id, destino_evacuacao e o status (garantindo que registros não sejam apagados, apenas inativados). Por ser o eixo principal, relaciona-se com quase todas as outras tabelas: profissional, endereco, informacoes_construcao, avaliacao_risco, pessoa, animal e historico_alteracao. O papel dessa tabela é centralizar todas as informações de um domicílio, servindo de base para cruzar vulnerabilidades e planejar as prioridades de evacuação no território.
+
+
+| Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
+| ----- | ----- | ----- | ----- |
+| id | BIGSERIAL | PRIMARY KEY | Identificador único da moradia. |
+| id\_profissional | BIGINT | NOT NULL, FK → profissional.id | Profissional que cadastrou (RESTRICT delete). |
+| destino\_evacuacao | TEXT | — | Abrigo ou destino de evacuação planejado. |
+| data\_criacao | TIMESTAMP | NOT NULL, DEFAULT NOW() | Data/hora de criação do registro. |
+| meio\_recebimento\_alerta | VARCHAR(100) | — | Canal de alerta da família. |
+| status | VARCHAR(20) | NOT NULL, DEFAULT 'ativo', CHECK (enum) | ativo | inativo. Nunca deletar (RN08). |
+
+<br>
+
+**Tabela: endereco - Migration 03**
+
+A tabela endereco armazena a localização geográfica precisa e os dados postais das moradias em áreas de risco. Destacam-se campos como rua, bairro e, fundamentalmente, as coordenadas geográficas (latitude e longitude). Relaciona-se de forma exclusiva com uma moradia (1:1) e serve de base para as fotos do local. Em nível de negócio, essa tabela é o que viabiliza o mapeamento georreferenciado e o funcionamento dos painéis de filtros da Defesa Civil, agilizando o resgate com base no mapa do município.
+
+
+| Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
+| ----- | ----- | ----- | ----- |
+| id | BIGSERIAL | PRIMARY KEY | Identificador. |
+| id\_moradia | BIGINT | NOT NULL, UNIQUE, FK → moradia.id | Relação 1:1 com moradia (CASCADE delete). |
+| rua | VARCHAR(255) | NOT NULL, CHECK (len \>= 2\) | Logradouro. |
+| numero | VARCHAR(20) | NOT NULL | Número do imóvel. |
+| bairro | VARCHAR(150) | NOT NULL, CHECK (len \>= 2\) | Bairro — filtro RF011, RF005. |
+| complemento | TEXT | — | Complemento opcional. |
+| cidade | VARCHAR(150) | NOT NULL, DEFAULT 'Santo André' | Cidade. |
+| cep | VARCHAR(9) | CHECK (regex ou NULL) | Formato XXXXX-XXX. |
+| referencia | TEXT | — | Ponto de referência local. |
+| coordenadas | POINT | — (índice GIST) | GPS (long, lat). NULL quando indisponível (RN14). |
+| estado | VARCHAR(2) | NOT NULL, DEFAULT 'SP', CHECK regex | Sigla UF. |
+
+<br>
+
+**Tabela: informacoes\_construcao - Migration 04**
+
+Esta tabela armazena os dados físicos e estruturais do imóvel onde a família reside. Ela registra o tipo_construcao, numero_pavimentos, uso_imovel e o crucial grau_risco (R1 a R4). Possui uma relação de dependência direta com a moradia. O objetivo dessa entidade é fornecer aos analistas e gestores um panorama da fragilidade física do local, compondo, junto com os dados sociais, o cálculo automático de prioridade e o cálculo automático de prioridade de atendimento.
+
+| Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
+| ----- | ----- | ----- | ----- |
+| id | BIGSERIAL | PRIMARY KEY | Identificador. |
+| id\_moradia | BIGINT | NOT NULL, UNIQUE, FK → moradia.id | Relação 1:1 com moradia. |
+| numero\_pavimentos | VARCHAR(10) | NOT NULL, CHECK (enum) | 1 | 2 | 3 | 4 | 5 | 6+. |
+| tipo\_construcao | VARCHAR(100) | NOT NULL, CHECK (enum) | alvenaria | madeira | misto | metalica | outro. |
+| uso\_imovel | VARCHAR(100) | NOT NULL, CHECK (enum) | residencial | comercial | misto | abandonado. |
+| condicao\_ocupacao | VARCHAR(100) | NOT NULL, CHECK (enum) | proprio | alugado | cedido | irregular | invasao. |
+| tempo\_residencia | VARCHAR(50) | — | Tempo de residência declarado. |
+| grau\_risco | VARCHAR(2) | NOT NULL, CHECK (R1|R2|R3|R4) | Grau de risco: R1–R4. Obrigatório (RN07). |
+
+<br>
+
+**Tabela: avaliacao\_risco - Migration 05**
+
+A avaliacao_risco guarda o parecer técnico qualitativo sobre a região afetada associada ao imóvel. Contém informações como a descrição da area_risco, observacoes técnicas e o historico_ocorrencias. Vinculada a uma moradia, esta tabela resgata o conhecimento contínuo sobre o terreno (como histórico de deslizamentos ou alagamentos prévios), auxiliando na tomada de decisão rápida e na construção de um histórico para o Plano de Contingência.
+
+| Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
+| ----- | ----- | ----- | ----- |
+| id | BIGSERIAL | PRIMARY KEY | Identificador. |
+| id\_moradia | BIGINT | NOT NULL, UNIQUE, FK → moradia.id | Relação 1:1 com moradia. |
+| observacoes | TEXT | — | Observações técnicas da avaliação. |
+| historico\_ocorrencias | TEXT | — | Ocorrências anteriores no local. |
+| area\_risco | VARCHAR(150) | NOT NULL | Nome da área de risco (ex: 'Encosta Norte'). |
+
+<br>
+
+**Tabela: pessoa - Migration 06**
+
+A tabela pessoa registra individualmente cada habitante do imóvel, independentemente do seu papel na família. Seus atributos principais são nome_completo, data_nascimento (essencial para o cálculo automático de faixas etárias como crianças e idosos) e o status_vida (evacuado, desaparecido, etc.). Ela é dependente de uma moradia e conecta-se a vulnerabilidade, chefe_de_familia e membro. No sistema, isso permite quantificar a população afetada e identificar rapidamente os indivíduos que requerem atenção prioritária.
+
+
+| Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
+| ----- | ----- | ----- | ----- |
+| id | BIGSERIAL | PRIMARY KEY | Identificador. |
+| id\_moradia | BIGINT | NOT NULL, FK → moradia.id | Moradia atual (uma por vez — RN04). RESTRICT delete. |
+| nome\_completo | VARCHAR(255) | NOT NULL, CHECK (len \>= 2\) | Nome do morador. |
+| data\_nascimento | DATE | NOT NULL, CHECK (\<= hoje) | Base p/ cálculo de faixa etária (RN13). |
+| sexo | VARCHAR(20) | NOT NULL, CHECK (enum) | masculino | feminino | nao\_informado. |
+| renda | NUMERIC(10,2) | CHECK (\>= 0 ou NULL) | Renda mensal declarada. |
+| escolaridade | VARCHAR(100) | — | Nível de escolaridade. |
+| status\_vida | VARCHAR(20) | NOT NULL, DEFAULT 'ativo', CHECK | ativo | falecido | evacuado | desaparecido. |
+
+<br>
+
+**Tabela: chefe\_de\_familia - Migration 07**
+
+Esta tabela isola os dados do responsável legal ou principal pelo domicílio. Ela estende a tabela pessoa com dados focados em contato e identificação como cpf, rg, nis, telefone e informações secundárias como nome dos pais (importantes para evitar duplicidade de cadastros). Vincula-se unicamente a uma moradia e a uma pessoa, além de gerenciar os membros. O objetivo é estabelecer um ponto de contato focal para comunicados de emergência e gestão de assistência humanitária (como entrega de cestas e direcionamento a abrigos).
+
+
+| Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
+| ----- | ----- | ----- | ----- |
+| id | BIGSERIAL | PRIMARY KEY | Identificador. |
+| id\_moradia | BIGINT | NOT NULL, UNIQUE, FK → moradia.id | Somente um chefe por moradia. RESTRICT delete. |
+| id\_pessoa | BIGINT | NOT NULL, UNIQUE, FK → pessoa.id | Uma pessoa só pode ser chefe em um núcleo. |
+| nome\_social | VARCHAR(255) | — | Somente coletado para o chefe (RN05). |
+| cpf | VARCHAR(14) | UNIQUE, CHECK (regex ou NULL) | Opcional (RF007). Único quando preenchido. |
+| rg | VARCHAR(20) | — | RG do responsável. |
+| telefone | VARCHAR(20) | — | Contato principal. |
+| email | VARCHAR(255) | — | E-mail do responsável. |
+| nis | VARCHAR(11) | CHECK (11 dígitos ou NULL) | NIS/PIS do responsável. |
+| cor\_raca | VARCHAR(50) | CHECK (enum ou NULL) | branca | preta | parda | amarela | indigena. |
+| estado\_civil | VARCHAR(30) | CHECK (enum ou NULL) | solteiro | casado | divorciado | viuvo | etc. |
+| nome\_pai | VARCHAR(255) | — | Nome do pai (identificação secundária — R2). |
+| nome\_mae | VARCHAR(255) | — | Nome da mãe (identificação secundária — R2). |
+| profissao | VARCHAR(150) | — | Profissão declarada. |
+| tempo\_residencia | VARCHAR(50) | — | Tempo no endereço (RF015). |
+| telefone\_emergencia | VARCHAR(20) | — | Contato alternativo de emergência. |
+
+<br>
+
+**Tabela: membro - Migration 08**
+
+De modo geral, a tabela membro estrutura a árvore genealógica ou composição do núcleo familiar. Ela armazena o parentesco de um morador sempre em relação ao chefe da família e o seu status momentâneo (situacao_operacional). Como ponte relacional, conecta as tabelas pessoa e chefe_de_familia. Em um cenário de desastre, esse relacionamento garante que as famílias não sejam fragmentadas durante o resgate ou durante o encaminhamento para os abrigos provisórios.
+
+
+| Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
+| ----- | ----- | ----- | ----- |
+| id | BIGSERIAL | PRIMARY KEY | Identificador. |
+| id\_chefe | BIGINT | NOT NULL, FK → chefe\_de\_familia.id | Chefe ao qual o membro está vinculado. CASCADE. |
+| id\_pessoa | BIGINT | NOT NULL, FK → pessoa.id | Pessoa referenciada. |
+| parentesco | VARCHAR(100) | NOT NULL, CHECK (enum) | Em relação ao chefe (RN12). Filho, cônjuge, etc. |
+| situacao\_operacional | VARCHAR(50) | DEFAULT 'presente', CHECK (enum) | presente | evacuado | desaparecido | etc. |
+| — UNIQUE | (id\_chefe, id\_pessoa) | UNIQUE | Impede duplicação do mesmo membro no núcleo. |
+
+<br>
+
+**Tabela: vulnerabilidade - Migration 09**
+
+A tabela vulnerabilidade armazena as condições críticas de saúde e mobilidade de um indivíduo, que são fundamentais para o sucesso das ações do GeoRisco. Seus atributos englobam tipo_mobilidade (como "acamado"), tipo_deficiencia, necessita_medicacao, gestante e lactante. Possui uma relação 1:1 estrita com a tabela pessoa. ua principal finalidade é alimentar o algoritmo de priorização, permitindo que o sistema identifique imediatamente os indivíduos que requerem suporte logístico especializado para evacuação.
+
+| Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
+| ----- | ----- | ----- | ----- |
+| id | BIGSERIAL | PRIMARY KEY | Identificador. |
+| id\_pessoa | BIGINT | NOT NULL, UNIQUE, FK → pessoa.id | Relação 1:1. CASCADE delete. |
+| tipo\_deficiencia | VARCHAR(50) | CHECK (enum ou NULL) | motora | visual | auditiva | intelectual | multipla. |
+| observacao | TEXT | — | Observações adicionais. |
+| tipo\_mobilidade | VARCHAR(50) | NOT NULL, DEFAULT 'normal', CHECK | normal | reduzida | acamado → prioridade máx (RN06). |
+| necessita\_medicacao | BOOLEAN | NOT NULL, DEFAULT FALSE | Indica uso de medicação contínua. |
+| medicacao | TEXT | CHECK (NULL se não necessita) | Nomes dos medicamentos. |
+| gestante | BOOLEAN | NOT NULL, DEFAULT FALSE | Indica gestação em curso. |
+| periodo\_gestacional | VARCHAR(50) | CHECK (NOT NULL se gestante \= TRUE) | Obrigatório quando gestante (RN11). |
+| lactante | BOOLEAN | NOT NULL, DEFAULT FALSE | Indica amamentação em curso. |
+| periodo\_amamentacao | VARCHAR(50) | CHECK (NOT NULL se lactante \= TRUE) | Obrigatório quando lactante (RN11). |
+
+<br>
+
+**Tabela: animal - Migration 10**
+
+A entidade animal mapeia os animais de estimação pertencentes a uma família cadastrada. A tabela registra especie, porte e quantidade. Relaciona-se com a moradia à qual o pet pertence. Do ponto de vista da Defesa Civil, esse registro é vital, pois muitas pessoas em áreas de risco se recusam a abandonar suas casas durante emergências caso não haja logística e abrigo previstos para seus animais de estimação.
+
+
+| Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
+| ----- | ----- | ----- | ----- |
+| id | BIGSERIAL | PRIMARY KEY | Identificador. |
+| id\_moradia | BIGINT | NOT NULL, FK → moradia.id | Moradia proprietária. CASCADE delete. |
+| especie | VARCHAR(100) | NOT NULL, CHECK (enum) | cao | gato | ave | roedor | reptil | outro (RN16). |
+| porte | VARCHAR(20) | CHECK (enum ou NULL) | pequeno | medio | grande | nao\_aplicavel. |
+| quantidade | INTEGER | NOT NULL, DEFAULT 1, CHECK \> 0 | Quantidade de animais desta espécie. |
+| observacoes | TEXT | — | Necessidades especiais do animal. |
+
+<br>
+
+**Tabela: foto - Migration 11**
+
+A tabela foto gerencia os registros visuais coletados pelos agentes em campo. Armazena a url do arquivo e classifica o conteúdo através do campo tipo (fachada, entorno, sinal de risco, etc.). Por estar vinculada ao endereco, permite que analistas e gestores, mesmo remotamente via painel web, tenham uma noção real e visual das condições do terreno e da gravidade da situação, reduzindo a necessidade de novas vistorias presenciais para triagem.
+
+
+| Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
+| ----- | ----- | ----- | ----- |
+| id | BIGSERIAL | PRIMARY KEY | Identificador. |
+| id\_endereco | BIGINT | NOT NULL, FK → endereco.id | Endereço ao qual a foto está vinculada. CASCADE. |
+| tipo | VARCHAR(50) | NOT NULL, CHECK (enum) | fachada | entorno | interior | sinal\_risco | outro. |
+| url | TEXT | NOT NULL, CHECK (len \> 0\) | URL do arquivo no Supabase Storage. |
+
+<br>
+
+**Tabela: historico\_alteracao - Migration 12**
+
+Por fim, a historico_alteracao funciona como o log de auditoria do sistema. Ela salva automaticamente a entidade_alterada, qual foi o campo_alterado, além dos valores anterior e novo. Relaciona-se tanto com a moradia (alvo da edição) quanto com o profissional (autor da edição). Seu papel é garantir a total integridade e segurança da base de dados (conforme o risco de violação previsto na matriz do projeto), garantindo que todo o processo seja transparente e rastreável.
+
+| Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
+| ----- | ----- | ----- | ----- |
+| id | BIGSERIAL | PRIMARY KEY | Identificador. |
+| id\_moradia | BIGINT | NOT NULL, FK → moradia.id, RESTRICT | Moradia à qual a alteração se refere. |
+| id\_profissional | BIGINT | NOT NULL, FK → profissional.id, RESTRICT | Profissional que realizou a edição. |
+| data\_alteracao | TIMESTAMP | NOT NULL, DEFAULT NOW() | Data e hora da alteração. |
+| entidade\_alterada | VARCHAR(100) | NOT NULL | Nome da tabela modificada. |
+| campo\_alterado | VARCHAR(100) | NOT NULL | Nome do campo modificado. |
+| valor\_anterior | TEXT | — | Valor antes da edição. |
+| valor\_novo | TEXT | — | Valor após a edição. |
+| motivo\_alteracao | TEXT | — | Justificativa opcional para a mudança. |
+
+<br>
+
+### 3.6.3.2\. Modelo Físico
+
+
+As migrations estão numeradas com prefixo sequencial (01 a 12) e devem ser executadas nesta ordem no Supabase SQL Editor ou via ferramenta de migração (ex: Flyway, Knex migrations). O arquivo completo migration.sql acompanha este documento.
+
+**Migration 01 - profissional**
+
+<div align="center">
+
+<sub>Figura 0x - Migration 1 - Defesa Civil</sub>
+<img src="./assets/profissional.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+```sql
+CREATE TABLE IF NOT EXISTS profissional (
+    id            BIGSERIAL    PRIMARY KEY,
+    cpf           VARCHAR(14)  NOT NULL UNIQUE CHECK (cpf ~ '^\d{3}\.\d{3}\.\d{3}-\d{2}$'),
+    nome_completo VARCHAR(255) NOT NULL CHECK (LENGTH(TRIM(nome_completo)) >= 2),
+    cargo         VARCHAR(100) NOT NULL CHECK (cargo IN ('agente_campo','analista','gestor'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_profissional_cpf   ON profissional (cpf);
+CREATE INDEX IF NOT EXISTS idx_profissional_cargo ON profissional (cargo);
+
+```
+
+**Migration 02 - moradia**
+
+<div align="center">
+
+<sub>Figura 0x - Migration 2 - Defesa Civil</sub>
+<img src="./assets/moradia.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+```sql
+CREATE TABLE IF NOT EXISTS moradia (
+    id                      BIGSERIAL   PRIMARY KEY,
+    id_profissional         BIGINT      NOT NULL REFERENCES profissional (id) ON DELETE RESTRICT,
+    destino_evacuacao       TEXT,
+    data_criacao            TIMESTAMP   NOT NULL DEFAULT NOW(),
+    meio_recebimento_alerta VARCHAR(100),
+    status                  VARCHAR(20) NOT NULL DEFAULT 'ativo' CHECK (status IN ('ativo','inativo'))
+    -- RN08: nunca deletar — apenas inativar
+);
+
+CREATE INDEX IF NOT EXISTS idx_moradia_profissional ON moradia (id_profissional);
+CREATE INDEX IF NOT EXISTS idx_moradia_status       ON moradia (status);
+CREATE INDEX IF NOT EXISTS idx_moradia_data_criacao ON moradia (data_criacao);
+
+```
+
+**Migration 03 - endereco**
+
+<div align="center">
+
+<sub>Figura 0x - Migration 3 - Defesa Civil</sub>
+<img src="./assets/endereco.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+```sql
+CREATE TABLE IF NOT EXISTS endereco (
+    id          BIGSERIAL    PRIMARY KEY,
+    id_moradia  BIGINT       NOT NULL UNIQUE REFERENCES moradia (id) ON DELETE CASCADE,
+    rua         VARCHAR(255) NOT NULL CHECK (LENGTH(TRIM(rua)) >= 2),
+    numero      VARCHAR(20)  NOT NULL,
+    bairro      VARCHAR(150) NOT NULL CHECK (LENGTH(TRIM(bairro)) >= 2),
+    complemento TEXT,
+    cidade      VARCHAR(150) NOT NULL DEFAULT 'Santo André',
+    cep         VARCHAR(9)   CHECK (cep IS NULL OR cep ~ '^\d{5}-\d{3}$'),
+    referencia  TEXT,
+    coordenadas POINT,       -- GPS (long, lat); NULL quando indisponível,não inverter ordem na inserção (RN14)
+    estado      VARCHAR(2)   NOT NULL DEFAULT 'SP' CHECK (estado ~ '^[A-Z]{2}$')
+);
+
+CREATE INDEX IF NOT EXISTS idx_endereco_moradia ON endereco (id_moradia);
+CREATE INDEX IF NOT EXISTS idx_endereco_bairro  ON endereco (bairro);
+CREATE INDEX IF NOT EXISTS idx_endereco_coords  ON endereco USING GIST (coordenadas);
+
+```
+<br>
+
+**Migration 04 - informacoes_construcao**
+
+<div align="center">
+
+<sub>Figura 0x - Migration 4 - Defesa Civil</sub>
+<img src="./assets/informacaoConstrucao.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+```sql
+CREATE TABLE IF NOT EXISTS informacoes_construcao (
+    id                BIGSERIAL    PRIMARY KEY,
+    id_moradia        BIGINT       NOT NULL UNIQUE REFERENCES moradia (id) ON DELETE CASCADE,
+    numero_pavimentos VARCHAR(10)  NOT NULL CHECK (numero_pavimentos IN ('1','2','3','4','5','6+')),
+    tipo_construcao   VARCHAR(100) NOT NULL CHECK (tipo_construcao IN ('alvenaria','madeira','misto','metalica','outro')),
+    uso_imovel        VARCHAR(100) NOT NULL CHECK (uso_imovel IN ('residencial','comercial','misto','abandonado')),
+    condicao_ocupacao VARCHAR(100) NOT NULL CHECK (condicao_ocupacao IN ('proprio','alugado','cedido','irregular','invasao')),
+    tempo_residencia  VARCHAR(50),
+    grau_risco        VARCHAR(2)   NOT NULL CHECK (grau_risco IN ('R1','R2','R3','R4'))
+    -- RN07: grau_risco obrigatório, compõe cálculo de prioridade
+);
+
+CREATE INDEX IF NOT EXISTS idx_construcao_moradia    ON informacoes_construcao (id_moradia);
+CREATE INDEX IF NOT EXISTS idx_construcao_grau_risco ON informacoes_construcao (grau_risco);
+
+```
+<br>
+
+**Migration 05 - avaliacao_risco**
+
+<div align="center">
+
+<sub>Figura 0x - Migration 5 - Defesa Civil</sub>
+<img src="./assets/avaliacaoRisco.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+```sql
+CREATE TABLE IF NOT EXISTS avaliacao_risco (
+    id                    BIGSERIAL    PRIMARY KEY,
+    id_moradia            BIGINT       NOT NULL UNIQUE REFERENCES moradia (id) ON DELETE CASCADE,
+    observacoes           TEXT,
+    historico_ocorrencias TEXT,
+    area_risco            VARCHAR(150) NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_avaliacao_moradia    ON avaliacao_risco (id_moradia);
+CREATE INDEX IF NOT EXISTS idx_avaliacao_area_risco ON avaliacao_risco (area_risco);
+
+```
+<br>
+
+**Migration 06 - pessoa**
+
+<div align="center">
+
+<sub>Figura 0x - Migration 6 - Defesa Civil</sub>
+<img src="./assets/pessoa.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+
+```sql
+CREATE TABLE IF NOT EXISTS pessoa (
+    id              BIGSERIAL     PRIMARY KEY,
+    id_moradia      BIGINT        NOT NULL REFERENCES moradia (id) ON DELETE RESTRICT,
+    nome_completo   VARCHAR(255)  NOT NULL CHECK (LENGTH(TRIM(nome_completo)) >= 2),
+    data_nascimento DATE          NOT NULL CHECK (data_nascimento <= CURRENT_DATE),
+    sexo            VARCHAR(20)   NOT NULL CHECK (sexo IN ('masculino','feminino','nao_informado')),
+    renda           NUMERIC(10,2) CHECK (renda IS NULL OR renda >= 0),
+    escolaridade    VARCHAR(100),
+    status_vida     VARCHAR(20)   NOT NULL DEFAULT 'ativo' CHECK (status_vida IN ('ativo','falecido','evacuado','desaparecido'))
+    -- RN04: uma moradia ativa por pessoa; RN13: data_nascimento → faixa etária
+);
+
+CREATE INDEX IF NOT EXISTS idx_pessoa_moradia    ON pessoa (id_moradia);
+CREATE INDEX IF NOT EXISTS idx_pessoa_nascimento ON pessoa (data_nascimento);
+CREATE INDEX IF NOT EXISTS idx_pessoa_status     ON pessoa (status_vida);
+
+```
+<br>
+
+**Migration 07 - chefe_de_familia**
+
+<div align="center">
+
+<sub>Figura 0x - Migration 7 - Defesa Civil</sub>
+<img src="./assets/chefedefamilia.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+
+```sql
+CREATE TABLE IF NOT EXISTS chefe_de_familia (
+    id                  BIGSERIAL    PRIMARY KEY,
+    id_moradia          BIGINT       NOT NULL UNIQUE REFERENCES moradia (id) ON DELETE RESTRICT,
+    id_pessoa           BIGINT       NOT NULL UNIQUE REFERENCES pessoa (id) ON DELETE RESTRICT,
+    nome_social         VARCHAR(255), -- RN05: somente para o chefe
+    cpf                 VARCHAR(14)  UNIQUE CHECK (cpf IS NULL OR cpf ~ '^\d{3}\.\d{3}\.\d{3}-\d{2}$'),
+    rg                  VARCHAR(20),
+    telefone            VARCHAR(20),
+    email               VARCHAR(255),
+    nis                 VARCHAR(11)  CHECK (nis IS NULL OR nis ~ '^\d{11}$'),
+    cor_raca            VARCHAR(50)  CHECK (cor_raca IN ('branca','preta','parda','amarela','indigena','nao_informado')),
+    estado_civil        VARCHAR(30)  CHECK (estado_civil IN ('solteiro','casado','divorciado','viuvo','uniao_estavel','outro')),
+    nome_pai            VARCHAR(255),
+    nome_mae            VARCHAR(255),
+    profissao           VARCHAR(150),
+    tempo_residencia    VARCHAR(50),
+    telefone_emergencia VARCHAR(20)
+);
+
+CREATE INDEX IF NOT EXISTS idx_chefe_moradia ON chefe_de_familia (id_moradia);
+CREATE INDEX IF NOT EXISTS idx_chefe_pessoa  ON chefe_de_familia (id_pessoa);
+CREATE INDEX IF NOT EXISTS idx_chefe_cpf     ON chefe_de_familia (cpf);
+CREATE INDEX IF NOT EXISTS idx_chefe_nome    ON chefe_de_familia (id_moradia, id_pessoa);
+
+```
+<br>
+
+**Migration 08 - membro**
+
+<div align="center">
+
+<sub>Figura 0x - Migration 8 - Defesa Civil</sub>
+<img src="./assets/membro.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+
+```sql
+CREATE TABLE IF NOT EXISTS membro (
+    id                   BIGSERIAL    PRIMARY KEY,
+    id_chefe             BIGINT       NOT NULL REFERENCES chefe_de_familia (id) ON DELETE CASCADE,
+    id_pessoa            BIGINT       NOT NULL REFERENCES pessoa (id) ON DELETE CASCADE,
+    parentesco           VARCHAR(100) NOT NULL CHECK (parentesco IN ('conjuge','filho','filha','pai','mae','irmao','irma','avo','avoa','neto','neta','tio','tia','sobrinho','sobrinha','outro_parente','nao_parente')),
+    situacao_operacional VARCHAR(50)  DEFAULT 'presente' CHECK (situacao_operacional IN ('presente','evacuado','desaparecido','hospitalizado','falecido')),
+    UNIQUE (id_chefe, id_pessoa)  -- impede duplicação de membro
+    -- RN12: parentesco sempre em relação ao chefe
+);
+
+CREATE INDEX IF NOT EXISTS idx_membro_chefe  ON membro (id_chefe);
+CREATE INDEX IF NOT EXISTS idx_membro_pessoa ON membro (id_pessoa);
+
+```
+<br>
+
+**Migration 09 - vulnerabilidade**
+
+<div align="center">
+
+<sub>Figura 0x - Migration 9 - Defesa Civil</sub>
+<img src="./assets/vulnerabilidade.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+
+```sql
+CREATE TABLE IF NOT EXISTS vulnerabilidade (
+    id                  BIGSERIAL   PRIMARY KEY,
+    id_pessoa           BIGINT      NOT NULL UNIQUE REFERENCES pessoa (id) ON DELETE CASCADE,
+    tipo_deficiencia    VARCHAR(50) CHECK (tipo_deficiencia IS NULL OR tipo_deficiencia IN ('motora','visual','auditiva','intelectual','multipla','nenhuma')),
+    observacao          TEXT,
+    tipo_mobilidade     VARCHAR(50) NOT NULL DEFAULT 'normal' CHECK (tipo_mobilidade IN ('normal','reduzida','acamado')),
+    necessita_medicacao BOOLEAN     NOT NULL DEFAULT FALSE,
+    medicacao           TEXT        CHECK ((necessita_medicacao = FALSE AND medicacao IS NULL) OR necessita_medicacao = TRUE),
+    gestante            BOOLEAN     NOT NULL DEFAULT FALSE,
+    periodo_gestacional VARCHAR(50) CHECK ((gestante = FALSE AND periodo_gestacional IS NULL) OR (gestante = TRUE AND periodo_gestacional IS NOT NULL)),
+    -- RN11: período gestacional obrigatório quando gestante = TRUE
+    lactante            BOOLEAN     NOT NULL DEFAULT FALSE,
+    periodo_amamentacao VARCHAR(50) CHECK ((lactante = FALSE AND periodo_amamentacao IS NULL) OR (lactante = TRUE AND periodo_amamentacao IS NOT NULL))
+    -- RN11: período amamentação obrigatório quando lactante = TRUE
+);
+
+CREATE INDEX IF NOT EXISTS idx_vulnerabilidade_pessoa     ON vulnerabilidade (id_pessoa);
+CREATE INDEX IF NOT EXISTS idx_vulnerabilidade_mobilidade ON vulnerabilidade (tipo_mobilidade);
+CREATE INDEX IF NOT EXISTS idx_vulnerabilidade_gestante   ON vulnerabilidade (gestante);
+CREATE INDEX IF NOT EXISTS idx_vulnerabilidade_defic      ON vulnerabilidade (tipo_deficiencia);
+
+```
+<br>
+
+**Migration 10 - animal**
+
+<div align="center">
+
+<sub>Figura 0x - Migration 10 - Defesa Civil</sub>
+<img src="./assets/animal.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+
+```sql
+CREATE TABLE IF NOT EXISTS animal (
+    id          BIGSERIAL    PRIMARY KEY,
+    id_moradia  BIGINT       NOT NULL REFERENCES moradia (id) ON DELETE CASCADE,
+    especie     VARCHAR(100) NOT NULL CHECK (especie IN ('cao','gato','ave','roedor','reptil','outro')),  -- RN16
+    porte       VARCHAR(20)  CHECK (porte IS NULL OR porte IN ('pequeno','medio','grande','nao_aplicavel')),
+    quantidade  INTEGER      NOT NULL DEFAULT 1 CHECK (quantidade > 0),
+    observacoes TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_animal_moradia ON animal (id_moradia);
+CREATE INDEX IF NOT EXISTS idx_animal_especie ON animal (especie);
+
+```
+<br>
+
+**Migration 11 - foto**
+
+<div align="center">
+
+<sub>Figura 0x - Migration 11 - Defesa Civil</sub>
+<img src="./assets/fotos.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+
+```sql
+CREATE TABLE IF NOT EXISTS foto (
+    id          BIGSERIAL   PRIMARY KEY,
+    id_endereco BIGINT      NOT NULL REFERENCES endereco (id) ON DELETE CASCADE,
+    tipo        VARCHAR(50) NOT NULL CHECK (tipo IN ('fachada','entorno','interior','sinal_risco','outro')),
+    url         TEXT        NOT NULL CHECK (LENGTH(TRIM(url)) > 0)
+);
+
+CREATE INDEX IF NOT EXISTS idx_foto_endereco ON foto (id_endereco);
+CREATE INDEX IF NOT EXISTS idx_foto_tipo     ON foto (tipo);
+
+```
+<br>
+
+**Migration 12 - historico_alteracao**
+
+<div align="center">
+
+<sub>Figura 0x - Migration 12 - Defesa Civil</sub>
+<img src="./assets/historicoAlteracao.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+
+```sql
+CREATE TABLE IF NOT EXISTS historico_alteracao (
+    id                BIGSERIAL    PRIMARY KEY,
+    id_moradia        BIGINT       NOT NULL REFERENCES moradia (id) ON DELETE RESTRICT,
+    id_profissional   BIGINT       NOT NULL REFERENCES profissional (id) ON DELETE RESTRICT,
+    data_alteracao    TIMESTAMP    NOT NULL DEFAULT NOW(),
+    entidade_alterada VARCHAR(100) NOT NULL,
+    campo_alterado    VARCHAR(100) NOT NULL,
+    valor_anterior    TEXT,
+    valor_novo        TEXT,
+    motivo_alteracao  TEXT
+    -- RN08 e RN09: histórico nunca é excluído
+);
+
+CREATE INDEX IF NOT EXISTS idx_historico_moradia      ON historico_alteracao (id_moradia);
+CREATE INDEX IF NOT EXISTS idx_historico_profissional ON historico_alteracao (id_profissional);
+CREATE INDEX IF NOT EXISTS idx_historico_data         ON historico_alteracao (data_alteracao DESC);
+CREATE INDEX IF NOT EXISTS idx_historico_entidade     ON historico_alteracao (entidade_alterada);
+
+```
+
 
 ### 3.6.4. Consultas SQL e lógica proposicional (sprint 2)
 
@@ -1281,14 +1921,14 @@ Em resumo, o diagrama foi construído com base nos requisitos funcionais e nos c
 | Jorge Faria | RF007 | RN04 |................... | ……..… |...........  |…………….. |
 | Nayara Macedo | RF008 | RN10 |................... | ……..… |...........  |…………….. |
 | Jorge Faria | RF009 | RN11 |................... | ……..… |...........  |…………….. |
-| Nayara Macedo | RF010 | RN07 |................... | ……..… |...........  |…………….. |
-| Nayara Macedo | RF011 | RN06 |................... | ……..… |...........  |…………….. |
-| Jorge Faria | RF012 | RN06 |................... | ……..… |...........  |…………….. |
+| Nayara Macedo | RF010 | RN10 |................... | ……..… |...........  |…………….. |
+| Nayara Macedo | RF011 | RN10 |................... | ……..… |...........  |…………….. |
+| Nayara Macedo | RF012 | RN13 |................... | ……..… |...........  |…………….. |
 | Jorge Faria | RF013 | RN01 |................... | ……..… |...........  |…………….. |
 | Jorge Faria | RF014 | RN05 |................... | ……..… |...........  |…………….. |
 | Jorge Faria | RF015 | RN01 |................... | ……..… |...........  |…………….. |
 | Jorge Faria | RF016 | RN07 |................... | ……..… |...........  |…………….. |
-| Nayara Macedo | RF017 | RN09 |................... | ……..… |...........  |…………….. |
+| Nayara Macedo | RF017 | RN08 e RN10 |................... | ……..… |...........  |…………….. |
 | Jorge Faria | RF018 | RN16 |................... | ……..… |...........  |…………….. |
 | Nayara Macedo | RF019 | RN10 |................... | ……..… |...........  |…………….. |
 | Nayara Macedo | RF020 | RN17 |................... | ……..… |...........  |…………….. |
