@@ -823,7 +823,17 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 
 ### 3.2.3. Diagrama de Classes do Domínio (sprint 2)
 
-*Diagrama UML de classes com entidades, atributos, relacionamentos e responsabilidades. Diferencie **associação**, **agregação** (losango vazio), **composição** (losango cheio) e **herança** (triângulo vazio). Multiplicidade explícita em toda associação.*
+&ensp;O diagrama UML de classes representa a estrutura estática do sistema, mostrando as principais entidades, seus atributos, responsabilidades e os relacionamentos entre elas. Ele auxilia na visualização da organização do sistema e no entendimento das regras de negócio implementadas.
+
+<img src="./assets/diagrama_de_classes.jpeg"> 
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+&ensp;O diagrama de classes de domínio foi elaborado com base nos requisitos funcionais, nos casos de uso e nas regras de negócio identificadas no sistema da Defesa Civil. A modelagem foi construída a partir das principais entidades envolvidas no processo de cadastro habitacional, análise de vulnerabilidade social e acompanhamento das moradias em situação de risco.
+
+As classes principais representam os atores e elementos essenciais do sistema, como Pessoa, Chefe de Família, Moradia, Profissional e Vulnerabilidade, além de estruturas complementares como Endereço, Animais, Avaliação de Risco e Histórico de Alterações.
+
+Os relacionamentos foram definidos de acordo com a lógica do negócio, considerando dependência entre entidades, especializações por herança e composição de objetos que não existem de forma independente, como endereço e informações construtivas vinculadas à moradia.
 
 ### 3.2.4. Diagrama de Sequência UML (sprint 3)
 
