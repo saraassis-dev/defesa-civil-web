@@ -520,7 +520,7 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 
 ### 3.1.3. Requisitos Não Funcionais — 8 Eixos ISO/IEC 25010 (sprints 1 a 5)
 
-Os Requisitos Não Funcionais (RNF) definem os critérios de qualidade e as restrições que orientam o funcionamento do sistema, estabelecendo como as funcionalidades devem ser executadas. Eles contemplam aspectos como usabilidade, desempenho, confiabilidade, segurança, capacidade, suportabilidade, restrições de design e organizacionais, garantindo que o sistema seja eficiente no uso em campo, seguro no controle de acessos, estável em operações offline e capaz de suportar grandes volumes de dados sem degradação, de forma que atenda às necessidades da Defesa Civil.
+&emsp;Os Requisitos Não Funcionais (RNF) definem os critérios de qualidade e as restrições que orientam o funcionamento do sistema, estabelecendo como as funcionalidades devem ser executadas. Eles contemplam aspectos como usabilidade, desempenho, confiabilidade, segurança, capacidade, suportabilidade, restrições de design e organizacionais, garantindo que o sistema seja eficiente no uso em campo, seguro no controle de acessos, estável em operações offline e capaz de suportar grandes volumes de dados sem degradação, de forma que atenda às necessidades da Defesa Civil.
 
 | Eixo                     | Requisito | Métrica / Critério | Como atendido | RF associado |
 |--------------------------|-----------|--------------------|---------------|--------------|
@@ -841,9 +841,54 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 
 *Documente os design patterns utilizados (Repository, Strategy, Factory, DTO etc.) e quais princípios SOLID se aplicam. Justifique a adoção de cada padrão com base em uma necessidade real do projeto.*
 
-## 3.3. Wireframes (sprint 2)
+## 3.3. Wireframes 
 
-*Posicione aqui as imagens do wireframe construído para sua solução e, opcionalmente, o link para acesso (mantenha o link sempre público para visualização)*
+&emsp;Nesta subseção, são apresentados os wireframes elaborados para representar a concepção inicial da interface da aplicação. Esses wireframes consistem em representações visuais simplificadas da interface que auxiliam no planejamento da estrutura do sistema, na organização dos elementos em tela e na definição do fluxo de navegação entre as páginas, antes do início do desenvolvimento definitivo. Seu propósito é evidenciar as principais funcionalidades da solução e a forma como as informações estão organizadas visualmente.
+
+
+&emsp;O fluxo principal de navegação foi estruturado para garantir agilidade tanto no uso em campo quanto no ambiente administrativo. O processo se inicia na Tela de Acesso, onde o gestor realiza sua autenticação por meio do código funcional. Após a validação, o usuário é direcionado ao Painel de Controle do Gestor, que apresenta uma visualização resumida de todos os cadastros realizados.
+
+&emsp;A partir do painel, o gestor pode utilizar o campo de busca para localizar registros específicos ou acionar o ícone de filtros, que abre um pop-up com opções de filtragem avançada. Ao selecionar um dos cadastros listados, o usuário é direcionado à tela de Detalhes do Cadastro, onde pode visualizar informações completas do núcleo familiar, como foto, etiquetas de prioridade e demais dados associados. Nessa tela, também é possível executar ações administrativas, como editar, arquivar e exportar o registro. Ao retornar ao painel principal, o usuário pode continuar a navegação aplicando novas buscas ou filtros conforme a necessidade.
+
+
+&emsp;A organização visual das interfaces foi desenvolvida com base em um sistema de grid responsivo, permitindo melhor distribuição dos componentes e maior consistência entre as versões desktop e mobile. Esse modelo favorece a hierarquia visual das informações, melhora a escaneabilidade dos dados e reduz a sobrecarga cognitiva durante o uso em situações críticas. Elementos como barra de busca, filtros, tabelas de listagem, botões de ação e blocos de detalhamento foram posicionados estrategicamente para facilitar o acesso rápido às funcionalidades mais utilizadas, priorizando eficiência operacional e apoio à tomada de decisão.
+
+&emsp;A seguir, são apresentadas algumas telas do wireframe, acompanhadas de suas respectivas descrições nas versões desktop e mobile. Para visualizar o conjunto completo de telas, acesse: [wireframes](https://www.figma.com/design/GA3Uq6pswzdLWKpfna9QvL/WireFrames?node-id=10-12&t=Dnmkv3M7etUqteuz-1). 
+
+
+**Tela de Acesso:** Interface simples e objetiva, desenvolvida para permitir autenticação rápida por meio de código de identificação.
+
+
+<div align="center"> 
+<sub>Figura 08 - WireFrame tela de acesso</sub>
+<img src="/assets/wireFrameAcesso.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup> </div>
+
+
+
+**Painel de Controle do Gestor (US04):** Reúne, em uma única visualização, todos os registros coletados em campo. Conta com barra de pesquisa e recursos de filtragem ágil, favorecendo a tomada de decisões em cenários que exigem rapidez.
+
+
+<div align="center"> 
+<sub>Figura 09 - WireFrame painel do gestor</sub>
+<img src="/assets/wireFrameGestor1.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup> </div>
+
+
+**Filtros Avançados (US06 e US10):** Ambiente dedicado à segmentação detalhada dos cadastros, possibilitando a aplicação de filtros por perfis de vulnerabilidade (como idosos, gestantes e PCDs) e por áreas classificadas como de risco, servindo também como base para a geração de relatórios operacionais.
+
+<div align="center"> 
+<sub>Figura 10 - WireFrame pop-Up dos filtros avançados (gestor) </sub>
+<img src="/assets/wireFramePopUpFiltros.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup> </div>
+
+**Detalhes do Cadastro:** Tela destinada à visualização completa das informações de cada núcleo familiar, permitindo ações administrativas como edição, exclusão e exportação individual de dados para utilização em planos de contingência.
+
+<div align="center"> 
+<sub>Figura 11 - WireFrame tela de detalhes dos cadastros (gestor)</sub>
+<img src="/assets/wireFrameGestor2.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup> </div>
+
 
 ## 3.4. Guia de estilos (sprint 3)
 
