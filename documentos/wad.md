@@ -881,37 +881,6 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 **Detalhes do Cadastro:** Tela destinada à visualização completa das informações de cada núcleo familiar, permitindo ações administrativas como edição, exclusão e exportação individual de dados para utilização em planos de contingência.
 
 
-### Painel de Cadastro Do Agente de Campo:
-
-
-&emsp;A partir deste painel, o agente pode iniciar rapidamente um novo cadastro de família, buscar registros já existentes ou acessar seus cadastros recentes, priorizando agilidade no uso em campo. Diferentemente do painel do gestor, este ambiente é orientado à coleta de dados em campo, priorizando ações rápidas de cadastro e consulta com o mínimo de interação possível. 
-
-
-Ao selecionar a opção de novo cadastro, o agente é conduzido a um formulário em etapas que orienta o preenchimento das informações de localização, composição familiar e registro visual dos riscos observados. Caso opte pela busca ou pelos registros recentes, o usuário é direcionado à tela de Detalhes do Cadastro, onde pode visualizar todas as informações consolidadas da família e, se necessário, realizar edições. Ao retornar ao painel principal, o agente pode continuar a navegação iniciando novos registros ou consultando outros cadastros conforme a demanda da operação.  
-
-
-<div align="center"> 
-<sub>Figura 11 - WireFrame painel Agente de campo</sub>
-
-<img src="/assets/wireframesAgente.png">
-
-<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup> </div>
-
-
-**Painel Principal do Agente (US01):** Reúne, em uma única visualização, as ações essenciais para atuação em campo. Conta com acesso direto ao novo cadastro de família, campo de busca simplificado e listagem de cadastros recentes, favorecendo rapidez na coleta e consulta de dados durante as vistorias.
-
-
-**Cadastro de Família em Etapas (US02, US03 e US04):** Fluxo guiado em três etapas que orienta o agente no registro completo das informações da residência. Inicia-se pela captura da localização via GPS e dados do responsável, segue para o cadastro da composição familiar e identificação de vulnerabilidades, e finaliza com o registro fotográfico da residência, dos animais e dos sinais de risco observados. Esse modelo progressivo reduz erros de preenchimento e garante padronização na coleta dos dados.
-
-
-**Detalhes do Cadastro (US05):** Tela destinada à visualização completa das informações do núcleo familiar registrado, apresentando dados da residência, perfil familiar, fotos, histórico de alterações e análise de riscos. Permite ao agente revisar informações coletadas em campo e realizar edições quando necessário, mantendo a rastreabilidade das ações executadas.
-
-
-
-&emsp;O conjunto dessas telas demonstra como o sistema atende simultaneamente às necessidades operacionais do agente em campo e às necessidades analíticas do gestor, garantindo coerência entre coleta, consulta e tomada de decisão. 
-
-
-
 ## 3.4. Guia de estilos (sprint 3)
 
 *Descreva aqui orientações gerais para o leitor sobre como utilizar os componentes do guia de estilos de sua solução*
