@@ -820,12 +820,11 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 
 ### 3.2.3. Diagrama de Classes do Domínio (sprint 2)
 
-O Diagrama de Classes é uma representação visual utilizada na UML (Unified Modeling Language) para modelar a estrutura de um sistema orientado a objetos. Ele permite representar as principais entidades do domínio, seus atributos, métodos e os relacionamentos existentes entre elas, funcionando como uma visão conceitual da organização do sistema antes da implementação.
+&ensp;O diagrama UML de classes representa a estrutura estática do sistema, mostrando suas principais entidades, atributos, métodos e relacionamentos. Em outras palavras, ele funciona como um “desenho” do sistema antes da programação, ajudando a entender como tudo está organizado e como as partes se conectam.
 
-Esse tipo de diagrama auxilia na compreensão das regras de negócio, na definição das responsabilidades de cada entidade e na organização das informações que serão utilizadas durante o desenvolvimento da aplicação e da modelagem do banco de dados. Além disso, contribui para reduzir inconsistências estruturais e facilitar a comunicação entre as equipes de análise, desenvolvimento e documentação.
-
-No sistema da Defesa Civil, o Diagrama UML de Classes foi utilizado para representar elementos relacionados ao cadastro de moradias, moradores, vulnerabilidades, avaliações de risco e controle das alterações realizadas pelos agentes responsáveis. A modelagem utiliza conceitos da UML como associação, agregação, composição, herança e multiplicidades explícitas nos relacionamentos.
-O objetivo dessa modelagem é estruturar o domínio do sistema de forma clara e organizada, garantindo alinhamento com os Requisitos Funcionais (RFs) e servindo como base para a implementação da aplicação e do banco de dados.
+No sistema da Defesa Civil, esse diagrama foi utilizado para modelar o cadastro de moradias, moradores, vulnerabilidades, avaliações de risco e o histórico de alterações realizadas por agentes. Isso significa que ele organiza, de forma visual, todas as informações importantes relacionadas às casas e às pessoas envolvidas no sistema.
+A modelagem utiliza conceitos da UML como associação, agregação, composição, herança e multiplicidades. Esses conceitos ajudam a definir como as entidades se relacionam, por exemplo, se uma informação depende de outra ou se pode existir de forma independente.
+O objetivo dessa modelagem é estruturar o domínio do sistema de forma clara e consistente, garantindo alinhamento com os requisitos funcionais e servindo como base tanto para a implementação quanto para a criação do banco de dados. Ou seja, ele evita confusões futuras e facilita o desenvolvimento do sistema.
 
 
 ```mermaid
@@ -1058,6 +1057,7 @@ class Vulnerabilidade {
   -gestante : Boolean
   -lactante : Boolean
   -tempo_gestacao : Date
+  -tempo_lactacao: Date
 
   -tipos_deficiencia : List~TipoPCD~
 
@@ -1155,18 +1155,20 @@ Vulnerabilidade ..> TipoMobilidade
 Vulnerabilidade ..> TipoPCD
 ```
 
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 
 ## Decisões de Modelagem
 
-A herança entre as classes Pessoa, Membro e ChefeDeFamilia foi aplicada para representar características compartilhadas entre os indivíduos cadastrados no sistema, como nome, data de nascimento, sexo, renda, escolaridade e status de vida. Esses atributos foram centralizados na classe abstrata Pessoa com o objetivo de evitar redundância de dados e melhorar a reutilização estrutural da modelagem. As classes Membro e ChefeDeFamilia especializam a entidade Pessoa, porém o ChefeDeFamilia possui atributos adicionais por representar oficialmente a unidade familiar nos formulários da Defesa Civil, concentrando informações cadastrais, sociais e administrativas relacionadas à residência e aos demais moradores.
 
-A entidade Moradia foi definida como elemento central da modelagem, relacionando-se diretamente com Endereco, Foto, InformacoesConstrucao e HistoricoAlteracao, pois todas essas informações pertencem ao contexto da residência monitorada pela Defesa Civil. Apesar disso, essas entidades foram separadas em estruturas próprias para melhorar a organização dos dados, reduzir redundâncias e facilitar consultas específicas, filtros e futuras manutenções do sistema. No caso de Foto, a separação também se justifica pela possibilidade de uma mesma moradia possuir múltiplos registros de imagem, como fachada, entorno e áreas afetadas, caracterizando um relacionamento naturalmente multivalorado.
+A herança entre Pessoa, Membro e ChefeDeFamília foi aplicada para representar características comuns entre os indivíduos, como nome, data de nascimento, sexo, renda e escolaridade. Esses dados ficam centralizados na classe Pessoa, o que evita repetição de informações e facilita a organização. A partir dela, Membro e ChefeDeFamília são especializações, sendo que o Chefe de Família possui algumas informações adicionais por representar formalmente a unidade familiar no sistema.
 
-A entidade Vulnerabilidade foi modelada separadamente para representar condições de risco social, física ou médica associadas às pessoas cadastradas. A relação foi realizada diretamente com Pessoa, e não apenas com Membro, porque tanto membros familiares quanto chefes de família podem possuir vulnerabilidades. Além disso, a modelagem considera que uma mesma pessoa pode apresentar múltiplas condições simultaneamente, como mobilidade reduzida, deficiência, necessidade contínua de medicação, gestação ou lactação. Por esse motivo, a entidade foi estruturada de forma independente, permitindo concentrar diferentes condições vulneráveis associadas a um mesmo indivíduo.
+A Moradia é a entidade central do sistema, já que tudo gira em torno dela. Cada moradia possui informações como endereço, fotos, dados da construção e histórico de alterações. Essas informações foram separadas em entidades próprias para manter o sistema mais organizado, em vez de concentrar tudo em um único lugar. Por exemplo, as fotos são tratadas separadamente porque uma mesma casa pode ter várias imagens diferentes.
 
-A entidade Animal foi relacionada diretamente com Moradia porque o vínculo do animal está associado ao contexto físico da residência e não exclusivamente ao responsável familiar. Essa decisão busca representar de forma mais fiel o cenário operacional da Defesa Civil, considerando situações em que o chefe da família possa desaparecer, falecer ou ser substituído no cadastro, sem que isso implique necessariamente na remoção dos animais associados à moradia. Dessa forma, o relacionamento preserva a continuidade das informações relacionadas aos animais presentes na residência monitorada.
+As vulnerabilidades foram modeladas como uma entidade independente e associadas diretamente à Pessoa. Isso acontece porque qualquer pessoa pode ter uma ou mais condições ao mesmo tempo, como problemas de saúde ou situações de risco social. Dessa forma, o sistema consegue representar melhor a realidade sem limitações artificiais.
 
+Já a entidade Animal foi associada diretamente à Moradia, e não à pessoa, porque os animais pertencem à casa e não necessariamente ao responsável familiar. Isso também garante que, mesmo que o chefe da família seja alterado, os animais continuam vinculados ao local correto.
 
+Em resumo, o diagrama foi construído com base nos requisitos funcionais e nos casos de uso do sistema da Defesa Civil. Ele representa as principais entidades e suas relações de forma estruturada, considerando regras reais do sistema. As multiplicidades indicam situações como uma moradia ter várias vulnerabilidades, vários animais e diversos registros de histórico ao longo do tempo, refletindo o funcionamento real do sistema.
 
 ### 3.2.4. Diagrama de Sequência UML (sprint 3)
 
