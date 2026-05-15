@@ -827,301 +827,335 @@ Esse tipo de diagrama auxilia na compreensão das regras de negócio, na defini�
 No sistema da Defesa Civil, o Diagrama UML de Classes foi utilizado para representar elementos relacionados ao cadastro de moradias, moradores, vulnerabilidades, avaliações de risco e controle das alterações realizadas pelos agentes responsáveis. A modelagem utiliza conceitos da UML como associação, agregação, composição, herança e multiplicidades explícitas nos relacionamentos.
 O objetivo dessa modelagem é estruturar o domínio do sistema de forma clara e organizada, garantindo alinhamento com os Requisitos Funcionais (RFs) e servindo como base para a implementação da aplicação e do banco de dados.
 
+
 ```mermaid
+---
+config:
+  layout: elk
+  theme: dark
+---
 
 classDiagram
+direction TB
 
-    class Pessoa {
-        - id: int
-        - nome_completo: string
-        - data_nascimento: Date
-        - sexo: Sexo
-        - renda: decimal
-        - escolaridade: Escolaridade
-        - status_vida: StatusVida
-        + atualizarParentesco(): void
-        + consultarResponsavel(): void
-    }
+class Sexo {
+  <<enumeration>>
+  FEMININO
+  MASCULINO
+  OUTRO
+}
 
-    class ChefeDeFamilia {
-        - id: int
-        - nome_social: string
-        - cpf: string
-        - rg: string
-        - telefone: string
-        - email: string
-        - nis: string
-        - cor_raca: CorRaca
-        - estado_civil: EstadoCivil
-        - nome_pai: string
-        - nome_mae: string
-        - profissao: string
-        - programas_sociais: string
-        - telefone_emergencia: number
-        - tempo_residencia: int
-        - possui_veiculo: bool
-        + definirResponsavel(): void
-        + adicionarPessoa(): void
-        + removerPessoa(): void
-    }
+class Escolaridade {
+  <<enumeration>>
+  FUNDAMENTAL_1_INCOMPLETO
+  FUNDAMENTAL_1_COMPLETO
+  FUNDAMENTAL_2_INCOMPLETO
+  FUNDAMENTAL_2_COMPLETO
+  ENSINO_MEDIO_INCOMPLETO
+  ENSINO_MEDIO_COMPLETO
+  ENSINO_SUPERIOR_INCOMPLETO
+  ENSINO_SUPERIOR_COMPLETO
+}
 
-    class Membro {
-        - id: int
-        - parentesco: string
-        - situacao_ocupacional: string
-    }
+class StatusVida {
+  <<enumeration>>
+  MORTO
+  VIVO
+  DESAPARECIDO
+}
 
-    class Moradia {
-        - id: int
-        - status: bool
-        - destino_evacuacao: string
-        - meio_recebimento_alerta: string
-        - data_criacao: Date
-        - data_atualizacao: Date
-        + cadastrarMoradia(): void
-        + atualizarMoradia(): void
-        + consultarHistorico(): void
-    }
+class TipoFoto {
+  <<enumeration>>
+  FACHADA
+  ENTORNO
+  OUTRO
+}
 
-    class Endereco {
-        - id: int
-        - cep: string
-        - numero_casa: string
-        - rua: string
-        - bairro: string
-        - cidade: string
-        - estado: string
-        - complemento: string
-        - referencia: string
-        - coordenadas: string
-        + validarEndereco(): void
-        + atualizarEndereco(): void
-    }
+class AreaRisco {
+  <<enumeration>>
+  R1
+  R2
+  R3
+}
 
-    class Foto {
-        - id: int
-        - url: string
-        - tipo: TipoFoto
-    }
+class TipoConstrucao {
+  <<enumeration>>
+  ALVENARIA
+  MADEIRA
+  MISTO
+}
 
-    class Vulnerabilidade {
-        - id: int
-        - tipo_mobilidade: TipoMobilidade
-        - necessita_medicacao: bool
-        - medicacao: string
-        - observacoes: string
-        - gestante: bool
-        - lactante: bool
-        - tempo_gestacao: Date
-        - tipos_pcd: List~TipoPCD~
-        + registrarVulnerabilidade(): void
-        + atualizarVulnerabilidade(): void
-    }
+class UsoImovel {
+  <<enumeration>>
+  RESIDENCIAL
+  COMERCIAL
+  MISTO
+}
 
-    class AvaliacaoRisco {
-        - id: int
-        - area_risco: AreaRisco
-        - historico_ocorrencia: string
-        - observacoes: string
-        + registrarOcorrencia(): void
-        + atualizarAvaliacao(): void
-    }
+class CondicaoOcupacao {
+  <<enumeration>>
+  ALUGADO
+  CEDIDO
+  PROPRIO
+  IRREGULAR
+}
 
-    class InformacoesConstrucao {
-        - id: int
-        - numero_pavimentos: number
-        - tipo_construcao: TipoConstrucao
-        - uso_imovel: UsoImovel
-        - condicao_ocupacao: CondicaoOcupacao
-        - tempo_residencia: number
-        - grau_risco_casa: GrauRiscoCasa
-        + atualizarInformacoes(): void
-    }
+class GrauRiscoCasa {
+  <<enumeration>>
+  R1
+  R2
+  R3
+  R4
+}
 
-    class HistoricoAlteracao {
-        - id: int
-        - entidade_alterada: string
-        - campo_alterado: string
-        - valor_anterior: string
-        - valor_novo: string
-        - motivo_alteracao: string
-        - data_alteracao: Date
-        + registrarAlteracao(): void
-        + consultarAlteracoes(): void
-    }
+class CorRaca {
+  <<enumeration>>
+  BRANCO
+  AMARELO
+  PARDO
+  PRETO
+  VERMELHO
+}
 
-    class Profissional {
-        - id: int
-        - nome_completo: string
-        - cpf: string
-        - cargo: string
-        + cadastrarMoradia(): void
-        + editarCadastro(): void
-        + registrarAlteracao(): void
-        + atualizarDados(): void
-        + consultarHistorico(): void
-    }
+class EstadoCivil {
+  <<enumeration>>
+  SOLTEIRO
+  CASADO
+  VIUVO
+  DIVORCIADO
+}
 
-    class Animal {
-        - id: int
-        - porte: string
-        - especie: string
-        - quantidade: int
-        - observacoes: string
-        + cadastrarAnimal(): void
-        + atualizarQuantidade(): void
-    }
+class TipoMobilidade {
+  <<enumeration>>
+  ACAMADO
+  MOBILIDADE_REDUZIDA
+  SEM_RESTRICAO
+}
 
-    class Sexo {
-        <<enumeration>>
-        FEMININO
-        MASCULINO
-        OUTRO
-    }
+class TipoPCD {
+  <<enumeration>>
+  FISICA
+  AUDITIVA
+  VISUAL
+  INTELECTUAL
+}
 
-    class Escolaridade {
-        <<enumeration>>
-        FUNDAMENTAL_1_INCOMPLETO
-        FUNDAMENTAL_1_COMPLETO
-        FUNDAMENTAL_2_INCOMPLETO
-        FUNDAMENTAL_2_COMPLETO
-        ENSINO_MEDIO_INCOMPLETO
-        ENSINO_MEDIO_COMPLETO
-        ENSINO_SUPERIOR_INCOMPLETO
-        ENSINO_SUPERIOR_COMPLETO
-    }
+class Pessoa {
+  <<abstract>>
 
-    class StatusVida {
-        <<enumeration>>
-        MORTO
-        VIVO
-        DESAPARECIDO
-    }
+  -id : Integer
+  -nome_completo : String
+  -data_nascimento : Date
+  -sexo : Sexo
+  -renda : Decimal
+  -escolaridade : Escolaridade
+  -status_vida : StatusVida
 
-    class TipoFoto {
-        <<enumeration>>
-        FACHADA
-        ENTORNO
-    }
+  +atualizarComposicaoFamiliar() : void
+  +consultarResponsavelFamiliar() : void
+}
 
-    class AreaRisco {
-        <<enumeration>>
-        R1
-        R2
-        R3
-    }
+class Foto {
 
-    class TipoConstrucao {
-        <<enumeration>>
-        ALVENARIA
-        MADEIRA
-        MISTO
-    }
+  -id : Integer
+  -url : String
+  -tipo : TipoFoto
+}
 
-    class UsoImovel {
-        <<enumeration>>
-        RESIDENCIAL
-        COMERCIAL
-        MISTO
-    }
+class Moradia {
 
-    class CondicaoOcupacao {
-        <<enumeration>>
-        ALUGADO
-        CEDIDO
-        PROPRIO
-        IRREGULAR
-    }
+  -id : Integer
+  -status : Boolean
+  -destino_evacuacao : String
+  -meio_recebimento_alerta : String
+  -data_criacao : Date
+  -data_atualizacao : Date
 
-    class GrauRiscoCasa {
-        <<enumeration>>
-        R1
-        R2
-        R3
-        R4
-    }
+  +registrarMoradia() : void
+  +atualizarSituacaoMoradia() : void
+  +consultarAlteracoes() : void
+}
 
-    class CorRaca {
-        <<enumeration>>
-        BRANCO
-        AMARELO
-        PARDO
-        PRETO
-        VERMELHO
-    }
+class AvaliacaoRisco {
 
-    class EstadoCivil {
-        <<enumeration>>
-        SOLTEIRO
-        CASADO
-        VIUVO
-        DIVORCIADO
-    }
+  -id : Integer
+  -area_risco : AreaRisco
+  -historico_ocorrencia : String
+  -observacoes : String
 
-    class TipoMobilidade {
-        <<enumeration>>
-        ACAMADO
-        MOBILIDADE_REDUZIDA
-        SEM_RESTRICAO
-    }
+  +registrarOcorrenciaRisco() : void
+  +atualizarClassificacaoRisco() : void
+}
 
-    class TipoPCD {
-        <<enumeration>>
-        FISICA
-        AUDITIVA
-        VISUAL
-        INTELECTUAL
-    }
+class InformacoesConstrucao {
 
-    %% HERANÇA
-    ChefeDeFamilia --|> Pessoa
-    Membro --|> Pessoa
+  -id : Integer
+  -numero_pavimentos : Integer
+  -tipo_construcao : TipoConstrucao
+  -uso_imovel : UsoImovel
+  -condicao_ocupacao : CondicaoOcupacao
+  -tempo_construcao : Integer
+  -grau_risco_casa : GrauRiscoCasa
 
-    %% RELACIONAMENTOS
-    Moradia "1" o-- "1..*" Pessoa : abriga
+  +atualizarCaracteristicasConstrucao() : void
+}
 
-    Moradia "1" --> "1" ChefeDeFamilia : responsavel
+class Endereco {
 
-    ChefeDeFamilia "1" --> "0..*" Membro : responsavel_por
+  -id : Integer
+  -cep : String
+  -numero_casa : String
+  -rua : String
+  -bairro : String
+  -cidade : String
+  -estado : String
+  -complemento : String
+  -referencia : String
+  -coordenadas : String
 
-    Pessoa "1" *-- "0..*" Vulnerabilidade : possui
+ +validarLocalizacao() : void
+ +atualizarEnderecoMoradia() : void
 
-    Moradia "1" *-- "1" Endereco : possui
+}
 
-    Endereco "1" *-- "0..*" Foto : possui
+class ChefeDeFamilia {
 
-    Moradia "1" o-- "1..*" AvaliacaoRisco : possui
+  -id : Integer
+  -nome_social : String
+  -cpf : String
+  -rg : String
+  -telefone : String
+  -email : String
+  -nis : String
+  -cor_raca : CorRaca
+  -estado_civil : EstadoCivil
+  -nome_pai : String
+  -nome_mae : String
+  -profissao : String
+  -telefone_emergencia : String
+  -tempo_residencia : Integer
+  -possui_veiculo : Boolean
 
-    Moradia "1" *-- "1" InformacoesConstrucao : possui
+  +definirResponsavelFamiliar() : void
+  +vincularMembroFamiliar() : void
+  +desvincularMembroFamiliar() : void
+}
 
-    Moradia "1" *-- "0..*" HistoricoAlteracao : possui
+class Membro {
 
-    Profissional "1" --> "0..*" HistoricoAlteracao : realiza
+  -id : Integer
+  -parentesco : String
+  -situacao_ocupacional : String
+}
 
-    Profissional "1" --> "0..*" Moradia : cadastra
+class Vulnerabilidade {
 
-    Moradia "1" o-- "0..*" Animal : possui
+  -id : Integer
+  -tipo_mobilidade : TipoMobilidade
+  -necessita_medicacao : Boolean
+  -medicacao : String
+  -observacoes : String
+  -gestante : Boolean
+  -lactante : Boolean
+  -tempo_gestacao : Date
 
-    %% DEPENDÊNCIAS ENUM
-    Pessoa ..> Sexo
-    Pessoa ..> Escolaridade
-    Pessoa ..> StatusVida
+  -tipos_deficiencia : List~TipoPCD~
 
-    Foto ..> TipoFoto
+  +registrarCondicaoVulnerabilidade() : void
+  +atualizarCondicaoVulnerabilidade() : void
+}
 
-    AvaliacaoRisco ..> AreaRisco
+class HistoricoAlteracao {
 
-    InformacoesConstrucao ..> TipoConstrucao
-    InformacoesConstrucao ..> UsoImovel
-    InformacoesConstrucao ..> CondicaoOcupacao
-    InformacoesConstrucao ..> GrauRiscoCasa
+  -id : Integer
+  -entidade_alterada : String
+  -campo_alterado : String
+  -valor_anterior : String
+  -valor_novo : String
+  -motivo_alteracao : String
+  -data_alteracao : Date
 
-    ChefeDeFamilia ..> CorRaca
-    ChefeDeFamilia ..> EstadoCivil
+  +registrarMoradiaSistema() : void
+  +atualizarCadastroMoradia() : void
+  +registrarAlteracaoSistema() : void
+  +atualizarDadosProfissionais() : void
+  +consultarHistoricoAlteracoes() : void
+}
 
-    Vulnerabilidade ..> TipoMobilidade
-    Vulnerabilidade ..> TipoPCD
-    ```
+class Profissional {
+
+  -id : Integer
+  -nome_completo : String
+  -cpf : String
+  -cargo : String
+
+  +cadastrarMoradia() : void
+  +editarCadastro() : void
+  +registrarAlteracao() : void
+  +atualizarDados() : void
+  +consultarHistorico() : void
+}
+
+class Animal {
+
+  -id : Integer
+  -porte : String
+  -especie : String
+  -quantidade : Integer
+  -observacoes : String
+
+  +registrarAnimalMoradia() : void
+  +atualizarInformacoesAnimal() : void
+}
+
+Pessoa <|-- ChefeDeFamilia
+Pessoa <|-- Membro
+
+Moradia "1" o-- "1..*" Pessoa : abriga
+
+Moradia "1" o-- "1" ChefeDeFamilia : contem
+
+ChefeDeFamilia "1" --> "0..*" Membro : representa
+
+Pessoa "1" *-- "0..*" Vulnerabilidade : apresenta
+
+Moradia "1" *-- "1" Endereco : utiliza
+
+Endereco "1" *-- "0..*" Foto : exibe
+
+Moradia "1" o-- "1..*" AvaliacaoRisco : recebe
+
+Moradia "1" *-- "1" InformacoesConstrucao : tem
+
+Moradia "1" *-- "0..*" HistoricoAlteracao : possui
+
+Profissional "1" --> "0..*" HistoricoAlteracao : realiza
+
+Profissional "1" --> "0..*" Moradia : cadastra
+
+Moradia "1" o-- "0..*" Animal : acomoda
+
+Pessoa ..> Sexo
+Pessoa ..> Escolaridade
+Pessoa ..> StatusVida
+
+Foto ..> TipoFoto
+
+AvaliacaoRisco ..> AreaRisco
+
+InformacoesConstrucao ..> TipoConstrucao
+InformacoesConstrucao ..> UsoImovel
+InformacoesConstrucao ..> CondicaoOcupacao
+InformacoesConstrucao ..> GrauRiscoCasa
+
+ChefeDeFamilia ..> CorRaca
+ChefeDeFamilia ..> EstadoCivil
+
+Vulnerabilidade ..> TipoMobilidade
+Vulnerabilidade ..> TipoPCD
+```
+
+
 
 ### 3.2.4. Diagrama de Sequência UML (sprint 3)
 
