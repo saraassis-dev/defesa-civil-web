@@ -889,10 +889,12 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 
 Ao selecionar a opção de novo cadastro, o agente é conduzido a um formulário em etapas que orienta o preenchimento das informações de localização, composição familiar e registro visual dos riscos observados. Caso opte pela busca ou pelos registros recentes, o usuário é direcionado à tela de Detalhes do Cadastro, onde pode visualizar todas as informações consolidadas da família e, se necessário, realizar edições. Ao retornar ao painel principal, o agente pode continuar a navegação iniciando novos registros ou consultando outros cadastros conforme a demanda da operação.  
 
+
 <div align="center"> 
 <sub>Figura 11 - WireFrame painel Agente de campo</sub>
 <img src="/assets/wireframesAgente.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup> </div>
+
 
 **Painel Principal do Agente (US01):** Reúne, em uma única visualização, as ações essenciais para atuação em campo. Conta com acesso direto ao novo cadastro de família, campo de busca simplificado e listagem de cadastros recentes, favorecendo rapidez na coleta e consulta de dados durante as vistorias.
 
