@@ -906,6 +906,11 @@ O modelo é composto por 12 tabelas organizadas em torno da entidade central MOR
 
 **3.6.3.1.2 Esquema Detalhado por Tabela**
 
+<div align="center">
+<sub>Figura 0x - Modelo Relacional - Defesa Civil</sub>
+<img src="./assets/relacional.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
 
 **Tabela: profissional - Migration 01**
 
@@ -1095,12 +1100,21 @@ O modelo é composto por 12 tabelas organizadas em torno da entidade central MOR
 | valor\_novo | TEXT | — | Valor após a edição. |
 | motivo\_alteracao | TEXT | — | Justificativa opcional para a mudança. |
 
+<br>
+
 #### 2\. Migrations DDL — Código SQL Executável
 
 
 As migrations estão numeradas com prefixo sequencial (01 a 12) e devem ser executadas nesta ordem no Supabase SQL Editor ou via ferramenta de migração (ex: Flyway, Knex migrations). O arquivo completo migration.sql acompanha este documento.
 
 **Migration 01  profissional**
+
+<div align="center">
+
+<sub>Figura 0x - Migration 1 - Defesa Civil</sub>
+<img src="./assets/profissional.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
 
 ```sql
 CREATE TABLE IF NOT EXISTS profissional (
@@ -1116,6 +1130,13 @@ CREATE INDEX IF NOT EXISTS idx_profissional_cargo ON profissional (cargo);
 ```
 
 **Migration 02 - moradia**
+
+<div align="center">
+
+<sub>Figura 0x - Migration 2 - Defesa Civil</sub>
+<img src="./assets/moradia.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
 
 ```sql
 CREATE TABLE IF NOT EXISTS moradia (
@@ -1135,6 +1156,13 @@ CREATE INDEX IF NOT EXISTS idx_moradia_data_criacao ON moradia (data_criacao);
 ```
 
 **Migration 03 - endereco**
+
+<div align="center">
+
+<sub>Figura 0x - Migration 3 - Defesa Civil</sub>
+<img src="./assets/endereco.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
 
 ```sql
 CREATE TABLE IF NOT EXISTS endereco (
@@ -1159,6 +1187,13 @@ CREATE INDEX IF NOT EXISTS idx_endereco_coords  ON endereco USING GIST (coordena
 
 **Migration 04 - informacoes_construcao**
 
+<div align="center">
+
+<sub>Figura 0x - Migration 4 - Defesa Civil</sub>
+<img src="./assets/informacaoConstrucao.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
 ```sql
 CREATE TABLE IF NOT EXISTS informacoes_construcao (
     id                BIGSERIAL    PRIMARY KEY,
@@ -1179,6 +1214,13 @@ CREATE INDEX IF NOT EXISTS idx_construcao_grau_risco ON informacoes_construcao (
 
 **Migration 05 - avaliacao_risco**
 
+<div align="center">
+
+<sub>Figura 0x - Migration 5 - Defesa Civil</sub>
+<img src="./assets/avaliacaoRisco.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
 ```sql
 CREATE TABLE IF NOT EXISTS avaliacao_risco (
     id                    BIGSERIAL    PRIMARY KEY,
@@ -1194,6 +1236,14 @@ CREATE INDEX IF NOT EXISTS idx_avaliacao_area_risco ON avaliacao_risco (area_ris
 ```
 
 **Migration 06 - pessoa**
+
+<div align="center">
+
+<sub>Figura 0x - Migration 6 - Defesa Civil</sub>
+<img src="./assets/pessoa.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
 
 ```sql
 CREATE TABLE IF NOT EXISTS pessoa (
@@ -1215,6 +1265,14 @@ CREATE INDEX IF NOT EXISTS idx_pessoa_status     ON pessoa (status_vida);
 ```
 
 **Migration 07 - chefe_de_familia**
+
+<div align="center">
+
+<sub>Figura 0x - Migration 7 - Defesa Civil</sub>
+<img src="./assets/chefedefamilia.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
 
 ```sql
 CREATE TABLE IF NOT EXISTS chefe_de_familia (
@@ -1245,6 +1303,14 @@ CREATE INDEX IF NOT EXISTS idx_chefe_nome    ON chefe_de_familia (id_moradia, id
 
 **Migration 08 - membro**
 
+<div align="center">
+
+<sub>Figura 0x - Migration 8 - Defesa Civil</sub>
+<img src="./assets/membro.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+
 ```sql
 CREATE TABLE IF NOT EXISTS membro (
     id                   BIGSERIAL    PRIMARY KEY,
@@ -1262,6 +1328,14 @@ CREATE INDEX IF NOT EXISTS idx_membro_pessoa ON membro (id_pessoa);
 ```
 
 **Migration 09 - vulnerabilidade**
+
+<div align="center">
+
+<sub>Figura 0x - Migration 9 - Defesa Civil</sub>
+<img src="./assets/vulnerabilidade.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
 
 ```sql
 CREATE TABLE IF NOT EXISTS vulnerabilidade (
@@ -1289,6 +1363,14 @@ CREATE INDEX IF NOT EXISTS idx_vulnerabilidade_defic      ON vulnerabilidade (ti
 
 **Migration 10 - animal**
 
+<div align="center">
+
+<sub>Figura 0x - Migration 10 - Defesa Civil</sub>
+<img src="./assets/animal.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+
 ```sql
 CREATE TABLE IF NOT EXISTS animal (
     id          BIGSERIAL    PRIMARY KEY,
@@ -1306,6 +1388,14 @@ CREATE INDEX IF NOT EXISTS idx_animal_especie ON animal (especie);
 
 **Migration 11 - foto**
 
+<div align="center">
+
+<sub>Figura 0x - Migration 11 - Defesa Civil</sub>
+<img src="./assets/fotos.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+
 ```sql
 CREATE TABLE IF NOT EXISTS foto (
     id          BIGSERIAL   PRIMARY KEY,
@@ -1320,6 +1410,14 @@ CREATE INDEX IF NOT EXISTS idx_foto_tipo     ON foto (tipo);
 ```
 
 **Migration 12 - historico_alteracao**
+
+<div align="center">
+
+<sub>Figura 0x - Migration 12 - Defesa Civil</sub>
+<img src="./assets/historicoAlteracao.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
 
 ```sql
 CREATE TABLE IF NOT EXISTS historico_alteracao (
