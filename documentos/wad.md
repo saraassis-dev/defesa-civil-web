@@ -909,11 +909,14 @@ O modelo é composto por 12 tabelas organizadas em torno da entidade central MOR
 <div align="center">
 <sub>Figura 0x - Modelo Relacional - Defesa Civil</sub>
 <img src="./assets/relacional.png">
-<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+
+<sup>Fonte: Equipe 5 
+Faculdade Inteli 2026</sup>
 </div>
 
 **Tabela: profissional - Migration 01**
 
+De modo geral, a tabela profissional armazena os dados dos usuários operadores do sistema da Defesa Civil, categorizando-os pelos cargos de agente de campo, analista ou gestor. Além do cargo, menciona-se o id (chave primária), cpf e nome_completo, que são essenciais para a identificação da equipe. Esta tabela se relaciona diretamente com as tabelas moradia e historico_alteracao. Dessa forma, esses relacionamentos garantem a rastreabilidade, permitindo auditar qual profissional foi responsável por criar ou editar os dados de uma família em área de risco.
 
 | Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
 | ----- | ----- | ----- | ----- |
@@ -925,6 +928,8 @@ O modelo é composto por 12 tabelas organizadas em torno da entidade central MOR
 <br>
 
 **Tabela: moradia - Migration 02**
+
+A tabela moradia atua como a entidade central do sistema, representando o núcleo familiar e seu respectivo imóvel cadastrado. Ela possui atributos como o id, destino_evacuacao e o status (garantindo que registros não sejam apagados, apenas inativados). Por ser o eixo principal, relaciona-se com quase todas as outras tabelas: profissional, endereco, informacoes_construcao, avaliacao_risco, pessoa, animal e historico_alteracao. O papel dessa tabela é centralizar todas as informações de um domicílio, servindo de base para cruzar vulnerabilidades e planejar as prioridades de evacuação no território.
 
 
 | Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
@@ -939,6 +944,8 @@ O modelo é composto por 12 tabelas organizadas em torno da entidade central MOR
 <br>
 
 **Tabela: endereco - Migration 03**
+
+A tabela endereco armazena a localização geográfica precisa e os dados postais das moradias em áreas de risco. Destacam-se campos como rua, bairro e, fundamentalmente, as coordenadas geográficas (latitude e longitude). Relaciona-se de forma exclusiva com uma moradia (1:1) e serve de base para as fotos do local. Em nível de negócio, essa tabela é o que viabiliza o mapeamento georreferenciado e o funcionamento dos painéis de filtros da Defesa Civil, agilizando o resgate com base no mapa do município.
 
 
 | Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
@@ -959,6 +966,7 @@ O modelo é composto por 12 tabelas organizadas em torno da entidade central MOR
 
 **Tabela: informacoes\_construcao - Migration 04**
 
+Esta tabela armazena os dados físicos e estruturais do imóvel onde a família reside. Ela registra o tipo_construcao, numero_pavimentos, uso_imovel e o crucial grau_risco (R1 a R4). Possui uma relação de dependência direta com a moradia. O objetivo dessa entidade é fornecer aos analistas e gestores um panorama da fragilidade física do local, compondo, junto com os dados sociais, o cálculo automático de prioridade e o cálculo automático de prioridade de atendimento.
 
 | Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
 | ----- | ----- | ----- | ----- |
@@ -975,6 +983,7 @@ O modelo é composto por 12 tabelas organizadas em torno da entidade central MOR
 
 **Tabela: avaliacao\_risco - Migration 05**
 
+A avaliacao_risco guarda o parecer técnico qualitativo sobre a região afetada associada ao imóvel. Contém informações como a descrição da area_risco, observacoes técnicas e o historico_ocorrencias. Vinculada a uma moradia, esta tabela resgata o conhecimento contínuo sobre o terreno (como histórico de deslizamentos ou alagamentos prévios), auxiliando na tomada de decisão rápida e na construção de um histórico para o Plano de Contingência.
 
 | Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
 | ----- | ----- | ----- | ----- |
@@ -987,6 +996,8 @@ O modelo é composto por 12 tabelas organizadas em torno da entidade central MOR
 <br>
 
 **Tabela: pessoa - Migration 06**
+
+A tabela pessoa registra individualmente cada habitante do imóvel, independentemente do seu papel na família. Seus atributos principais são nome_completo, data_nascimento (essencial para o cálculo automático de faixas etárias como crianças e idosos) e o status_vida (evacuado, desaparecido, etc.). Ela é dependente de uma moradia e conecta-se a vulnerabilidade, chefe_de_familia e membro. No sistema, isso permite quantificar a população afetada e identificar rapidamente os indivíduos que requerem atenção prioritária.
 
 
 | Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
@@ -1003,6 +1014,8 @@ O modelo é composto por 12 tabelas organizadas em torno da entidade central MOR
 <br>
 
 **Tabela: chefe\_de\_familia - Migration 07**
+
+Esta tabela isola os dados do responsável legal ou principal pelo domicílio. Ela estende a tabela pessoa com dados focados em contato e identificação como cpf, rg, nis, telefone e informações secundárias como nome dos pais (importantes para evitar duplicidade de cadastros). Vincula-se unicamente a uma moradia e a uma pessoa, além de gerenciar os membros. O objetivo é estabelecer um ponto de contato focal para comunicados de emergência e gestão de assistência humanitária (como entrega de cestas e direcionamento a abrigos).
 
 
 | Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
@@ -1028,6 +1041,8 @@ O modelo é composto por 12 tabelas organizadas em torno da entidade central MOR
 
 **Tabela: membro - Migration 08**
 
+De modo geral, a tabela membro estrutura a árvore genealógica ou composição do núcleo familiar. Ela armazena o parentesco de um morador sempre em relação ao chefe da família e o seu status momentâneo (situacao_operacional). Como ponte relacional, conecta as tabelas pessoa e chefe_de_familia. Em um cenário de desastre, esse relacionamento garante que as famílias não sejam fragmentadas durante o resgate ou durante o encaminhamento para os abrigos provisórios.
+
 
 | Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
 | ----- | ----- | ----- | ----- |
@@ -1042,6 +1057,7 @@ O modelo é composto por 12 tabelas organizadas em torno da entidade central MOR
 
 **Tabela: vulnerabilidade - Migration 09**
 
+A tabela vulnerabilidade armazena as condições críticas de saúde e mobilidade de um indivíduo, que são fundamentais para o sucesso das ações do GeoRisco. Seus atributos englobam tipo_mobilidade (como "acamado"), tipo_deficiencia, necessita_medicacao, gestante e lactante. Possui uma relação 1:1 estrita com a tabela pessoa. ua principal finalidade é alimentar o algoritmo de priorização, permitindo que o sistema identifique imediatamente os indivíduos que requerem suporte logístico especializado para evacuação.
 
 | Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
 | ----- | ----- | ----- | ----- |
@@ -1061,6 +1077,8 @@ O modelo é composto por 12 tabelas organizadas em torno da entidade central MOR
 
 **Tabela: animal - Migration 10**
 
+A entidade animal mapeia os animais de estimação pertencentes a uma família cadastrada. A tabela registra especie, porte e quantidade. Relaciona-se com a moradia à qual o pet pertence. Do ponto de vista da Defesa Civil, esse registro é vital, pois muitas pessoas em áreas de risco se recusam a abandonar suas casas durante emergências caso não haja logística e abrigo previstos para seus animais de estimação.
+
 
 | Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
 | ----- | ----- | ----- | ----- |
@@ -1075,6 +1093,8 @@ O modelo é composto por 12 tabelas organizadas em torno da entidade central MOR
 
 **Tabela: foto - Migration 11**
 
+A tabela foto gerencia os registros visuais coletados pelos agentes em campo. Armazena a url do arquivo e classifica o conteúdo através do campo tipo (fachada, entorno, sinal de risco, etc.). Por estar vinculada ao endereco, permite que analistas e gestores, mesmo remotamente via painel web, tenham uma noção real e visual das condições do terreno e da gravidade da situação, reduzindo a necessidade de novas vistorias presenciais para triagem.
+
 
 | Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
 | ----- | ----- | ----- | ----- |
@@ -1087,6 +1107,7 @@ O modelo é composto por 12 tabelas organizadas em torno da entidade central MOR
 
 **Tabela: historico\_alteracao - Migration 12**
 
+Por fim, a historico_alteracao funciona como o log de auditoria do sistema. Ela salva automaticamente a entidade_alterada, qual foi o campo_alterado, além dos valores anterior e novo. Relaciona-se tanto com a moradia (alvo da edição) quanto com o profissional (autor da edição). Seu papel é garantir a total integridade e segurança da base de dados (conforme o risco de violação previsto na matriz do projeto), garantindo que todo o processo seja transparente e rastreável.
 
 | Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
 | ----- | ----- | ----- | ----- |
@@ -1102,12 +1123,12 @@ O modelo é composto por 12 tabelas organizadas em torno da entidade central MOR
 
 <br>
 
-#### 2\. Migrations DDL — Código SQL Executável
+### 3.6.3.2\. Modelo Físico
 
 
 As migrations estão numeradas com prefixo sequencial (01 a 12) e devem ser executadas nesta ordem no Supabase SQL Editor ou via ferramenta de migração (ex: Flyway, Knex migrations). O arquivo completo migration.sql acompanha este documento.
 
-**Migration 01  profissional**
+**Migration 01 - profissional**
 
 <div align="center">
 
@@ -1175,7 +1196,7 @@ CREATE TABLE IF NOT EXISTS endereco (
     cidade      VARCHAR(150) NOT NULL DEFAULT 'Santo André',
     cep         VARCHAR(9)   CHECK (cep IS NULL OR cep ~ '^\d{5}-\d{3}$'),
     referencia  TEXT,
-    coordenadas POINT,       -- GPS (long, lat); NULL quando indisponível (RN14)
+    coordenadas POINT,       -- GPS (long, lat); NULL quando indisponível,não inverter ordem na inserção (RN14)
     estado      VARCHAR(2)   NOT NULL DEFAULT 'SP' CHECK (estado ~ '^[A-Z]{2}$')
 );
 
@@ -1184,6 +1205,7 @@ CREATE INDEX IF NOT EXISTS idx_endereco_bairro  ON endereco (bairro);
 CREATE INDEX IF NOT EXISTS idx_endereco_coords  ON endereco USING GIST (coordenadas);
 
 ```
+<br>
 
 **Migration 04 - informacoes_construcao**
 
@@ -1211,6 +1233,7 @@ CREATE INDEX IF NOT EXISTS idx_construcao_moradia    ON informacoes_construcao (
 CREATE INDEX IF NOT EXISTS idx_construcao_grau_risco ON informacoes_construcao (grau_risco);
 
 ```
+<br>
 
 **Migration 05 - avaliacao_risco**
 
@@ -1234,6 +1257,7 @@ CREATE INDEX IF NOT EXISTS idx_avaliacao_moradia    ON avaliacao_risco (id_morad
 CREATE INDEX IF NOT EXISTS idx_avaliacao_area_risco ON avaliacao_risco (area_risco);
 
 ```
+<br>
 
 **Migration 06 - pessoa**
 
@@ -1263,6 +1287,7 @@ CREATE INDEX IF NOT EXISTS idx_pessoa_nascimento ON pessoa (data_nascimento);
 CREATE INDEX IF NOT EXISTS idx_pessoa_status     ON pessoa (status_vida);
 
 ```
+<br>
 
 **Migration 07 - chefe_de_familia**
 
@@ -1300,6 +1325,7 @@ CREATE INDEX IF NOT EXISTS idx_chefe_cpf     ON chefe_de_familia (cpf);
 CREATE INDEX IF NOT EXISTS idx_chefe_nome    ON chefe_de_familia (id_moradia, id_pessoa);
 
 ```
+<br>
 
 **Migration 08 - membro**
 
@@ -1326,6 +1352,7 @@ CREATE INDEX IF NOT EXISTS idx_membro_chefe  ON membro (id_chefe);
 CREATE INDEX IF NOT EXISTS idx_membro_pessoa ON membro (id_pessoa);
 
 ```
+<br>
 
 **Migration 09 - vulnerabilidade**
 
@@ -1360,6 +1387,7 @@ CREATE INDEX IF NOT EXISTS idx_vulnerabilidade_gestante   ON vulnerabilidade (ge
 CREATE INDEX IF NOT EXISTS idx_vulnerabilidade_defic      ON vulnerabilidade (tipo_deficiencia);
 
 ```
+<br>
 
 **Migration 10 - animal**
 
@@ -1385,6 +1413,7 @@ CREATE INDEX IF NOT EXISTS idx_animal_moradia ON animal (id_moradia);
 CREATE INDEX IF NOT EXISTS idx_animal_especie ON animal (especie);
 
 ```
+<br>
 
 **Migration 11 - foto**
 
@@ -1408,6 +1437,7 @@ CREATE INDEX IF NOT EXISTS idx_foto_endereco ON foto (id_endereco);
 CREATE INDEX IF NOT EXISTS idx_foto_tipo     ON foto (tipo);
 
 ```
+<br>
 
 **Migration 12 - historico_alteracao**
 
