@@ -983,9 +983,23 @@ Os relacionamentos foram definidos de acordo com a lógica do negócio, consider
 
 *Apresente o modelo ER conceitual com entidades, atributos e relacionamentos. Use notação consistente (Chen ou Crow's Foot — não misture).*
 
-### 3.6.2. Diagrama Entidade-Relacionamento (DER) (sprint 2)
+### 3.6.2. Diagrama Entidade-Relacionamento (DER) 
 
-*Posicione aqui o DER com cardinalidades explícitas em ambos os lados de cada relação e identificação de PK/FK. O DER deve ser coerente com o diagrama de classes (3.2.3).*
+&emsp;O DER (Diagrama Entidade-Relacionamento) é uma representação visual utilizada na modelagem de bancos de dados para organizar e estruturar informações de um sistema. Ele mostra quais são as entidades do projeto, seus atributos e como elas se relacionam entre si. O objetivo principal do DER é facilitar o planejamento do banco de dados antes da implementação, garantindo maior organização, consistência e integridade das informações.
+
+<div align="center">
+<sub>Figura 11 - Diagrama entidade-relacionamento - Defesa Civil</sub>
+<img src="./assets/Diagrama-ER.png">
+<sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
+</div>
+
+&emsp;O Diagrama Entidade-Relacionamento apresentado representa um sistema de monitoramento social e habitacional voltado ao acompanhamento de famílias, moradias e situações de vulnerabilidade. A entidade central do modelo é MORADIA, responsável por conectar informações relacionadas aos moradores, endereço, avaliações de risco, animais, fotos e dados estruturais da construção.
+
+&emsp;A entidade PROFISSIONAL representa os responsáveis pelo cadastro e atualização das informações do sistema, enquanto a entidade PESSOA armazena os dados dos moradores da residência. A partir dela ocorre uma especialização em CHEFE_FAMILIA, que representa o responsável pela família, e MEMBRO, que representa os demais integrantes da residência.
+
+&emsp;O sistema também possui entidades como VULNERABILIDADE, utilizada para registrar condições médicas e sociais dos moradores; INFORMACOES_CONSTRUCAO e AVALIACAO_RISCO, responsáveis pelos dados estruturais e riscos da moradia; além de ENDERECO e FOTO, que armazenam informações de localização e registros visuais da residência. Por fim, a entidade HISTORICO_ALTERACAO registra todas as modificações realizadas no sistema, garantindo controle e rastreabilidade das informações cadastradas.
+
+&ensp; Para uma análise detalhada e em alta resolução deste fluxo, acesse o link: [Visualizar DER](https://drive.google.com/file/d/1fGUfwh4wgXeKS7qnKhMOhOLEjesFBHfT/view?usp=sharing)
 
 ### 3.6.3. Modelo Relacional e Modelo Físico
 
