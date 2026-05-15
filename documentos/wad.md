@@ -506,13 +506,13 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 | RN04 | Cada membro cadastrado pode estar vinculado a somente uma residência ativa por vez. | RF003 |
 | RN05 | O nome social/apelido deve ser coletado somente para o chefe de família.| RF014   |
 | RN06 | Moradias com pelo menos um morador classificado como “acamado” ou “mobilidade reduzida” devem ser classificadas automaticamente com nível máximo de prioridade de evacuação. | RF004       |
-| RN07 | O grau de risco do imóvel (classificação R1-R4) deve obrigatoriamente compor o cálculo automático de prioridade. | RF00        |
+| RN07 | O grau de risco do imóvel (classificação R1-R4) deve obrigatoriamente compor o cálculo automático de prioridade. | RF005        |
 | RN08 | Um cadastro somente pode ser inativado, nunca deve ser excluído permanentemente. | RF021      |
 | RN09 | O histórico de todos os moradores que passaram por um imóvel deve ser mantido mesmo após a inativação do registro. | RF021        |
-| RN10 | A geração de relatórios e exportação de dados somente está disponível para usuários com perfil de gestor e analista. Agentes de campo não têm acesso a essa funcionalidade. | RF008        |
+| RN10 | A geração de relatórios e exportação de dados somente está disponível para usuários com perfil de gestor e analista. Agentes de campo não têm acesso a essa funcionalidade. | RF008, RF019     |
 | RN11 | O registro de uma gestante ou lactante só é considerado completo se o período gestacional ou de amamentação também for informado. | RF009        |
 | RN12 | O grau de parentesco de cada membro somente deve ser expresso em relação ao chefe da família.  | RF003  |
-| RN13 | A contagem de moradores por faixa etária deve ser calculada automaticamente pelo sistema a partir da data de nascimento dos membros. | RF003| 
+| RN13 | A contagem de moradores por faixa etária deve ser calculada automaticamente pelo sistema a partir da data de nascimento dos membros. | RF012| 
 | RN14  |A inserção manual de localização é permitida apenas em caso de falha técnica ou baixa precisão do sinal de GPS. | RF001|
 | RN15 | A visualização em mapa deve agrupar os marcadores de localização por residência, exibindo o total de moradores e perfis prioritários ao selecionar o ponto geográfico. | RF006 |
 | RN16 | O cadastro de animais domésticos deve especificar a espécie para fins de planejamento de logística de resgate. |RF018 |
@@ -520,17 +520,17 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 
 ### 3.1.3. Requisitos Não Funcionais — 8 Eixos ISO/IEC 25010 (sprints 1 a 5)
 
-Os Requisitos Não Funcionais (RNF) definem os critérios de qualidade e as restrições que orientam o funcionamento do sistema, estabelecendo como as funcionalidades devem ser executadas. Eles contemplam aspectos como usabilidade, desempenho, confiabilidade, segurança, capacidade, suportabilidade, restrições de design e organizacionais, garantindo que o sistema seja eficiente no uso em campo, seguro no controle de acessos, estável em operações offline e capaz de suportar grandes volumes de dados sem degradação, de forma que atenda às necessidades da Defesa Civil.
+&emsp;Os Requisitos Não Funcionais (RNF) definem os critérios de qualidade e as restrições que orientam o funcionamento do sistema, estabelecendo como as funcionalidades devem ser executadas. Eles contemplam aspectos como usabilidade, desempenho, confiabilidade, segurança, capacidade, suportabilidade, restrições de design e organizacionais, garantindo que o sistema seja eficiente no uso em campo, seguro no controle de acessos, estável em operações offline e capaz de suportar grandes volumes de dados sem degradação, de forma que atenda às necessidades da Defesa Civil.
 
 | Eixo                     | Requisito | Métrica / Critério | Como atendido | RF associado |
 |--------------------------|-----------|--------------------|---------------|--------------|
-| USAB — Usabilidade        | O sistema deve permitir que um agente de campo realize o cadastro completo de uma família em até 10 minutos                      | ≥ 80% dos usuários concluem o cadastro em ≤ 10 min sem erros críticos        | Teste de usabilidade cronometrado com 5 agentes simulando uso em campo        | RF001, RFOO3, RF007, RF009, RF013, RF014, RF015, RF016 e RF018 |
+| USAB — Usabilidade        | O sistema deve permitir que um agente de campo realize o cadastro completo de uma família em até 10 minutos                      | ≥ 80% dos usuários concluem o cadastro em ≤ 10 min sem erros críticos        | Teste de usabilidade cronometrado com 5 agentes simulando uso em campo        | RF001, RF003, RF004, RF009, RF013, RF016 e RF018.|
 | CONF — Confiabilidade     | O sistema deve garantir que nenhum cadastro seja perdido ou corrompido após perda de conexão             | 100% dos registros offline sincronizados corretamente após reconexão                | Teste de integração com 50 cadastros offline seguido de reconexão à rede                        | RF002 |
 | DES — Desempenho          | O sistema deve concluir a exportação de até 1.000 registros completos em formato CSV, incluindo todos os campos cadastrais, em no máximo 30 segundos          | 100% das execuções concluídas em ≤ 30 s                                             | Teste funcional cronometrado com base de dados populada                                         | RF019 |
-| SUP — Suportabilidade     | O sistema deve funcionar no navegador Chrome (versões dos últimos 18 meses) em múltiplos sistemas operacionais | Zero falhas críticas nas combinações de navegador e dispositivo testadas | Testes de compatibilidade executados nas combinações definidas de navegadores e dispositivos     | RF001, RF002, RF006, RF013 e RF019 |
+| SUP — Suportabilidade     | O sistema deve funcionar no navegador Chrome (versões dos últimos 18 meses) em múltiplos sistemas operacionais | Zero falhas críticas nas combinações de navegador e dispositivo testadas | Testes de compatibilidade executados nas combinações definidas de navegadores e dispositivos     | RF001 a RF021. |
 | SEG — Segurança           | O controle de acesso por perfil deve ser rigoroso, sem possibilidade de bypass                        | 100% das tentativas de acesso indevido resultam em resposta HTTP 403                | Testes de autorização aplicados a todos os endpoints com acesso restrito                        | RF008 |
 | CAP — Capacidade          | O sistema deve suportar até 10.000 registros sem degradação de desempenho                             | Métricas de desempenho mantidas dentro dos limites definidos no requisito DES        | Teste de carga realizado com base de dados populada ao limite definido                          | RF010 |
-| REST — Restrições de Design | O sistema deve ser desenvolvido utilizando exclusivamente tecnologias, bibliotecas e serviços de código aberto, sem dependência de APIs externas pagas        | Zero dependências que exijam chave de API paga                                      | Revisão automatizada de dependências via arquivo package.json                                   | RF006 e RF019 |
+| REST — Restrições de Design | O sistema deve ser desenvolvido utilizando exclusivamente tecnologias, bibliotecas e serviços de código aberto, sem dependência de APIs externas pagas        | Zero dependências que exijam chave de API paga                                      | Revisão automatizada de dependências via arquivo package.json                                   | RF001 a RF021. |
 | ORG — Organizacionais     | O sistema deve ser entregue acompanhado de manuais de uso destinados ao agente de campo e ao gestor   | 100% dos requisitos funcionais cobertos na documentação dos manuais                 | Revisão do conteúdo dos manuais e aprovação formal pelo parceiro                                | RF001 a RFO21 |
 
 
@@ -543,7 +543,7 @@ Os Requisitos Não Funcionais (RNF) definem os critérios de qualidade e as rest
 | ----- | ---------------------- | ---------------------------- | ------ |
 | RF001 | RN01,14                   | `/familias`                  | POST   |
 | RF002 | RN02, RN03             | `/familias/sincronizar`      | POST   |
-| RF003 | RN04, RN12, RN13 | `/familias`                  | POST   |
+| RF003 | RN04, RN12 | `/familias`                  | POST   |
 | RF004 | RN06                   | `/familias`                  | POST   |
 | RF005 | RN06, RN07             | `/familias/prioridade`       | POST   |
 | RF006 | RN15                   | `/familias/mapa`             | GET    |
@@ -551,13 +551,13 @@ Os Requisitos Não Funcionais (RNF) definem os critérios de qualidade e as rest
 | RF008 | RN10                   | `/usuarios/permissoes`       | GET    |
 | RF009 | RN11                   | `/familias/{id}/saude`       | POST   |
 | RF010 | —                      | `/familias`                  | GET    |
-| RF011 | —                | `/familias/busca`            | GET    |
-| RF012 | —                      | `/territorios/{id}/resumo`   | GET    |
-| RF013 | —                      | `/familias/{id}/fotos`       | POST   |
+| RF011 | RN10               | `/familias/busca`            | GET    |
+| RF012 | RN13                    | `/territorios/{id}/resumo`   | GET    |
+| RF013 | —                   | `/familias/{id}/fotos`       | POST   |
 | RF014 | RN05                   | `/familias/{id}/responsavel` | PUT    |
 | RF015 | —                      | `/familias/{id}/residencia`  | PUT    |
 | RF016 | —                      | `/imoveis/{id}/sinais-risco` | POST   |
-| RF017 | —                 | `/familias/{id}`             | PUT    |
+| RF017 | RN08 e RN09               | `/familias/{id}`             | PUT    |
 | RF018 | RN16                   | `/familias/{id}/animais`     | POST   |
 | RF019 | RN10                   | `/relatorios/exportar`       | GET    |
 | RF020 | RN17                   | `/familias/desatualizadas`   | GET    |
@@ -603,9 +603,9 @@ Registra uma nova família em área de risco com geolocalização automática. *
 | | |
 |---|---|
 | **Pré-condições** | Agente autenticado · GPS ativado · Cidadão com endereço residencial (RN01) |
-| **Pós-condições** | Registro salvo com coordenadas · Prioridade de evacuação calculada (RF011) |
-| **Regras de negócio** | RN01, RN02, RN03, RN04, RN07 |
-| **RFs associados** | RF001–005, RF009–011, RF022, RF023 |
+| **Pós-condições** | Registro salvo com coordenadas · Prioridade de evacuação calculada automaticamente (RF005) |
+| **Regras de negócio** | RN01, RN02, RN03, RN04, RN05, RN06, RN07 |
+| **RFs associados** | RF001, RF002, RF003, RF004, RF005, RF007, RF014, RF015, RF016 |
  
 **Fluxo principal**
 1. Agente acessa novo cadastro → GPS captura latitude/longitude automaticamente.
@@ -625,9 +625,9 @@ Registra vulnerabilidades dos moradores: idosos, crianças, gestantes, PCDs, aca
 | | |
 |---|---|
 | **Pré-condições** | CSU01 em execução |
-| **Pós-condições** | Perfis vinculados ao cadastro · Acamados recebem prioridade máxima (RN06) |
-| **Regras de negócio** | RN06, RN12 |
-| **RFs associados** | RF006, RF007, RF008, RF011 |
+| **Pós-condições** | Perfis vinculados ao cadastro e prioridade de evacuação recalculada automaticamente (RF005, RN06, RN07) |
+| **Regras de negócio** | RN06, RN07, RN12|
+| **RFs associados** |RF004, RF005, RF009|
  
 **Fluxo principal**
 1. Agente registra moradores por faixa etária e identifica gestantes, PCDs, acamados e doenças crônicas.
@@ -646,8 +646,8 @@ Captura e vincula fotografias da fachada e entorno ao cadastro da família.
 |---|---|
 | **Pré-condições** | CSU01 em execução · Dispositivo com câmera funcional |
 | **Pós-condições** | Fotos vinculadas ao registro no banco de dados |
-| **Regras de negócio** | RN11 |
-| **RFs associados** | RF021 |
+| **Regras de negócio** | RN03 |
+| **RFs associados** | RF013 |
  
 **Fluxo principal**
 1. Agente captura ou seleciona ao menos uma foto da fachada.
@@ -665,8 +665,8 @@ Busca e exibe dados completos de uma família cadastrada. Ponto de partida para 
 |---|---|
 | **Pré-condições** | Usuário autenticado · Ao menos um cadastro existente |
 | **Pós-condições** | Dados completos e histórico de alterações exibidos |
-| **Regras de negócio** | RN09 |
-| **RFs associados** | RF012, RF013, RF014, RF020 |
+| **Regras de negócio** | RN09, RN10 |
+| **RFs associados** | RF010, RF011 |
  
 **Fluxo principal**
 1. Usuário informa critério de busca → Sistema retorna resultados.
@@ -684,7 +684,8 @@ Registra animais de estimação da família para planejamento de resgate.
 |---|---|
 | **Pré-condições** | CSU01 em execução · Família possui animais |
 | **Pós-condições** | Dados dos animais vinculados ao cadastro |
-| **RFs associados** | RF027 |
+| **Regras de negócio** | RN16|
+| **RFs associados** | RF018 |
  
 **Fluxo principal**
 1. Agente acessa opção de animais, informa quantidade, tipo e necessidades especiais.
@@ -700,8 +701,8 @@ Registra dados do imóvel e classifica o grau de risco (R1–R4).
 |---|---|
 | **Pré-condições** | CSU01 em execução |
 | **Pós-condições** | Grau de risco registrado e integrado ao cálculo de prioridade (RN07) |
-| **Regras de negócio** | RN07 |
-| **RFs associados** | RF009, RF010, RF024, RF026 |
+| **Regras de negócio** | RN01, RN07 |
+| **RFs associados** | RF005, RF016|
  
 **Fluxo principal**
 1. Agente informa tipo de construção e número de pavimentos.
@@ -711,16 +712,16 @@ Registra dados do imóvel e classifica o grau de risco (R1–R4).
 ---
  
 ### CSU07 — Editar Cadastro Existente
-**Ator:** Agente de Campo / Gestor da Defesa Civil · *Estende CSU04*
+**Ator:** Gestor da Defesa Civil · *Estende CSU04*
  
 Atualiza dados de um cadastro ativo com registro de auditoria.
  
 | | |
 |---|---|
-| **Pré-condições** | Cadastro localizado via CSU04 · Usuário com permissão de edição (RN10) |
+| **Pré-condições** | Cadastro localizado via CSU04 · Usuário com permissão de edição (RF017, RN09) |
 | **Pós-condições** | Dados atualizados · Histórico registrado com data, hora e responsável (RF020) |
-| **Regras de negócio** | RN08, RN09 |
-| **RFs associados** | RF019, RF020 |
+| **Regras de negócio** | RN08, RN09, RN10 |
+| **RFs associados** | RF017 |
  
 **Fluxo principal**
 1. Usuário aciona edição na tela de consulta, altera os campos e salva.
@@ -737,8 +738,9 @@ Cruza critérios (bairro, risco, vulnerabilidade) para gerar listas operacionais
 | | |
 |---|---|
 | **Pré-condições** | Gestor autenticado · Cadastros existentes |
-| **Pós-condições** | Lista filtrada exibida, liberando ações de mapa e relatório |
-| **RFs associados** | RF014, RF015, RF016, RF018, RF028, RF029 |
+| **Pós-condições** | Lista filtrada exibida(RF011), liberando ações de mapa e relatório |
+| **Regras de negócio** | RN10 |
+| **RFs associados** |RF011, RF012|
  
 **Fluxo principal**
 1. Gestor define parâmetros no painel de filtros → Sistema processa e exibe lista.
@@ -756,7 +758,8 @@ Plota a lista filtrada em mapa interativo com mapa de calor de vulnerabilidade.
 |---|---|
 | **Pré-condições** | Filtro válido aplicado (CSU08) com registros contendo coordenadas GPS |
 | **Pós-condições** | Mapa carregado com pontos da lista filtrada |
-| **RFs associados** | RF017, RF018, RF028, RF029 |
+| **Regras de negócio** | RN15 |
+| **RFs associados** | RF006 |
  
 **Fluxo principal**
 1. Gestor aciona visualização em mapa → Sistema renderiza pontos com mapa de calor.
@@ -775,7 +778,7 @@ Exporta dados quantitativos consolidados a partir de um filtro previamente aplic
 | **Pré-condições** | Filtro operacional aplicado (CSU08) |
 | **Pós-condições** | Arquivo gerado e disponível para download |
 | **Regras de negócio** | RN10 |
-| **RFs associados** | RF030 |
+| **RFs associados** | RF019 |
  
 **Fluxo principal**
 1. Gestor aciona geração de relatório após aplicar filtros (CSU08).
@@ -791,8 +794,8 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 |---|---|
 | **Pré-condições** | Cadastro ativo localizado via CSU04 |
 | **Pós-condições** | Cadastro inativo (oculto em buscas padrão, preservado no banco) (RN09) |
-| **Regras de negócio** | RN08, RN09 |
-| **RFs associados** | RF032 |
+| **Regras de negócio** | RN08, RN09, RN10 |
+| **RFs associados** | RF021 |
  
 **Fluxo principal**
 1. Gestor aciona inativação na tela de consulta (CSU04).
@@ -834,7 +837,63 @@ Os relacionamentos foram definidos de acordo com a lógica do negócio, consider
 
 ### 3.2.4. Diagrama de Sequência UML (sprint 3)
 
-*Ao menos um fluxo prioritário, mostrando a interação entre as camadas Controller → Service → Repository → Banco. Linhas de vida verticais, ativação correta, mensagens síncronas e assíncronas diferenciadas, retornos tracejados.*
+&emsp;O Diagrama de Sequência UML é um diagrama comportamental utilizado para representar a interação entre os componentes de um sistema durante a execução de um fluxo específico. Ele demonstra, de forma cronológica, a troca de mensagens entre atores e camadas da aplicação, permitindo visualizar como as informações percorrem a arquitetura do sistema.
+&emsp;No projeto, os diagramas foram utilizados para representar a comunicação entre as camadas Frontend, Controller, Service, Repository e Banco de Dados, evidenciando o funcionamento dos fluxos principais da aplicação e a aplicação das regras de negócio definidas no WAD.
+
+#### 3.2.4.1 Fluxo 1 - Cadastro de Família em Área de Risco
+&emsp;O primeiro fluxo modelado corresponde ao CSU01 - Cadastro de Família em Área de Risco, associado ao endpoint POST /familias. Esse fluxo foi priorizado por representar uma das funcionalidades centrais do sistema GeoRisco, sendo responsável pelo registro das famílias atendidas pela Defesa Civil em campo.
+&emsp;A modelagem desse fluxo permite representar o funcionamento principal da arquitetura da aplicação, incluindo o envio das informações pelo Frontend, o processamento das regras de negócio na camada Service, a persistência dos dados no Banco de Dados e o retorno da operação ao usuário.
+&emsp;Além do fluxo principal, também foram considerados cenários alternativos importantes para o contexto operacional do projeto, como funcionamento offline e indisponibilidade do GPS, garantindo aderência às necessidades da Defesa Civil em situações de campo.
+
+<div align="center">
+<sub>Figura 05- Diagrama de sequência UML, fluxo 1- Defesa Civil</sub>
+<img src="./assets/DiagramaFluxo1.jpg.jpg">
+<sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
+</div>
+
+#### 3.2.4.2 Fluxo 2 - Filtrar Cadastros por Critérios Operacionais:
+
+&emsp;O CSU08 é o caso de uso responsável por permitir que o Gestor da Defesa Civil filtre os cadastros de famílias registrados no sistema com base em critérios operacionais: área geográfica, nível de risco, vulnerabilidade e prioridade. Ele foi escolhido por ser a base obrigatória para o CSU10 e ponto de extensão do CSU09, sendo central para a tomada de decisão operacional da Defesa Civil.
+&emsp;O fluxo se inicia quando o Gestor define os critérios no painel de filtros. O FrontEnd dispara `GET /familias/busca` ao `FamilyController`, que repassa ao `FamilyService` via `buscarFamilia(filtros)`. O Service delega ao `FamilyRepository` via `consultarFamilia(filtros)`, que executa o `SELECT` no banco e devolve a lista encontrada. De volta ao Service, é executada a auto-chamada `aplicarRN15()`, agrupando os registros por residência e calculando moradores e perfis prioritários por ponto. O resultado sobe pela cadeia, o FrontEnd recebe `HTTP 200 OK` e executa `renderizarMapa(resultado)` internamente. O Gestor visualiza o mapa agrupado com os resultados prioritários.
+
+##### Extensão opcional CSU09 (Visualizar Dados Georreferenciados no Mapa)
+
+&emsp;O Gestor aciona a visualização. O FrontEnd dispara `GET /familias/mapa`, o Controller delega ao Service via `buscarPontosGeo()`, que consulta o Repository com `SELECT coords`. As coordenadas retornam pela cadeia. Repository devolve retorno coords ao Service, que repassa ao Controller via retorno coords, que responde ao FrontEnd com `HTTP 200 OK`. Cadastros sem GPS são sinalizados como alertas laterais (FE01).
+
+##### Extensão opcional CSU10 (Gerar Relatório Consolidado)
+
+&emsp;O Gestor aciona a exportação. O FrontEnd dispara `GET /relatorios/exportar`, o Controller delega ao Service via `gerarRelatorio(filtros)`, que consulta o Repository com `SELECT dados`. O banco executa o `SELECT`, retorna os dados, o Repository devolve ao Service, que gera o arquivo CSV e repassa ao Controller. O FrontEnd recebe `HTTP 200 OK` com o arquivo e apresenta o download. O Gestor realiza o download do relatório.
+
+##### Fluxo alternativo sem resultados (FA01)
+
+&emsp;O banco retorna lista vazia. O Service sinaliza `nenhumResultado()`, o Controller responde com `consultaVazia()` e devolve `HTTP 200` com lista vazia. O FrontEnd exibe ao Gestor a mensagem de ausência de resultado com sugestão de ampliar os critérios de busca.
+
+<div align="center">
+<sub>Figura 06- Diagrama de sequência UML, fluxo 2- Defesa Civil</sub>
+<img src="./assets/DiagramaFluxo2.jpg">
+<sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
+</div>
+
+
+#### 3.2.4.3 Fluxo 3 - Editar Cadastro Existente
+
+&emsp;O CSU07 - Editar Cadastro Existente é o caso de uso responsável por permitir que o Gestor da Defesa Civil atualize os dados de um cadastro de família já registrado no sistema. Ele foi escolhido por ser essencial para manter a integridade e a atualidade das informações operacionais, garantindo que decisões de evacuação e priorização sejam tomadas com base em dados verídicos. O caso de uso estende o CSU04 (consulta de cadastros) e exige como pré-condições que o cadastro tenha sido previamente localizado e que o usuário possua permissão de edição (RN10). Como pós-condição, produz um registro do histórico de alterações para fins de auditoria, com data, hora e responsável (RF017).
+
+&emsp;O fluxo se inicia quando o usuário aciona a edição e altera os campos. O FrontEnd dispara `PUT /familias/{id}` ao `FamilyController` com os dados atualizados. O Controller delega ao `FamilyService` via `validarPermissãoEdicao(id)`, aplicando a RN10 (controle de acesso por perfil). O Service consulta o `FamilyRepository` via `consultarStatusCadastro(id)`, que executa `SELECT status` no banco. O banco retorna `statusCadastro` ao Repository, que devolve `cadastroEncontrado` ao Service. O Service executa a auto-chamada `validarAlteracoes()` aplicando RN08 e RN09, e em seguida chama `atualizarFamilia(dados)` no Repository, que executa o `UPDATE familia` no banco. Após a `confirmacaoAtualizacao`, o Repository retorna `dadosAtualizados` ao Service, que executa a auto-chamada `registrarHistorico()` e dispara o `INSERT historico_edicao` (RF017) com data, hora e responsável. O banco confirma com `historicoRegistrado`, o Service responde `auditoriaConcluida` ao Controller, que devolve `cadastroAtualizado` ao FrontEnd com `HTTP 200 OK`. O usuário visualiza a confirmação da atualização.
+
+##### Fluxo alternativo cadastro inativo (FE01)
+
+&emsp;Caso o cadastro consultado esteja inativo, o `FamilyService` sinaliza `edicaoNaoPermitida` ao Controller, que responde ao FrontEnd com `HTTP 403` indicando edição bloqueada. O FrontEnd desabilita a opção de edição para o usuário, conforme FE01 do CSU07.
+
+<div align="center">
+<sub>Figura 07- Diagrama de sequência UML, fluxo 2- Defesa Civil</sub>
+<img src="./assets/DiagramaFluxo3.jpg">
+<sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
+</div>
+
+&emsp;Os três fluxos modelados nesta seção: Fluxo 1 (Cadastrar Família), Fluxo 2 (Filtrar Famílias por Vulnerabilidade e Prioridade) e Fluxo 3 (Editar Cadastro Existente) cobrem o ciclo completo de vida dos dados cadastrais no GeoRisco: criação, consulta e manutenção.
+
+&emsp;Em conjunto, os diagramas evidenciam a aplicação consistente da arquitetura em camadas adotada pelo projeto — Frontend → Controller → Service → Repository → Banco de Dados com clara separação de responsabilidades e aplicação das regras de negócio na camada apropriada. A modelagem serviu não apenas como artefato de documentação, mas como ferramenta de validação arquitetural, permitindo alinhar a equipe quanto ao comportamento esperado do sistema antes da implementação.
 
 ### 3.2.5. Diagrama de Atividades ou Estados (sprint 3)
 
@@ -848,9 +907,53 @@ Os relacionamentos foram definidos de acordo com a lógica do negócio, consider
 
 *Documente os design patterns utilizados (Repository, Strategy, Factory, DTO etc.) e quais princípios SOLID se aplicam. Justifique a adoção de cada padrão com base em uma necessidade real do projeto.*
 
-## 3.3. Wireframes (sprint 2)
+## 3.3. Wireframes 
 
-*Posicione aqui as imagens do wireframe construído para sua solução e, opcionalmente, o link para acesso (mantenha o link sempre público para visualização)*
+
+&emsp;Nesta subseção, são apresentados os wireframes elaborados para representar a concepção inicial da interface da aplicação. Esses wireframes consistem em representações visuais simplificadas da interface que auxiliam no planejamento da estrutura do sistema, na organização dos elementos em tela e na definição do fluxo de navegação entre as páginas, antes do início do desenvolvimento definitivo. Seu propósito é evidenciar as principais funcionalidades da solução e a forma como as informações estão organizadas visualmente.
+
+
+&emsp;A organização visual das interfaces foi concebida com base em um grid responsivo, garantindo consistência entre as versões desktop e mobile, melhor hierarquia das informações e menor sobrecarga cognitiva em cenários de uso crítico. A disposição estratégica de elementos como barra de busca, filtros, listagens, botões de ação e blocos de detalhamento prioriza a escaneabilidade e a eficiência operacional. Os conjuntos de telas apresentados a seguir foram organizados de acordo com as User Stories que implementam, evidenciando como a interface proposta materializa os requisitos funcionais definidos anteriormente.
+
+
+&emsp;A seguir, são apresentados os principais fluxos de navegação do sistema, ilustrados por meio dos wireframes desenvolvidos, acompanhadas de suas respectivas descrições nas versões desktop e mobile. Para visualizar o conjunto completo de telas, acesse: [wireframes](https://www.figma.com/design/GA3Uq6pswzdLWKpfna9QvL/WireFrames?node-id=10-12&t=Dnmkv3M7etUqteuz-1). 
+
+
+### Tela de acesso:
+&emsp;Interface simples e objetiva, desenvolvida para permitir autenticação rápida por meio de código de identificação.
+
+<p align="center"><sub>Figura 08 - Wireframe Tela de Acesso</sub></p>
+
+<p align="center">
+  <img src="/assets/wireframeAcessoGeral.png" alt="Wireframe Tela de Acesso">
+</p>
+
+<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
+
+&emsp;O fluxo principal de navegação foi estruturado para garantir agilidade tanto no uso em campo quanto no ambiente administrativo. O processo se inicia na Tela de Acesso, onde o gestor realiza sua autenticação por meio do código funcional. Após a validação, o usuário é direcionado ao Painel do Gestor ou ao Painel de Cadastro do Agente de campo.
+
+
+### Painel do Gestor:
+&emsp;A partir deste painel, o gestor pode utilizar o campo de busca para localizar registros específicos ou acionar o ícone de filtros, que abre um pop-up com opções de filtragem avançada. Ao selecionar um dos cadastros listados, o usuário é direcionado à tela de Detalhes do Cadastro, onde pode visualizar informações completas do núcleo familiar, como foto, etiquetas de prioridade e demais dados associados. Nessa tela, também é possível executar ações administrativas, como editar, arquivar e exportar o registro. Ao retornar ao painel principal, o usuário pode continuar a navegação aplicando novas buscas ou filtros conforme a necessidade.
+
+
+<p align="center"><sub>Figura 09 - Wireframe Painel do Gestor</sub></p>
+
+<p align="center">
+  <img src="/assets/wireframesGestor.png" alt="Wireframe Painel do Gestor">
+</p>
+
+<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
+
+
+**Painel de Controle do Gestor (US04):** Reúne, em uma única visualização, todos os registros coletados em campo. Conta com barra de pesquisa e recursos de filtragem ágil, favorecendo a tomada de decisões em cenários que exigem rapidez.
+
+
+**Filtros Avançados (US06 e US10):** Ambiente dedicado à segmentação detalhada dos cadastros, possibilitando a aplicação de filtros por perfis de vulnerabilidade (como idosos, gestantes e PCDs) e por áreas classificadas como de risco, servindo também como base para a geração de relatórios operacionais.
+
+
+**Detalhes do Cadastro:** Tela destinada à visualização completa das informações de cada núcleo familiar, permitindo ações administrativas como edição, exclusão e exportação individual de dados para utilização em planos de contingência.
+
 
 ## 3.4. Guia de estilos (sprint 3)
 
@@ -884,7 +987,7 @@ Os relacionamentos foram definidos de acordo com a lógica do negócio, consider
 
 *Posicione aqui o DER com cardinalidades explícitas em ambos os lados de cada relação e identificação de PK/FK. O DER deve ser coerente com o diagrama de classes (3.2.3).*
 
-### 3.6.3. Modelo Relacional e Modelo Físico (sprints 2 e 4)
+### 3.6.3. Modelo Relacional e Modelo Físico
 
 *Posicione aqui os diagramas de modelos relacionais do banco de dados, apresentando todos os esquemas de tabelas e suas relações. Inclua as migrations DDL numeradas e reproduzíveis (`CREATE TABLE`, `CREATE INDEX`, constraints `NOT NULL`, `UNIQUE`, `FOREIGN KEY`, `CHECK`). Utilize texto para complementar suas explicações quando necessário.*
 
@@ -943,14 +1046,14 @@ Os relacionamentos foram definidos de acordo com a lógica do negócio, consider
 | Jorge Faria | RF007 | RN04 |................... | ……..… |...........  |…………….. |
 | Nayara Macedo | RF008 | RN10 |................... | ……..… |...........  |…………….. |
 | Jorge Faria | RF009 | RN11 |................... | ……..… |...........  |…………….. |
-| Nayara Macedo | RF010 | RN07 |................... | ……..… |...........  |…………….. |
-| Nayara Macedo | RF011 | RN06 |................... | ……..… |...........  |…………….. |
-| Jorge Faria | RF012 | RN06 |................... | ……..… |...........  |…………….. |
+| Nayara Macedo | RF010 | RN10 |................... | ……..… |...........  |…………….. |
+| Nayara Macedo | RF011 | RN10 |................... | ……..… |...........  |…………….. |
+| Nayara Macedo | RF012 | RN13 |................... | ……..… |...........  |…………….. |
 | Jorge Faria | RF013 | RN01 |................... | ……..… |...........  |…………….. |
 | Jorge Faria | RF014 | RN05 |................... | ……..… |...........  |…………….. |
 | Jorge Faria | RF015 | RN01 |................... | ……..… |...........  |…………….. |
 | Jorge Faria | RF016 | RN07 |................... | ……..… |...........  |…………….. |
-| Nayara Macedo | RF017 | RN09 |................... | ……..… |...........  |…………….. |
+| Nayara Macedo | RF017 | RN08 e RN10 |................... | ……..… |...........  |…………….. |
 | Jorge Faria | RF018 | RN16 |................... | ……..… |...........  |…………….. |
 | Nayara Macedo | RF019 | RN10 |................... | ……..… |...........  |…………….. |
 | Nayara Macedo | RF020 | RN17 |................... | ……..… |...........  |…………….. |
