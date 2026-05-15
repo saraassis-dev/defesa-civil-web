@@ -819,9 +819,10 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 | CSU07 — Editar Cadastro | CSU04 | Edição parte opcionalmente da tela de consulta |
 | CSU11 — Inativar Cadastro | CSU04 | Inativação parte opcionalmente da tela de consulta |
 | CSU09 — Visualizar em Mapa | CSU08 | Plotagem em mapa é opcional após obter lista filtrada |
-
+ 
 
 ### 3.2.3. Diagrama de Classes do Domínio (sprint 2)
+
 
 &ensp;O diagrama UML de classes representa a estrutura estática do sistema, mostrando suas principais entidades, atributos, métodos e relacionamentos. Em outras palavras, ele funciona como um “desenho” do sistema antes da programação, ajudando a entender como tudo está organizado e como as partes se conectam.
 
@@ -1172,6 +1173,7 @@ As vulnerabilidades foram modeladas como uma entidade independente e associadas 
 Já a entidade Animal foi associada diretamente à Moradia, e não à pessoa, porque os animais pertencem à casa e não necessariamente ao responsável familiar. Isso também garante que, mesmo que o chefe da família seja alterado, os animais continuam vinculados ao local correto.
 
 Em resumo, o diagrama foi construído com base nos requisitos funcionais e nos casos de uso do sistema da Defesa Civil. Ele representa as principais entidades e suas relações de forma estruturada, considerando regras reais do sistema. As multiplicidades indicam situações como uma moradia ter várias vulnerabilidades, vários animais e diversos registros de histórico ao longo do tempo, refletindo o funcionamento real do sistema.
+
 
 ### 3.2.4. Diagrama de Sequência UML (sprint 3)
 
