@@ -819,7 +819,7 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 | CSU07 — Editar Cadastro | CSU04 | Edição parte opcionalmente da tela de consulta |
 | CSU11 — Inativar Cadastro | CSU04 | Inativação parte opcionalmente da tela de consulta |
 | CSU09 — Visualizar em Mapa | CSU08 | Plotagem em mapa é opcional após obter lista filtrada |
- 
+
 
 ### 3.2.3. Diagrama de Classes do Domínio (sprint 2)
 
