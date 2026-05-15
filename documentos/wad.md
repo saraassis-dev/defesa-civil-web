@@ -897,7 +897,7 @@ O Modelo Entidade-Relacionamento (MER) estabelece a arquitetura de persistência
 </div>
 
 
-**Para melhor visualização é possível acessar a imagem no link a seguir**: https://drive.google.com/file/d/1ueAO0-lC70STaCwPg9Nz3fn3-O-UVMlV/view?usp=sharing
+&ensp;Para uma análise detalhada e em alta resolução deste fluxo, acesse o link: [Visualizar MER](https://drive.google.com/file/d/1x22FJ1CkK6JfsIlVTYwLO5DID9l8xsme/view?usp=sharing)
 
 
 ### 3.6.1.2. Estrutura das Entidades
