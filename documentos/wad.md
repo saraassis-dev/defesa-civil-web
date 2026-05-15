@@ -880,6 +880,26 @@ O Modelo Entidade-Relacionamento (MER) estabelece a arquitetura de persistência
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
+<div align="center">
+<sub>Figura 9 - Modelo de Entidade - Relacionamento (MER)</sub>
+<img src="./assets/mer1.png"  width="700">
+
+
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+<div align="center">
+<sub>Figura 10 - Modelo de Entidade - Relacionamento (MER)</sub>
+<img src="./assets/mer3.png"  width="700">
+
+
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+
+**Para melhor visualização é possível acessar a imagem no link a seguir**: https://drive.google.com/file/d/1ueAO0-lC70STaCwPg9Nz3fn3-O-UVMlV/view?usp=sharing
+
+
 ### 3.6.1.2. Estrutura das Entidades
 As entidades foram modeladas para garantir alta coesão e 
 isolamento de domínios:
