@@ -823,17 +823,356 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 
 ### 3.2.3. Diagrama de Classes do Domínio (sprint 2)
 
-&ensp;O diagrama UML de classes representa a estrutura estática do sistema, mostrando as principais entidades, seus atributos, responsabilidades e os relacionamentos entre elas. Ele auxilia na visualização da organização do sistema e no entendimento das regras de negócio implementadas.
+ensp;O diagrama UML de classes representa a estrutura estática do sistema, mostrando suas principais entidades, atributos, métodos e relacionamentos. Em outras palavras, ele funciona como um “desenho” do sistema antes da programação, ajudando a entender como tudo está organizado e como as partes se conectam.
 
-<img src="./assets/diagrama_de_classes.jpeg"> 
+No sistema da Defesa Civil, esse diagrama foi utilizado para modelar o cadastro de moradias, moradores, vulnerabilidades, avaliações de risco e o histórico de alterações realizadas por agentes. Isso significa que ele organiza, de forma visual, todas as informações importantes relacionadas às casas e às pessoas envolvidas no sistema.
+A modelagem utiliza conceitos da UML como associação, agregação, composição, herança e multiplicidades. Esses conceitos ajudam a definir como as entidades se relacionam, por exemplo, se uma informação depende de outra ou se pode existir de forma independente.
+O objetivo dessa modelagem é estruturar o domínio do sistema de forma clara e consistente, garantindo alinhamento com os requisitos funcionais e servindo como base tanto para a implementação quanto para a criação do banco de dados. Ou seja, ele evita confusões futuras e facilita o desenvolvimento do sistema.
+
+
+```mermaid
+---
+config:
+  layout: elk
+  theme: dark
+---
+
+classDiagram
+direction TB
+
+class Sexo {
+  <<enumeration>>
+  FEMININO
+  MASCULINO
+  OUTRO
+}
+
+class Escolaridade {
+  <<enumeration>>
+  FUNDAMENTAL_1_INCOMPLETO
+  FUNDAMENTAL_1_COMPLETO
+  FUNDAMENTAL_2_INCOMPLETO
+  FUNDAMENTAL_2_COMPLETO
+  ENSINO_MEDIO_INCOMPLETO
+  ENSINO_MEDIO_COMPLETO
+  ENSINO_SUPERIOR_INCOMPLETO
+  ENSINO_SUPERIOR_COMPLETO
+}
+
+class StatusVida {
+  <<enumeration>>
+  MORTO
+  VIVO
+  DESAPARECIDO
+}
+
+class TipoFoto {
+  <<enumeration>>
+  FACHADA
+  ENTORNO
+  OUTRO
+}
+
+class AreaRisco {
+  <<enumeration>>
+  R1
+  R2
+  R3
+}
+
+class TipoConstrucao {
+  <<enumeration>>
+  ALVENARIA
+  MADEIRA
+  MISTO
+}
+
+class UsoImovel {
+  <<enumeration>>
+  RESIDENCIAL
+  COMERCIAL
+  MISTO
+}
+
+class CondicaoOcupacao {
+  <<enumeration>>
+  ALUGADO
+  CEDIDO
+  PROPRIO
+  IRREGULAR
+}
+
+class GrauRiscoCasa {
+  <<enumeration>>
+  R1
+  R2
+  R3
+  R4
+}
+
+class CorRaca {
+  <<enumeration>>
+  BRANCO
+  AMARELO
+  PARDO
+  PRETO
+  VERMELHO
+}
+
+class EstadoCivil {
+  <<enumeration>>
+  SOLTEIRO
+  CASADO
+  VIUVO
+  DIVORCIADO
+}
+
+class TipoMobilidade {
+  <<enumeration>>
+  ACAMADO
+  MOBILIDADE_REDUZIDA
+  SEM_RESTRICAO
+}
+
+class TipoPCD {
+  <<enumeration>>
+  FISICA
+  AUDITIVA
+  VISUAL
+  INTELECTUAL
+}
+
+class Pessoa {
+  <<abstract>>
+
+  -id : Integer
+  -nome_completo : String
+  -data_nascimento : Date
+  -sexo : Sexo
+  -renda : Decimal
+  -escolaridade : Escolaridade
+  -status_vida : StatusVida
+
+  +atualizarComposicaoFamiliar() : void
+  +consultarResponsavelFamiliar() : void
+}
+
+class Foto {
+
+  -id : Integer
+  -url : String
+  -tipo : TipoFoto
+}
+
+class Moradia {
+
+  -id : Integer
+  -status : Boolean
+  -destino_evacuacao : String
+  -meio_recebimento_alerta : String
+  -data_criacao : Date
+  -data_atualizacao : Date
+
+  +registrarMoradia() : void
+  +atualizarSituacaoMoradia() : void
+  +consultarAlteracoes() : void
+}
+
+class AvaliacaoRisco {
+
+  -id : Integer
+  -area_risco : AreaRisco
+  -historico_ocorrencia : String
+  -observacoes : String
+
+  +registrarOcorrenciaRisco() : void
+  +atualizarClassificacaoRisco() : void
+}
+
+class InformacoesConstrucao {
+
+  -id : Integer
+  -numero_pavimentos : Integer
+  -tipo_construcao : TipoConstrucao
+  -uso_imovel : UsoImovel
+  -condicao_ocupacao : CondicaoOcupacao
+  -tempo_construcao : Integer
+  -grau_risco_casa : GrauRiscoCasa
+
+  +atualizarCaracteristicasConstrucao() : void
+}
+
+class Endereco {
+
+  -id : Integer
+  -cep : String
+  -numero_casa : String
+  -rua : String
+  -bairro : String
+  -cidade : String
+  -estado : String
+  -complemento : String
+  -referencia : String
+  -coordenadas : String
+
+ +validarLocalizacao() : void
+ +atualizarEnderecoMoradia() : void
+
+}
+
+class ChefeDeFamilia {
+
+  -id : Integer
+  -nome_social : String
+  -cpf : String
+  -rg : String
+  -telefone : String
+  -email : String
+  -nis : String
+  -cor_raca : CorRaca
+  -estado_civil : EstadoCivil
+  -nome_pai : String
+  -nome_mae : String
+  -profissao : String
+  -telefone_emergencia : String
+  -tempo_residencia : Integer
+  -possui_veiculo : Boolean
+
+  +definirResponsavelFamiliar() : void
+  +vincularMembroFamiliar() : void
+  +desvincularMembroFamiliar() : void
+}
+
+class Membro {
+
+  -id : Integer
+  -parentesco : String
+  -situacao_ocupacional : String
+}
+
+class Vulnerabilidade {
+
+  -id : Integer
+  -tipo_mobilidade : TipoMobilidade
+  -necessita_medicacao : Boolean
+  -medicacao : String
+  -observacoes : String
+  -gestante : Boolean
+  -lactante : Boolean
+  -tempo_gestacao : Date
+  -tempo_lactacao: Date
+
+  -tipos_deficiencia : List~TipoPCD~
+
+  +registrarCondicaoVulnerabilidade() : void
+  +atualizarCondicaoVulnerabilidade() : void
+}
+
+class HistoricoAlteracao {
+
+  -id : Integer
+  -entidade_alterada : String
+  -campo_alterado : String
+  -valor_anterior : String
+  -valor_novo : String
+  -motivo_alteracao : String
+  -data_alteracao : Date
+
+  +registrarMoradiaSistema() : void
+  +atualizarCadastroMoradia() : void
+  +registrarAlteracaoSistema() : void
+  +atualizarDadosProfissionais() : void
+  +consultarHistoricoAlteracoes() : void
+}
+
+class Profissional {
+
+  -id : Integer
+  -nome_completo : String
+  -cpf : String
+  -cargo : String
+
+  +cadastrarMoradia() : void
+  +editarCadastro() : void
+  +registrarAlteracao() : void
+  +atualizarDados() : void
+  +consultarHistorico() : void
+}
+
+class Animal {
+
+  -id : Integer
+  -porte : String
+  -especie : String
+  -quantidade : Integer
+  -observacoes : String
+
+  +registrarAnimalMoradia() : void
+  +atualizarInformacoesAnimal() : void
+}
+
+Pessoa <|-- ChefeDeFamilia
+Pessoa <|-- Membro
+
+Moradia "1" o-- "1..*" Pessoa : abriga
+
+Moradia "1" o-- "1" ChefeDeFamilia : contem
+
+ChefeDeFamilia "1" --> "0..*" Membro : representa
+
+Pessoa "1" *-- "0..*" Vulnerabilidade : apresenta
+
+Moradia "1" *-- "1" Endereco : utiliza
+
+Endereco "1" *-- "0..*" Foto : exibe
+
+Moradia "1" o-- "1..*" AvaliacaoRisco : recebe
+
+Moradia "1" *-- "1" InformacoesConstrucao : tem
+
+Moradia "1" *-- "0..*" HistoricoAlteracao : possui
+
+Profissional "1" --> "0..*" HistoricoAlteracao : realiza
+
+Profissional "1" --> "0..*" Moradia : cadastra
+
+Moradia "1" o-- "0..*" Animal : acomoda
+
+Pessoa ..> Sexo
+Pessoa ..> Escolaridade
+Pessoa ..> StatusVida
+
+Foto ..> TipoFoto
+
+AvaliacaoRisco ..> AreaRisco
+
+InformacoesConstrucao ..> TipoConstrucao
+InformacoesConstrucao ..> UsoImovel
+InformacoesConstrucao ..> CondicaoOcupacao
+InformacoesConstrucao ..> GrauRiscoCasa
+
+ChefeDeFamilia ..> CorRaca
+ChefeDeFamilia ..> EstadoCivil
+
+Vulnerabilidade ..> TipoMobilidade
+Vulnerabilidade ..> TipoPCD
+```
+
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
-</div>
 
-&ensp;O diagrama de classes de domínio foi elaborado com base nos requisitos funcionais, nos casos de uso e nas regras de negócio identificadas no sistema da Defesa Civil. A modelagem foi construída a partir das principais entidades envolvidas no processo de cadastro habitacional, análise de vulnerabilidade social e acompanhamento das moradias em situação de risco.
+## Decisões de Modelagem
 
-As classes principais representam os atores e elementos essenciais do sistema, como Pessoa, Chefe de Família, Moradia, Profissional e Vulnerabilidade, além de estruturas complementares como Endereço, Animais, Avaliação de Risco e Histórico de Alterações.
 
-Os relacionamentos foram definidos de acordo com a lógica do negócio, considerando dependência entre entidades, especializações por herança e composição de objetos que não existem de forma independente, como endereço e informações construtivas vinculadas à moradia.
+A herança entre Pessoa, Membro e ChefeDeFamília foi aplicada para representar características comuns entre os indivíduos, como nome, data de nascimento, sexo, renda e escolaridade. Esses dados ficam centralizados na classe Pessoa, o que evita repetição de informações e facilita a organização. A partir dela, Membro e ChefeDeFamília são especializações, sendo que o Chefe de Família possui algumas informações adicionais por representar formalmente a unidade familiar no sistema.
+
+A Moradia é a entidade central do sistema, já que tudo gira em torno dela. Cada moradia possui informações como endereço, fotos, dados da construção e histórico de alterações. Essas informações foram separadas em entidades próprias para manter o sistema mais organizado, em vez de concentrar tudo em um único lugar. Por exemplo, as fotos são tratadas separadamente porque uma mesma casa pode ter várias imagens diferentes.
+
+As vulnerabilidades foram modeladas como uma entidade independente e associadas diretamente à Pessoa. Isso acontece porque qualquer pessoa pode ter uma ou mais condições ao mesmo tempo, como problemas de saúde ou situações de risco social. Dessa forma, o sistema consegue representar melhor a realidade sem limitações artificiais.
+
+Já a entidade Animal foi associada diretamente à Moradia, e não à pessoa, porque os animais pertencem à casa e não necessariamente ao responsável familiar. Isso também garante que, mesmo que o chefe da família seja alterado, os animais continuam vinculados ao local correto.
+
+Em resumo, o diagrama foi construído com base nos requisitos funcionais e nos casos de uso do sistema da Defesa Civil. Ele representa as principais entidades e suas relações de forma estruturada, considerando regras reais do sistema. As multiplicidades indicam situações como uma moradia ter várias vulnerabilidades, vários animais e diversos registros de histórico ao longo do tempo, refletindo o funcionamento real do sistema.
+
 
 ### 3.2.4. Diagrama de Sequência UML (sprint 3)
 
