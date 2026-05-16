@@ -1264,7 +1264,7 @@ Em resumo, o diagrama foi construído com base nos requisitos funcionais e nos c
 <p align="center"><sub>Figura 08 - Wireframe Tela de Acesso</sub></p>
 
 <p align="center">
-  <img src="/assets/wireframeAcessoGeral.png" alt="Wireframe Tela de Acesso">
+  <img src="/assets/wireFrameAcesso.png" alt="Wireframe Tela de Acesso">
 </p>
 
 <p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
@@ -1371,7 +1371,7 @@ Em resumo, o diagrama foi construído com base nos requisitos funcionais e nos c
 <p align="center"><sub>Figura 09 - Wireframe Painel do Gestor</sub></p>
 
 <p align="center">
-  <img src="/assets/wireframesGestor.png" alt="Wireframe Painel do Gestor">
+  <img src="/assets/wireFrameGestor1.png" alt="Wireframe Painel do Gestor">
 </p>
 
 <p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
