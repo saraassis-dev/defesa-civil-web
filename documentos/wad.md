@@ -1272,106 +1272,14 @@ Em resumo, o diagrama foi construído com base nos requisitos funcionais e nos c
 &emsp;O fluxo principal de navegação foi estruturado para garantir agilidade tanto no uso em campo quanto no ambiente administrativo. O processo se inicia na Tela de Acesso, onde o gestor realiza sua autenticação por meio do código funcional. Após a validação, o usuário é direcionado ao Painel do Gestor ou ao Painel de Cadastro do Agente de campo.
 
 
-### Painel de Cadastro do Agente de Campo:
-&emsp;O Menu Principal funciona como hub de navegação central após autenticação bem-sucedida, oferecendo acesso rápido às funcionalidades principais do sistema. A partir deste painel, o agente de campo pode iniciar novo cadastro de família, buscar registros existentes por meio de critérios específicos ou acessar cadastros recentes para revisão e atualização.
-
-<p align="center"><sub>Figura 09 - Wireframe Menu Principal Agente de Campo</sub></p>
-
-<p align="center">
-  <img src="/assets/01. Home · Mobile.png" alt="Wireframe Menu Principal">
-</p>
-
-<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
-
-**Menu Principal do Agente (US01, US08):** Apresenta três seções principais de navegação. A primeira consiste em botão destacado para novo cadastro de família, dando início ao fluxo de registro. A segunda oferece campo de busca com dropdowns para filtros por setor e procedência, permitindo localizar famílias já cadastradas de forma ágil. A terceira exibe cards com cadastros recentes, mostrando ícone, nome do responsável familiar, descrição resumida e data do registro, permitindo acesso direto aos registros mais frequentes sem necessidade de busca. A barra de navegação inferior apresenta ícones para Home, Busca e Menu, seguindo padrão responsivo mobile. O design prioriza eficiência operacional, reduzindo cliques necessários para tarefas frequentes em contextos de campo com tempo limitado e conectividade instável.
-
-
-### Cadastro de Família — Etapa 1: Localização (US01)
-&emsp;Primeira etapa do formulário multi-etapa (wizard) para registro de nova família, com foco exclusivo em dados geográficos e de localização da residência. A estrutura segue padrão progressivo, indicando ao usuário que há etapas subsequentes por meio de barra de progresso visual.
-
-<p align="center"><sub>Figura 10 - Wireframe Cadastro Etapa 1 - Localização</sub></p>
-
-<p align="center">
-  <img src="/assets/02. Cadastro · Passo 1 · Mobile.png" alt="Wireframe Cadastro Localização">
-</p>
-
-<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
-
-**Seção de Localização da Residência:** Componente crítico que diferencia o GeoRisco de sistemas convencionais. Apresenta widget de mapa estático para visualização cartográfica, permitindo ao usuário confirmar o ponto selecionado. Disponibiliza dois botões de ação: "Recuperar GPS" para captura automática de coordenadas via sensor do dispositivo móvel, e "Insere Manual" para digitação direta de latitude e longitude em cenários sem sinal GPS. O campo de display exibe as coordenadas capturadas no formato decimal, garantindo feedback visual imediato do georreferenciamento realizado. Essa funcionalidade é essencial para mapeamento preciso que viabiliza análise espacial de riscos.
-
-**Seção de Informações de Endereço:** Complementa as coordenadas GPS com informações administrativas e descritivas. Inclui campo Complemento para referências de localização (ex: "próximo ao mercadinho", "entrada de serviço"), campo Bairro para identificação da região, campo Setor para classificação administrativa do território, e campo Tipo de Construção para informação sobre material/tipologia da edificação (Alvenaria, Madeira, Mista, Improvisada). Esses dados contextualizam geograficamente a residência para além das coordenadas numéricas.
-
-**Seção de Dados do Responsável Familiar:** Estabelece o primeiro contato oficial com a família. Campo Nome Completo é obrigatório (marcado com asterisco), possui validação de mínimo de caracteres e não aceita números, servindo como base para identificação única da família. Campo Nome Social/Apelido é opcional, destinado à inclusão de nomes sociais respeitando identidade de gênero, demonstrando sensibilidade social importante para população vulnerável.
-
-**Seção de Contato:** Campo Telefone/Celular para contato direto com a família, com validação de formato válido. Utilizado posteriormente para comunicações urgentes durante emergências. Ao final da etapa, o sistema valida campos obrigatórios antes de permitir avanço para a próxima etapa do formulário.
-
-
-### Cadastro de Família — Etapa 2: Composição Familiar (US02, US03, US09)
-&emsp;Segunda etapa do formulário, destinada ao registro detalhado da composição do núcleo familiar, perfis demográficos vulneráveis e condições de saúde e mobilidade. Esta etapa é fundamental para o cálculo automático de prioridade de evacuação, permitindo identificação precisa de grupos que exigem atenção específica em situações de emergência.
-
-<p align="center"><sub>Figura 11 - Wireframe Cadastro Etapa 2 - Composição Familiar</sub></p>
-
-<p align="center">
-  <img src="/assets/03. Cadastro · Passo 2 · Mobile.png" alt="Wireframe Cadastro Composição">
-</p>
-
-<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
-
-**Seção de Composição Demográfica (US02):** Apresenta campos quantitativos e qualitativos para registro de moradores por faixa etária, com ênfase especial em crianças de 0 a 12 anos e idosos acima de 60 anos. Inclui campos específicos para identificação de gestantes e lactantes, sendo que o registro desses perfis só pode ser salvo se o período gestacional ou de amamentação for informado — essa validação condicional garante completude dos dados para planejamento logístico de abrigamento. As informações de perfil demográfico ficam visíveis na aba de composição familiar durante consultas futuras, facilitando triagem visual rápida. A organização em grid de duas colunas permite entrada compacta mesmo em telas pequenas, otimizada para uso em dispositivos móveis no campo.
-
-**Seção de Saúde e Mobilidade (US03):** Permite especificar tipo de deficiência do morador com opções claras (motora, visual, auditiva, intelectual) e eventuais doenças crônicas. Fornece seleção exclusiva para identificar moradores como "acamados" ou com "mobilidade reduzida", evitando ambiguidade na classificação. Ao salvar o cadastro com um morador acamado ou com mobilidade reduzida, o sistema classifica automaticamente a residência com nível máximo de prioridade de evacuação, eliminando inconsistências de julgamento humano e acelerando triagem em desastres. Banner visual de alerta confirma ao agente que a regra automática foi acionada, reduzindo erro de interpretação.
-
-**Seção de Registro de Animais Domésticos (US09):** Implementada como seção colapsável dentro do cadastro familiar para não poluir o fluxo principal em casos de famílias sem pets. Organizada em grid de duas colunas com campos para espécie e quantidade, permitindo informar logística de resgate de cães, gatos e aves. Campo de texto livre para observações sobre saúde ou necessidades específicas dos animais. Essas informações ficam vinculadas ao cadastro familiar e viabilizam planejamento de resgate estruturado, evitando que moradores se recusem a evacuar por receio de deixar animais para trás.
-
-
-### Cadastro de Família — Etapa 3: Fotos e Sinais de Risco (US07)
-&emsp;Etapa final do formulário multi-etapa, permitindo anexar evidências visuais da residência e do entorno, além de documentar sinais de risco estruturais e ambientais observados durante a visita de campo. O registro fotográfico agregado facilita análise remota de vulnerabilidades sem necessidade de nova visita presencial.
-
-<p align="center"><sub>Figura 12 - Wireframe Cadastro Etapa 3 - Fotos e Riscos</sub></p>
-
-<p align="center">
-  <img src="/assets/04. Cadastro · Passo 3 · Mobile.png" alt="Wireframe Cadastro Fotos">
-</p>
-
-<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
-
-**Seção de Upload de Fotos (US07):** Apresenta galeria organizada em grid 2×2 para preview de fotos com área de upload destacada. Sistema permite upload de ao menos uma foto da fachada (obrigatória) nos formatos JPG ou PNG, além de imagens opcionais do entorno e interior da residência. Preview imediato confirma ao agente que a foto foi salva corretamente, reduzindo risco de perda de evidência visual. As imagens ficam permanentemente vinculadas ao cadastro da família, servindo como registro complementar aos dados estruturados e permitindo que gestores visualizem condições da moradia remotamente durante planejamento de operações.
-
-**Seção de Sinais de Risco Observados:** Campo de texto livre ou checklist estruturado permite registrar junto às fotos os sinais de risco identificados no local, tais como trincas em paredes, erosão do terreno, proximidade com encosta instável, histórico de alagamento, estrutura precária ou improvisada, fiação exposta, entre outros. Esses indicadores alimentam posteriormente o cálculo do score de risco geral da família e fundamentam decisões sobre priorização de intervenções estruturais. A documentação rápida de vulnerabilidades ambientais e construtivas é essencial para análise integrada que cruza dados sociais com dados físicos do território.
-
-
-### Detalhes do Cadastro:
-&emsp;Tela de visualização holística e consolidada de todos os dados de uma família cadastrada, integrando informações de localização, composição familiar, vulnerabilidades demográficas e de saúde, registro fotográfico e histórico completo de alterações. Serve como base centralizada para análise de risco, planejamento de intervenções e tomada de decisão fundamentada em situações de emergência.
-
-<p align="center"><sub>Figura 13 - Wireframe Detalhes do Cadastro</sub></p>
-
-<p align="center">
-  <img src="./assets/05. Detalhe da Família · Mobile.png" alt="Wireframe Detalhes Cadastro">
-</p>
-
-<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
-
-**Seção de Dados da Residência:** Exibe cabeçalho com informações completas de localização: coordenadas GPS (latitude e longitude), endereço completo com complemento, bairro, setor de risco administrativo e tipo de construção. Informações geográficas estruturadas permitem localização precisa durante operações de campo e viabilizam análise espacial integrada com camadas de risco territorial.
-
-**Seção de Perfil de Vulnerabilidade:** Apresenta composição do núcleo familiar com destaque visual diferenciado para grupos prioritários. Possível implementação por meio de cards com ícones e contadores (ex: "2 idosos", "1 criança", "1 pessoa com deficiência"), facilitando escaneabilidade rápida. Informações incluem faixas etárias detalhadas, presença de gestantes e lactantes com períodos, tipos de deficiência, condições de mobilidade (acamados, mobilidade reduzida) e doenças crônicas. Classificação automática de prioridade de evacuação é exibida de forma proeminente, orientando gestores sobre necessidade de recursos especializados (ambulâncias, cadeiras de rodas, equipe médica) durante operações de resgate.
-
-**Seção de Fotos:** Galeria visual com múltiplas miniaturas organizadas em grid, agrupando imagens por tipo (Fachada, Entorno, Interior). Cada foto apresenta rótulo identificando categoria e metadata como timestamp de captura. Interatividade permite que clique na miniatura abra imagem em tela cheia ou lightbox para inspeção detalhada. Facilita revisão das condições visuais observadas sem necessidade de nova visita de campo, sendo especialmente útil para discussão entre especialistas (engenheiros estruturais, geólogos, assistentes sociais).
-
-**Seção de Histórico de Alterações (US08):** Registro de auditoria temporal completa apresentado em lista cronológica inversa (mais recente primeiro) ou timeline visual. Cada entrada exibe data e hora precisa, ação realizada (criação, edição, exclusão), identificação do responsável que executou a modificação e descrição resumida das mudanças. Exemplo de entrada: "2024-01-15 14:35 | João da Silva | Edição | Atualizou mobilidade de 'Sem restrição' para 'Acamado'". Essa rastreabilidade garante transparência sobre quem modificou o quê e quando, essencial para auditoria e conformidade com processos administrativos.
-
-**Seção de Análise de Riscos Consolidada:** Apresenta listagem completa de sinais de risco observados registrados na etapa de fotos, score de risco geral calculado automaticamente (escala 1-5 ou classificação baixo-médio-alto), e categorizações por tipo: risco ambiental/geográfico (erosão, alagamento, encosta instável), risco social (proximidade com via de trânsito intenso, área de conflito), e risco de saúde (pessoa acamada sem cuidador, múltiplas deficiências). Sistema pode sugerir recomendações automáticas baseadas nos indicadores identificados, como "encaminhar para avaliação estrutural", "agendamento de visita especialista" ou "elegibilidade para programa de contenção de risco".
-
-**Botões de Ação:** Barra inferior com opções operacionais claramente identificadas. Botão "Voltar" retorna à tela anterior sem confirmação. Botão "Editar" abre o formulário multi-etapa em modo de edição, permitindo atualização de qualquer informação cadastrada. Botão "Excluir" remove o cadastro do sistema, mas exige confirmação via modal para prevenir deleções acidentais. Botão "Mais Opções" abre menu adicional com ações avançadas como exportar dados em PDF, gerar relatório detalhado de risco, compartilhar informações com especialista, agendar visita de retorno, atribuir responsabilidade a usuário específico ou arquivar cadastro mantendo histórico.
-
-
 ### Painel do Gestor:
 &emsp;A partir deste painel, o gestor pode utilizar o campo de busca para localizar registros específicos ou acionar o ícone de filtros, que abre um pop-up com opções de filtragem avançada. Ao selecionar um dos cadastros listados, o usuário é direcionado à tela de Detalhes do Cadastro, onde pode visualizar informações completas do núcleo familiar, como foto, etiquetas de prioridade e demais dados associados. Nessa tela, também é possível executar ações administrativas, como editar, arquivar e exportar o registro. Ao retornar ao painel principal, o usuário pode continuar a navegação aplicando novas buscas ou filtros conforme a necessidade.
 
 
-<p align="center"><sub>Figura 14 - Wireframe Painel do Gestor</sub></p>
+<p align="center"><sub>Figura 09 - Wireframe Painel do Gestor</sub></p>
 
 <p align="center">
-  <img src="./assets/wireframesGestor.png" alt="Wireframe Painel do Gestor">
+  <img src="/assets/wireframesGestor.png" alt="Wireframe Painel do Gestor">
 </p>
 
 <p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
