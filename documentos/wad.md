@@ -823,9 +823,9 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 
 ### 3.2.3. Diagrama de Classes do Domínio (sprint 2)
 
-ensp;O diagrama UML de classes representa a estrutura estática do sistema, mostrando suas principais entidades, atributos, métodos e relacionamentos. Em outras palavras, ele funciona como um “desenho” do sistema antes da programação, ajudando a entender como tudo está organizado e como as partes se conectam.
+&ensp;O diagrama UML de classes representa a estrutura estática do sistema, mostrando suas principais entidades, atributos, métodos e relacionamentos. Em outras palavras, ele funciona como um “desenho” do sistema antes da programação, ajudando a entender como tudo está organizado e como as partes se conectam.
 
-No sistema da Defesa Civil, esse diagrama foi utilizado para modelar o cadastro de moradias, moradores, vulnerabilidades, avaliações de risco e o histórico de alterações realizadas por agentes. Isso significa que ele organiza, de forma visual, todas as informações importantes relacionadas às casas e às pessoas envolvidas no sistema.
+&ensp;No sistema da Defesa Civil, esse diagrama foi utilizado para modelar o cadastro de moradias, moradores, vulnerabilidades, avaliações de risco e o histórico de alterações realizadas por agentes. Isso significa que ele organiza, de forma visual, todas as informações importantes relacionadas às casas e às pessoas envolvidas no sistema.
 A modelagem utiliza conceitos da UML como associação, agregação, composição, herança e multiplicidades. Esses conceitos ajudam a definir como as entidades se relacionam, por exemplo, se uma informação depende de outra ou se pode existir de forma independente.
 O objetivo dessa modelagem é estruturar o domínio do sistema de forma clara e consistente, garantindo alinhamento com os requisitos funcionais e servindo como base tanto para a implementação quanto para a criação do banco de dados. Ou seja, ele evita confusões futuras e facilita o desenvolvimento do sistema.
 
@@ -1163,15 +1163,15 @@ Vulnerabilidade ..> TipoPCD
 ## Decisões de Modelagem
 
 
-A herança entre Pessoa, Membro e ChefeDeFamília foi aplicada para representar características comuns entre os indivíduos, como nome, data de nascimento, sexo, renda e escolaridade. Esses dados ficam centralizados na classe Pessoa, o que evita repetição de informações e facilita a organização. A partir dela, Membro e ChefeDeFamília são especializações, sendo que o Chefe de Família possui algumas informações adicionais por representar formalmente a unidade familiar no sistema.
+&ensp;A herança entre Pessoa, Membro e ChefeDeFamília foi aplicada para representar características comuns entre os indivíduos, como nome, data de nascimento, sexo, renda e escolaridade. Esses dados ficam centralizados na classe Pessoa, o que evita repetição de informações e facilita a organização. A partir dela, Membro e ChefeDeFamília são especializações, sendo que o Chefe de Família possui algumas informações adicionais por representar formalmente a unidade familiar no sistema.
 
-A Moradia é a entidade central do sistema, já que tudo gira em torno dela. Cada moradia possui informações como endereço, fotos, dados da construção e histórico de alterações. Essas informações foram separadas em entidades próprias para manter o sistema mais organizado, em vez de concentrar tudo em um único lugar. Por exemplo, as fotos são tratadas separadamente porque uma mesma casa pode ter várias imagens diferentes.
+&ensp;A Moradia é a entidade central do sistema, já que tudo gira em torno dela. Cada moradia possui informações como endereço, fotos, dados da construção e histórico de alterações. Essas informações foram separadas em entidades próprias para manter o sistema mais organizado, em vez de concentrar tudo em um único lugar. Por exemplo, as fotos são tratadas separadamente porque uma mesma casa pode ter várias imagens diferentes.
 
-As vulnerabilidades foram modeladas como uma entidade independente e associadas diretamente à Pessoa. Isso acontece porque qualquer pessoa pode ter uma ou mais condições ao mesmo tempo, como problemas de saúde ou situações de risco social. Dessa forma, o sistema consegue representar melhor a realidade sem limitações artificiais.
+&ensp;As vulnerabilidades foram modeladas como uma entidade independente e associadas diretamente à Pessoa. Isso acontece porque qualquer pessoa pode ter uma ou mais condições ao mesmo tempo, como problemas de saúde ou situações de risco social. Dessa forma, o sistema consegue representar melhor a realidade sem limitações artificiais.
 
-Já a entidade Animal foi associada diretamente à Moradia, e não à pessoa, porque os animais pertencem à casa e não necessariamente ao responsável familiar. Isso também garante que, mesmo que o chefe da família seja alterado, os animais continuam vinculados ao local correto.
+&ensp;Já a entidade Animal foi associada diretamente à Moradia, e não à pessoa, porque os animais pertencem à casa e não necessariamente ao responsável familiar. Isso também garante que, mesmo que o chefe da família seja alterado, os animais continuam vinculados ao local correto.
 
-Em resumo, o diagrama foi construído com base nos requisitos funcionais e nos casos de uso do sistema da Defesa Civil. Ele representa as principais entidades e suas relações de forma estruturada, considerando regras reais do sistema. As multiplicidades indicam situações como uma moradia ter várias vulnerabilidades, vários animais e diversos registros de histórico ao longo do tempo, refletindo o funcionamento real do sistema.
+&ensp;Em resumo, o diagrama foi construído com base nos requisitos funcionais e nos casos de uso do sistema da Defesa Civil. Ele representa as principais entidades e suas relações de forma estruturada, considerando regras reais do sistema. As multiplicidades indicam situações como uma moradia ter várias vulnerabilidades, vários animais e diversos registros de histórico ao longo do tempo, refletindo o funcionamento real do sistema.
 
 
 ### 3.2.4. Diagrama de Sequência UML (sprint 3)
