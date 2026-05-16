@@ -56,7 +56,7 @@
 A aplicação do modelo das Cinco Forças de Porter, criado em 1979<sup>1</sup>, é uma ferramenta de análise estratégica originalmente empresarial, mas que pode ser adaptada a organizações públicas<sup>7</sup>. A Defesa Civil de Santo André é um órgão público sem fins lucrativos que coordena ações de proteção e defesa civil no município<sup>5</sup>. A análise a seguir adapta cada força ao contexto desse órgão.
 
 <div align="center">
-<sub>Figura 01 - 5 Forças de Porter - Defesa Civil</sub>
+<sub>Figura 1 - 5 Forças de Porter - Defesa Civil</sub>
 <img src="./assets/5forçasdeporter.png">
 <sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
 </div>
@@ -1138,24 +1138,7 @@ Profissional "1" --> "0..*" Moradia : cadastra
 
 Moradia "1" o-- "0..*" Animal : acomoda
 
-Pessoa ..> Sexo
-Pessoa ..> Escolaridade
-Pessoa ..> StatusVida
 
-Foto ..> TipoFoto
-
-AvaliacaoRisco ..> AreaRisco
-
-InformacoesConstrucao ..> TipoConstrucao
-InformacoesConstrucao ..> UsoImovel
-InformacoesConstrucao ..> CondicaoOcupacao
-InformacoesConstrucao ..> GrauRiscoCasa
-
-ChefeDeFamilia ..> CorRaca
-ChefeDeFamilia ..> EstadoCivil
-
-Vulnerabilidade ..> TipoMobilidade
-Vulnerabilidade ..> TipoPCD
 ```
 
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
@@ -1185,7 +1168,7 @@ Vulnerabilidade ..> TipoPCD
 &emsp;Além do fluxo principal, também foram considerados cenários alternativos importantes para o contexto operacional do projeto, como funcionamento offline e indisponibilidade do GPS, garantindo aderência às necessidades da Defesa Civil em situações de campo.
 
 <div align="center">
-<sub>Figura 05- Diagrama de sequência UML, fluxo 1- Defesa Civil</sub>
+<sub>Figura 08- Diagrama de sequência UML, fluxo 1- Defesa Civil</sub>
 <img src="./assets/DiagramaFluxo1.jpg.jpg">
 <sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
 </div>
@@ -1208,7 +1191,7 @@ Vulnerabilidade ..> TipoPCD
 &emsp;O banco retorna lista vazia. O Service sinaliza `nenhumResultado()`, o Controller responde com `consultaVazia()` e devolve `HTTP 200` com lista vazia. O FrontEnd exibe ao Gestor a mensagem de ausência de resultado com sugestão de ampliar os critérios de busca.
 
 <div align="center">
-<sub>Figura 06- Diagrama de sequência UML, fluxo 2- Defesa Civil</sub>
+<sub>Figura 09- Diagrama de sequência UML, fluxo 2- Defesa Civil</sub>
 <img src="./assets/DiagramaFluxo2.jpg">
 <sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
 </div>
@@ -1225,7 +1208,7 @@ Vulnerabilidade ..> TipoPCD
 &emsp;Caso o cadastro consultado esteja inativo, o `FamilyService` sinaliza `edicaoNaoPermitida` ao Controller, que responde ao FrontEnd com `HTTP 403` indicando edição bloqueada. O FrontEnd desabilita a opção de edição para o usuário, conforme FE01 do CSU07.
 
 <div align="center">
-<sub>Figura 07- Diagrama de sequência UML, fluxo 2- Defesa Civil</sub>
+<sub>Figura 10- Diagrama de sequência UML, fluxo 2- Defesa Civil</sub>
 <img src="./assets/DiagramaFluxo3.jpg">
 <sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
 </div>
@@ -1261,7 +1244,7 @@ Vulnerabilidade ..> TipoPCD
 ### Tela de acesso:
 &emsp;Interface simples e objetiva, desenvolvida para permitir autenticação rápida por meio de código de identificação.
 
-<p align="center"><sub>Figura 08 - Wireframe Tela de Acesso</sub></p>
+<p align="center"><sub>Figura 11 - Wireframe Tela de Acesso</sub></p>
 
 <p align="center">
   <img src="/assets/wireFrameAcesso.png" alt="Wireframe Tela de Acesso">
@@ -1275,7 +1258,7 @@ Vulnerabilidade ..> TipoPCD
 ### Painel de Cadastro do Agente de Campo:
 &emsp;O Menu Principal funciona como hub de navegação central após autenticação bem-sucedida, oferecendo acesso rápido às funcionalidades principais do sistema. A partir deste painel, o agente de campo pode iniciar novo cadastro de família, buscar registros existentes por meio de critérios específicos ou acessar cadastros recentes para revisão e atualização.
 
-<p align="center"><sub>Figura 09 - Wireframe Menu Principal Agente de Campo</sub></p>
+<p align="center"><sub>Figura 12 - Wireframe Menu Principal Agente de Campo</sub></p>
 
 <p align="center">
   <img src="./assets/01. Home · Mobile.png" alt="Wireframe Menu Principal">
@@ -1289,7 +1272,7 @@ Vulnerabilidade ..> TipoPCD
 ### Cadastro de Família — Etapa 1: Localização (US01)
 &emsp;Primeira etapa do formulário multi-etapa (wizard) para registro de nova família, com foco exclusivo em dados geográficos e de localização da residência. A estrutura segue padrão progressivo, indicando ao usuário que há etapas subsequentes por meio de barra de progresso visual.
 
-<p align="center"><sub>Figura 10 - Wireframe Cadastro Etapa 1 - Localização</sub></p>
+<p align="center"><sub>Figura 13 - Wireframe Cadastro Etapa 1 - Localização</sub></p>
 
 <p align="center">
   <img src="./assets/02. Cadastro · Passo 1 · Mobile.png" alt="Wireframe Cadastro Localização">
@@ -1309,7 +1292,7 @@ Vulnerabilidade ..> TipoPCD
 ### Cadastro de Família — Etapa 2: Composição Familiar (US02, US03, US09)
 &emsp;Segunda etapa do formulário, destinada ao registro detalhado da composição do núcleo familiar, perfis demográficos vulneráveis e condições de saúde e mobilidade. Esta etapa é fundamental para o cálculo automático de prioridade de evacuação, permitindo identificação precisa de grupos que exigem atenção específica em situações de emergência.
 
-<p align="center"><sub>Figura 11 - Wireframe Cadastro Etapa 2 - Composição Familiar</sub></p>
+<p align="center"><sub>Figura 14 - Wireframe Cadastro Etapa 2 - Composição Familiar</sub></p>
 
 <p align="center">
   <img src="./assets/03. Cadastro · Passo 2 · Mobile.png" alt="Wireframe Cadastro Composição">
@@ -1327,7 +1310,7 @@ Vulnerabilidade ..> TipoPCD
 ### Cadastro de Família — Etapa 3: Fotos e Sinais de Risco (US07)
 &emsp;Etapa final do formulário multi-etapa, permitindo anexar evidências visuais da residência e do entorno, além de documentar sinais de risco estruturais e ambientais observados durante a visita de campo. O registro fotográfico agregado facilita análise remota de vulnerabilidades sem necessidade de nova visita presencial.
 
-<p align="center"><sub>Figura 12 - Wireframe Cadastro Etapa 3 - Fotos e Riscos</sub></p>
+<p align="center"><sub>Figura 15 - Wireframe Cadastro Etapa 3 - Fotos e Riscos</sub></p>
 
 <p align="center">
   <img src="./assets/04. Cadastro · Passo 3 · Mobile.png" alt="Wireframe Cadastro Fotos">
@@ -1343,7 +1326,7 @@ Vulnerabilidade ..> TipoPCD
 ### Detalhes do Cadastro:
 &emsp;Tela de visualização holística e consolidada de todos os dados de uma família cadastrada, integrando informações de localização, composição familiar, vulnerabilidades demográficas e de saúde, registro fotográfico e histórico completo de alterações. Serve como base centralizada para análise de risco, planejamento de intervenções e tomada de decisão fundamentada em situações de emergência.
 
-<p align="center"><sub>Figura 13 - Wireframe Detalhes do Cadastro</sub></p>
+<p align="center"><sub>Figura 16 - Wireframe Detalhes do Cadastro</sub></p>
 
 <p align="center">
   <img src="./assets/05. Detalhe da Família · Mobile.png" alt="Wireframe Detalhes Cadastro">
@@ -1368,7 +1351,7 @@ Vulnerabilidade ..> TipoPCD
 &emsp;A partir deste painel, o gestor pode utilizar o campo de busca para localizar registros específicos ou acionar o ícone de filtros, que abre um pop-up com opções de filtragem avançada. Ao selecionar um dos cadastros listados, o usuário é direcionado à tela de Detalhes do Cadastro, onde pode visualizar informações completas do núcleo familiar, como foto, etiquetas de prioridade e demais dados associados. Nessa tela, também é possível executar ações administrativas, como editar, arquivar e exportar o registro. Ao retornar ao painel principal, o usuário pode continuar a navegação aplicando novas buscas ou filtros conforme a necessidade.
 
 
-<p align="center"><sub>Figura 09 - Wireframe Painel do Gestor</sub></p>
+<p align="center"><sub>Figura 17 - Wireframe Painel do Gestor</sub></p>
 
 <p align="center">
   <img src="/assets/wireFrameGestor1.png" alt="Wireframe Painel do Gestor">
@@ -1418,14 +1401,14 @@ O Modelo Entidade-Relacionamento (MER) estabelece a arquitetura de persistência
 
 
 <div align="center">
-<sub>Figura 8 - Modelo de Entidade - Relacionamento (MER)</sub>
+<sub>Figura 18 - Modelo de Entidade - Relacionamento (MER)</sub>
 <img src="./assets/modeloEntidade.png"  width="700">
 
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
 <div align="center">
-<sub>Figura 9 - Modelo de Entidade - Relacionamento (MER)</sub>
+<sub>Figura 19 - Modelo de Entidade - Relacionamento (MER)</sub>
 <img src="./assets/mer1.png"  width="700">
 
 
@@ -1433,7 +1416,7 @@ O Modelo Entidade-Relacionamento (MER) estabelece a arquitetura de persistência
 </div>
 
 <div align="center">
-<sub>Figura 10 - Modelo de Entidade - Relacionamento (MER)</sub>
+<sub>Figura 20 - Modelo de Entidade - Relacionamento (MER)</sub>
 <img src="./assets/mer3.png"  width="700">
 
 
@@ -1554,7 +1537,7 @@ processamento offline.
 &emsp;O DER (Diagrama Entidade-Relacionamento) é uma representação visual utilizada na modelagem de bancos de dados para organizar e estruturar informações de um sistema. Ele mostra quais são as entidades do projeto, seus atributos e como elas se relacionam entre si. O objetivo principal do DER é facilitar o planejamento do banco de dados antes da implementação, garantindo maior organização, consistência e integridade das informações.
 
 <div align="center">
-<sub>Figura 11 - Diagrama entidade-relacionamento - Defesa Civil</sub>
+<sub>Figura 21 - Diagrama entidade-relacionamento - Defesa Civil</sub>
 <img src="./assets/Diagrama-ER.png">
 <sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
 </div>
@@ -1602,7 +1585,7 @@ O modelo é composto por 12 tabelas organizadas em torno da entidade central MOR
 **3.6.3.1.2 Esquema Detalhado por Tabela**
 
 <div align="center">
-<sub>Figura 0x - Modelo Relacional - Defesa Civil</sub>
+<sub>Figura 22 - Modelo Relacional - Defesa Civil</sub>
 <img src="./assets/relacional.png">
 
 <sup>Fonte: Equipe 5 
@@ -1827,7 +1810,7 @@ As migrations estão numeradas com prefixo sequencial (01 a 12) e devem ser exec
 
 <div align="center">
 
-<sub>Figura 0x - Migration 1 - Defesa Civil</sub>
+<sub>Figura 23 - Migration 1 - Defesa Civil</sub>
 <img src="./assets/profissional.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -1849,7 +1832,7 @@ CREATE INDEX IF NOT EXISTS idx_profissional_cargo ON profissional (cargo);
 
 <div align="center">
 
-<sub>Figura 0x - Migration 2 - Defesa Civil</sub>
+<sub>Figura 24 - Migration 2 - Defesa Civil</sub>
 <img src="./assets/moradia.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -1875,7 +1858,7 @@ CREATE INDEX IF NOT EXISTS idx_moradia_data_criacao ON moradia (data_criacao);
 
 <div align="center">
 
-<sub>Figura 0x - Migration 3 - Defesa Civil</sub>
+<sub>Figura 25 - Migration 3 - Defesa Civil</sub>
 <img src="./assets/endereco.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -1906,7 +1889,7 @@ CREATE INDEX IF NOT EXISTS idx_endereco_coords  ON endereco USING GIST (coordena
 
 <div align="center">
 
-<sub>Figura 0x - Migration 4 - Defesa Civil</sub>
+<sub>Figura 26 - Migration 4 - Defesa Civil</sub>
 <img src="./assets/informacaoConstrucao.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -1934,7 +1917,7 @@ CREATE INDEX IF NOT EXISTS idx_construcao_grau_risco ON informacoes_construcao (
 
 <div align="center">
 
-<sub>Figura 0x - Migration 5 - Defesa Civil</sub>
+<sub>Figura  27 - Migration 5 - Defesa Civil</sub>
 <img src="./assets/avaliacaoRisco.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -1958,7 +1941,7 @@ CREATE INDEX IF NOT EXISTS idx_avaliacao_area_risco ON avaliacao_risco (area_ris
 
 <div align="center">
 
-<sub>Figura 0x - Migration 6 - Defesa Civil</sub>
+<sub>Figura 28 - Migration 6 - Defesa Civil</sub>
 <img src="./assets/pessoa.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -1988,7 +1971,7 @@ CREATE INDEX IF NOT EXISTS idx_pessoa_status     ON pessoa (status_vida);
 
 <div align="center">
 
-<sub>Figura 0x - Migration 7 - Defesa Civil</sub>
+<sub>Figura 29 - Migration 7 - Defesa Civil</sub>
 <img src="./assets/chefedefamilia.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -2026,7 +2009,7 @@ CREATE INDEX IF NOT EXISTS idx_chefe_nome    ON chefe_de_familia (id_moradia, id
 
 <div align="center">
 
-<sub>Figura 0x - Migration 8 - Defesa Civil</sub>
+<sub>Figura 30 - Migration 8 - Defesa Civil</sub>
 <img src="./assets/membro.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -2053,7 +2036,7 @@ CREATE INDEX IF NOT EXISTS idx_membro_pessoa ON membro (id_pessoa);
 
 <div align="center">
 
-<sub>Figura 0x - Migration 9 - Defesa Civil</sub>
+<sub>Figura 31 - Migration 9 - Defesa Civil</sub>
 <img src="./assets/vulnerabilidade.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -2088,7 +2071,7 @@ CREATE INDEX IF NOT EXISTS idx_vulnerabilidade_defic      ON vulnerabilidade (ti
 
 <div align="center">
 
-<sub>Figura 0x - Migration 10 - Defesa Civil</sub>
+<sub>Figura 32 - Migration 10 - Defesa Civil</sub>
 <img src="./assets/animal.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -2114,7 +2097,7 @@ CREATE INDEX IF NOT EXISTS idx_animal_especie ON animal (especie);
 
 <div align="center">
 
-<sub>Figura 0x - Migration 11 - Defesa Civil</sub>
+<sub>Figura 33 - Migration 11 - Defesa Civil</sub>
 <img src="./assets/fotos.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -2138,7 +2121,7 @@ CREATE INDEX IF NOT EXISTS idx_foto_tipo     ON foto (tipo);
 
 <div align="center">
 
-<sub>Figura 0x - Migration 12 - Defesa Civil</sub>
+<sub>Figura 34 - Migration 12 - Defesa Civil</sub>
 <img src="./assets/historicoAlteracao.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -2163,7 +2146,7 @@ CREATE INDEX IF NOT EXISTS idx_historico_profissional ON historico_alteracao (id
 CREATE INDEX IF NOT EXISTS idx_historico_data         ON historico_alteracao (data_alteracao DESC);
 CREATE INDEX IF NOT EXISTS idx_historico_entidade     ON historico_alteracao (entidade_alterada);
 
-
+```
 
 ### 3.6.4. Consultas SQL e lógica proposicional (sprint 2)
 
