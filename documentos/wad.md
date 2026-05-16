@@ -2052,7 +2052,7 @@ CREATE INDEX IF NOT EXISTS idx_animal_especie ON animal (especie);
 
 <sub>Figura 0x - Migration 11 - Defesa Civil</sub>
 
-<img src="./assets/fotos.png">
+<img src="./assets/foto.png">
 
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
