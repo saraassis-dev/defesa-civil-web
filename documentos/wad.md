@@ -939,7 +939,7 @@ Os relacionamentos foram definidos de acordo com a lógica do negócio, consider
 <p align="center"><sub>Figura 09 - Wireframe Menu Principal Agente de Campo</sub></p>
 
 <p align="center">
-  <img src="/assets/01. Home · Mobile.png" alt="Wireframe Menu Principal">
+  <img src="./assets/01. Home · Mobile.png" alt="Wireframe Menu Principal">
 </p>
 
 <p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
@@ -953,7 +953,7 @@ Os relacionamentos foram definidos de acordo com a lógica do negócio, consider
 <p align="center"><sub>Figura 10 - Wireframe Cadastro Etapa 1 - Localização</sub></p>
 
 <p align="center">
-  <img src="/assets/02. Cadastro · Passo 1 · Mobile.png" alt="Wireframe Cadastro Localização">
+  <img src="./assets/02. Cadastro · Passo 1 · Mobile.png" alt="Wireframe Cadastro Localização">
 </p>
 
 <p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
@@ -973,7 +973,7 @@ Os relacionamentos foram definidos de acordo com a lógica do negócio, consider
 <p align="center"><sub>Figura 11 - Wireframe Cadastro Etapa 2 - Composição Familiar</sub></p>
 
 <p align="center">
-  <img src="/assets/03. Cadastro · Passo 2 · Mobile.png" alt="Wireframe Cadastro Composição">
+  <img src="./assets/03. Cadastro · Passo 2 · Mobile.png" alt="Wireframe Cadastro Composição">
 </p>
 
 <p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
@@ -991,7 +991,7 @@ Os relacionamentos foram definidos de acordo com a lógica do negócio, consider
 <p align="center"><sub>Figura 12 - Wireframe Cadastro Etapa 3 - Fotos e Riscos</sub></p>
 
 <p align="center">
-  <img src="/assets/04. Cadastro · Passo 3 · Mobile.png" alt="Wireframe Cadastro Fotos">
+  <img src="./assets/04. Cadastro · Passo 3 · Mobile.png" alt="Wireframe Cadastro Fotos">
 </p>
 
 <p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
