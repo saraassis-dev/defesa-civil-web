@@ -1518,6 +1518,8 @@ O modelo é composto por 12 tabelas organizadas em torno da entidade central MOR
 
 <sup>Fonte: Equipe 5 
 Faculdade Inteli 2026</sup>
+
+
 </div>
 
 **Tabela: profissional - Migration 01**
@@ -1734,6 +1736,8 @@ Por fim, a historico_alteracao funciona como o log de auditoria do sistema. Ela 
 
 As migrations estão numeradas com prefixo sequencial (01 a 12) e devem ser executadas nesta ordem no Supabase SQL Editor ou via ferramenta de migração (ex: Flyway, Knex migrations). O arquivo completo migration.sql acompanha este documento.
 
+  [clique aqui para acessar o arquivo](../src/migration/migration.sql)
+  
 **Migration 01 - profissional**
 
 <div align="center">
