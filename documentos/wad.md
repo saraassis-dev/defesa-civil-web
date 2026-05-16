@@ -1138,27 +1138,10 @@ Profissional "1" --> "0..*" Moradia : cadastra
 
 Moradia "1" o-- "0..*" Animal : acomoda
 
-Pessoa ..> Sexo
-Pessoa ..> Escolaridade
-Pessoa ..> StatusVida
 
-Foto ..> TipoFoto
 
-AvaliacaoRisco ..> AreaRisco
-
-InformacoesConstrucao ..> TipoConstrucao
-InformacoesConstrucao ..> UsoImovel
-InformacoesConstrucao ..> CondicaoOcupacao
-InformacoesConstrucao ..> GrauRiscoCasa
-
-ChefeDeFamilia ..> CorRaca
-ChefeDeFamilia ..> EstadoCivil
-
-Vulnerabilidade ..> TipoMobilidade
-Vulnerabilidade ..> TipoPCD
 ```
 
-<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 
 ## Decisões de Modelagem
 
@@ -1185,7 +1168,7 @@ Vulnerabilidade ..> TipoPCD
 &emsp;Além do fluxo principal, também foram considerados cenários alternativos importantes para o contexto operacional do projeto, como funcionamento offline e indisponibilidade do GPS, garantindo aderência às necessidades da Defesa Civil em situações de campo.
 
 <div align="center">
-<sub>Figura 05- Diagrama de sequência UML, fluxo 1- Defesa Civil</sub>
+<sub>Figura 08- Diagrama de sequência UML, fluxo 1- Defesa Civil</sub>
 <img src="./assets/DiagramaFluxo1.jpg.jpg">
 <sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
 </div>
@@ -1208,7 +1191,7 @@ Vulnerabilidade ..> TipoPCD
 &emsp;O banco retorna lista vazia. O Service sinaliza `nenhumResultado()`, o Controller responde com `consultaVazia()` e devolve `HTTP 200` com lista vazia. O FrontEnd exibe ao Gestor a mensagem de ausência de resultado com sugestão de ampliar os critérios de busca.
 
 <div align="center">
-<sub>Figura 06- Diagrama de sequência UML, fluxo 2- Defesa Civil</sub>
+<sub>Figura 09- Diagrama de sequência UML, fluxo 2- Defesa Civil</sub>
 <img src="./assets/DiagramaFluxo2.jpg">
 <sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
 </div>
@@ -1756,8 +1739,11 @@ As migrations estão numeradas com prefixo sequencial (01 a 12) e devem ser exec
 <div align="center">
 
 <sub>Figura 0x - Migration 1 - Defesa Civil</sub>
+
 <img src="./assets/profissional.png">
+
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+
 </div>
 
 ```sql
@@ -1778,8 +1764,11 @@ CREATE INDEX IF NOT EXISTS idx_profissional_cargo ON profissional (cargo);
 <div align="center">
 
 <sub>Figura 0x - Migration 2 - Defesa Civil</sub>
+
 <img src="./assets/moradia.png">
+
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+
 </div>
 
 ```sql
@@ -1804,7 +1793,9 @@ CREATE INDEX IF NOT EXISTS idx_moradia_data_criacao ON moradia (data_criacao);
 <div align="center">
 
 <sub>Figura 0x - Migration 3 - Defesa Civil</sub>
+
 <img src="./assets/endereco.png">
+
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
@@ -1835,7 +1826,9 @@ CREATE INDEX IF NOT EXISTS idx_endereco_coords  ON endereco USING GIST (coordena
 <div align="center">
 
 <sub>Figura 0x - Migration 4 - Defesa Civil</sub>
-<img src="./assets/informacaoConstrucao.png">
+
+<img src="./assets/informacoeRisco.png">
+
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
@@ -1863,7 +1856,9 @@ CREATE INDEX IF NOT EXISTS idx_construcao_grau_risco ON informacoes_construcao (
 <div align="center">
 
 <sub>Figura 0x - Migration 5 - Defesa Civil</sub>
-<img src="./assets/avaliacaoRisco.png">
+
+<img src="./assets/avaliacaorisco.png">
+
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
@@ -1887,7 +1882,9 @@ CREATE INDEX IF NOT EXISTS idx_avaliacao_area_risco ON avaliacao_risco (area_ris
 <div align="center">
 
 <sub>Figura 0x - Migration 6 - Defesa Civil</sub>
+
 <img src="./assets/pessoa.png">
+
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
@@ -1917,7 +1914,9 @@ CREATE INDEX IF NOT EXISTS idx_pessoa_status     ON pessoa (status_vida);
 <div align="center">
 
 <sub>Figura 0x - Migration 7 - Defesa Civil</sub>
+
 <img src="./assets/chefedefamilia.png">
+
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
@@ -1948,6 +1947,7 @@ CREATE INDEX IF NOT EXISTS idx_chefe_cpf     ON chefe_de_familia (cpf);
 CREATE INDEX IF NOT EXISTS idx_chefe_nome    ON chefe_de_familia (id_moradia, id_pessoa);
 
 ```
+
 <br>
 
 **Migration 08 - membro**
@@ -1955,9 +1955,13 @@ CREATE INDEX IF NOT EXISTS idx_chefe_nome    ON chefe_de_familia (id_moradia, id
 <div align="center">
 
 <sub>Figura 0x - Migration 8 - Defesa Civil</sub>
+
+
 <img src="./assets/membro.png">
+
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 
 
 ```sql
@@ -1982,7 +1986,9 @@ CREATE INDEX IF NOT EXISTS idx_membro_pessoa ON membro (id_pessoa);
 <div align="center">
 
 <sub>Figura 0x - Migration 9 - Defesa Civil</sub>
+
 <img src="./assets/vulnerabilidade.png">
+
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
@@ -2017,7 +2023,9 @@ CREATE INDEX IF NOT EXISTS idx_vulnerabilidade_defic      ON vulnerabilidade (ti
 <div align="center">
 
 <sub>Figura 0x - Migration 10 - Defesa Civil</sub>
+
 <img src="./assets/animal.png">
+
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
@@ -2043,7 +2051,9 @@ CREATE INDEX IF NOT EXISTS idx_animal_especie ON animal (especie);
 <div align="center">
 
 <sub>Figura 0x - Migration 11 - Defesa Civil</sub>
+
 <img src="./assets/fotos.png">
+
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
@@ -2067,7 +2077,9 @@ CREATE INDEX IF NOT EXISTS idx_foto_tipo     ON foto (tipo);
 <div align="center">
 
 <sub>Figura 0x - Migration 12 - Defesa Civil</sub>
-<img src="./assets/historicoAlteracao.png">
+
+<img src="./assets/historicoalteracao.png">
+
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
@@ -2091,7 +2103,7 @@ CREATE INDEX IF NOT EXISTS idx_historico_profissional ON historico_alteracao (id
 CREATE INDEX IF NOT EXISTS idx_historico_data         ON historico_alteracao (data_alteracao DESC);
 CREATE INDEX IF NOT EXISTS idx_historico_entidade     ON historico_alteracao (entidade_alterada);
 
-
+```
 
 ### 3.6.4. Consultas SQL e lógica proposicional (sprint 2)
 
