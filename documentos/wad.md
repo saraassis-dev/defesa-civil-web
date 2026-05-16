@@ -1907,7 +1907,7 @@ CREATE INDEX IF NOT EXISTS idx_endereco_coords  ON endereco USING GIST (coordena
 <div align="center">
 
 <sub>Figura 0x - Migration 4 - Defesa Civil</sub>
-<img src="./assets/informacoes.png">
+<img src="./assets/informacoeRisco.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
