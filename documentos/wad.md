@@ -823,9 +823,9 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 
 ### 3.2.3. Diagrama de Classes do Domínio (sprint 2)
 
-&ensp;O diagrama UML de classes representa a estrutura estática do sistema, mostrando suas principais entidades, atributos, métodos e relacionamentos. Em outras palavras, ele funciona como um “desenho” do sistema antes da programação, ajudando a entender como tudo está organizado e como as partes se conectam.
+ensp;O diagrama UML de classes representa a estrutura estática do sistema, mostrando suas principais entidades, atributos, métodos e relacionamentos. Em outras palavras, ele funciona como um “desenho” do sistema antes da programação, ajudando a entender como tudo está organizado e como as partes se conectam.
 
-&ensp;No sistema da Defesa Civil, esse diagrama foi utilizado para modelar o cadastro de moradias, moradores, vulnerabilidades, avaliações de risco e o histórico de alterações realizadas por agentes. Isso significa que ele organiza, de forma visual, todas as informações importantes relacionadas às casas e às pessoas envolvidas no sistema.
+No sistema da Defesa Civil, esse diagrama foi utilizado para modelar o cadastro de moradias, moradores, vulnerabilidades, avaliações de risco e o histórico de alterações realizadas por agentes. Isso significa que ele organiza, de forma visual, todas as informações importantes relacionadas às casas e às pessoas envolvidas no sistema.
 A modelagem utiliza conceitos da UML como associação, agregação, composição, herança e multiplicidades. Esses conceitos ajudam a definir como as entidades se relacionam, por exemplo, se uma informação depende de outra ou se pode existir de forma independente.
 O objetivo dessa modelagem é estruturar o domínio do sistema de forma clara e consistente, garantindo alinhamento com os requisitos funcionais e servindo como base tanto para a implementação quanto para a criação do banco de dados. Ou seja, ele evita confusões futuras e facilita o desenvolvimento do sistema.
 
@@ -1146,15 +1146,15 @@ Moradia "1" o-- "0..*" Animal : acomoda
 ## Decisões de Modelagem
 
 
-&ensp;A herança entre Pessoa, Membro e ChefeDeFamília foi aplicada para representar características comuns entre os indivíduos, como nome, data de nascimento, sexo, renda e escolaridade. Esses dados ficam centralizados na classe Pessoa, o que evita repetição de informações e facilita a organização. A partir dela, Membro e ChefeDeFamília são especializações, sendo que o Chefe de Família possui algumas informações adicionais por representar formalmente a unidade familiar no sistema.
+A herança entre Pessoa, Membro e ChefeDeFamília foi aplicada para representar características comuns entre os indivíduos, como nome, data de nascimento, sexo, renda e escolaridade. Esses dados ficam centralizados na classe Pessoa, o que evita repetição de informações e facilita a organização. A partir dela, Membro e ChefeDeFamília são especializações, sendo que o Chefe de Família possui algumas informações adicionais por representar formalmente a unidade familiar no sistema.
 
-&ensp;A Moradia é a entidade central do sistema, já que tudo gira em torno dela. Cada moradia possui informações como endereço, fotos, dados da construção e histórico de alterações. Essas informações foram separadas em entidades próprias para manter o sistema mais organizado, em vez de concentrar tudo em um único lugar. Por exemplo, as fotos são tratadas separadamente porque uma mesma casa pode ter várias imagens diferentes.
+A Moradia é a entidade central do sistema, já que tudo gira em torno dela. Cada moradia possui informações como endereço, fotos, dados da construção e histórico de alterações. Essas informações foram separadas em entidades próprias para manter o sistema mais organizado, em vez de concentrar tudo em um único lugar. Por exemplo, as fotos são tratadas separadamente porque uma mesma casa pode ter várias imagens diferentes.
 
-&ensp;As vulnerabilidades foram modeladas como uma entidade independente e associadas diretamente à Pessoa. Isso acontece porque qualquer pessoa pode ter uma ou mais condições ao mesmo tempo, como problemas de saúde ou situações de risco social. Dessa forma, o sistema consegue representar melhor a realidade sem limitações artificiais.
+As vulnerabilidades foram modeladas como uma entidade independente e associadas diretamente à Pessoa. Isso acontece porque qualquer pessoa pode ter uma ou mais condições ao mesmo tempo, como problemas de saúde ou situações de risco social. Dessa forma, o sistema consegue representar melhor a realidade sem limitações artificiais.
 
-&ensp;Já a entidade Animal foi associada diretamente à Moradia, e não à pessoa, porque os animais pertencem à casa e não necessariamente ao responsável familiar. Isso também garante que, mesmo que o chefe da família seja alterado, os animais continuam vinculados ao local correto.
+Já a entidade Animal foi associada diretamente à Moradia, e não à pessoa, porque os animais pertencem à casa e não necessariamente ao responsável familiar. Isso também garante que, mesmo que o chefe da família seja alterado, os animais continuam vinculados ao local correto.
 
-&ensp;Em resumo, o diagrama foi construído com base nos requisitos funcionais e nos casos de uso do sistema da Defesa Civil. Ele representa as principais entidades e suas relações de forma estruturada, considerando regras reais do sistema. As multiplicidades indicam situações como uma moradia ter várias vulnerabilidades, vários animais e diversos registros de histórico ao longo do tempo, refletindo o funcionamento real do sistema.
+Em resumo, o diagrama foi construído com base nos requisitos funcionais e nos casos de uso do sistema da Defesa Civil. Ele representa as principais entidades e suas relações de forma estruturada, considerando regras reais do sistema. As multiplicidades indicam situações como uma moradia ter várias vulnerabilidades, vários animais e diversos registros de histórico ao longo do tempo, refletindo o funcionamento real do sistema.
 
 
 ### 3.2.4. Diagrama de Sequência UML (sprint 3)
@@ -1261,7 +1261,7 @@ Moradia "1" o-- "0..*" Animal : acomoda
 <p align="center"><sub>Figura 12 - Wireframe Menu Principal Agente de Campo</sub></p>
 
 <p align="center">
-  <img src="./assets/01. Home · Mobile.png" alt="Wireframe Menu Principal">
+  <img src="/assets/01. Home · Mobile.png" alt="Wireframe Menu Principal">
 </p>
 
 <p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
@@ -1275,7 +1275,7 @@ Moradia "1" o-- "0..*" Animal : acomoda
 <p align="center"><sub>Figura 13 - Wireframe Cadastro Etapa 1 - Localização</sub></p>
 
 <p align="center">
-  <img src="./assets/02. Cadastro · Passo 1 · Mobile.png" alt="Wireframe Cadastro Localização">
+  <img src="/assets/02. Cadastro · Passo 1 · Mobile.png" alt="Wireframe Cadastro Localização">
 </p>
 
 <p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
@@ -1295,7 +1295,7 @@ Moradia "1" o-- "0..*" Animal : acomoda
 <p align="center"><sub>Figura 14 - Wireframe Cadastro Etapa 2 - Composição Familiar</sub></p>
 
 <p align="center">
-  <img src="./assets/03. Cadastro · Passo 2 · Mobile.png" alt="Wireframe Cadastro Composição">
+  <img src="/assets/03. Cadastro · Passo 2 · Mobile.png" alt="Wireframe Cadastro Composição">
 </p>
 
 <p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
@@ -1313,7 +1313,7 @@ Moradia "1" o-- "0..*" Animal : acomoda
 <p align="center"><sub>Figura 15 - Wireframe Cadastro Etapa 3 - Fotos e Riscos</sub></p>
 
 <p align="center">
-  <img src="./assets/04. Cadastro · Passo 3 · Mobile.png" alt="Wireframe Cadastro Fotos">
+  <img src="/assets/04. Cadastro · Passo 3 · Mobile.png" alt="Wireframe Cadastro Fotos">
 </p>
 
 <p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
@@ -1354,7 +1354,7 @@ Moradia "1" o-- "0..*" Animal : acomoda
 <p align="center"><sub>Figura 17 - Wireframe Painel do Gestor</sub></p>
 
 <p align="center">
-  <img src="/assets/wireFrameGestor1.png" alt="Wireframe Painel do Gestor">
+  <img src="./assets/wireframesGestor.png" alt="Wireframe Painel do Gestor">
 </p>
 
 <p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
