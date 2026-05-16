@@ -1604,7 +1604,6 @@ O modelo é composto por 12 tabelas organizadas em torno da entidade central MOR
 <div align="center">
 <sub>Figura 0x - Modelo Relacional - Defesa Civil</sub>
 <img src="./assets/relacional.png">
-
 <sup>Fonte: Equipe 5 
 Faculdade Inteli 2026</sup>
 </div>
@@ -1822,6 +1821,8 @@ Por fim, a historico_alteracao funciona como o log de auditoria do sistema. Ela 
 
 
 As migrations estão numeradas com prefixo sequencial (01 a 12) e devem ser executadas nesta ordem no Supabase SQL Editor ou via ferramenta de migração (ex: Flyway, Knex migrations). O arquivo completo migration.sql acompanha este documento.
+
+[Clique aqui para acessar o documento migration](../src/migration/migration.sql)
 
 **Migration 01 - profissional**
 
