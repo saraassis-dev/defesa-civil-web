@@ -1248,7 +1248,6 @@ Vulnerabilidade ..> TipoPCD
 
 ## 3.3 Wireframes (sprint 2)
 
-## 3.3. Wireframes
 
 Nesta subseção, são apresentados os wireframes elaborados para representar a concepção inicial da interface da aplicação. Esses wireframes consistem em representações visuais simplificadas da interface que auxiliam no planejamento da estrutura do sistema, na organização dos elementos em tela e na definição do fluxo de navegação entre as páginas, antes do início do desenvolvimento definitivo. Seu propósito é evidenciar as principais funcionalidades da solução e a forma como as informações estão organizadas visualmente.
 
