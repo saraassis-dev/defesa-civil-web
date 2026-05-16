@@ -1278,7 +1278,7 @@ Em resumo, o diagrama foi construído com base nos requisitos funcionais e nos c
 <p align="center"><sub>Figura 09 - Wireframe Menu Principal Agente de Campo</sub></p>
 
 <p align="center">
-  <img src="/assets/01. Home · Mobile.png" alt="Wireframe Menu Principal">
+  <img src="./assets/01. Home · Mobile.png" alt="Wireframe Menu Principal">
 </p>
 
 <p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
@@ -1292,7 +1292,7 @@ Em resumo, o diagrama foi construído com base nos requisitos funcionais e nos c
 <p align="center"><sub>Figura 10 - Wireframe Cadastro Etapa 1 - Localização</sub></p>
 
 <p align="center">
-  <img src="/assets/02. Cadastro · Passo 1 · Mobile.png" alt="Wireframe Cadastro Localização">
+  <img src="./assets/02. Cadastro · Passo 1 · Mobile.png" alt="Wireframe Cadastro Localização">
 </p>
 
 <p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
@@ -1312,7 +1312,7 @@ Em resumo, o diagrama foi construído com base nos requisitos funcionais e nos c
 <p align="center"><sub>Figura 11 - Wireframe Cadastro Etapa 2 - Composição Familiar</sub></p>
 
 <p align="center">
-  <img src="/assets/03. Cadastro · Passo 2 · Mobile.png" alt="Wireframe Cadastro Composição">
+  <img src="./assets/03. Cadastro · Passo 2 · Mobile.png" alt="Wireframe Cadastro Composição">
 </p>
 
 <p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
@@ -1330,7 +1330,7 @@ Em resumo, o diagrama foi construído com base nos requisitos funcionais e nos c
 <p align="center"><sub>Figura 12 - Wireframe Cadastro Etapa 3 - Fotos e Riscos</sub></p>
 
 <p align="center">
-  <img src="/assets/04. Cadastro · Passo 3 · Mobile.png" alt="Wireframe Cadastro Fotos">
+  <img src="./assets/04. Cadastro · Passo 3 · Mobile.png" alt="Wireframe Cadastro Fotos">
 </p>
 
 <p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
@@ -1368,10 +1368,10 @@ Em resumo, o diagrama foi construído com base nos requisitos funcionais e nos c
 &emsp;A partir deste painel, o gestor pode utilizar o campo de busca para localizar registros específicos ou acionar o ícone de filtros, que abre um pop-up com opções de filtragem avançada. Ao selecionar um dos cadastros listados, o usuário é direcionado à tela de Detalhes do Cadastro, onde pode visualizar informações completas do núcleo familiar, como foto, etiquetas de prioridade e demais dados associados. Nessa tela, também é possível executar ações administrativas, como editar, arquivar e exportar o registro. Ao retornar ao painel principal, o usuário pode continuar a navegação aplicando novas buscas ou filtros conforme a necessidade.
 
 
-<p align="center"><sub>Figura 14 - Wireframe Painel do Gestor</sub></p>
+<p align="center"><sub>Figura 09 - Wireframe Painel do Gestor</sub></p>
 
 <p align="center">
-  <img src="./assets/wireframesGestor.png" alt="Wireframe Painel do Gestor">
+  <img src="/assets/wireframesGestor.png" alt="Wireframe Painel do Gestor">
 </p>
 
 <p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
