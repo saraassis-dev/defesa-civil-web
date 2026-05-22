@@ -2242,6 +2242,16 @@ AND NOT (possui_erro_critico = TRUE);
 <sup>Fonte: Material produzido pelos autores (2025).</sup>
 </div>
 
+#5 | Essa query atualiza a sincronização de cadastros pendentes quando a internet voltar, marcando o registro como sincronizado somente se houver conexão ativa, o cadastro estiver pendente e não existir erro crítico.
+--- | ---
+**Expressão SQL** | UPDATE sincronizacoes_pendentes <br> SET status_sincronizacao = 'sincronizado', data_sincronizacao = NOW() <br> WHERE internet_ativa = TRUE <br> AND status_sincronizacao = 'pendente' <br> AND NOT (possui_erro_critico = TRUE);
+**Proposições lógicas** | $P$: a sincronização será atualizada se e somente se todas as condições forem verdadeiras <br> $A$: a internet voltou e está ativa <br> $B$: o cadastro está com sincronização pendente <br> $C$: o cadastro possui erro crítico
+**Expressão lógica proposicional** | $(P \rightarrow (A \land B \land \neg C))$
+**Tabela Verdade** | <table> <thead> <tr> <th>$A$</th> <th>$B$</th> <th>$C$</th> <th>$\neg C$</th> <th>$(A \land B \land \neg C)$</th> <th>$(P \rightarrow (A \land B \land \neg C))$</th> </tr> </thead> <tbody> <tr> <td>V</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>V</td> <td>F</td> <td>V</td> <td>V</td> <td>V</td> </tr> <tr> <td>V</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>F</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> </tr> </tbody> </table>
+
+<sup>Fonte: Material produzido pelos autores (2025).</sup>
+</div>
+
 ## 3.7. WebAPI e endpoints (sprints 3 e 4)
 
 *Utilize um link para outra página de documentação contendo a descrição completa de cada endpoint. Ou descreva aqui cada endpoint criado para seu sistema.* 
