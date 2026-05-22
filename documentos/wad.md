@@ -2181,7 +2181,7 @@ AND NOT (possui_erro_critico = TRUE);
 ```
 
 <div align="center">
-<sub>Quadro 16: Tabela verdade 1</sub>
+<sub>Quadro 15: Tabela verdade 1</sub>
 
 #1 | Essa query representa uma condição lógica de prioridade de atendimento. A prioridade será verdadeira quando a pessoa for Gestante ou estiver Acamada.
 --- | ---
@@ -2189,6 +2189,19 @@ AND NOT (possui_erro_critico = TRUE);
 **Proposições lógicas** | $A$: a pessoa é Gestante <br> $B$: a pessoa está Acamada
 **Expressão lógica proposicional** | $A \lor B$
 **Tabela Verdade** | <table> <thead> <tr> <th>$A$</th> <th>$B$</th> <th>$(A \lor B)$</th> </tr> </thead> <tbody> <tr> <td>V</td> <td>V</td> <td>V</td> </tr> <tr> <td>V</td> <td>F</td> <td>V</td> </tr> <tr> <td>F</td> <td>V</td> <td>V</td> </tr> <tr> <td>F</td> <td>F</td> <td>F</td> </tr> </tbody> </table>
+
+<sup>Fonte: Material produzido pelos autores (2025).</sup>
+</div>
+
+<div align="center">
+<sub>Quadro 16: Tabela verdade 2</sub>
+
+#2 | Essa query representa a permissão para geração de relatório no sistema. O relatório será gerado quando o usuário for Gestor ou não for Agente de Campo, e houver uma Solicitação de Relatório registrada.
+--- | ---
+**Expressão SQL** | SELECT r.id, r.data_geracao, u.nome, u.perfil <br> FROM relatorios r <br> JOIN usuarios u ON r.id_usuario = u.id <br> WHERE (u.perfil = 'Gestor' OR NOT (u.perfil = 'Agente de Campo')) <br> AND r.solicitacao_relatorio = TRUE;
+**Proposições lógicas** | $A$: o usuário é Gestor <br> $B$: o usuário é Agente de Campo <br> $C$: existe Solicitação de Relatório <br> $P$: o relatório será gerado
+**Expressão lógica proposicional** | $[((A \lor \neg B) \land C) \rightarrow P]$
+**Tabela Verdade** | <table> <thead> <tr> <th>$A$</th> <th>$B$</th> <th>$C$</th> <th>$\neg B$</th> <th>$(A \lor \neg B)$</th> <th>$((A \lor \neg B) \land C)$</th> <th>$[((A \lor \neg B) \land C) \rightarrow P]$</th> </tr> </thead> <tbody> <tr> <td>V</td> <td>V</td> <td>V</td> <td>F</td> <td>V</td> <td>V</td> <td>V</td> </tr> <tr> <td>V</td> <td>V</td> <td>F</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>F</td> <td>V</td> <td>V</td> <td>V</td> <td>V</td> <td>V</td> </tr> <tr> <td>V</td> <td>F</td> <td>F</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>F</td> <td>F</td> <td>F</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>V</td> <td>V</td> <td>V</td> <td>V</td> <td>V</td> </tr> <tr> <td>F</td> <td>F</td> <td>F</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> </tr> </tbody> </table>
 
 <sup>Fonte: Material produzido pelos autores (2025).</sup>
 </div>
