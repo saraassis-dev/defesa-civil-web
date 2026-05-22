@@ -2143,40 +2143,50 @@ CREATE INDEX IF NOT EXISTS idx_historico_entidade     ON historico_alteracao (en
 
 ```SQL
 SELECT
-    f.id,
-    f.nome_responsavel,
-    f.bairro,
-    f.setor_risco,
-    f.nivel_prioridade
-FROM familias f
-WHERE (f.bairro LIKE '%' || $1 || '%' OR $1 IS NULL)
-AND f.setor_risco IN ('R3', 'R4');
-
-SELECT
     m.id,
     m.nome,
-    m.tipo_vulnerabilidade,
-    m.id_familia
+    m.gestante,
+    m.acamado
 FROM moradores m
-WHERE m.tipo_vulnerabilidade IN ('gestante', 'idoso', 'pcd', 'criança')
-AND NOT (m.status = 'inativo');
+WHERE m.gestante = TRUE
+OR m.acamado = TRUE;
 
-UPDATE familias
-SET nivel_prioridade = 'máxima'
-WHERE id IN (
-    SELECT id_familia
-    FROM moradores
-    WHERE acamado = TRUE OR mobilidade_reduzida = TRUE
+SELECT
+    r.id,
+    r.data_geracao,
+    u.nome,
+    u.perfil
+FROM relatorios r
+JOIN usuarios u ON r.id_usuario = u.id
+WHERE (u.perfil = 'Gestor' OR NOT (u.perfil = 'Agente de Campo'))
+AND r.solicitacao_relatorio = TRUE;
+
+INSERT INTO familias (
+    nome_responsavel,
+    cpf_responsavel,
+    bairro,
+    setor_risco,
+    endereco,
+    latitude,
+    longitude,
+    nivel_prioridade,
+    data_cadastro
 )
-AND NOT (status_cadastro = 'inativo');
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW())
+RETURNING *;
 
 UPDATE familias
-SET necessita_relatorio = TRUE
-WHERE (perfil_solicitante = 'gestor' OR perfil_solicitante = 'analista')
-AND solicitacao_relatorio = TRUE;
+SET status_cadastro = 'inativo',
+    data_inativacao = NOW()
+WHERE saiu_residencia = TRUE
+AND status_cadastro = 'ativo'
+AND confirmacao_saida = TRUE;
 
-DELETE FROM sincronizacoes_pendentes
-WHERE status IN ('sincronizado', 'cancelado')
+UPDATE sincronizacoes_pendentes
+SET status_sincronizacao = 'sincronizado',
+    data_sincronizacao = NOW()
+WHERE internet_ativa = TRUE
+AND status_sincronizacao = 'pendente'
 AND NOT (possui_erro_critico = TRUE);
 ```
 
@@ -2213,6 +2223,19 @@ AND NOT (possui_erro_critico = TRUE);
 --- | ---
 **Expressão SQL** | INSERT INTO familias (nome_responsavel, cpf_responsavel, bairro, setor_risco, endereco, latitude, longitude, nivel_prioridade, data_cadastro) <br> VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW()) RETURNING *;
 **Proposições lógicas** | $P$: o cadastro da família será criado se e somente se todas as condições forem verdadeiras <br> $A$: todos os campos obrigatórios foram preenchidos <br> $B$: a família ainda não possui cadastro ativo no sistema <br> $C$: os dados de localização e setor de risco estão em formato válido
+**Expressão lógica proposicional** | $(P \rightarrow (A \land B \land C))$
+**Tabela Verdade** | <table> <thead> <tr> <th>$A$</th> <th>$B$</th> <th>$C$</th> <th>$(A \land B \land C)$</th> <th>$(P \rightarrow (A \land B \land C))$</th> </tr> </thead> <tbody> <tr> <td>V</td> <td>V</td> <td>V</td> <td>V</td> <td>V</td> </tr> <tr> <td>V</td> <td>V</td> <td>F</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>F</td> <td>F</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>F</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>F</td> <td>F</td> <td>F</td> </tr> </tbody> </table>
+
+<sup>Fonte: Material produzido pelos autores (2025).</sup>
+</div>
+
+<div align="center">
+<sub>Quadro 18: Tabela verdade 4</sub>
+
+#4 | Essa query atualiza o cadastro de uma família para inativo quando a família saiu da residência, desde que o cadastro ainda esteja ativo e exista uma confirmação da saída.
+--- | ---
+**Expressão SQL** | UPDATE familias <br> SET status_cadastro = 'inativo', data_inativacao = NOW() <br> WHERE saiu_residencia = TRUE <br> AND status_cadastro = 'ativo' <br> AND confirmacao_saida = TRUE;
+**Proposições lógicas** | $P$: o cadastro da família será atualizado para inativo se e somente se todas as condições forem verdadeiras <br> $A$: a família saiu da residência <br> $B$: o cadastro da família está ativo <br> $C$: existe confirmação da saída da família
 **Expressão lógica proposicional** | $(P \rightarrow (A \land B \land C))$
 **Tabela Verdade** | <table> <thead> <tr> <th>$A$</th> <th>$B$</th> <th>$C$</th> <th>$(A \land B \land C)$</th> <th>$(P \rightarrow (A \land B \land C))$</th> </tr> </thead> <tbody> <tr> <td>V</td> <td>V</td> <td>V</td> <td>V</td> <td>V</td> </tr> <tr> <td>V</td> <td>V</td> <td>F</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>F</td> <td>F</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>F</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>F</td> <td>F</td> <td>F</td> </tr> </tbody> </table>
 
