@@ -2180,6 +2180,20 @@ WHERE status IN ('sincronizado', 'cancelado')
 AND NOT (possui_erro_critico = TRUE);
 ```
 
+<div align="center">
+<sub>Quadro 16: Tabela verdade 1</sub>
+
+#1 | Essa query representa uma condição lógica de prioridade de atendimento. A prioridade será verdadeira quando a pessoa for Gestante ou estiver Acamada.
+--- | ---
+**Expressão SQL** | SELECT m.id, m.nome, m.gestante, m.acamado <br> FROM moradores m <br> WHERE m.gestante = TRUE <br> OR m.acamado = TRUE;
+**Proposições lógicas** | $A$: a pessoa é Gestante <br> $B$: a pessoa está Acamada
+**Expressão lógica proposicional** | $A \lor B$
+**Tabela Verdade** | <table> <thead> <tr> <th>$A$</th> <th>$B$</th> <th>$(A \lor B)$</th> </tr> </thead> <tbody> <tr> <td>V</td> <td>V</td> <td>V</td> </tr> <tr> <td>V</td> <td>F</td> <td>V</td> </tr> <tr> <td>F</td> <td>V</td> <td>V</td> </tr> <tr> <td>F</td> <td>F</td> <td>F</td> </tr> </tbody> </table>
+
+<sup>Fonte: Material produzido pelos autores (2025).</sup>
+</div>
+
+
 ## 3.7. WebAPI e endpoints (sprints 3 e 4)
 
 *Utilize um link para outra página de documentação contendo a descrição completa de cada endpoint. Ou descreva aqui cada endpoint criado para seu sistema.* 
