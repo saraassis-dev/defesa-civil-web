@@ -2206,6 +2206,18 @@ AND NOT (possui_erro_critico = TRUE);
 <sup>Fonte: Material produzido pelos autores (2025).</sup>
 </div>
 
+<div align="center">
+<sub>Quadro 17: Tabela verdade 3</sub>
+
+#3 | Essa query cria um novo cadastro de família no sistema GeoRisco, inserindo as informações do responsável, localização da moradia e classificação inicial de prioridade, retornando o registro criado.
+--- | ---
+**Expressão SQL** | INSERT INTO familias (nome_responsavel, cpf_responsavel, bairro, setor_risco, endereco, latitude, longitude, nivel_prioridade, data_cadastro) <br> VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW()) RETURNING *;
+**Proposições lógicas** | $P$: o cadastro da família será criado se e somente se todas as condições forem verdadeiras <br> $A$: todos os campos obrigatórios foram preenchidos <br> $B$: a família ainda não possui cadastro ativo no sistema <br> $C$: os dados de localização e setor de risco estão em formato válido
+**Expressão lógica proposicional** | $(P \rightarrow (A \land B \land C))$
+**Tabela Verdade** | <table> <thead> <tr> <th>$A$</th> <th>$B$</th> <th>$C$</th> <th>$(A \land B \land C)$</th> <th>$(P \rightarrow (A \land B \land C))$</th> </tr> </thead> <tbody> <tr> <td>V</td> <td>V</td> <td>V</td> <td>V</td> <td>V</td> </tr> <tr> <td>V</td> <td>V</td> <td>F</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>F</td> <td>F</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>F</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>F</td> <td>F</td> <td>F</td> </tr> </tbody> </table>
+
+<sup>Fonte: Material produzido pelos autores (2025).</sup>
+</div>
 
 ## 3.7. WebAPI e endpoints (sprints 3 e 4)
 
