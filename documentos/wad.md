@@ -2119,6 +2119,67 @@ CREATE INDEX IF NOT EXISTS idx_historico_entidade     ON historico_alteracao (en
 
 *Dica: edite a tabela verdade fora do markdown, para ter melhor controle*
 
+&nbsp; Os métodos de consulta em um banco de dados permitem buscar, filtrar, atualizar e remover informações de acordo com condições definidas. No contexto do GeoRisco Santo André, essas consultas são utilizadas para apoiar funcionalidades como busca de famílias em áreas de risco, identificação de perfis vulneráveis, atualização de prioridade de atendimento e limpeza de registros temporários do sistema.
+
+&nbsp; Para construir essas consultas, utiliza-se a lógica proposicional, área da matemática que trabalha com proposições que podem assumir apenas dois valores: verdadeiro ou falso. Em SQL, essas proposições aparecem principalmente na cláusula `WHERE`, sendo combinadas por operadores lógicos como `AND`, `OR`, `NOT`, `LIKE` e `IN`.
+
+&nbsp; Dentre os operadores lógicos utilizados nas consultas SQL do sistema, temos:
+
+<div align="center">
+<sub>Quadro 14: Operadores SQL e lógica proposicional</sub>
+
+| Operador SQL | Relação com lógica proposicional | Explicação |
+| ------------ | -------------------------------- | ---------- |
+| **AND** | Conjunção $\land$ | Retorna verdadeiro apenas quando todas as condições são verdadeiras. |
+| **OR** | Disjunção $\lor$ | Retorna verdadeiro quando pelo menos uma das condições é verdadeira. |
+| **NOT** | Negação $\neg$ | Inverte o valor lógico de uma condição. |
+| **LIKE** | Proposição de correspondência textual | Retorna verdadeiro quando um texto corresponde a um padrão definido. |
+| **IN** | Proposição de pertencimento | Retorna verdadeiro quando um valor pertence a um conjunto de opções. |
+
+<sup>Fonte: Material produzido pelos autores (2025).</sup>
+</div>
+
+&nbsp; Dentro do banco de dados do GeoRisco Santo André, foram utilizadas as seguintes consultas SQL:
+
+```SQL
+SELECT
+    f.id,
+    f.nome_responsavel,
+    f.bairro,
+    f.setor_risco,
+    f.nivel_prioridade
+FROM familias f
+WHERE (f.bairro LIKE '%' || $1 || '%' OR $1 IS NULL)
+AND f.setor_risco IN ('R3', 'R4');
+
+SELECT
+    m.id,
+    m.nome,
+    m.tipo_vulnerabilidade,
+    m.id_familia
+FROM moradores m
+WHERE m.tipo_vulnerabilidade IN ('gestante', 'idoso', 'pcd', 'criança')
+AND NOT (m.status = 'inativo');
+
+UPDATE familias
+SET nivel_prioridade = 'máxima'
+WHERE id IN (
+    SELECT id_familia
+    FROM moradores
+    WHERE acamado = TRUE OR mobilidade_reduzida = TRUE
+)
+AND NOT (status_cadastro = 'inativo');
+
+UPDATE familias
+SET necessita_relatorio = TRUE
+WHERE (perfil_solicitante = 'gestor' OR perfil_solicitante = 'analista')
+AND solicitacao_relatorio = TRUE;
+
+DELETE FROM sincronizacoes_pendentes
+WHERE status IN ('sincronizado', 'cancelado')
+AND NOT (possui_erro_critico = TRUE);
+```
+
 ## 3.7. WebAPI e endpoints (sprints 3 e 4)
 
 *Utilize um link para outra página de documentação contendo a descrição completa de cada endpoint. Ou descreva aqui cada endpoint criado para seu sistema.* 
