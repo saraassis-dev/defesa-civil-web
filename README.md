@@ -141,11 +141,11 @@ npm test
 | RF | Metodo | Rota | O que faz |
 | --- | --- | --- | --- |
 | RF001, RF003, RF004, RF005, RF007, RF014, RF015 | POST | `/familias` | Cadastra uma familia e calcula a prioridade de evacuacao. |
+| RF002 | POST | `/familias/sincronizar` | Recebe cadastros salvos offline e devolve um resumo com sucessos e falhas. |
+| RF004, RF009 | POST | `/familias/:id/saude` | Registra vulnerabilidade, mobilidade, gestacao e lactacao de um morador. |
+| RF006 | GET | `/familias/mapa` | Lista os cadastros que possuem coordenadas para aparecerem no mapa. |
 | RF010 | GET | `/familias` | Lista os cadastros ativos com paginacao simples. |
 | RF011, RF012 | GET | `/familias/busca` | Busca por nome, setor de risco, vulnerabilidade e prioridade. |
-| RF002 | POST | `/familias/sincronizar` | Recebe cadastros salvos offline e devolve um resumo com sucessos e falhas. |
-| RF006 | GET | `/familias/mapa` | Lista os cadastros que possuem coordenadas para aparecerem no mapa. |
-| RF004, RF009 | POST | `/familias/:id/saude` | Registra vulnerabilidade, mobilidade, gestacao e lactacao de um morador. |
 | RF017 | PUT | `/familias/:id` | Edita o cadastro e gera historico de auditoria. |
 | RF021 | PUT | `/familias/:id/inativar` | Inativa o cadastro sem apagar os dados. |
 
