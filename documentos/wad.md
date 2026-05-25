@@ -1515,7 +1515,12 @@ O conjunto dessas telas demonstra como o sistema atende simultaneamente às nece
 
 ## 3.4. Guia de estilos (sprint 3)
 
-*Descreva aqui orientações gerais para o leitor sobre como utilizar os componentes do guia de estilos de sua solução*
+Um guia de estilos é um documento que padroniza os elementos visuais de uma aplicação, como cores, tipografia, espaçamentos e componentes, funcionando como referência compartilhada entre designers, desenvolvedores e demais membros do time.
+
+Na prototipação, ele elimina retrabalho e ambiguidade. O designer parte de decisões já tomadas em vez de recriá-las a cada tela, mantendo a consistência visual ao longo de todo o projeto. O desenvolvedor, por sua vez, recebe especificações exatas com valores de cor, espaçamento e tipografia já definidos, sem precisar interpretar o design para implementá-lo.
+
+Em projetos que evoluem ao longo de sprints ou envolvem múltiplos designers, o guia também garante que pessoas diferentes produzam telas coerentes entre si, mesmo trabalhando de forma paralela. O resultado é um produto mais consistente, entregas mais ágeis e menos ciclos de revisão entre design e desenvolvimento.
+
 
 ### 3.4.1 Cores
 
