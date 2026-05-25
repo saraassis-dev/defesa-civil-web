@@ -2107,18 +2107,6 @@ CREATE INDEX IF NOT EXISTS idx_historico_entidade     ON historico_alteracao (en
 
 ### 3.6.4. Consultas SQL e lógica proposicional (sprint 2)
 
-*posicione aqui uma lista de consultas SQL compostas, realizadas pelo back-end da aplicação web, com sua respectiva lógica proposicional, descrita conforme template abaixo. Lembre-se que para usar LaTeX em markdown, basta você colocar as expressões entre $ ou $$*
-
-*Template de SQL + lógica proposicional*
-#1 | ---
---- | ---
-**Expressão SQL** | SELECT * FROM suppliers WHERE (state = 'California' AND supplier_id <> 900) OR (supplier_id = 100); 
-**Proposições lógicas** | $A$: O estado é 'California' (state = 'California') <br> $B$: O ID do fornecedor não é 900 (supplier_id ≠ 900) <br> $C$: O ID do fornecedor é 100 (supplier_id = 100)
-**Expressão lógica proposicional** | $(A \land B) \lor C$
-**Tabela Verdade** | <table> <thead> <tr> <th>$A$</th> <th>$B$</th> <th>$C$</th> <th>$(A \land B)$</th> <th>$(A \land B) \lor C$</th> </tr> </thead> <tbody> <tr> <td>F</td> <td>F</td> <td>F</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>V</td> <td>F</td> <td>V</td> </tr> <tr> <td>F</td> <td>V</td> <td>F</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>V</td> <td>F</td> <td>V</td> </tr> <tr> <td>V</td> <td>F</td> <td>F</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>F</td> <td>V</td> <td>F</td> <td>V</td> </tr> <tr> <td>V</td> <td>V</td> <td>F</td> <td>V</td> <td>V</td> </tr> <tr> <td>V</td> <td>V</td> <td>V</td> <td>V</td> <td>V</td> </tr> </tbody> </table>
-
-*Dica: edite a tabela verdade fora do markdown, para ter melhor controle*
-
 &nbsp; Os métodos de consulta em um banco de dados permitem buscar, filtrar, atualizar e remover informações de acordo com condições definidas. No contexto do GeoRisco Santo André, essas consultas são utilizadas para apoiar funcionalidades como busca de famílias em áreas de risco, identificação de perfis vulneráveis, atualização de prioridade de atendimento e limpeza de registros temporários do sistema.
 
 &nbsp; Para construir essas consultas, utiliza-se a lógica proposicional, área da matemática que trabalha com proposições que podem assumir apenas dois valores: verdadeiro ou falso. Em SQL, essas proposições aparecem principalmente na cláusula `WHERE`, sendo combinadas por operadores lógicos como `AND`, `OR`, `NOT`, `LIKE` e `IN`.
@@ -2142,6 +2130,7 @@ CREATE INDEX IF NOT EXISTS idx_historico_entidade     ON historico_alteracao (en
 &nbsp; Dentro do banco de dados do GeoRisco Santo André, foram utilizadas as seguintes consultas SQL:
 
 ```SQL
+-- Consulta 1: Seleção de moradores em condição de prioridade
 SELECT
     m.id,
     m.nome,
@@ -2151,6 +2140,7 @@ FROM moradores m
 WHERE m.gestante = TRUE
 OR m.acamado = TRUE;
 
+-- Consulta 2: Seleção de relatórios solicitados por usuários autorizados
 SELECT
     r.id,
     r.data_geracao,
@@ -2158,45 +2148,47 @@ SELECT
     u.perfil
 FROM relatorios r
 JOIN usuarios u ON r.id_usuario = u.id
-WHERE (u.perfil = 'Gestor' OR NOT (u.perfil = 'Agente de Campo'))
+WHERE (
+    u.perfil IN ('Gestor', 'Coordenador')
+    OR u.nome LIKE 'Ana%'
+)
 AND r.solicitacao_relatorio = TRUE;
 
-INSERT INTO familias (
-    nome_responsavel,
-    cpf_responsavel,
-    bairro,
-    setor_risco,
-    endereco,
-    latitude,
-    longitude,
-    nivel_prioridade,
-    data_cadastro
-)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW())
-RETURNING *;
+-- Consulta 3: Exclusão de fotos selecionadas de uma casa, desde que não sejam evidências oficiais
+DELETE FROM fotos_casas
+WHERE id_foto IN ($1, $2, $3)
+AND id_casa = $4
+AND solicitacao_exclusao = TRUE
+AND NOT (evidencia_vistoria = TRUE);
 
+-- Consulta 4: Atualização do cadastro de família para inativo quando há saída registrada e ausência de pendências
 UPDATE familias
 SET status_cadastro = 'inativo',
     data_inativacao = NOW()
-WHERE saiu_residencia = TRUE
-AND status_cadastro = 'ativo'
-AND confirmacao_saida = TRUE;
+WHERE status_cadastro = 'ativo'
+AND saiu_residencia = TRUE
+AND NOT (possui_pendencia_atendimento = TRUE);
 
+-- Consulta 5: Atualização do status de sincronização de cadastros pendentes ou com falha temporária
 UPDATE sincronizacoes_pendentes
 SET status_sincronizacao = 'sincronizado',
     data_sincronizacao = NOW()
 WHERE internet_ativa = TRUE
-AND status_sincronizacao = 'pendente'
+AND (
+    status_sincronizacao = 'pendente'
+    OR status_sincronizacao LIKE 'falha_temporaria%'
+)
 AND NOT (possui_erro_critico = TRUE);
 ```
 
 <div align="center">
 <sub>Quadro 15: Tabela verdade 1</sub>
 
-#1 | Essa query representa uma condição lógica de prioridade de atendimento. A prioridade será verdadeira quando a pessoa for Gestante ou estiver Acamada.
+#1 | Essa consulta seleciona moradores que possuem prioridade de atendimento por estarem em condição de vulnerabilidade. A condição será verdadeira quando o morador for gestante ou estiver acamado.
 --- | ---
 **Expressão SQL** | SELECT m.id, m.nome, m.gestante, m.acamado <br> FROM moradores m <br> WHERE m.gestante = TRUE <br> OR m.acamado = TRUE;
-**Proposições lógicas** | $A$: a pessoa é Gestante <br> $B$: a pessoa está Acamada
+**Proposições lógicas** | $A$: `m.gestante = TRUE`, ou seja, o morador é gestante <br> $B$: `m.acamado = TRUE`, ou seja, o morador está acamado
+**Conectivo lógico utilizado** | `OR`, representado por $\lor$, indicando que basta uma das condições ser verdadeira para que o morador seja retornado na consulta.
 **Expressão lógica proposicional** | $A \lor B$
 **Tabela Verdade** | <table> <thead> <tr> <th>$A$</th> <th>$B$</th> <th>$(A \lor B)$</th> </tr> </thead> <tbody> <tr> <td>V</td> <td>V</td> <td>V</td> </tr> <tr> <td>V</td> <td>F</td> <td>V</td> </tr> <tr> <td>F</td> <td>V</td> <td>V</td> </tr> <tr> <td>F</td> <td>F</td> <td>F</td> </tr> </tbody> </table>
 
@@ -2206,12 +2198,13 @@ AND NOT (possui_erro_critico = TRUE);
 <div align="center">
 <sub>Quadro 16: Tabela verdade 2</sub>
 
-#2 | Essa query representa a permissão para geração de relatório no sistema. O relatório será gerado quando o usuário for Gestor ou não for Agente de Campo, e houver uma Solicitação de Relatório registrada.
+#2 | Essa consulta seleciona relatórios solicitados por usuários autorizados. O relatório será retornado quando existir uma solicitação de relatório e, além disso, o usuário tiver perfil pertencente ao conjunto permitido ou nome iniciado por “Ana”.
 --- | ---
-**Expressão SQL** | SELECT r.id, r.data_geracao, u.nome, u.perfil <br> FROM relatorios r <br> JOIN usuarios u ON r.id_usuario = u.id <br> WHERE (u.perfil = 'Gestor' OR NOT (u.perfil = 'Agente de Campo')) <br> AND r.solicitacao_relatorio = TRUE;
-**Proposições lógicas** | $A$: o usuário é Gestor <br> $B$: o usuário é Agente de Campo <br> $C$: existe Solicitação de Relatório <br> $P$: o relatório será gerado
-**Expressão lógica proposicional** | $[((A \lor \neg B) \land C) \rightarrow P]$
-**Tabela Verdade** | <table> <thead> <tr> <th>$A$</th> <th>$B$</th> <th>$C$</th> <th>$\neg B$</th> <th>$(A \lor \neg B)$</th> <th>$((A \lor \neg B) \land C)$</th> <th>$[((A \lor \neg B) \land C) \rightarrow P]$</th> </tr> </thead> <tbody> <tr> <td>V</td> <td>V</td> <td>V</td> <td>F</td> <td>V</td> <td>V</td> <td>V</td> </tr> <tr> <td>V</td> <td>V</td> <td>F</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>F</td> <td>V</td> <td>V</td> <td>V</td> <td>V</td> <td>V</td> </tr> <tr> <td>V</td> <td>F</td> <td>F</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>F</td> <td>F</td> <td>F</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>V</td> <td>V</td> <td>V</td> <td>V</td> <td>V</td> </tr> <tr> <td>F</td> <td>F</td> <td>F</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> </tr> </tbody> </table>
+**Expressão SQL** | SELECT r.id, r.data_geracao, u.nome, u.perfil <br> FROM relatorios r <br> JOIN usuarios u ON r.id_usuario = u.id <br> WHERE (u.perfil IN ('Gestor', 'Coordenador') <br> OR u.nome LIKE 'Ana%') <br> AND r.solicitacao_relatorio = TRUE;
+**Proposições lógicas** | $A$: `u.perfil IN ('Gestor', 'Coordenador')`, ou seja, o perfil do usuário pertence ao conjunto de perfis autorizados <br> $B$: `u.nome LIKE 'Ana%'`, ou seja, o nome do usuário começa com “Ana” <br> $C$: `r.solicitacao_relatorio = TRUE`, ou seja, existe solicitação de relatório
+**Conectivos lógicos utilizados** | `IN` representa pertencimento a um conjunto; `LIKE` representa correspondência textual; `OR`, representado por $\lor$, indica alternativa entre perfil autorizado ou nome correspondente; `AND`, representado por $\land$, exige que também exista solicitação de relatório.
+**Expressão lógica proposicional** | $(A \lor B) \land C$
+**Tabela Verdade** | <table> <thead> <tr> <th>$A$</th> <th>$B$</th> <th>$C$</th> <th>$(A \lor B)$</th> <th>$((A \lor B) \land C)$</th> </tr> </thead> <tbody> <tr> <td>V</td> <td>V</td> <td>V</td> <td>V</td> <td>V</td> </tr> <tr> <td>V</td> <td>V</td> <td>F</td> <td>V</td> <td>F</td> </tr> <tr> <td>V</td> <td>F</td> <td>V</td> <td>V</td> <td>V</td> </tr> <tr> <td>V</td> <td>F</td> <td>F</td> <td>V</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>V</td> <td>V</td> <td>V</td> </tr> <tr> <td>F</td> <td>V</td> <td>F</td> <td>V</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>F</td> <td>F</td> <td>F</td> </tr> </tbody> </table>
 
 <sup>Fonte: Material produzido pelos autores (2025).</sup>
 </div>
@@ -2219,12 +2212,13 @@ AND NOT (possui_erro_critico = TRUE);
 <div align="center">
 <sub>Quadro 17: Tabela verdade 3</sub>
 
-#3 | Essa query cria um novo cadastro de família no sistema GeoRisco, inserindo as informações do responsável, localização da moradia e classificação inicial de prioridade, retornando o registro criado.
+#3 | Essa consulta remove fotos selecionadas vinculadas a uma casa. A exclusão só ocorrerá quando a foto pertencer ao conjunto de identificadores informados, estiver associada à casa selecionada, houver solicitação de exclusão e a imagem não estiver marcada como evidência oficial de vistoria.
 --- | ---
-**Expressão SQL** | INSERT INTO familias (nome_responsavel, cpf_responsavel, bairro, setor_risco, endereco, latitude, longitude, nivel_prioridade, data_cadastro) <br> VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW()) RETURNING *;
-**Proposições lógicas** | $P$: o cadastro da família será criado se e somente se todas as condições forem verdadeiras <br> $A$: todos os campos obrigatórios foram preenchidos <br> $B$: a família ainda não possui cadastro ativo no sistema <br> $C$: os dados de localização e setor de risco estão em formato válido
-**Expressão lógica proposicional** | $(P \rightarrow (A \land B \land C))$
-**Tabela Verdade** | <table> <thead> <tr> <th>$A$</th> <th>$B$</th> <th>$C$</th> <th>$(A \land B \land C)$</th> <th>$(P \rightarrow (A \land B \land C))$</th> </tr> </thead> <tbody> <tr> <td>V</td> <td>V</td> <td>V</td> <td>V</td> <td>V</td> </tr> <tr> <td>V</td> <td>V</td> <td>F</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>F</td> <td>F</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>F</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>F</td> <td>F</td> <td>F</td> </tr> </tbody> </table>
+**Expressão SQL** | DELETE FROM fotos_casas <br> WHERE id_foto IN ($1, $2, $3) <br> AND id_casa = $4 <br> AND solicitacao_exclusao = TRUE <br> AND NOT (evidencia_vistoria = TRUE);
+**Proposições lógicas** | $A$: `id_foto IN ($1, $2, $3)`, ou seja, a foto pertence ao conjunto de fotos selecionadas <br> $B$: `id_casa = $4`, ou seja, a foto pertence à casa selecionada <br> $C$: `solicitacao_exclusao = TRUE`, ou seja, existe solicitação de exclusão da foto <br> $D$: `evidencia_vistoria = TRUE`, ou seja, a foto é uma evidência oficial de vistoria
+**Conectivos lógicos utilizados** | `IN` representa pertencimento a um conjunto; `AND`, representado por $\land$, exige que as condições sejam verdadeiras simultaneamente; `NOT`, representado por $\neg$, nega a condição de evidência oficial de vistoria.
+**Expressão lógica proposicional** | $A \land B \land C \land \neg D$
+**Tabela Verdade** | <table> <thead> <tr> <th>$A$</th> <th>$B$</th> <th>$C$</th> <th>$D$</th> <th>$\neg D$</th> <th>$(A \land B \land C \land \neg D)$</th> </tr> </thead> <tbody> <tr> <td>V</td> <td>V</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>V</td> <td>V</td> <td>F</td> <td>V</td> <td>V</td> </tr> <tr> <td>V</td> <td>V</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>V</td> <td>F</td> <td>F</td> <td>V</td> <td>F</td> </tr> <tr> <td>V</td> <td>F</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>F</td> <td>V</td> <td>F</td> <td>V</td> <td>F</td> </tr> <tr> <td>V</td> <td>F</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>F</td> <td>F</td> <td>F</td> <td>V</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>V</td> <td>F</td> <td>V</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>F</td> <td>F</td> <td>V</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>V</td> <td>F</td> <td>V</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>F</td> <td>F</td> <td>V</td> <td>F</td> </tr> </tbody> </table>
 
 <sup>Fonte: Material produzido pelos autores (2025).</sup>
 </div>
@@ -2232,22 +2226,27 @@ AND NOT (possui_erro_critico = TRUE);
 <div align="center">
 <sub>Quadro 18: Tabela verdade 4</sub>
 
-#4 | Essa query atualiza o cadastro de uma família para inativo quando a família saiu da residência, desde que o cadastro ainda esteja ativo e exista uma confirmação da saída.
+#4 | Essa consulta atualiza o cadastro de uma família para inativo. A atualização só ocorrerá quando o cadastro estiver ativo, a família tiver saído da residência e não existir pendência de atendimento associada à família.
 --- | ---
-**Expressão SQL** | UPDATE familias <br> SET status_cadastro = 'inativo', data_inativacao = NOW() <br> WHERE saiu_residencia = TRUE <br> AND status_cadastro = 'ativo' <br> AND confirmacao_saida = TRUE;
-**Proposições lógicas** | $P$: o cadastro da família será atualizado para inativo se e somente se todas as condições forem verdadeiras <br> $A$: a família saiu da residência <br> $B$: o cadastro da família está ativo <br> $C$: existe confirmação da saída da família
-**Expressão lógica proposicional** | $(P \rightarrow (A \land B \land C))$
-**Tabela Verdade** | <table> <thead> <tr> <th>$A$</th> <th>$B$</th> <th>$C$</th> <th>$(A \land B \land C)$</th> <th>$(P \rightarrow (A \land B \land C))$</th> </tr> </thead> <tbody> <tr> <td>V</td> <td>V</td> <td>V</td> <td>V</td> <td>V</td> </tr> <tr> <td>V</td> <td>V</td> <td>F</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>F</td> <td>F</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>F</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>F</td> <td>F</td> <td>F</td> </tr> </tbody> </table>
+**Expressão SQL** | UPDATE familias <br> SET status_cadastro = 'inativo', data_inativacao = NOW() <br> WHERE status_cadastro = 'ativo' <br> AND saiu_residencia = TRUE <br> AND NOT (possui_pendencia_atendimento = TRUE);
+**Proposições lógicas** | $A$: `status_cadastro = 'ativo'`, ou seja, o cadastro da família está ativo <br> $B$: `saiu_residencia = TRUE`, ou seja, a família saiu da residência <br> $C$: `possui_pendencia_atendimento = TRUE`, ou seja, existe pendência de atendimento associada à família
+**Conectivos lógicos utilizados** | `AND`, representado por $\land$, exige que as condições principais sejam verdadeiras; `NOT`, representado por $\neg$, nega a existência de pendência de atendimento.
+**Expressão lógica proposicional** | $A \land B \land \neg C$
+**Tabela Verdade** | <table> <thead> <tr> <th>$A$</th> <th>$B$</th> <th>$C$</th> <th>$\neg C$</th> <th>$(A \land B \land \neg C)$</th> </tr> </thead> <tbody> <tr> <td>V</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>V</td> <td>F</td> <td>V</td> <td>V</td> </tr> <tr> <td>V</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>F</td> <td>F</td> <td>V</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>F</td> <td>V</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>F</td> <td>V</td> <td>F</td> </tr> </tbody> </table>
 
 <sup>Fonte: Material produzido pelos autores (2025).</sup>
 </div>
 
-#5 | Essa query atualiza a sincronização de cadastros pendentes quando a internet voltar, marcando o registro como sincronizado somente se houver conexão ativa, o cadastro estiver pendente e não existir erro crítico.
+<div align="center">
+<sub>Quadro 19: Tabela verdade 5</sub>
+
+#5 | Essa consulta atualiza o status de sincronização de cadastros quando a internet está ativa. O registro será marcado como sincronizado quando estiver pendente ou apresentar falha temporária de sincronização, desde que não exista erro crítico.
 --- | ---
-**Expressão SQL** | UPDATE sincronizacoes_pendentes <br> SET status_sincronizacao = 'sincronizado', data_sincronizacao = NOW() <br> WHERE internet_ativa = TRUE <br> AND status_sincronizacao = 'pendente' <br> AND NOT (possui_erro_critico = TRUE);
-**Proposições lógicas** | $P$: a sincronização será atualizada se e somente se todas as condições forem verdadeiras <br> $A$: a internet voltou e está ativa <br> $B$: o cadastro está com sincronização pendente <br> $C$: o cadastro possui erro crítico
-**Expressão lógica proposicional** | $(P \rightarrow (A \land B \land \neg C))$
-**Tabela Verdade** | <table> <thead> <tr> <th>$A$</th> <th>$B$</th> <th>$C$</th> <th>$\neg C$</th> <th>$(A \land B \land \neg C)$</th> <th>$(P \rightarrow (A \land B \land \neg C))$</th> </tr> </thead> <tbody> <tr> <td>V</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>V</td> <td>F</td> <td>V</td> <td>V</td> <td>V</td> </tr> <tr> <td>V</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>F</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> </tr> </tbody> </table>
+**Expressão SQL** | UPDATE sincronizacoes_pendentes <br> SET status_sincronizacao = 'sincronizado', data_sincronizacao = NOW() <br> WHERE internet_ativa = TRUE <br> AND (status_sincronizacao = 'pendente' <br> OR status_sincronizacao LIKE 'falha_temporaria%') <br> AND NOT (possui_erro_critico = TRUE);
+**Proposições lógicas** | $A$: `internet_ativa = TRUE`, ou seja, há conexão ativa com a internet <br> $B$: `status_sincronizacao = 'pendente'`, ou seja, o cadastro está pendente de sincronização <br> $C$: `status_sincronizacao LIKE 'falha_temporaria%'`, ou seja, o cadastro apresenta falha temporária de sincronização <br> $D$: `possui_erro_critico = TRUE`, ou seja, o cadastro possui erro crítico
+**Conectivos lógicos utilizados** | `AND`, representado por $\land$, exige que as condições principais sejam verdadeiras; `OR`, representado por $\lor$, permite sincronizar cadastros pendentes ou com falha temporária; `LIKE` representa correspondência textual; `NOT`, representado por $\neg$, nega a existência de erro crítico.
+**Expressão lógica proposicional** | $A \land (B \lor C) \land \neg D$
+**Tabela Verdade** | <table> <thead> <tr> <th>$A$</th> <th>$B$</th> <th>$C$</th> <th>$D$</th> <th>$(B \lor C)$</th> <th>$\neg D$</th> <th>$(A \land (B \lor C) \land \neg D)$</th> </tr> </thead> <tbody> <tr> <td>V</td> <td>V</td> <td>V</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>V</td> <td>V</td> <td>F</td> <td>V</td> <td>V</td> <td>V</td> </tr> <tr> <td>V</td> <td>V</td> <td>F</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>V</td> <td>F</td> <td>F</td> <td>V</td> <td>V</td> <td>V</td> </tr> <tr> <td>V</td> <td>F</td> <td>V</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>F</td> <td>V</td> <td>F</td> <td>V</td> <td>V</td> <td>V</td> </tr> <tr> <td>V</td> <td>F</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>F</td> <td>F</td> <td>F</td> <td>F</td> <td>V</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>V</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>V</td> <td>F</td> <td>V</td> <td>V</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>F</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>F</td> <td>F</td> <td>V</td> <td>V</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>V</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>V</td> <td>F</td> <td>V</td> <td>V</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>F</td> <td>F</td> <td>F</td> <td>V</td> <td>F</td> </tr> </tbody> </table>
 
 <sup>Fonte: Material produzido pelos autores (2025).</sup>
 </div>
