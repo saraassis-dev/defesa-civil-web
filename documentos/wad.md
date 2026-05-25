@@ -1379,6 +1379,63 @@ sequenceDiagram
 
 
 
+&emsp;O CSU02 - Registrar Perfil de Vulnerabilidade dos Moradores é o caso de uso responsável por coletar e validar as informações sociais e de saúde dos moradores vinculados a uma família em área de risco. Esse fluxo é incluído obrigatoriamente no CSU01, pois os dados de vulnerabilidade alimentam o cálculo automático de prioridade de evacuação e permitem identificar perfis como idosos, crianças, gestantes, pessoas com deficiência, acamados e moradores com doenças crônicas.
+
+&emsp;O fluxo se inicia quando o Agente de Campo acessa a etapa de vulnerabilidades durante o cadastro da família e informa os dados de cada morador. O Frontend envia essas informações ao `FamilyController`, que delega a validação ao `FamilyService`. O Service aplica as regras de negócio RN06, RN07 e RN12, verificando se os campos obrigatórios foram preenchidos corretamente e se há necessidade de dados complementares, como o período gestacional. Em seguida, o Repository persiste os perfis de vulnerabilidade no banco de dados, vinculando-os ao cadastro principal. Após o registro, o Service recalcula a prioridade de evacuação da família e retorna o resultado ao Frontend para exibição ao agente.
+
+```mermaid
+sequenceDiagram
+    actor Agente as Agente de Campo
+    participant Frontend as Frontend
+    participant Controller as FamilyController
+    participant Service as FamilyService
+    participant Repository as FamilyRepository
+    participant DB as Banco de dados
+
+    Agente->>Frontend: 1. Preencher perfil dos moradores
+    Frontend->>Controller: 2. POST /familias/{id}/vulnerabilidades - dados dos moradores
+    Controller->>Service: 3. registrarPerfilVulnerabilidade(idFamilia, dados)
+
+    Service->>Service: 4. validarCamposObrigatorios() - RN06, RN07
+    Service->>Service: 5. identificarPerfisPrioritarios() - idosos, crianças, PCDs, gestantes e acamados
+
+    alt gestante sem período gestacional
+        Service-->>Controller: 6a. periodoGestacionalObrigatorio - RN12
+        Controller-->>Frontend: 7a. HTTP 422 - dados incompletos
+        Frontend-->>Agente: 8a. Solicita período gestacional
+    else dados válidos
+        Service->>Repository: 6. salvarVulnerabilidades(idFamilia, perfis)
+        Repository->>DB: 7. INSERT/UPDATE vulnerabilidades vinculadas à família
+        DB-->>Repository: 8. vulnerabilidadesRegistradas
+        Repository-->>Service: 9. perfisSalvos
+
+        Service->>Service: 10. recalcularPrioridadeEvacuacao() - RN06, RN07
+        Service->>Repository: 11. atualizarPrioridadeFamilia(idFamilia, prioridade)
+        Repository->>DB: 12. UPDATE familia com prioridade de evacuação
+        DB-->>Repository: 13. prioridadeAtualizada
+        Repository-->>Service: 14. confirmacaoAtualizacao
+
+        Service-->>Controller: 15. perfilRegistrado(prioridade)
+        Controller-->>Frontend: 16. HTTP 201 Created - perfil e prioridade atualizada
+        Frontend-->>Agente: 17. Exibe confirmação do perfil de vulnerabilidade
+    end
+
+    opt sem vulnerabilidades identificadas
+        Agente->>Frontend: 18. Marcar ausência de vulnerabilidades
+        Frontend->>Controller: 19. POST /familias/{id}/vulnerabilidades - sem perfis prioritários
+        Controller->>Service: 20. registrarAusenciaVulnerabilidade(idFamilia)
+        Service->>Repository: 21. salvarAusenciaVulnerabilidade(idFamilia)
+        Repository->>DB: 22. UPDATE familia sem prioridade adicional
+        DB-->>Repository: 23. registroAtualizado
+        Repository-->>Service: 24. confirmacao
+        Service-->>Controller: 25. ausenciaRegistrada
+        Controller-->>Frontend: 26. HTTP 200 OK
+        Frontend-->>Agente: 27. Avança para próxima etapa do cadastro
+    end
+```
+
+
+
 ### 3.2.5. Diagrama de Atividades ou Estados (sprint 3)
 
 *Ao menos um fluxo relevante em UML ou BPMN. Use a notação da ferramenta escolhida de forma consistente (sem misturar convenções).*
