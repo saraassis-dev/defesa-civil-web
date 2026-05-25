@@ -93,3 +93,121 @@ Alunos inteli (remover essa observação do readme.md após leitura e execução
 
 <img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/cc.svg?ref=chooser-v1"><img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/by.svg?ref=chooser-v1"><p xmlns:cc="http://creativecommons.org/ns#" xmlns:dct="http://purl.org/dc/terms/"><a property="dct:title" rel="cc:attributionURL" href="https://github.com/Intelihub/Template_M2/">MODELO GIT INTELI</a> by <a rel="cc:attributionURL dct:creator" property="cc:attributionName" href="https://www.yggbrasil.com.br/vr">Inteli, Nome do integrante 1, Nome do integrante 2, Nome do integrante 3, Nome do integrante 4, Nome do integrante 5, Nome do integrante 6, Nome do integrante 7</a> is licensed under <a href="http://creativecommons.org/licenses/by/4.0/?ref=chooser-v1" target="_blank" rel="license noopener noreferrer" style="display:inline-block;">Attribution 4.0 International</a>.</p>
 
+## Backend - Art. 8
+
+Esta branch inclui a WebAPI base para os endpoints prioritarios RF002, RF004 e RF006. A implementacao usa Node.js nativo, sem dependencias externas, para permitir execucao local imediata.
+
+### Como executar
+
+1. Instale Node.js 18 ou superior.
+2. Copie `.env.example` para `.env`, se quiser alterar a porta.
+3. Inicie o backend:
+
+```sh
+npm start
+```
+
+Por padrao, a API sobe em:
+
+```txt
+http://localhost:3000
+```
+
+Rota de verificacao:
+
+```txt
+GET /health
+```
+
+### Como testar
+
+```sh
+npm test
+```
+
+### Endpoints prioritarios
+
+| RF | Metodo | Rota | Descricao |
+| --- | --- | --- | --- |
+| RF002 | POST | `/familias/sincronizar` | Sincroniza cadastros salvos offline. |
+| RF004 | POST | `/familias` | Cria cadastro familiar e classifica prioridade maxima quando houver morador acamado ou com mobilidade reduzida. |
+| RF006 | GET | `/familias/mapa` | Retorna dados georreferenciados agrupados para visualizacao em mapa. |
+
+### Exemplo - POST /familias
+
+```json
+{
+  "offlineId": "offline-001",
+  "responsavel": {
+    "nomeCompleto": "Maria Silva"
+  },
+  "moradia": {
+    "grauRisco": "R3",
+    "setorRisco": "Setor 1",
+    "bairro": "Vila Luzita"
+  },
+  "endereco": {
+    "rua": "Rua A",
+    "numero": "100",
+    "bairro": "Vila Luzita",
+    "coordenadas": {
+      "latitude": -23.7,
+      "longitude": -46.5
+    }
+  },
+  "moradores": [
+    {
+      "nomeCompleto": "Maria Silva",
+      "vulnerabilidade": {
+        "tipoMobilidade": "acamado"
+      }
+    }
+  ]
+}
+```
+
+### Exemplo - POST /familias/sincronizar
+
+```json
+{
+  "cadastros": [
+    {
+      "offlineId": "offline-001",
+      "responsavel": {
+        "nomeCompleto": "Maria Silva"
+      },
+      "moradia": {
+        "grauRisco": "R3",
+        "setorRisco": "Setor 1",
+        "bairro": "Vila Luzita"
+      },
+      "endereco": {
+        "rua": "Rua A",
+        "numero": "100",
+        "bairro": "Vila Luzita",
+        "coordenadas": {
+          "latitude": -23.7,
+          "longitude": -46.5
+        }
+      },
+      "moradores": [
+        {
+          "nomeCompleto": "Maria Silva",
+          "vulnerabilidade": {
+            "tipoMobilidade": "reduzida"
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+
+### Exemplo - GET /familias/mapa
+
+```txt
+GET http://localhost:3000/familias/mapa
+GET http://localhost:3000/familias/mapa?bairro=Vila%20Luzita
+GET http://localhost:3000/familias/mapa?setorRisco=Setor%201&perfilVulnerabilidade=acamado
+```
+

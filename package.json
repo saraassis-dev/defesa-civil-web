@@ -1,0 +1,17 @@
+{
+  "name": "georisco-backend",
+  "version": "1.0.0",
+  "description": "WebAPI do GeoRisco Santo Andre para endpoints prioritarios do Art. 8.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node tests/familyRoutes.test.js"
+  },
+  "keywords": [
+    "georisco",
+    "defesa-civil",
+    "webapi"
+  ],
+  "license": "MIT"
+}

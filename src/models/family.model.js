@@ -1,0 +1,64 @@
+const MAX_PRIORITY = 'maxima';
+
+function createFamilyModel(payload) {
+  const moradores = payload.moradores.map((morador, index) => ({
+    id: morador.id || `morador-${Date.now()}-${index + 1}`,
+    nomeCompleto: morador.nomeCompleto,
+    dataNascimento: morador.dataNascimento,
+    vulnerabilidade: {
+      tipoMobilidade: normalizeMobility(morador.vulnerabilidade?.tipoMobilidade),
+      tipoDeficiencia: morador.vulnerabilidade?.tipoDeficiencia || 'nenhuma',
+      gestante: Boolean(morador.vulnerabilidade?.gestante),
+      lactante: Boolean(morador.vulnerabilidade?.lactante)
+    }
+  }));
+
+  const prioridadeEvacuacao = calculateEvacuationPriority({
+    moradores,
+    grauRisco: payload.moradia?.grauRisco
+  });
+
+  return {
+    id: payload.id || `familia-${Date.now()}`,
+    offlineId: payload.offlineId || null,
+    sincronizadoEm: payload.sincronizadoEm || null,
+    responsavel: payload.responsavel,
+    moradia: {
+      status: payload.moradia?.status || 'ativo',
+      grauRisco: payload.moradia?.grauRisco,
+      setorRisco: payload.moradia?.setorRisco,
+      bairro: payload.moradia?.bairro || payload.endereco?.bairro
+    },
+    endereco: payload.endereco,
+    moradores,
+    prioridadeEvacuacao,
+    criadoEm: new Date().toISOString()
+  };
+}
+
+function calculateEvacuationPriority({ moradores, grauRisco }) {
+  const hasHighMobilityRisk = moradores.some((morador) => {
+    const mobility = morador.vulnerabilidade?.tipoMobilidade;
+    return mobility === 'reduzida' || mobility === 'acamado';
+  });
+
+  if (hasHighMobilityRisk) {
+    return MAX_PRIORITY;
+  }
+
+  if (grauRisco === 'R4') return 'alta';
+  if (grauRisco === 'R3') return 'media';
+  return 'baixa';
+}
+
+function normalizeMobility(value) {
+  if (value === 'mobilidade_reduzida') return 'reduzida';
+  return value || 'normal';
+}
+
+module.exports = {
+  MAX_PRIORITY,
+  calculateEvacuationPriority,
+  createFamilyModel,
+  normalizeMobility
+};
