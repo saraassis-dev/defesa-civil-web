@@ -95,45 +95,62 @@ Alunos inteli (remover essa observação do readme.md após leitura e execução
 
 ## Backend - Art. 8
 
-Esta branch inclui a WebAPI base para os endpoints prioritarios RF002, RF004 e RF006. A implementacao usa Node.js nativo, sem dependencias externas, para permitir execucao local imediata.
+Nessa parte foi criada uma API simples para começar a testar os endpoints prioritarios do projeto. Por enquanto os dados ficam em memoria, entao eles somem quando o servidor e reiniciado. A ideia aqui foi deixar a estrutura pronta para depois ligar com o banco/Supabase.
 
-### Como executar
+O backend esta dentro da pasta `src` e foi separado em:
 
-1. Instale Node.js 18 ou superior.
-2. Copie `.env.example` para `.env`, se quiser alterar a porta.
-3. Inicie o backend:
+- `controllers`: recebem as requisicoes
+- `services`: ficam as regras principais
+- `repositories`: camada de acesso aos dados
+- `dtos`: validacoes dos dados de entrada
+- `models`: montagem dos objetos e calculos
+- `routes`: lista das rotas implementadas
+
+### Como rodar
+
+Entre na pasta do projeto e rode:
 
 ```sh
 npm start
 ```
 
-Por padrao, a API sobe em:
+Se estiver tudo certo, vai aparecer:
 
 ```txt
-http://localhost:3000
+GeoRisco WebAPI rodando em http://localhost:3000
 ```
 
-Rota de verificacao:
+Para conferir se o servidor subiu:
 
 ```txt
-GET /health
+GET http://localhost:3000/health
 ```
 
 ### Como testar
+
+Os testes locais podem ser rodados com:
 
 ```sh
 npm test
 ```
 
-### Endpoints prioritarios
+### Rotas feitas
 
-| RF | Metodo | Rota | Descricao |
+| RF | Metodo | Rota | O que faz |
 | --- | --- | --- | --- |
-| RF002 | POST | `/familias/sincronizar` | Sincroniza cadastros salvos offline. |
-| RF004 | POST | `/familias` | Cria cadastro familiar e classifica prioridade maxima quando houver morador acamado ou com mobilidade reduzida. |
-| RF006 | GET | `/familias/mapa` | Retorna dados georreferenciados agrupados para visualizacao em mapa. |
+| RF002 | POST | `/familias/sincronizar` | Recebe cadastros salvos offline e sincroniza no servidor. |
+| RF004 | POST | `/familias` | Cadastra uma familia e marca prioridade maxima quando existe morador acamado ou com mobilidade reduzida. |
+| RF006 | GET | `/familias/mapa` | Lista os cadastros que possuem coordenadas para aparecerem no mapa. |
 
-### Exemplo - POST /familias
+### Exemplo para cadastrar familia
+
+Rota:
+
+```txt
+POST http://localhost:3000/familias
+```
+
+Body:
 
 ```json
 {
@@ -166,7 +183,15 @@ npm test
 }
 ```
 
-### Exemplo - POST /familias/sincronizar
+### Exemplo para sincronizar cadastros offline
+
+Rota:
+
+```txt
+POST http://localhost:3000/familias/sincronizar
+```
+
+Body:
 
 ```json
 {
@@ -203,7 +228,7 @@ npm test
 }
 ```
 
-### Exemplo - GET /familias/mapa
+### Exemplo para buscar dados do mapa
 
 ```txt
 GET http://localhost:3000/familias/mapa
