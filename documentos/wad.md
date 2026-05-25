@@ -831,12 +831,6 @@ O objetivo dessa modelagem é estruturar o domínio do sistema de forma clara e 
 
 
 ```mermaid
----
-config:
-  layout: elk
-  theme: dark
----
-
 classDiagram
 direction TB
 
@@ -1167,6 +1161,63 @@ Moradia "1" o-- "0..*" Animal : acomoda
 &emsp;A modelagem desse fluxo permite representar o funcionamento principal da arquitetura da aplicação, incluindo o envio das informações pelo Frontend, o processamento das regras de negócio na camada Service, a persistência dos dados no Banco de Dados e o retorno da operação ao usuário.
 &emsp;Além do fluxo principal, também foram considerados cenários alternativos importantes para o contexto operacional do projeto, como funcionamento offline e indisponibilidade do GPS, garantindo aderência às necessidades da Defesa Civil em situações de campo.
 
+```mermaid
+sequenceDiagram
+    actor Agente as Agente de Campo
+    participant Frontend as Frontend<br/>(aplicação web)
+    participant Controller as FamilyController
+    participant Service as FamilyService
+    participant Repository as FamilyRepository
+    participant DB as Banco de dados
+
+    Agente->>Frontend: 1. Preencher formulário da família
+
+    alt GPS disponível
+        Frontend->>Frontend: Obter coordenadas automaticamente
+    else GPS indisponível
+        Frontend-->>Agente: Solicita localização manual
+        Agente->>Frontend: Informar coordenadas manualmente
+    end
+
+    alt Online com conexão
+        Frontend->>Controller: 2. POST /familias<br/>dados da família, membros, endereço, coordenadas e fotos
+        Controller->>Service: 3. validarEProcessarCadastro(dados)<br/>RN01, RN04
+
+        Service->>Service: Include CSU02<br/>Registra perfil de vulnerabilidade
+        Service->>Service: Include CSU06<br/>Registra caracterização do imóvel e grau de risco
+        Service->>Service: calcularPrioridade()<br/>RN06, RN07
+
+        Service->>Repository: 4. salvar(familia)
+        Repository->>DB: Include CSU03<br/>salvarFotos(fotos)
+        Repository->>DB: 5. INSERT/UPDATE<br/>família, membros, endereço, localização, prioridade, risco e status
+
+        DB-->>Repository: 6. Retorno<br/>id da família
+        Repository-->>Service: 7. Retorno<br/>id da família
+        Service-->>Controller: 8. Retorno<br/>id da família
+        Controller-->>Frontend: 9. 201 Created<br/>id da família e mensagem de sucesso
+        Frontend-->>Agente: 10. Exibe confirmação de cadastro
+
+    else Offline sem conexão
+        Frontend->>Frontend: 11. salvarLocal(familia)<br/>RN03 - persiste localmente
+        Frontend-->>Agente: Confirmação do salvamento local
+    end
+
+    opt Conexão restabelecida - sincronização assíncrona
+        Frontend->>Controller: 12. Envia cadastro pendente<br/>POST /familias
+        Controller->>Service: 13. validarEProcessarCadastro(dados)<br/>mesmo fluxo da validação
+        Service->>Repository: 14. salvar(familia)
+        Repository->>DB: 15. INSERT/UPDATE
+
+        DB-->>Repository: 16. Retorno
+        Repository-->>Service: 17. Retorno
+        Service-->>Controller: 18. Retorno
+        Controller-->>Frontend: 19. Retorno<br/>sincronizado com sucesso
+        Frontend-->>Agente: 20. Sincronização concluída
+    end
+```
+
+
+
 <div align="center">
 <sub>Figura 08- Diagrama de sequência UML, fluxo 1- Defesa Civil</sub>
 <img src="./assets/DiagramaFluxo1.jpg.jpg">
@@ -1190,11 +1241,66 @@ Moradia "1" o-- "0..*" Animal : acomoda
 
 &emsp;O banco retorna lista vazia. O Service sinaliza `nenhumResultado()`, o Controller responde com `consultaVazia()` e devolve `HTTP 200` com lista vazia. O FrontEnd exibe ao Gestor a mensagem de ausência de resultado com sugestão de ampliar os critérios de busca.
 
+
 <div align="center">
 <sub>Figura 09- Diagrama de sequência UML, fluxo 2- Defesa Civil</sub>
 <img src="./assets/DiagramaFluxo2.jpg">
 <sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
 </div>
+
+```mermaid
+sequenceDiagram
+    actor Gestor as Gestor
+    participant Frontend as FrontEnd
+    participant Controller as FamilyController
+    participant Service as FamilyService
+    participant Repository as FamilyRepository
+    participant DB as Banco de dados
+
+    Gestor->>Frontend: 1. Selecionar filtros<br/>área, risco, vulnerabilidade, prioridade etc.
+    Frontend->>Controller: 2. GET /familias/busca<br/>filtros
+    Controller->>Service: 3. buscarFamilia(filtros)
+    Service->>Repository: 4. consultarFamilia(filtros)
+    Repository->>DB: 5. SELECT familias<br/>com filtros
+    DB-->>Repository: 6. lista de familias
+    Repository-->>Service: 7. dadosFiltrados
+
+    Service->>Service: 8. aplicar RN15
+    Service-->>Controller: 9. resultadoBusca(familias + prioridade)
+    Controller-->>Frontend: 10. HTTP 200 OK<br/>dados filtrados
+    Frontend->>Frontend: 11. renderizarMapa(resultado)
+    Frontend-->>Gestor: 12. Exibe mapa agrupado<br/>e resultados prioritários
+
+    rect rgb(230, 245, 230)
+        Note over Gestor,DB: CSU09 - Gerar relatório consolidado
+
+        Gestor->>Frontend: 13. Acionar exportação de relatório
+        Frontend->>Controller: 14. GET /relatorios/exportar
+        Controller->>Service: 15. gerarRelatorio(filtros)
+        Service->>Repository: 16. consultarDadosRelatorio(filtros)
+        Repository->>DB: 17. SELECT dados<br/>com filtros
+        DB-->>Repository: 18. dados
+        Repository-->>Service: 19. retornoDados
+        Service-->>Controller: 20. arquivo CSV
+        Controller-->>Frontend: 21. HTTP 200 OK
+        Frontend-->>Gestor: 22. Exibe download do relatório
+    end
+
+    alt sem resultados
+        Gestor->>Frontend: 23. Selecionar filtros restritivos
+        Frontend->>Controller: 24. GET /familias/busca<br/>filtros restritivos
+        Controller->>Service: 25. buscarFamilia(filtros)
+        Service->>Repository: 26. consultarFamilias(filtros)
+        Repository->>DB: 27. SELECT familias<br/>com filtros
+        DB-->>Repository: 28. lista vazia
+        Repository-->>Service: 29. nenhumResultado
+        Service-->>Controller: 30. consultaVazia
+        Controller-->>Frontend: 31. HTTP 200 OK + lista vazia
+        Frontend-->>Gestor: 32. Informar ausência de resultado<br/>e sugerir ajuste nos filtros
+    end
+```
+
+
 
 
 #### 3.2.4.3 Fluxo 3 - Editar Cadastro Existente
@@ -1213,9 +1319,65 @@ Moradia "1" o-- "0..*" Animal : acomoda
 <sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
 </div>
 
+```mermaid
+sequenceDiagram
+    actor Gestor as Gestor
+    participant Frontend as Frontend
+    participant Controller as FamilyController
+    participant Service as FamilyService
+    participant Repository as FamilyRepository
+    participant DB as Banco de dados
+
+
+    Gestor->>Frontend: 1. Editar cadastro
+    Frontend->>Controller: 2. PUT /familias/{id}<br/>dados atualizados
+    Controller->>Service: 3. validarPermissaoEdicao(id)
+
+
+    Note over Controller,Service: RN10 - Validar permissão de edição
+
+
+    Service->>Repository: 4. consultarStatusCadastro(id)
+    Repository->>DB: 5. SELECT status
+    DB-->>Repository: 6. statusCadastro
+    Repository-->>Service: 7. cadastroEncontrado
+
+
+    alt cadastro ativo
+        Service->>Service: 8. validarAlteracoes()
+        Service->>Repository: 9. atualizarFamilia(dados)
+        Repository->>DB: 10. UPDATE familia
+        DB-->>Repository: 11. confirmacaoAtualizacao
+        Repository-->>Service: 12. dadosAtualizados
+
+
+        Service->>Service: 13. registrarHistorico()
+        Service->>Repository: 14. INSERT historico_edicao
+        Repository-->>Service: 15. historicoRegistrado
+
+
+        Service-->>Controller: 16. auditoriaConcluida
+        Controller-->>Frontend: 17. cadastroAtualizado
+        Frontend-->>Gestor: 18. HTTP 200 OK
+        Frontend-->>Gestor: 19. Exibir confirmação de atualização
+
+
+    else cadastro inativo
+        Service-->>Controller: 8a. edicaoNaoPermitida
+        Controller-->>Frontend: 9a. HTTP 403 - edição bloqueada
+        Frontend-->>Gestor: 10a. Opção de edição desabilitada
+    end
+```
+
+
+
 &emsp;Os três fluxos modelados nesta seção: Fluxo 1 (Cadastrar Família), Fluxo 2 (Filtrar Famílias por Vulnerabilidade e Prioridade) e Fluxo 3 (Editar Cadastro Existente) cobrem o ciclo completo de vida dos dados cadastrais no GeoRisco: criação, consulta e manutenção.
 
 &emsp;Em conjunto, os diagramas evidenciam a aplicação consistente da arquitetura em camadas adotada pelo projeto — Frontend → Controller → Service → Repository → Banco de Dados com clara separação de responsabilidades e aplicação das regras de negócio na camada apropriada. A modelagem serviu não apenas como artefato de documentação, mas como ferramenta de validação arquitetural, permitindo alinhar a equipe quanto ao comportamento esperado do sistema antes da implementação.
+
+### 3.2.4.4 Fluxo 4 - Registrar Perfil de Vulnerabilidade dos Moradores
+
+
 
 ### 3.2.5. Diagrama de Atividades ou Estados (sprint 3)
 
@@ -1251,6 +1413,60 @@ Interface simples e objetiva, desenvolvida para permitir autenticação rápida 
 </p>
 
 <p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
+
+
+```mermaid
+sequenceDiagram
+    actor Gestor as Gestor
+    participant Frontend as Frontend
+    participant Controller as FamilyController
+    participant Service as FamilyService
+    participant Repository as FamilyRepository
+    participant DB as Banco de dados
+
+
+    Gestor->>Frontend: 1. Editar cadastro
+    Frontend->>Controller: 2. PUT /familias/{id}<br/>dados atualizados
+    Controller->>Service: 3. validarPermissaoEdicao(id)
+
+
+    Note over Controller,Service: RN10 - Validar permissão de edição
+
+
+    Service->>Repository: 4. consultarStatusCadastro(id)
+    Repository->>DB: 5. SELECT status
+    DB-->>Repository: 6. statusCadastro
+    Repository-->>Service: 7. cadastroEncontrado
+
+
+    alt cadastro ativo
+        Service->>Service: 8. validarAlteracoes()
+        Service->>Repository: 9. atualizarFamilia(dados)
+        Repository->>DB: 10. UPDATE familia
+        DB-->>Repository: 11. confirmacaoAtualizacao
+        Repository-->>Service: 12. dadosAtualizados
+
+
+        Service->>Service: 13. registrarHistorico()
+        Service->>Repository: 14. INSERT historico_edicao
+        Repository-->>Service: 15. historicoRegistrado
+
+
+        Service-->>Controller: 16. auditoriaConcluida
+        Controller-->>Frontend: 17. cadastroAtualizado
+        Frontend-->>Gestor: 18. HTTP 200 OK
+        Frontend-->>Gestor: 19. Exibir confirmação de atualização
+
+
+    else cadastro inativo
+        Service-->>Controller: 8a. edicaoNaoPermitida
+        Controller-->>Frontend: 9a. HTTP 403 - edição bloqueada
+        Frontend-->>Gestor: 10a. Opção de edição desabilitada
+    end
+```
+
+
+
 
 O fluxo principal de navegação foi estruturado para garantir agilidade tanto no uso em campo quanto no ambiente administrativo. O processo se inicia na Tela de Acesso, onde o gestor realiza sua autenticação por meio do código funcional. Após a validação, o usuário é direcionado ao Painel do Gestor ou ao Painel de Cadastro do Agente de campo.
 
