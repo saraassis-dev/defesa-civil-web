@@ -13,15 +13,38 @@ function createApp() {
       }
 
       if (req.method === 'POST' && requestUrl.pathname === '/familias') {
-        return familyController.createFamily(req, res);
+        return await familyController.createFamily(req, res);
+      }
+
+      if (req.method === 'GET' && requestUrl.pathname === '/familias') {
+        return familyController.listFamilies(req, res, requestUrl.searchParams);
+      }
+
+      if (req.method === 'GET' && requestUrl.pathname === '/familias/busca') {
+        return familyController.searchFamilies(req, res, requestUrl.searchParams);
       }
 
       if (req.method === 'POST' && requestUrl.pathname === '/familias/sincronizar') {
-        return familyController.syncFamilies(req, res);
+        return await familyController.syncFamilies(req, res);
       }
 
       if (req.method === 'GET' && requestUrl.pathname === '/familias/mapa') {
         return familyController.getMapPoints(req, res, requestUrl.searchParams);
+      }
+
+      const healthMatch = requestUrl.pathname.match(/^\/familias\/([^/]+)\/saude$/);
+      if (req.method === 'POST' && healthMatch) {
+        return await familyController.registerHealth(req, res, healthMatch[1]);
+      }
+
+      const inactiveMatch = requestUrl.pathname.match(/^\/familias\/([^/]+)\/inativar$/);
+      if (req.method === 'PUT' && inactiveMatch) {
+        return await familyController.inactivateFamily(req, res, inactiveMatch[1]);
+      }
+
+      const updateMatch = requestUrl.pathname.match(/^\/familias\/([^/]+)$/);
+      if (req.method === 'PUT' && updateMatch) {
+        return await familyController.updateFamily(req, res, updateMatch[1]);
       }
 
       return sendJson(res, 404, {
@@ -31,7 +54,8 @@ function createApp() {
       });
     } catch (error) {
       return sendJson(res, error.statusCode || 500, {
-        erro: error.message || 'Erro interno do servidor'
+        erro: error.message || 'Erro interno do servidor',
+        detalhes: error.details || undefined
       });
     }
   };

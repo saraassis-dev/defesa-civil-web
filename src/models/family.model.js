@@ -51,6 +51,15 @@ function calculateEvacuationPriority({ moradores, grauRisco }) {
   return 'baixa';
 }
 
+function recalculateFamilyPriority(family) {
+  family.prioridadeEvacuacao = calculateEvacuationPriority({
+    moradores: family.moradores,
+    grauRisco: family.moradia?.grauRisco
+  });
+
+  return family.prioridadeEvacuacao;
+}
+
 function normalizeMobility(value) {
   if (value === 'mobilidade_reduzida') return 'reduzida';
   return value || 'normal';
@@ -60,5 +69,6 @@ module.exports = {
   MAX_PRIORITY,
   calculateEvacuationPriority,
   createFamilyModel,
+  recalculateFamilyPriority,
   normalizeMobility
 };

@@ -114,6 +114,8 @@ Entre na pasta do projeto e rode:
 npm start
 ```
 
+Se precisar mudar a porta, copie `.env.example` para `.env` e altere o valor de `PORT`. O arquivo tambem ja deixa separados os campos de Supabase para quando a integracao real for ligada.
+
 Se estiver tudo certo, vai aparecer:
 
 ```txt
@@ -138,9 +140,14 @@ npm test
 
 | RF | Metodo | Rota | O que faz |
 | --- | --- | --- | --- |
-| RF002 | POST | `/familias/sincronizar` | Recebe cadastros salvos offline e sincroniza no servidor. |
-| RF004 | POST | `/familias` | Cadastra uma familia e marca prioridade maxima quando existe morador acamado ou com mobilidade reduzida. |
+| RF001, RF003, RF004, RF005, RF007, RF014, RF015 | POST | `/familias` | Cadastra uma familia e calcula a prioridade de evacuacao. |
+| RF010 | GET | `/familias` | Lista os cadastros ativos com paginacao simples. |
+| RF011, RF012 | GET | `/familias/busca` | Busca por nome, setor de risco, vulnerabilidade e prioridade. |
+| RF002 | POST | `/familias/sincronizar` | Recebe cadastros salvos offline e devolve um resumo com sucessos e falhas. |
 | RF006 | GET | `/familias/mapa` | Lista os cadastros que possuem coordenadas para aparecerem no mapa. |
+| RF004, RF009 | POST | `/familias/:id/saude` | Registra vulnerabilidade, mobilidade, gestacao e lactacao de um morador. |
+| RF017 | PUT | `/familias/:id` | Edita o cadastro e gera historico de auditoria. |
+| RF021 | PUT | `/familias/:id/inativar` | Inativa o cadastro sem apagar os dados. |
 
 ### Exemplo para cadastrar familia
 
@@ -228,11 +235,68 @@ Body:
 }
 ```
 
+### Exemplos de consulta
+
+```txt
+GET http://localhost:3000/familias
+GET http://localhost:3000/familias?pagina=1&limite=10
+GET http://localhost:3000/familias/busca?nome=Maria
+GET http://localhost:3000/familias/busca?setor_risco=Setor%201&vulnerabilidade=acamado&prioridade=maxima
+```
+
 ### Exemplo para buscar dados do mapa
 
 ```txt
 GET http://localhost:3000/familias/mapa
 GET http://localhost:3000/familias/mapa?bairro=Vila%20Luzita
 GET http://localhost:3000/familias/mapa?setorRisco=Setor%201&perfilVulnerabilidade=acamado
+```
+
+### Exemplo para registrar saude/vulnerabilidade
+
+Depois de cadastrar uma familia, usar o `id` da familia e o `id` do morador retornados no `POST /familias`.
+
+```txt
+POST http://localhost:3000/familias/familia-123/saude
+```
+
+```json
+{
+  "moradorId": "morador-123",
+  "tipoMobilidade": "acamado",
+  "tipoDeficiencia": "motora",
+  "gestante": true,
+  "periodoGestacional": "20 semanas",
+  "lactante": false
+}
+```
+
+### Exemplo para editar cadastro
+
+```txt
+PUT http://localhost:3000/familias/familia-123
+```
+
+```json
+{
+  "idProfissional": "prof-001",
+  "responsavel": {
+    "nomeCompleto": "Maria Silva Atualizada"
+  },
+  "motivoAlteracao": "Correcao de dados"
+}
+```
+
+### Exemplo para inativar cadastro
+
+```txt
+PUT http://localhost:3000/familias/familia-123/inativar
+```
+
+```json
+{
+  "idProfissional": "prof-001",
+  "motivoAlteracao": "Familia mudou de endereco"
+}
 ```
 
