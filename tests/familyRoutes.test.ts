@@ -1,56 +1,46 @@
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const { createServer } = require('http');
-const { createApp } = require('../src/app');
-const familyRepository = require('../src/repositories/family.repository');
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { AddressInfo } from 'node:net';
+import { createApp } from '../src/app';
+import familyRepository from '../src/repositories/family.repository';
+import { FamilyPayload } from '../src/types/family.types';
 
-function startTestServer() {
-  const server = createServer(createApp());
+function startTestServer(): Promise<{ baseUrl: string; close: () => Promise<void> }> {
+  const server = createApp().listen(0);
 
   return new Promise((resolve) => {
-    server.listen(0, () => {
-      const { port } = server.address();
+    server.on('listening', () => {
+      const { port } = server.address() as AddressInfo;
       resolve({
         baseUrl: `http://127.0.0.1:${port}`,
-        close: () => new Promise((done) => server.close(done))
+        close: () => new Promise((done) => server.close(() => done()))
       });
     });
   });
 }
 
-function validFamily(overrides = {}) {
+function validFamily(overrides: Partial<FamilyPayload> = {}): FamilyPayload {
   return {
     offlineId: 'offline-001',
-    responsavel: {
-      nomeCompleto: 'Maria Silva'
-    },
-    moradia: {
-      grauRisco: 'R3',
-      setorRisco: 'Setor 1',
-      bairro: 'Vila Luzita'
-    },
+    responsavel: { nomeCompleto: 'Maria Silva' },
+    moradia: { grauRisco: 'R3', setorRisco: 'Setor 1', bairro: 'Vila Luzita' },
     endereco: {
       rua: 'Rua A',
       numero: '100',
       bairro: 'Vila Luzita',
-      coordenadas: {
-        latitude: -23.7,
-        longitude: -46.5
-      }
+      coordenadas: { latitude: -23.7, longitude: -46.5 }
     },
     moradores: [
       {
         nomeCompleto: 'Maria Silva',
-        vulnerabilidade: {
-          tipoMobilidade: 'acamado'
-        }
+        vulnerabilidade: { tipoMobilidade: 'acamado' }
       }
     ],
     ...overrides
   };
 }
 
-async function postFamily(server, overrides = {}) {
+async function postFamily(server: { baseUrl: string }, overrides: Partial<FamilyPayload> = {}) {
   const response = await fetch(`${server.baseUrl}/familias`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -73,7 +63,6 @@ test('POST /familias cria familia e aplica prioridade maxima para acamado', asyn
 
   assert.equal(response.status, 201);
   assert.equal(body.familia.prioridadeEvacuacao, 'maxima');
-
   await server.close();
 });
 
@@ -91,7 +80,6 @@ test('POST /familias/sincronizar sincroniza cadastros offline', async () => {
   assert.equal(response.status, 200);
   assert.equal(body.resultado.totalSucesso, 1);
   assert.equal(body.resultado.totalFalhas, 0);
-
   await server.close();
 });
 
@@ -102,19 +90,13 @@ test('POST /familias/sincronizar retorna falhas por registro invalido', async ()
   const response = await fetch(`${server.baseUrl}/familias/sincronizar`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      cadastros: [
-        validFamily({ offlineId: 'offline-sync-ok' }),
-        { offlineId: 'offline-sync-erro' }
-      ]
-    })
+    body: JSON.stringify({ cadastros: [validFamily({ offlineId: 'offline-sync-ok' }), { offlineId: 'erro' }] })
   });
   const body = await response.json();
 
   assert.equal(response.status, 200);
   assert.equal(body.resultado.totalSucesso, 1);
   assert.equal(body.resultado.totalFalhas, 1);
-
   await server.close();
 });
 
@@ -122,19 +104,13 @@ test('GET /familias/mapa retorna pontos georreferenciados', async () => {
   familyRepository.clear();
   const server = await startTestServer();
 
-  await fetch(`${server.baseUrl}/familias`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(validFamily({ offlineId: 'offline-map-001' }))
-  });
-
+  await postFamily(server, { offlineId: 'offline-map-001' });
   const response = await fetch(`${server.baseUrl}/familias/mapa?bairro=Vila%20Luzita`);
   const body = await response.json();
 
   assert.equal(response.status, 200);
   assert.equal(body.totalPontos, 1);
   assert.equal(body.pontos[0].totalMoradores, 1);
-
   await server.close();
 });
 
@@ -161,7 +137,6 @@ test('GET /familias e GET /familias/busca retornam somente cadastros ativos por 
   assert.equal(listBody.registros[0].id, active.familia.id);
   assert.equal(searchResponse.status, 200);
   assert.equal(searchBody.total, 1);
-
   await server.close();
 });
 
@@ -172,28 +147,14 @@ test('GET /familias/busca combina filtros de setor, vulnerabilidade e prioridade
   await postFamily(server, { offlineId: 'offline-search-001' });
   await postFamily(server, {
     offlineId: 'offline-search-002',
-    moradia: {
-      grauRisco: 'R1',
-      setorRisco: 'Setor 2',
-      bairro: 'Centro'
-    },
+    moradia: { grauRisco: 'R1', setorRisco: 'Setor 2', bairro: 'Centro' },
     endereco: {
       rua: 'Rua B',
       numero: '200',
       bairro: 'Centro',
-      coordenadas: {
-        latitude: -23.8,
-        longitude: -46.6
-      }
+      coordenadas: { latitude: -23.8, longitude: -46.6 }
     },
-    moradores: [
-      {
-        nomeCompleto: 'Joao Souza',
-        vulnerabilidade: {
-          tipoMobilidade: 'normal'
-        }
-      }
-    ]
+    moradores: [{ nomeCompleto: 'Joao Souza', vulnerabilidade: { tipoMobilidade: 'normal' } }]
   });
 
   const response = await fetch(`${server.baseUrl}/familias/busca?setor_risco=Setor%201&vulnerabilidade=acamado&prioridade=maxima`);
@@ -202,7 +163,6 @@ test('GET /familias/busca combina filtros de setor, vulnerabilidade e prioridade
   assert.equal(response.status, 200);
   assert.equal(body.total, 1);
   assert.equal(body.registros[0].moradia.setorRisco, 'Setor 1');
-
   await server.close();
 });
 
@@ -210,23 +170,17 @@ test('POST /familias/:id/saude valida gestante e lactante com periodo obrigatori
   familyRepository.clear();
   const server = await startTestServer();
   const created = await postFamily(server, { offlineId: 'offline-health-invalid' });
-  const moradorId = created.familia.moradores[0].id;
 
   const response = await fetch(`${server.baseUrl}/familias/${created.familia.id}/saude`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      moradorId,
-      gestante: true,
-      lactante: true
-    })
+    body: JSON.stringify({ moradorId: created.familia.moradores[0].id, gestante: true, lactante: true })
   });
   const body = await response.json();
 
   assert.equal(response.status, 400);
-  assert.ok(body.detalhes.some((item) => item.includes('periodoGestacional')));
-  assert.ok(body.detalhes.some((item) => item.includes('periodoAmamentacao')));
-
+  assert.ok(body.detalhes.some((item: string) => item.includes('periodoGestacional')));
+  assert.ok(body.detalhes.some((item: string) => item.includes('periodoAmamentacao')));
   await server.close();
 });
 
@@ -235,27 +189,15 @@ test('POST /familias/:id/saude registra vulnerabilidade e recalcula prioridade m
   const server = await startTestServer();
   const created = await postFamily(server, {
     offlineId: 'offline-health-valid',
-    moradia: {
-      grauRisco: 'R1',
-      setorRisco: 'Setor 1',
-      bairro: 'Vila Luzita'
-    },
-    moradores: [
-      {
-        nomeCompleto: 'Maria Silva',
-        vulnerabilidade: {
-          tipoMobilidade: 'normal'
-        }
-      }
-    ]
+    moradia: { grauRisco: 'R1', setorRisco: 'Setor 1', bairro: 'Vila Luzita' },
+    moradores: [{ nomeCompleto: 'Maria Silva', vulnerabilidade: { tipoMobilidade: 'normal' } }]
   });
-  const moradorId = created.familia.moradores[0].id;
 
   const response = await fetch(`${server.baseUrl}/familias/${created.familia.id}/saude`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      moradorId,
+      moradorId: created.familia.moradores[0].id,
       tipoMobilidade: 'acamado',
       tipoDeficiencia: 'motora',
       gestante: true,
@@ -267,7 +209,6 @@ test('POST /familias/:id/saude registra vulnerabilidade e recalcula prioridade m
   assert.equal(response.status, 201);
   assert.equal(body.familia.prioridadeEvacuacao, 'maxima');
   assert.equal(body.vulnerabilidade.tipoMobilidade, 'acamado');
-
   await server.close();
 });
 
@@ -279,19 +220,13 @@ test('PUT /familias/:id atualiza cadastro e gera historico', async () => {
   const response = await fetch(`${server.baseUrl}/familias/${created.familia.id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      idProfissional: 'prof-001',
-      responsavel: {
-        nomeCompleto: 'Maria Silva Atualizada'
-      }
-    })
+    body: JSON.stringify({ idProfissional: 'prof-001', responsavel: { nomeCompleto: 'Maria Silva Atualizada' } })
   });
   const body = await response.json();
 
   assert.equal(response.status, 200);
   assert.equal(body.familia.responsavel.nomeCompleto, 'Maria Silva Atualizada');
   assert.ok(body.historicoAlteracao.length >= 1);
-
   await server.close();
 });
 
@@ -310,16 +245,11 @@ test('PUT /familias/:id/inativar inativa e impede edicao posterior', async () =>
   const updateResponse = await fetch(`${server.baseUrl}/familias/${created.familia.id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      responsavel: {
-        nomeCompleto: 'Tentativa de Edicao'
-      }
-    })
+    body: JSON.stringify({ responsavel: { nomeCompleto: 'Tentativa de Edicao' } })
   });
 
   assert.equal(inactiveResponse.status, 200);
   assert.equal(inactiveBody.familia.moradia.status, 'inativo');
   assert.equal(updateResponse.status, 403);
-
   await server.close();
 });

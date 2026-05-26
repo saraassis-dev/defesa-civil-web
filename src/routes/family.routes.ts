@@ -1,6 +1,7 @@
-const familyController = require('../controllers/family.controller');
+import { Router } from 'express';
+import * as familyController from '../controllers/family.controller';
 
-const routes = [
+export const routes = [
   { method: 'POST', path: '/familias', rf: ['RF001', 'RF003', 'RF004', 'RF005', 'RF007', 'RF014', 'RF015'], description: 'Cadastro familiar com classificacao de prioridade' },
   { method: 'POST', path: '/familias/sincronizar', rf: ['RF002'], description: 'Sincronizacao de cadastros offline' },
   { method: 'POST', path: '/familias/:id/saude', rf: ['RF004', 'RF009'], description: 'Registro de vulnerabilidades e condicoes de saude' },
@@ -11,9 +12,8 @@ const routes = [
   { method: 'PUT', path: '/familias/:id/inativar', rf: ['RF021'], description: 'Inativacao logica do cadastro' }
 ];
 
-function createFamilyRouter() {
-  const express = require('express');
-  const router = express.Router();
+export function createFamilyRouter(): Router {
+  const router = Router();
 
   router.post('/', familyController.createFamily);
   router.post('/sincronizar', familyController.syncFamilies);
@@ -26,8 +26,3 @@ function createFamilyRouter() {
 
   return router;
 }
-
-module.exports = {
-  createFamilyRouter,
-  routes
-};
