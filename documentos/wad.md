@@ -1524,7 +1524,19 @@ Em projetos que evoluem ao longo de sprints ou envolvem múltiplos designers, o 
 
 ### 3.4.1 Cores
 
-*Apresente aqui a paleta de cores, com seus códigos de aplicação e suas respectivas funções*
+A paleta do GeoRisco é dividida em quatro grupos: cores primárias, filtros de prioridade, filtros de grupos vulneráveis e cores de interface.
+As cores primárias definem a identidade visual institucional. O azul #004FA3 é usado em botões, links e estados de foco. O azul marinho #00336A aparece em hovers e estados ativos. O cinza escuro #2C3E50 é a cor principal de texto.
+Os filtros de prioridade comunicam o grau de risco de cada família. O vermelho #A92F2F sinaliza prioridade crítica (P1), o laranja #CB733F indica prioridade alta (P2) e o verde #109D47 marca prioridade baixa (P3). Essas cores aparecem como badges e tags com raio de canto de 20px.
+Os filtros de grupos vulneráveis identificam características específicas dos moradores. O rosa #CF3765 representa mobilidade reduzida, o roxo #663D98 identifica idosos e crianças, o rosa #C13C8C sinaliza gestantes e lactantes, o amarelo #D2B43C marca pessoas com deficiência (PCD) e o cinza #858283 é reservado para filtros de período e data.
+As cores de interface estruturam os elementos visuais da aplicação. O azul escuro #00336A é usado como fundo de popups, barras superiores e inferiores, cabeçalho de tabelas e fundo de botões com texto branco #FFFFFF sobre ele. O azul claro #EAF4F6 preenche inputs, selects e as linhas ímpares da tabela de resultado. O #C2CFDC aparece nas linhas pares da mesma tabela. O #F7F7F6 é o background geral da tela. O preto #000000 é usado no contorno do campo de busca.
+
+<p align="center"><em>Figura 11 - Paleta de cores</em></p>
+
+<p align="center">
+  <img src="assets/Paletacores.png" alt="Paleta de Cores guia de estilos">
+</p>
+
+<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
 
 ### 3.4.2 Tipografia
 
