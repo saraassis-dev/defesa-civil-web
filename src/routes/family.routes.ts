@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { NextFunction, Request, Response, Router } from 'express';
 import * as familyController from '../controllers/family.controller';
 
 export const routes = [
@@ -15,14 +15,22 @@ export const routes = [
 export function createFamilyRouter(): Router {
   const router = Router();
 
-  router.post('/', familyController.createFamily);
-  router.post('/sincronizar', familyController.syncFamilies);
-  router.post('/:id/saude', familyController.registerHealth);
+  router.post('/', asyncHandler(familyController.createFamily));
+  router.post('/sincronizar', asyncHandler(familyController.syncFamilies));
+  router.post('/:id/saude', asyncHandler(familyController.registerHealth));
   router.get('/mapa', familyController.getMapPoints);
   router.get('/', familyController.listFamilies);
   router.get('/busca', familyController.searchFamilies);
-  router.put('/:id', familyController.updateFamily);
-  router.put('/:id/inativar', familyController.inactivateFamily);
+  router.put('/:id', asyncHandler(familyController.updateFamily));
+  router.put('/:id/inativar', asyncHandler(familyController.inactivateFamily));
 
   return router;
+}
+
+function asyncHandler(
+  handler: (req: Request, res: Response, next: NextFunction) => Promise<Response>
+) {
+  return (req: Request, res: Response, next: NextFunction) => {
+    handler(req, res, next).catch(next);
+  };
 }
