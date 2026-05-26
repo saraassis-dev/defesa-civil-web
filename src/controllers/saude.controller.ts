@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
-import { getDatabaseConfig } from '../database/supabase.client';
-import { sendJson } from '../utils/http';
+import { getDatabaseConfig } from '../config/banco.config';
+import { sendJson } from '../utils/http.util';
 
 export function health(req: Request, res: Response): Response {
   return sendJson(res, 200, {

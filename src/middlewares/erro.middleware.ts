@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from 'express';
-import { HttpError, sendJson } from '../utils/http';
+import { HttpError, sendJson } from '../utils/http.util';
 
 export function notFoundHandler(req: Request, res: Response) {
   return sendJson(res, 404, {

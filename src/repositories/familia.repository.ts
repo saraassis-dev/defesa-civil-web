@@ -1,4 +1,4 @@
-import { getSupabaseClient } from '../database/supabase.client';
+import { getSupabaseClient } from '../config/banco.config';
 import {
   AddressDto,
   AnimalDto,
@@ -13,8 +13,8 @@ import {
   ResponsibleDto,
   UpdateFamilyDto,
   VulnerabilityDto
-} from '../types/domain.types';
-import { calculatePriorityFromInputs, normalizeVulnerability } from '../utils/priority.util';
+} from '../types/dominio.types';
+import { calculatePriorityFromInputs, normalizeVulnerability } from '../utils/prioridade.util';
 
 type Row = Record<string, any>;
 type SupabaseError = {
@@ -25,18 +25,18 @@ type SupabaseError = {
 };
 
 const TABLES = {
-  profissional: 'profissional',
-  moradia: 'moradia',
-  endereco: 'endereco',
-  construcao: 'informacoes_construcao',
-  avaliacaoRisco: 'avaliacao_risco',
-  pessoa: 'pessoa',
-  chefe: 'chefe_de_familia',
-  membro: 'membro',
-  vulnerabilidade: 'vulnerabilidade',
-  animal: 'animal',
-  foto: 'foto',
-  historico: 'historico_alteracao'
+  profissional: 'PROFISSIONAL',
+  moradia: 'MORADIA',
+  endereco: 'ENDERECO',
+  construcao: 'INFORMACOES_CONSTRUCAO',
+  avaliacaoRisco: 'AVALIACAO_RISCO',
+  pessoa: 'PESSOA',
+  chefe: 'CHEFE_DE_FAMILIA',
+  membro: 'MEMBRO',
+  vulnerabilidade: 'VULNERABILIDADE',
+  animal: 'ANIMAL',
+  foto: 'FOTO',
+  historico: 'HISTORICO_ALTERACAO'
 };
 
 export async function createFamilyAggregate(dto: CreateFamilyDto): Promise<FamilyAggregate> {

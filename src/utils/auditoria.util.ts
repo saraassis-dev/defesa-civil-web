@@ -1,4 +1,4 @@
-import { HistoryEntry } from '../types/domain.types';
+import { HistoryEntry } from '../types/dominio.types';
 
 export function buildHistoryEntries(
   before: unknown,

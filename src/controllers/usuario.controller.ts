@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
-import { getPermissions } from '../services/user.service';
-import { sendJson } from '../utils/http';
+import { getPermissions } from '../services/usuario.service';
+import { sendJson } from '../utils/http.util';
 
 export function getUserPermissions(req: Request, res: Response): Response {
   const headerProfile = req.header('x-user-profile');

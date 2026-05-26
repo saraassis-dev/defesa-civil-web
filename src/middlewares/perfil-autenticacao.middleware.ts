@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from 'express';
-import { Actor, UserProfile } from '../types/domain.types';
+import { Actor, UserProfile } from '../types/dominio.types';
 
 const profiles: UserProfile[] = ['agente_campo', 'analista', 'gestor'];
 

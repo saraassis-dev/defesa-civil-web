@@ -1,71 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { AddressInfo } from 'node:net';
-import { createApp } from '../src/app';
+import { startTestServer, validFamily } from './helpers';
 
 const runDatabaseTests = process.env.RUN_SUPABASE_TESTS === 'true';
 
 function integrationTest(name: string, fn: () => Promise<void>) {
   test(name, { skip: runDatabaseTests ? false : 'Defina RUN_SUPABASE_TESTS=true para executar testes contra o Supabase real' }, fn);
-}
-
-function startTestServer(): Promise<{ baseUrl: string; close: () => Promise<void> }> {
-  const server = createApp().listen(0);
-
-  return new Promise((resolve) => {
-    server.on('listening', () => {
-      const { port } = server.address() as AddressInfo;
-      resolve({
-        baseUrl: `http://127.0.0.1:${port}`,
-        close: () => new Promise((done) => server.close(() => done()))
-      });
-    });
-  });
-}
-
-function validFamily(overrides: Record<string, any> = {}): Record<string, any> {
-  return {
-    idProfissional: 1,
-    responsavel: {
-      nomeCompleto: 'Maria Silva',
-      dataNascimento: '1980-05-10',
-      sexo: 'feminino',
-      cpf: '123.456.789-00',
-      vulnerabilidade: { tipoMobilidade: 'normal' }
-    },
-    moradia: {
-      destinoEvacuacao: 'Abrigo Municipal',
-      meioRecebimentoAlerta: 'WhatsApp'
-    },
-    endereco: {
-      rua: 'Rua A',
-      numero: '100',
-      bairro: 'Vila Luzita',
-      coordenadas: { latitude: -23.7, longitude: -46.5 }
-    },
-    construcao: {
-      numeroPavimentos: '1',
-      tipoConstrucao: 'alvenaria',
-      usoImovel: 'residencial',
-      condicaoOcupacao: 'proprio',
-      tempoResidencia: '5 anos',
-      grauRisco: 'R3'
-    },
-    avaliacaoRisco: {
-      areaRisco: 'Setor 1',
-      observacoes: 'Encosta monitorada'
-    },
-    moradores: [
-      {
-        nomeCompleto: 'Joao Silva',
-        dataNascimento: '2015-08-20',
-        sexo: 'masculino',
-        parentesco: 'filho',
-        vulnerabilidade: { tipoMobilidade: 'acamado' }
-      }
-    ],
-    ...overrides
-  };
 }
 
 async function postFamily(server: { baseUrl: string }, overrides: Record<string, any> = {}) {

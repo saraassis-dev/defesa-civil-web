@@ -1,5 +1,5 @@
 import { createApp } from './app';
-import { getSupabaseClient } from './database/supabase.client';
+import { getSupabaseClient } from './config/banco.config';
 
 getSupabaseClient();
 

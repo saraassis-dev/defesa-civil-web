@@ -1,7 +1,7 @@
 import cors from 'cors';
 import express from 'express';
-import { authProfileMiddleware } from './middlewares/auth-profile.middleware';
-import { errorHandler, notFoundHandler } from './middlewares/error.middleware';
+import { authProfileMiddleware } from './middlewares/perfil-autenticacao.middleware';
+import { errorHandler, notFoundHandler } from './middlewares/erro.middleware';
 import { createApiRouter } from './routes';
 
 export function createApp() {

@@ -1,5 +1,5 @@
-import { FamilyFilters, ReportRow } from '../types/domain.types';
-import { searchFamilyAggregates } from './family.repository';
+import { FamilyFilters, ReportRow } from '../types/dominio.types';
+import { searchFamilyAggregates } from './familia.repository';
 
 export async function findReportRows(filters: FamilyFilters = {}): Promise<ReportRow[]> {
   const families = await searchFamilyAggregates(filters);

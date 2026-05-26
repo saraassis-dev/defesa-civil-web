@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import * as familyController from '../controllers/family.controller';
-import { asyncHandler } from '../middlewares/async-handler.middleware';
+import * as familyController from '../controllers/familia.controller';
+import { asyncHandler } from '../middlewares/manipulador-assincrono.middleware';
 
 export function createFamilyRouter(): Router {
   const router = Router();

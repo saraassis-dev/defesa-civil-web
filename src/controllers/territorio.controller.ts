@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
-import { getTerritorySummary as getSummary } from '../services/territory.service';
-import { sendJson } from '../utils/http';
+import { getTerritorySummary as getSummary } from '../services/territorio.service';
+import { sendJson } from '../utils/http.util';
 
 export async function getTerritorySummary(req: Request, res: Response): Promise<Response> {
   const resumo = await getSummary(req.params.id);

@@ -1,9 +1,9 @@
 import { Router } from 'express';
-import { createFamilyRouter } from './family.routes';
-import { createHealthRouter } from './health.routes';
-import { createReportRouter } from './report.routes';
-import { createTerritoryRouter } from './territory.routes';
-import { createUserRouter } from './user.routes';
+import { createFamilyRouter } from './familia.routes';
+import { createHealthRouter } from './saude.routes';
+import { createReportRouter } from './relatorio.routes';
+import { createTerritoryRouter } from './territorio.routes';
+import { createUserRouter } from './usuario.routes';
 
 export function createApiRouter(): Router {
   const router = Router();

@@ -1,5 +1,5 @@
-import { UserProfile } from '../types/domain.types';
-import { createHttpError } from '../utils/http';
+import { UserProfile } from '../types/dominio.types';
+import { createHttpError } from '../utils/http.util';
 
 const permissionsByProfile: Record<UserProfile, string[]> = {
   agente_campo: [

@@ -15,8 +15,8 @@ import {
   Sex,
   SyncFamiliesDto,
   UpdateFamilyDto
-} from '../types/domain.types';
-import { normalizeMobility, normalizeVulnerability } from '../utils/priority.util';
+} from '../types/dominio.types';
+import { normalizeMobility, normalizeVulnerability } from '../utils/prioridade.util';
 
 const VALID_RISK_LEVELS: RiskLevel[] = ['R1', 'R2', 'R3', 'R4'];
 const VALID_MOBILITY_TYPES: MobilityType[] = ['normal', 'reduzida', 'mobilidade_reduzida', 'acamado'];

@@ -1,7 +1,7 @@
-import { Actor, FamilyFilters, ReportRow } from '../types/domain.types';
+import { Actor, FamilyFilters, ReportRow } from '../types/dominio.types';
 import { toCsv } from '../utils/csv.util';
-import { findReportRows } from '../repositories/report.repository';
-import { assertCanExport } from './user.service';
+import { findReportRows } from '../repositories/relatorio.repository';
+import { assertCanExport } from './usuario.service';
 
 export async function generateReportCsv(filters: FamilyFilters, actor: Actor): Promise<string> {
   assertCanExport(actor.profile);

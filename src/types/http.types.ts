@@ -1,5 +1,5 @@
 import { Request } from 'express';
-import { Actor } from './domain.types';
+import { Actor } from './dominio.types';
 
 export interface RequestWithActor extends Request {
   actor: Actor;

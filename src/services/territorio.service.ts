@@ -1,6 +1,6 @@
-import { TerritorySummary } from '../types/domain.types';
-import { calculateAgeGroups } from '../utils/age.util';
-import { findTerritorySummary } from '../repositories/territory.repository';
+import { TerritorySummary } from '../types/dominio.types';
+import { calculateAgeGroups } from '../utils/idade.util';
+import { findTerritorySummary } from '../repositories/territorio.repository';
 
 export async function getTerritorySummary(territoryId: string): Promise<TerritorySummary> {
   const families = await findTerritorySummary(territoryId);

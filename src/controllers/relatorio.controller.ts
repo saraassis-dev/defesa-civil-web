@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
-import { toReportFilters } from '../dtos/report.dto';
-import { generateReportCsv } from '../services/report.service';
-import { Actor } from '../types/domain.types';
+import { toReportFilters } from '../dtos/relatorio.dto';
+import { generateReportCsv } from '../services/relatorio.service';
+import { Actor } from '../types/dominio.types';
 
 export async function exportReport(req: Request, res: Response): Promise<Response> {
   const csv = await generateReportCsv(toReportFilters(req.query as Record<string, any>), getActor(req));

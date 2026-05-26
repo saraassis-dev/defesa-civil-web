@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import { exportReport } from '../controllers/report.controller';
-import { asyncHandler } from '../middlewares/async-handler.middleware';
+import { exportReport } from '../controllers/relatorio.controller';
+import { asyncHandler } from '../middlewares/manipulador-assincrono.middleware';
 
 export function createReportRouter(): Router {
   const router = Router();

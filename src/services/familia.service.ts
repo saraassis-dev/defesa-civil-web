@@ -7,12 +7,12 @@ import {
   HistoryEntry,
   PhotoDto,
   UpdateFamilyDto
-} from '../types/domain.types';
-import { buildHistoryEntries } from '../utils/audit.util';
-import { calculatePriorityFromPayload } from '../utils/priority.util';
-import { createHttpError } from '../utils/http';
-import * as familyRepository from '../repositories/family.repository';
-import { assertCanEdit, assertCanInactivate } from './user.service';
+} from '../types/dominio.types';
+import { buildHistoryEntries } from '../utils/auditoria.util';
+import { calculatePriorityFromPayload } from '../utils/prioridade.util';
+import { createHttpError } from '../utils/http.util';
+import * as familyRepository from '../repositories/familia.repository';
+import { assertCanEdit, assertCanInactivate } from './usuario.service';
 
 export async function createFamilyAggregate(dto: CreateFamilyDto, actor?: Actor) {
   assertAddressStartsRegistration(dto);

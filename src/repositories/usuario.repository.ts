@@ -1,9 +1,9 @@
-import { getSupabaseClient } from '../database/supabase.client';
+import { getSupabaseClient } from '../config/banco.config';
 
 export async function findProfessionalById(id: string | number) {
   const client: any = getSupabaseClient();
   const { data, error } = await client
-    .from('profissional')
+    .from('PROFISSIONAL')
     .select('*')
     .eq('id', id)
     .maybeSingle();

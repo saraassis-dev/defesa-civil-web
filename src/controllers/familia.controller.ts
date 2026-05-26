@@ -11,10 +11,10 @@ import {
   validateHealthDto,
   validatePhotoDto,
   validateSyncFamiliesDto
-} from '../dtos/family.dto';
-import * as familyService from '../services/family.service';
-import { Actor } from '../types/domain.types';
-import { createHttpError, readJsonBody, sendJson } from '../utils/http';
+} from '../dtos/familia.dto';
+import * as familyService from '../services/familia.service';
+import { Actor } from '../types/dominio.types';
+import { createHttpError, readJsonBody, sendJson } from '../utils/http.util';
 
 export async function createFamily(req: Request, res: Response): Promise<Response> {
   const payload = await readJsonBody(req) as Record<string, any>;

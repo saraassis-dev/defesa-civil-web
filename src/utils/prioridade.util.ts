@@ -1,4 +1,4 @@
-import { CreateFamilyDto, FamilyAggregate, NormalizedMobilityType, Priority, RiskLevel, VulnerabilityDto } from '../types/domain.types';
+import { CreateFamilyDto, FamilyAggregate, NormalizedMobilityType, Priority, RiskLevel, VulnerabilityDto } from '../types/dominio.types';
 
 export function normalizeMobility(value?: string | null): NormalizedMobilityType {
   if (value === 'mobilidade_reduzida') return 'reduzida';
