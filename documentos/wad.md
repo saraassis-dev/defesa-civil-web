@@ -1163,6 +1163,7 @@ Moradia "1" o-- "0..*" Animal : acomoda
 
 ```mermaid
 sequenceDiagram
+
     actor Agente as Agente de Campo
     participant Frontend as Frontend<br/>(aplicação web)
     participant Controller as FamilyController
@@ -1250,6 +1251,7 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
+
     actor Gestor as Gestor
     participant Frontend as FrontEnd
     participant Controller as FamilyController
@@ -1321,6 +1323,7 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
+
     actor Gestor as Gestor
     participant Frontend as Frontend
     participant Controller as FamilyController
@@ -1385,6 +1388,7 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
+
     actor Agente as Agente de Campo
     participant Frontend as Frontend
     participant Controller as FamilyController
@@ -1431,6 +1435,69 @@ sequenceDiagram
         Service-->>Controller: 25. ausenciaRegistrada
         Controller-->>Frontend: 26. HTTP 200 OK
         Frontend-->>Agente: 27. Avança para próxima etapa do cadastro
+    end
+```
+
+### 3.2.4.5 Fluxo 5 - Anexar Registro Fotográfico da Residência 
+
+&emsp;O CSU03 - Anexar Registro Fotográfico da Residência é o caso de uso responsável por registrar evidências visuais da fachada, do entorno e das condições aparentes da moradia durante o cadastro de uma família em área de risco. Esse fluxo é incluído obrigatoriamente no CSU01, pois as imagens complementam os dados socioestruturais, auxiliam a validação posterior pela Defesa Civil e fortalecem o histórico do imóvel para consultas, auditorias e priorização operacional.
+
+&emsp;O fluxo se inicia quando o Agente de Campo acessa a etapa de registro fotográfico durante o cadastro da família. O Frontend permite capturar fotos pela câmera do dispositivo ou selecionar imagens já disponíveis, associando cada arquivo ao cadastro em andamento. Em seguida, o sistema valida se ao menos uma foto foi anexada, prepara os metadados do registro, como identificação da família, data, origem e status de sincronização, e envia as imagens ao `FamilyController`. O Controller delega o processamento ao `FamilyService`, que aplica as regras de negócio relacionadas ao vínculo das fotos e ao funcionamento offline. O Repository persiste os arquivos e seus metadados no banco de dados, garantindo que as fotos fiquem associadas ao cadastro principal da residência.
+
+&emsp;Em campo, o fluxo também considera a possibilidade de ausência de conexão. Nessa situação, conforme RN03, o Frontend armazena localmente as fotos e os dados mínimos de vínculo, marcando o registro como pendente de sincronização. Quando a conexão é restabelecida, o sistema envia automaticamente os registros pendentes ao backend, que executa o mesmo processo de validação, persistência e confirmação. Dessa forma, o agente consegue concluir a coleta em áreas com instabilidade de internet sem perder as evidências fotográficas.
+
+##### Fluxo alternativo FE01 - nenhuma foto anexada
+
+&emsp;Caso o Agente tente avançar ou salvar o cadastro sem anexar nenhuma foto, o Frontend identifica a ausência do registro fotográfico e bloqueia a conclusão da etapa. O sistema exibe uma mensagem solicitando a captura ou seleção de ao menos uma imagem da residência, mantendo o cadastro em edição até que a pendência seja resolvida. Esse comportamento garante que o CSU03 cumpra sua função dentro do CSU01 e evita a criação de cadastros sem evidência visual obrigatória.
+
+```mermaid
+sequenceDiagram
+
+    actor Agente as Agente de Campo
+    participant Frontend as Frontend
+    participant Controller as FamilyController
+    participant Service as FamilyService
+    participant Repository as FamilyRepository
+    participant DB as Banco de dados
+
+    Agente->>Frontend: 1. Acessar etapa de fotos da residencia
+    Frontend-->>Agente: 2. Exibir opcoes de captura ou selecao
+    Agente->>Frontend: 3. Anexar fotos da fachada e entorno
+    Frontend->>Frontend: 4. validarQuantidadeFotos()
+
+    alt nenhuma foto anexada - FE01
+        Frontend-->>Agente: 5a. Bloquear avanco e solicitar ao menos uma foto
+    else fotos anexadas
+        Frontend->>Frontend: 5. prepararArquivosEMetadados()
+    end
+
+    alt online com conexao
+        Frontend->>Controller: 6. POST /familias/{id}/fotos
+        Controller->>Service: 7. anexarRegistroFotografico(idFamilia, fotos)
+        Service->>Service: 8. validarVinculoCadastro()
+        Service->>Repository: 9. salvarFotos(idFamilia, fotos)
+        Repository->>DB: 10. INSERT fotos vinculadas a familia
+        DB-->>Repository: 11. fotosRegistradas
+        Repository-->>Service: 12. retornoFotosSalvas
+        Service-->>Controller: 13. registroFotograficoVinculado
+        Controller-->>Frontend: 14. HTTP 201 Created
+        Frontend-->>Agente: 15. Exibir confirmacao de vinculo
+    else offline sem conexao - RN03
+        Frontend->>Frontend: 6a. salvarLocal(fotos, metadados)
+        Frontend-->>Agente: 7a. Informar sincronizacao pendente
+    end
+
+    opt conexao restabelecida
+        Frontend->>Controller: 16. POST /familias/{id}/fotos pendentes
+        Controller->>Service: 17. anexarRegistroFotografico(idFamilia, fotos)
+        Service->>Repository: 18. salvarFotos(idFamilia, fotos)
+        Repository->>DB: 19. INSERT fotos pendentes
+        DB-->>Repository: 20. fotosRegistradas
+        Repository-->>Service: 21. confirmacaoPersistencia
+        Service-->>Controller: 22. sincronizacaoConcluida
+        Controller-->>Frontend: 23. HTTP 200 OK
+        Frontend->>Frontend: 24. atualizarStatusLocal()
+        Frontend-->>Agente: 25. Exibir fotos sincronizadas
     end
 ```
 
