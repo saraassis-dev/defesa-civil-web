@@ -1,0 +1,30 @@
+import { TerritorySummary } from '../types/domain.types';
+import { calculateAgeGroups } from '../utils/age.util';
+import { findTerritorySummary } from '../repositories/territory.repository';
+
+export async function getTerritorySummary(territoryId: string): Promise<TerritorySummary> {
+  const families = await findTerritorySummary(territoryId);
+  const people = families.flatMap((family) => family.moradores);
+  const vulnerabilities = people.map((person) => person.vulnerabilidade);
+
+  return {
+    territorio: territoryId,
+    totalFamilias: families.length,
+    totalPessoas: people.length,
+    prioridade: {
+      baixa: families.filter((family) => family.prioridadeEvacuacao === 'baixa').length,
+      media: families.filter((family) => family.prioridadeEvacuacao === 'media').length,
+      alta: families.filter((family) => family.prioridadeEvacuacao === 'alta').length,
+      maxima: families.filter((family) => family.prioridadeEvacuacao === 'maxima').length
+    },
+    faixasEtarias: calculateAgeGroups(people.map((person) => person.dataNascimento)),
+    perfisPrioritarios: {
+      mobilidadeReduzida: vulnerabilities.filter((item) => item.tipoMobilidade === 'reduzida').length,
+      acamados: vulnerabilities.filter((item) => item.tipoMobilidade === 'acamado').length,
+      gestantes: vulnerabilities.filter((item) => item.gestante).length,
+      lactantes: vulnerabilities.filter((item) => item.lactante).length
+    }
+  };
+}
+
+export { calculateAgeGroups };

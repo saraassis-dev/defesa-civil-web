@@ -1,33 +1,44 @@
-type UserProfile = 'agente' | 'analista' | 'gestor';
+import { UserProfile } from '../types/domain.types';
+import { createHttpError } from '../utils/http';
 
 const permissionsByProfile: Record<UserProfile, string[]> = {
-  agente: [
+  agente_campo: [
     'familias:criar',
     'familias:sincronizar',
+    'familias:prioridade',
     'familias:registrar-saude',
-    'familias:visualizar-mapa'
+    'familias:fotos',
+    'familias:animais',
+    'familias:consultar',
+    'familias:mapa'
   ],
   analista: [
     'familias:consultar',
     'familias:buscar',
-    'familias:visualizar-mapa',
+    'familias:mapa',
+    'territorios:resumo',
     'relatorios:exportar'
   ],
   gestor: [
     'familias:criar',
     'familias:sincronizar',
+    'familias:prioridade',
     'familias:registrar-saude',
+    'familias:fotos',
+    'familias:animais',
     'familias:consultar',
     'familias:buscar',
-    'familias:visualizar-mapa',
+    'familias:mapa',
     'familias:editar',
     'familias:inativar',
+    'familias:desatualizadas',
+    'territorios:resumo',
     'relatorios:exportar',
     'usuarios:permissoes'
   ]
 };
 
-export function getPermissions(profile: string = 'agente') {
+export function getPermissions(profile: string = 'agente_campo') {
   const normalizedProfile = normalizeProfile(profile);
 
   return {
@@ -36,10 +47,20 @@ export function getPermissions(profile: string = 'agente') {
   };
 }
 
-function normalizeProfile(profile: string): UserProfile {
-  if (profile === 'gestor' || profile === 'analista' || profile === 'agente') {
-    return profile;
-  }
+export function assertCanEdit(profile: UserProfile) {
+  if (profile !== 'gestor') throw createHttpError(403, 'Perfil sem permissao para editar cadastros');
+}
 
-  return 'agente';
+export function assertCanExport(profile: UserProfile) {
+  if (profile !== 'gestor' && profile !== 'analista') throw createHttpError(403, 'Perfil sem permissao para exportar relatorios');
+}
+
+export function assertCanInactivate(profile: UserProfile) {
+  if (profile !== 'gestor') throw createHttpError(403, 'Perfil sem permissao para inativar cadastros');
+}
+
+function normalizeProfile(profile: string): UserProfile {
+  if (profile === 'agente') return 'agente_campo';
+  if (profile === 'gestor' || profile === 'analista' || profile === 'agente_campo') return profile;
+  return 'agente_campo';
 }

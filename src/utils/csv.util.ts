@@ -1,0 +1,14 @@
+export function toCsv<T extends object>(rows: T[], columns: Array<{ key: keyof T; header: string }>): string {
+  const header = columns.map((column) => column.header).join(',');
+  const body = rows.map((row) => {
+    return columns.map((column) => csvValue(row[column.key])).join(',');
+  });
+
+  return [header, ...body].join('\n');
+}
+
+export function csvValue(value: unknown): string {
+  if (value === null || value === undefined) return '""';
+  const escaped = String(value).replace(/"/g, '""');
+  return `"${escaped}"`;
+}

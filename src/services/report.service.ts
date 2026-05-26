@@ -1,42 +1,21 @@
-import familyRepository from '../repositories/family.repository';
-import { createHttpError } from '../utils/http';
-import { Family } from '../types/family.types';
+import { Actor, FamilyFilters, ReportRow } from '../types/domain.types';
+import { toCsv } from '../utils/csv.util';
+import { findReportRows } from '../repositories/report.repository';
+import { assertCanExport } from './user.service';
 
-const allowedProfiles = ['gestor', 'analista'];
-
-export async function exportFamiliesCsv(profile: string = 'gestor'): Promise<string> {
-  if (!allowedProfiles.includes(profile)) {
-    throw createHttpError(403, 'Perfil sem permissao para exportar relatorios');
-  }
-
-  const families = await familyRepository.findAll();
-  const header = [
-    'id',
-    'responsavel',
-    'bairro',
-    'setor_risco',
-    'prioridade',
-    'total_moradores',
-    'status'
-  ];
-
-  const rows = families.map((family) => serializeFamily(family));
-  return [header.join(','), ...rows].join('\n');
+export async function generateReportCsv(filters: FamilyFilters, actor: Actor): Promise<string> {
+  assertCanExport(actor.profile);
+  const rows = await findReportRows(filters);
+  return toCsv<ReportRow>(rows, [
+    { key: 'id', header: 'id' },
+    { key: 'responsavel', header: 'responsavel' },
+    { key: 'bairro', header: 'bairro' },
+    { key: 'areaRisco', header: 'area_risco' },
+    { key: 'grauRisco', header: 'grau_risco' },
+    { key: 'prioridade', header: 'prioridade' },
+    { key: 'totalMoradores', header: 'total_moradores' },
+    { key: 'status', header: 'status' }
+  ]);
 }
 
-function serializeFamily(family: Family): string {
-  return [
-    family.id,
-    family.responsavel?.nomeCompleto || '',
-    family.moradia?.bairro || '',
-    family.moradia?.setorRisco || '',
-    family.prioridadeEvacuacao,
-    String(family.moradores.length),
-    family.moradia.status
-  ].map(csvValue).join(',');
-}
-
-function csvValue(value: string): string {
-  const escaped = value.replace(/"/g, '""');
-  return `"${escaped}"`;
-}
+export { assertCanExport };

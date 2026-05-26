@@ -1,289 +1,258 @@
-import familyRepository from '../repositories/family.repository';
 import {
-  toCreateFamilyDto,
-  toHealthDto,
-  validateCreateFamilyDto,
-  validateHealthDto,
-  validateSyncFamiliesDto
-} from '../dtos/family.dto';
-import { normalizeVulnerability, recalculateFamilyPriority } from '../models/family.model';
-import { createHttpError, HttpError } from '../utils/http';
-import {
-  Family,
+  Actor,
+  AnimalDto,
+  CreateFamilyDto,
   FamilyFilters,
-  FamilyPayload,
-  HealthPayload,
+  HealthDto,
   HistoryEntry,
-  Priority,
-  SyncPayload,
-  UpdatePayload
-} from '../types/family.types';
+  PhotoDto,
+  UpdateFamilyDto
+} from '../types/domain.types';
+import { buildHistoryEntries } from '../utils/audit.util';
+import { calculatePriorityFromPayload } from '../utils/priority.util';
+import { createHttpError } from '../utils/http';
+import * as familyRepository from '../repositories/family.repository';
+import { assertCanEdit, assertCanInactivate } from './user.service';
 
-export async function createFamily(payload: FamilyPayload): Promise<{ family: Family }> {
-  const errors = validateCreateFamilyDto(payload);
-  if (errors.length > 0) throw createHttpError(400, 'Dados invalidos para cadastro de familia', errors);
-
-  const dto = toCreateFamilyDto(payload);
-  return { family: await familyRepository.create(dto) };
+export async function createFamilyAggregate(dto: CreateFamilyDto, actor?: Actor) {
+  assertAddressStartsRegistration(dto);
+  assertManualLocationIsJustified(dto);
+  return familyRepository.createFamilyAggregate(dto);
 }
 
-export async function syncFamilies(payload: SyncPayload) {
-  const structureErrors = validateSyncFamiliesDto(payload);
-  if (structureErrors.length > 0 && (!payload || !Array.isArray(payload.cadastros))) {
-    throw createHttpError(400, 'Dados invalidos para sincronizacao', structureErrors);
-  }
+export async function syncOfflineFamilies(dto: { cadastros: CreateFamilyDto[] }, actor?: Actor) {
+  const resultados = [];
 
-  if (!payload.cadastros?.length) {
-    throw createHttpError(400, 'Dados invalidos para sincronizacao', ['cadastros deve conter pelo menos um item']);
-  }
-
-  const resultados = await Promise.all(payload.cadastros.map(async (cadastro, index) => {
+  for (const [indice, cadastro] of dto.cadastros.entries()) {
     try {
-      const errors = validateCreateFamilyDto(cadastro);
-      if (errors.length > 0) return { indice: index, sucesso: false, erros: errors };
+      const existing = cadastro.offlineId ? await familyRepository.findByOfflineId(cadastro.offlineId) : null;
+      if (existing) {
+        resultados.push({ indice, sucesso: true, reutilizado: true, idMoradia: existing.idMoradia });
+        continue;
+      }
 
-      const result = await createFamily(cadastro);
-      return {
-        indice: index,
-        sucesso: true,
-        id: result.family.id,
-        idMoradia: result.family.idMoradia,
-        prioridadeEvacuacao: result.family.prioridadeEvacuacao
-      };
+      const created = await createFamilyAggregate(cadastro, actor);
+      resultados.push({ indice, sucesso: true, reutilizado: false, idMoradia: created.idMoradia, prioridadeEvacuacao: created.prioridadeEvacuacao });
     } catch (error) {
-      const err = error as HttpError;
-      return { indice: index, sucesso: false, erros: err.details || [err.message] };
+      resultados.push({ indice, sucesso: false, erros: [error instanceof Error ? error.message : String(error)] });
     }
-  }));
+  }
 
   const totalSucesso = resultados.filter((item) => item.sucesso).length;
   return {
-    totalRecebidos: payload.cadastros.length,
+    totalRecebidos: dto.cadastros.length,
     totalSucesso,
     totalFalhas: resultados.length - totalSucesso,
     resultados
   };
 }
 
-export async function listFamilies({
-  pagina = 1,
-  limite = 20,
-  incluirInativos = false
-}: {
-  pagina?: string | number;
-  limite?: string | number;
-  incluirInativos?: boolean;
-} = {}) {
-  const page = Math.max(Number(pagina) || 1, 1);
-  const pageSize = Math.min(Math.max(Number(limite) || 20, 1), 100);
-  const families = await familyRepository.findAll({ incluirInativos });
-  const start = (page - 1) * pageSize;
-
+export function calculatePriorityFromPayloadService(payload: Partial<CreateFamilyDto>) {
   return {
-    pagina: page,
-    limite: pageSize,
-    total: families.length,
-    registros: families.slice(start, start + pageSize)
+    prioridadeEvacuacao: calculatePriorityFromPayload(payload)
   };
 }
 
-export async function searchFamilies(filters: FamilyFilters) {
-  const registros = await familyRepository.findAll(filters);
-  return { total: registros.length, registros };
+export async function listFamilies(filters: FamilyFilters = {}) {
+  const pagina = Math.max(Number(filters.pagina) || 1, 1);
+  const limite = Math.min(Math.max(Number(filters.limite) || 20, 1), 100);
+  const registros = await familyRepository.findFamilies(filters);
+  const start = (pagina - 1) * limite;
+
+  return {
+    pagina,
+    limite,
+    total: registros.length,
+    registros: registros.slice(start, start + limite)
+  };
 }
 
-export async function getMapPoints(filters: FamilyFilters) {
-  const families = await familyRepository.findAll(filters);
-  const semCoordenadas: Array<{ id: string; responsavel: string | null }> = [];
+export async function getFamilyDetails(id: string) {
+  const family = await familyRepository.findFamilyAggregateById(id);
+  if (!family) throw createHttpError(404, 'Familia nao encontrada');
+  return family;
+}
+
+export async function searchFamilies(filters: FamilyFilters, actor?: Actor) {
+  const registros = await familyRepository.searchFamilyAggregates(filters);
+  return {
+    total: registros.length,
+    registros: registros.sort((a, b) => priorityWeight(b.prioridadeEvacuacao) - priorityWeight(a.prioridadeEvacuacao))
+  };
+}
+
+export async function getGroupedMapPoints(filters: FamilyFilters = {}) {
+  const families = await familyRepository.findMapPoints(filters);
+  const semCoordenadas: Array<{ idMoradia: string; responsavel: string }> = [];
 
   const pontos = families.flatMap((family) => {
-    const coordenadas = family.endereco?.coordenadas;
-    if (!coordenadas || coordenadas.latitude === undefined || coordenadas.longitude === undefined) {
-      semCoordenadas.push({ id: family.id, responsavel: family.responsavel?.nomeCompleto || null });
+    const coordenadas = family.endereco.coordenadas;
+    if (!coordenadas) {
+      semCoordenadas.push({ idMoradia: family.idMoradia, responsavel: family.responsavel.nomeCompleto });
       return [];
     }
 
     return [{
-      idFamilia: family.id,
-      responsavel: family.responsavel?.nomeCompleto || null,
-      bairro: family.moradia.bairro,
-      setorRisco: family.moradia.setorRisco,
-      coordenadas,
-      totalMoradores: family.moradores.length,
+      idMoradia: family.idMoradia,
+      responsavel: family.responsavel.nomeCompleto,
+      bairro: family.endereco.bairro,
+      areaRisco: family.avaliacaoRisco.areaRisco,
+      grauRisco: family.construcao.grauRisco,
       prioridadeEvacuacao: family.prioridadeEvacuacao,
-      perfisPrioritarios: getPriorityProfiles(family)
+      totalMoradores: family.totalMoradores,
+      coordenadas,
+      perfisPrioritarios: family.moradores
+        .filter((person) => person.vulnerabilidade.tipoMobilidade === 'reduzida' || person.vulnerabilidade.tipoMobilidade === 'acamado')
+        .map((person) => ({
+          idPessoa: person.id,
+          nomeCompleto: person.nomeCompleto,
+          tipoMobilidade: person.vulnerabilidade.tipoMobilidade
+        }))
     }];
   });
 
   return { totalPontos: pontos.length, pontos, alertas: { semCoordenadas } };
 }
 
-export async function registerHealth(familyId: string, payload: HealthPayload) {
-  const errors = validateHealthDto(payload);
-  if (errors.length > 0) throw createHttpError(400, 'Dados invalidos para registro de saude', errors);
+export async function registerResidentHealth(familyId: string, dto: HealthDto, actor?: Actor) {
+  const person = await familyRepository.findPersonInFamily(familyId, dto.pessoaId);
+  if (!person) throw createHttpError(404, 'Pessoa nao encontrada na familia informada');
 
-  const family = await familyRepository.findById(familyId);
-  if (!family) throw createHttpError(404, 'Familia nao encontrada');
+  const vulnerabilidade = await familyRepository.upsertVulnerability(dto.pessoaId, dto);
+  const family = await getFamilyDetails(familyId);
 
-  const dto = toHealthDto(payload);
-  const resident = family.moradores.find((morador) => morador.id === dto.moradorId);
-  if (!resident) throw createHttpError(404, 'Morador nao encontrado na familia informada');
-
-  resident.vulnerabilidade = { ...resident.vulnerabilidade, ...dto };
-  recalculateFamilyPriority(family);
-  const updatedFamily = await familyRepository.update(family.id, family);
-
-  return { family: updatedFamily || family, vulnerabilidade: resident.vulnerabilidade };
-}
-
-export async function updateFamily(familyId: string, payload: UpdatePayload) {
-  const family = await familyRepository.findById(familyId);
-  if (!family) throw createHttpError(404, 'Familia nao encontrada');
-  if (family.moradia?.status === 'inativo') throw createHttpError(403, 'Cadastro inativo nao pode ser editado');
-  if (!payload.idProfissional && !payload.id_profissional) {
-    throw createHttpError(400, 'idProfissional e obrigatorio para registrar historico de alteracao');
-  }
-  if (!isPositiveInteger(payload.idProfissional || payload.id_profissional)) {
-    throw createHttpError(400, 'idProfissional deve ser um numero inteiro positivo');
-  }
-
-  const before = structuredClone(family);
-  const updated = mergeAllowedFields(family, payload);
-  recalculateFamilyPriority(updated);
-
-  const history = buildHistoryEntries(before, updated, {
-    idProfissional: String(payload.idProfissional || payload.id_profissional),
-    motivoAlteracao: payload.motivoAlteracao || payload.motivo_alteracao || 'Atualizacao de cadastro'
-  });
-
-  const savedFamily = await familyRepository.update(familyId, updated);
-  const savedHistory = await Promise.all(history.map((entry) => familyRepository.addHistory(entry)));
-  return { family: savedFamily || updated, history: savedHistory };
-}
-
-export async function inactivateFamily(familyId: string, payload: UpdatePayload = {}) {
-  const family = await familyRepository.findById(familyId);
-  if (!family) throw createHttpError(404, 'Familia nao encontrada');
-  if (!payload.idProfissional && !payload.id_profissional) {
-    throw createHttpError(400, 'idProfissional e obrigatorio para registrar historico de inativacao');
-  }
-  if (!isPositiveInteger(payload.idProfissional || payload.id_profissional)) {
-    throw createHttpError(400, 'idProfissional deve ser um numero inteiro positivo');
-  }
-
-  const beforeStatus = family.moradia.status;
-  family.moradia.status = 'inativo';
-
-  const entry: HistoryEntry = {
-    id: `hist-${Date.now()}-status`,
-    idFamilia: family.id,
-    idProfissional: String(payload.idProfissional || payload.id_profissional),
-    entidadeAlterada: 'moradia',
-    campoAlterado: 'moradia.status',
-    valorAnterior: beforeStatus,
-    valorNovo: 'inativo',
-    motivoAlteracao: payload.motivoAlteracao || payload.motivo_alteracao || 'Inativacao de cadastro',
-    dataAlteracao: new Date().toISOString()
+  return {
+    vulnerabilidade,
+    prioridadeEvacuacao: family.prioridadeEvacuacao,
+    familia: family
   };
-
-  const savedFamily = await familyRepository.update(familyId, family);
-  const savedHistory = await familyRepository.addHistory(entry);
-  return { family: savedFamily || family, history: [savedHistory] };
 }
 
-function getPriorityProfiles(family: Family) {
-  return family.moradores
-    .filter((morador) => {
-      const mobility = morador.vulnerabilidade?.tipoMobilidade;
-      return mobility === 'reduzida' || mobility === 'acamado';
-    })
-    .map((morador) => ({
-      nomeCompleto: morador.nomeCompleto,
-      tipoMobilidade: morador.vulnerabilidade.tipoMobilidade
-    }));
+export async function addPhoto(familyId: string, dto: PhotoDto, actor?: Actor) {
+  const endereco = await familyRepository.findEnderecoByMoradiaId(familyId);
+  if (!endereco) throw createHttpError(404, 'Endereco da familia nao encontrado');
+  return familyRepository.insertPhoto(endereco.id, dto);
 }
 
-function mergeAllowedFields(family: Family, payload: UpdatePayload): Family {
-  const updated = structuredClone(family);
-  if (payload.responsavel) {
-    updated.responsavel = {
-      ...updated.responsavel,
-      ...payload.responsavel,
-      id: updated.responsavel.id,
-      vulnerabilidade: normalizeVulnerability({
-        ...updated.responsavel.vulnerabilidade,
-        ...payload.responsavel.vulnerabilidade
-      })
-    };
-  }
-  if (payload.moradia) updated.moradia = { ...updated.moradia, ...payload.moradia, status: updated.moradia.status };
-  if (payload.endereco) updated.endereco = { ...updated.endereco, ...payload.endereco };
-  if (payload.construcao) {
-    updated.construcao = { ...updated.construcao, ...payload.construcao };
-    updated.moradia.grauRisco = updated.construcao.grauRisco;
-  }
-  if (payload.avaliacaoRisco) {
-    updated.avaliacaoRisco = { ...updated.avaliacaoRisco, ...payload.avaliacaoRisco };
-    updated.moradia.setorRisco = updated.avaliacaoRisco.areaRisco;
-  }
+export async function updateResponsible(familyId: string, dto: UpdateFamilyDto['responsavel'], actor: Actor) {
+  assertCanEdit(actor.profile);
+  await assertFamilyCanBeEdited(familyId);
 
-  if (Array.isArray(payload.moradores)) {
-    updated.moradores = updated.moradores.map((morador) => {
-      const incoming = payload.moradores?.find((item) => item.id === morador.id);
-      if (!incoming) return morador;
-      return {
-        ...morador,
-        ...incoming,
-        id: morador.id,
-        vulnerabilidade: normalizeVulnerability({ ...morador.vulnerabilidade, ...incoming.vulnerabilidade })
-      };
-    });
-  }
+  const before = await getFamilyDetails(familyId);
+  const chefe = await familyRepository.findChiefByMoradiaId(familyId);
+  if (!chefe) throw createHttpError(404, 'Responsavel da familia nao encontrado');
 
-  updated.atualizadoEm = new Date().toISOString();
-  return updated;
+  if (chefe.id_pessoa) await familyRepository.updatePessoa(String(chefe.id_pessoa), dto || {});
+  await familyRepository.updateChefe(String(chefe.id), dto || {});
+  if (chefe.id_pessoa && dto?.vulnerabilidade) await familyRepository.upsertVulnerability(chefe.id_pessoa, dto.vulnerabilidade);
+
+  const after = await getFamilyDetails(familyId);
+  const history = await saveHistory(before, after, actor, 'Atualizacao do responsavel');
+  return { familia: after, historicoAlteracao: history };
 }
 
-function buildHistoryEntries(before: Family, after: Family, metadata: { idProfissional: string; motivoAlteracao: string }): HistoryEntry[] {
-  const entries: HistoryEntry[] = [];
-  const beforeFlat = flattenObject(before);
-  const afterFlat = flattenObject(after);
+export async function updateResidence(familyId: string, dto: UpdateFamilyDto, actor: Actor) {
+  assertCanEdit(actor.profile);
+  await assertFamilyCanBeEdited(familyId);
 
-  Object.keys(afterFlat).forEach((field) => {
-    if (field === 'atualizadoEm') return;
-    if (JSON.stringify(beforeFlat[field]) === JSON.stringify(afterFlat[field])) return;
+  const before = await getFamilyDetails(familyId);
+  if (dto.endereco) await familyRepository.updateEndereco(familyId, dto.endereco);
+  if (dto.construcao) await familyRepository.updateConstrucao(familyId, dto.construcao);
+  if (dto.avaliacaoRisco) await familyRepository.updateAvaliacaoRisco(familyId, dto.avaliacaoRisco);
 
-    entries.push({
-      id: `hist-${Date.now()}-${entries.length + 1}`,
-      idFamilia: after.id,
-      idProfissional: metadata.idProfissional,
-      entidadeAlterada: field.split('.')[0],
-      campoAlterado: field,
-      valorAnterior: beforeFlat[field] ?? null,
-      valorNovo: afterFlat[field] ?? null,
-      motivoAlteracao: metadata.motivoAlteracao,
-      dataAlteracao: new Date().toISOString()
-    });
+  const after = await getFamilyDetails(familyId);
+  const history = await saveHistory(before, after, actor, dto.motivoAlteracao || 'Atualizacao da residencia');
+  return { familia: after, historicoAlteracao: history };
+}
+
+export async function registerRiskSigns(moradiaId: string, dto: UpdateFamilyDto & { foto?: PhotoDto }, actor?: Actor) {
+  await familyRepository.upsertRiskAssessment(moradiaId, dto.avaliacaoRisco || {});
+  if (dto.foto) await addPhoto(moradiaId, { ...dto.foto, tipo: 'sinal_risco' }, actor);
+  return getFamilyDetails(moradiaId);
+}
+
+export async function updateFamilyAggregate(familyId: string, dto: UpdateFamilyDto, actor: Actor) {
+  assertCanEdit(actor.profile);
+  await assertFamilyCanBeEdited(familyId);
+
+  const before = await getFamilyDetails(familyId);
+  const updated = await familyRepository.updateFamilyAggregate(familyId, dto);
+  const history = await saveHistory(before, updated, actor, dto.motivoAlteracao || 'Atualizacao de cadastro');
+
+  return { familia: updated, historicoAlteracao: history };
+}
+
+export async function addAnimals(familyId: string, animais: AnimalDto[], actor?: Actor) {
+  if (!animais.length) throw createHttpError(400, 'animais deve conter ao menos um item');
+  animais.forEach((animal, index) => {
+    if (!animal.especie) throw createHttpError(400, `animais[${index}].especie e obrigatoria (RN16)`);
   });
 
-  return entries;
+  const family = await getFamilyDetails(familyId);
+  if (family.moradia.status === 'inativo') throw createHttpError(403, 'Cadastro inativo nao pode receber animais');
+
+  return familyRepository.insertAnimals(familyId, animais);
 }
 
-function flattenObject(value: unknown, prefix = '', result: Record<string, unknown> = {}): Record<string, unknown> {
-  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
-    result[prefix] = value;
-    return result;
-  }
+export async function listOutdatedFamilies(referenceDate = new Date()) {
+  const cutoffDate = new Date(referenceDate);
+  cutoffDate.setMonth(cutoffDate.getMonth() - 12);
 
-  Object.keys(value as Record<string, unknown>).forEach((key) => {
-    const nextPrefix = prefix ? `${prefix}.${key}` : key;
-    flattenObject((value as Record<string, unknown>)[key], nextPrefix, result);
+  const registros = await familyRepository.findOutdatedFamilies(cutoffDate);
+  return { total: registros.length, referencia: cutoffDate.toISOString(), registros };
+}
+
+export async function inactivateFamily(familyId: string, actor: Actor, motivo = 'Inativacao de cadastro') {
+  assertCanInactivate(actor.profile);
+  const family = await getFamilyDetails(familyId);
+  if (family.moradia.status === 'inativo') throw createHttpError(409, 'Familia ja esta inativa');
+  if (!actor.idProfissional) throw createHttpError(400, 'idProfissional e obrigatorio para registrar historico');
+
+  await familyRepository.updateMoradiaStatus(familyId, 'inativo');
+  const history = await familyRepository.insertHistory({
+    idMoradia: familyId,
+    idProfissional: String(actor.idProfissional),
+    entidadeAlterada: 'moradia',
+    campoAlterado: 'status',
+    valorAnterior: 'ativo',
+    valorNovo: 'inativo',
+    motivoAlteracao: motivo,
+    dataAlteracao: new Date().toISOString()
   });
 
-  return result;
+  return { familia: await getFamilyDetails(familyId), historicoAlteracao: [history] };
 }
 
-function isPositiveInteger(value: unknown): boolean {
-  const parsed = Number(value);
-  return Number.isInteger(parsed) && parsed > 0;
+async function assertFamilyCanBeEdited(familyId: string) {
+  const status = await familyRepository.findFamilyStatus(familyId);
+  if (!status) throw createHttpError(404, 'Familia nao encontrada');
+  if (status === 'inativo') throw createHttpError(403, 'Cadastro inativo nao pode ser editado');
+}
+
+function assertAddressStartsRegistration(dto: CreateFamilyDto) {
+  if (!dto.moradia || !dto.endereco) throw createHttpError(400, 'Cadastro so pode iniciar com moradia e endereco (RN01)');
+}
+
+function assertManualLocationIsJustified(dto: CreateFamilyDto) {
+  if (dto.endereco.localizacaoManual && !dto.endereco.justificativaLocalizacaoManual) {
+    throw createHttpError(400, 'Localizacao manual exige justificativa ou falha de GPS (RN14)');
+  }
+}
+
+async function saveHistory(before: unknown, after: unknown, actor: Actor, motivoAlteracao: string): Promise<HistoryEntry[]> {
+  const idMoradia = (after as { idMoradia?: string }).idMoradia;
+  if (!idMoradia) return [];
+  if (!actor.idProfissional) throw createHttpError(400, 'idProfissional e obrigatorio para registrar historico');
+
+  const entries = buildHistoryEntries(before, after, {
+    idMoradia,
+    idProfissional: String(actor.idProfissional),
+    motivoAlteracao
+  });
+
+  return familyRepository.insertHistoryMany(entries);
+}
+
+function priorityWeight(priority: string): number {
+  return { baixa: 1, media: 2, alta: 3, maxima: 4 }[priority] ?? 0;
 }

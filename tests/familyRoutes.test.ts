@@ -2,10 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { AddressInfo } from 'node:net';
 import { createApp } from '../src/app';
-import { loadEnv } from '../src/config/env';
-import { FamilyPayload } from '../src/types/family.types';
-
-loadEnv();
 
 const runDatabaseTests = process.env.RUN_SUPABASE_TESTS === 'true';
 
@@ -27,7 +23,7 @@ function startTestServer(): Promise<{ baseUrl: string; close: () => Promise<void
   });
 }
 
-function validFamily(overrides: Partial<FamilyPayload> = {}): FamilyPayload {
+function validFamily(overrides: Record<string, any> = {}): Record<string, any> {
   return {
     idProfissional: 1,
     responsavel: {
@@ -72,7 +68,7 @@ function validFamily(overrides: Partial<FamilyPayload> = {}): FamilyPayload {
   };
 }
 
-async function postFamily(server: { baseUrl: string }, overrides: Partial<FamilyPayload> = {}) {
+async function postFamily(server: { baseUrl: string }, overrides: Record<string, any> = {}) {
   const response = await fetch(`${server.baseUrl}/familias`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
