@@ -569,7 +569,13 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 
 ### 3.2.1. Diagrama de Arquitetura (sprints 3 e 4)
 
-*Posicione aqui o diagrama de arquitetura da solução, indicando as camadas principais (Controller, Service, Repository, Model) e suas responsabilidades. Atualize sempre que necessário.*
+### 3.2.1. Diagrama de Arquitetura (sprints 3 e 4)
+
+&emsp;O Diagrama de Arquitetura representa a estrutura do sistema GeoRisco Santo André em quatro camadas: **Controller**, **Service**, **Repository** e **Model**. Cada camada possui responsabilidades específicas e se comunica apenas com a camada adjacente, garantindo separação de responsabilidades e baixo acoplamento.
+
+&emsp;A camada **Model** contém as 12 entidades de domínio com seus métodos de negócio (atributos e enumerações detalhados na seção 3.2.3). A camada **Repository** define as interfaces de acesso a dados (padrão Repository, seção 3.2.7). A camada **Service** implementa as regras de negócio RN01–RN17. A camada **Controller** expõe os endpoints REST conforme a Matriz RF → RN → Endpoint (seção 3.1.4).
+
+&emsp;As dependências seguem direção única: `Controller → Service → Repository → Model`. As setas pontilhadas representam injeção de dependência entre camadas.
 
 ### 3.2.2. Diagrama de Casos de Uso 
 
