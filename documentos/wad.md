@@ -577,6 +577,181 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 
 &emsp;As dependências seguem direção única: `Controller → Service → Repository → Model`. As setas pontilhadas representam injeção de dependência entre camadas.
 
+
+<div align="center">
+<sub>Figura 07 - Diagrama de Arquitetura em Camadas — GeoRisco Defesa Civil</sub>
+</div>
+
+```mermaid
+classDiagram
+direction LR
+
+%% ═══════════════════════════════════════════
+%% CONTROLLER — API REST
+%% ═══════════════════════════════════════════
+
+class CONTROLLER {
+    <<API REST>>
+}
+
+class MoradiaController {
+    +cadastrar(req) Response
+    +listar(req) Response
+    +buscarPorId(id) Response
+    +atualizarStatus(id, req) Response
+    +inativar(id) Response
+}
+
+class ChefeFamiliaController {
+    +definir(idMoradia, req) Response
+    +atualizar(idMoradia, req) Response
+}
+
+class MembroController {
+    +vincular(idChefe, req) Response
+    +desvincular(idChefe, idMembro) Response
+}
+
+class VulnerabilidadeController {
+    +registrar(idPessoa, req) Response
+    +atualizar(idPessoa, req) Response
+}
+
+class FotoController {
+    +anexar(idEndereco, req) Response
+    +remover(id) Response
+}
+
+class AnimalController {
+    +registrar(idMoradia, req) Response
+    +atualizar(id, req) Response
+    +remover(id) Response
+}
+
+class AvalRiscoController {
+    +registrar(idMoradia, req) Response
+    +atualizar(id, req) Response
+}
+
+class InfConstrucaoController {
+    +registrar(idMoradia, req) Response
+    +atualizar(idMoradia, req) Response
+}
+
+class ProfissionalController {
+    +buscarPorId(id) Response
+    +atualizar(id, req) Response
+}
+
+class HistoricoController {
+    +listarPorMoradia(id) Response
+    +listarPorProfissional(id) Response
+}
+
+class RelatorioController {
+    +exportar(filtros) Response
+    +visualizarMapa(filtros) Response
+}
+
+CONTROLLER -- MoradiaController
+CONTROLLER -- ChefeFamiliaController
+CONTROLLER -- MembroController
+CONTROLLER -- VulnerabilidadeController
+CONTROLLER -- FotoController
+CONTROLLER -- AnimalController
+CONTROLLER -- AvalRiscoController
+CONTROLLER -- InfConstrucaoController
+CONTROLLER -- ProfissionalController
+CONTROLLER -- HistoricoController
+CONTROLLER -- RelatorioController
+
+%% ═══════════════════════════════════════════
+%% SERVICE — REGRAS DE NEGÓCIO
+%% ═══════════════════════════════════════════
+
+class SERVICE {
+    <<Regras de Negócio>>
+}
+
+class MoradiaService {
+    +registrarMoradia(dados) Moradia
+    +atualizarSituacaoMoradia(id, dados) Moradia
+    +consultarAlteracoes(id) List
+    +inativarMoradia(id) void
+    +buscarPorFiltros(filtros) List
+}
+
+class PessoaService {
+    +atualizarComposicaoFamiliar(id, dados) void
+    +consultarResponsavelFamiliar(id) ChefeDeFamilia
+}
+
+class ChefeFamiliaService {
+    +definirResponsavel(id, dados) ChefeDeFamilia
+    +vincularMembro(idChefe, dados) Membro
+    +desvincularMembro(idChefe, idMembro) void
+}
+
+class ProfissionalService {
+    +cadastrarMoradia(dados) Moradia
+    +editarCadastro(id, dados) Moradia
+    +registrarAlteracao(dados) HistoricoAlteracao
+}
+
+class EnderecoService {
+    +validarLocalizacao(dados) Boolean
+    +atualizarEndereco(id, dados) Endereco
+}
+
+class FotoService {
+    +anexarFoto(idEndereco, dados) Foto
+    +removerFoto(id) void
+}
+
+class AvalRiscoService {
+    +registrarOcorrencia(id, dados) AvaliacaoRisco
+    +atualizarClassificacao(id, dados) AvaliacaoRisco
+}
+
+class InfConstrucaoService {
+    +atualizarCaracteristicas(id, dados) InformacoesConstrucao
+}
+
+class VulnerabilidadeService {
+    +registrarCondicao(idPessoa, dados) Vulnerabilidade
+    +atualizarCondicao(id, dados) Vulnerabilidade
+}
+
+class AnimalService {
+    +registrarAnimal(idMoradia, dados) Animal
+    +atualizarAnimal(id, dados) Animal
+    +removerAnimal(id) void
+}
+
+class HistoricoService {
+    +registrarAlteracao(dados) HistoricoAlteracao
+    +consultarHistorico(filtros) List
+}
+
+class RelatorioService {
+    +gerarRelatorio(filtros) Arquivo
+    +exportarCSV(filtros) Arquivo
+}
+
+SERVICE -- MoradiaService
+SERVICE -- PessoaService
+SERVICE -- ChefeFamiliaService
+SERVICE -- ProfissionalService
+SERVICE -- EnderecoService
+SERVICE -- FotoService
+SERVICE -- AvalRiscoService
+SERVICE -- InfConstrucaoService
+SERVICE -- VulnerabilidadeService
+SERVICE -- AnimalService
+SERVICE -- HistoricoService
+SERVICE -- RelatorioService
+
+
 ### 3.2.2. Diagrama de Casos de Uso 
 
 O diagrama de casos de uso a seguir ilustra as principais interações entre os atores e o Módulo de Mapeamento Socioestrutural Georreferenciado (Campo) do sistema GeoRisco Santo André. Ele mapeia visualmente as funcionalidades de ponta a ponta, demonstrando como o Agente de Campo realiza a coleta de dados e registros em campo via dispositivo móvel, como o Sistema GPS interage automaticamente para fornecer a geolocalização, e como o Gestor da Defesa Civil acessa essas informações no painel para aplicar filtros operacionais, visualizar mapas e gerar relatórios, definindo assim o escopo estrutural desta sprint.
