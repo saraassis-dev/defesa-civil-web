@@ -1,9 +1,54 @@
 const { URL } = require('url');
 const familyController = require('./controllers/family.controller');
 const healthController = require('./controllers/health.controller');
+const { createFamilyRouter } = require('./routes/family.routes');
 const { sendJson } = require('./utils/http');
 
 function createApp() {
+  const expressApp = tryCreateExpressApp();
+  if (expressApp) return expressApp;
+
+  return createNativeFallbackApp();
+}
+
+function tryCreateExpressApp() {
+  try {
+    const express = require('express');
+    const cors = require('cors');
+
+    const app = express();
+
+    app.use(cors());
+    app.use(express.json({ limit: '1mb' }));
+
+    app.get('/health', healthController.health);
+    app.use('/familias', createFamilyRouter());
+
+    app.use((req, res) => {
+      return sendJson(res, 404, {
+        erro: 'Rota nao encontrada',
+        metodo: req.method,
+        rota: req.path
+      });
+    });
+
+    app.use((error, req, res, next) => {
+      if (res.headersSent) return next(error);
+
+      return sendJson(res, error.statusCode || 500, {
+        erro: error.message || 'Erro interno do servidor',
+        detalhes: error.details || undefined
+      });
+    });
+
+    return app;
+  } catch (error) {
+    if (error.code !== 'MODULE_NOT_FOUND') throw error;
+    return null;
+  }
+}
+
+function createNativeFallbackApp() {
   return async function app(req, res) {
     const requestUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
 

@@ -2,6 +2,13 @@ const fs = require('fs');
 const path = require('path');
 
 function loadEnv() {
+  try {
+    require('dotenv').config();
+    return;
+  } catch (error) {
+    if (error.code !== 'MODULE_NOT_FOUND') throw error;
+  }
+
   const envPath = path.resolve(process.cwd(), '.env');
 
   if (!fs.existsSync(envPath)) {

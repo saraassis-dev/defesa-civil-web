@@ -95,7 +95,7 @@ Alunos inteli (remover essa observação do readme.md após leitura e execução
 
 ## Backend - Art. 8
 
-Nessa parte foi criada uma API simples para começar a testar os endpoints prioritarios do projeto. Por enquanto os dados ficam em memoria, entao eles somem quando o servidor e reiniciado. A ideia aqui foi deixar a estrutura pronta para depois ligar com o banco/Supabase.
+Nessa parte foi criada uma API em Node.js/Express para começar a testar os endpoints prioritarios do projeto. Por enquanto os dados ficam em memoria, entao eles somem quando o servidor e reiniciado. A ideia aqui foi deixar a estrutura pronta para depois ligar com o banco/Supabase.
 
 O backend esta dentro da pasta `src` e foi separado em:
 
@@ -109,6 +109,12 @@ O backend esta dentro da pasta `src` e foi separado em:
 ### Como rodar
 
 Entre na pasta do projeto e rode:
+
+```sh
+npm install
+```
+
+Depois inicie o servidor:
 
 ```sh
 npm start

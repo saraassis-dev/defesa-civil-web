@@ -8,6 +8,11 @@
     "dev": "node --watch src/server.js",
     "test": "node tests/familyRoutes.test.js"
   },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  },
   "keywords": [
     "georisco",
     "defesa-civil",

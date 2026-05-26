@@ -23,11 +23,16 @@ async function syncFamilies(req, res) {
   });
 }
 
+function getQueryParam(req, searchParams, name) {
+  if (req.query && req.query[name] !== undefined) return req.query[name];
+  return searchParams?.get(name);
+}
+
 function listFamilies(req, res, searchParams) {
   const result = familyService.listFamilies({
-    pagina: searchParams.get('pagina'),
-    limite: searchParams.get('limite'),
-    incluirInativos: searchParams.get('incluir_inativos') === 'true'
+    pagina: getQueryParam(req, searchParams, 'pagina'),
+    limite: getQueryParam(req, searchParams, 'limite'),
+    incluirInativos: getQueryParam(req, searchParams, 'incluir_inativos') === 'true'
   });
 
   return sendJson(res, 200, result);
@@ -35,10 +40,10 @@ function listFamilies(req, res, searchParams) {
 
 function searchFamilies(req, res, searchParams) {
   const result = familyService.searchFamilies({
-    nome: searchParams.get('nome') || undefined,
-    setorRisco: searchParams.get('setor_risco') || searchParams.get('setorRisco') || undefined,
-    vulnerabilidade: searchParams.get('vulnerabilidade') || undefined,
-    prioridade: searchParams.get('prioridade') || undefined
+    nome: getQueryParam(req, searchParams, 'nome') || undefined,
+    setorRisco: getQueryParam(req, searchParams, 'setor_risco') || getQueryParam(req, searchParams, 'setorRisco') || undefined,
+    vulnerabilidade: getQueryParam(req, searchParams, 'vulnerabilidade') || undefined,
+    prioridade: getQueryParam(req, searchParams, 'prioridade') || undefined
   });
 
   return sendJson(res, 200, result);
@@ -46,9 +51,9 @@ function searchFamilies(req, res, searchParams) {
 
 function getMapPoints(req, res, searchParams) {
   const filters = {
-    bairro: searchParams.get('bairro') || undefined,
-    setorRisco: searchParams.get('setorRisco') || undefined,
-    perfilVulnerabilidade: searchParams.get('perfilVulnerabilidade') || undefined
+    bairro: getQueryParam(req, searchParams, 'bairro') || undefined,
+    setorRisco: getQueryParam(req, searchParams, 'setorRisco') || undefined,
+    perfilVulnerabilidade: getQueryParam(req, searchParams, 'perfilVulnerabilidade') || undefined
   };
 
   const result = familyService.getMapPoints(filters);
@@ -58,7 +63,7 @@ function getMapPoints(req, res, searchParams) {
 
 async function registerHealth(req, res, familyId) {
   const payload = await readJsonBody(req);
-  const result = familyService.registerHealth(familyId, payload);
+  const result = familyService.registerHealth(familyId || req.params.id, payload);
 
   return sendJson(res, 201, {
     mensagem: 'Vulnerabilidade registrada com sucesso',
@@ -69,7 +74,7 @@ async function registerHealth(req, res, familyId) {
 
 async function updateFamily(req, res, familyId) {
   const payload = await readJsonBody(req);
-  const result = familyService.updateFamily(familyId, payload);
+  const result = familyService.updateFamily(familyId || req.params.id, payload);
 
   return sendJson(res, 200, {
     mensagem: 'Cadastro atualizado com sucesso',
@@ -80,7 +85,7 @@ async function updateFamily(req, res, familyId) {
 
 async function inactivateFamily(req, res, familyId) {
   const payload = await readJsonBody(req);
-  const result = familyService.inactivateFamily(familyId, payload);
+  const result = familyService.inactivateFamily(familyId || req.params.id, payload);
 
   return sendJson(res, 200, {
     mensagem: 'Cadastro inativado com sucesso',
