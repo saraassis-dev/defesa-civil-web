@@ -1540,7 +1540,15 @@ As cores de interface estruturam os elementos visuais da aplicação. O azul esc
 
 ### 3.4.2 Tipografia
 
-*Apresente aqui a tipografia da solução, com famílias de fontes e suas respectivas funções*
+A tipografia padroniza a hierarquia visual dos textos da aplicação, definindo qual fonte, peso e tamanho usar em cada contexto. No GeoRisco, a fonte Inter é utilizada em todos os elementos, variando em peso e tamanho conforme a função do texto. Títulos principais usam Inter Bold em 32px, títulos de campos usam Inter Medium em 24px, textos de botões usam Inter SemiBold entre 20 e 24px e textos de corpo seguem Inter Regular em 14px. Essa hierarquia garante que o usuário identifique rapidamente o que é título, o que é campo e o que é ação, sem depender apenas da posição dos elementos na tela.
+
+<p align="center"><em>Figura 12 - Tipografia</em></p>
+
+<p align="center">
+  <img src="assets/Tipografia.png" alt="Paleta de Cores guia de estilos">
+</p>
+
+<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
 
 ### 3.4.3 Iconografia e imagens 
 
