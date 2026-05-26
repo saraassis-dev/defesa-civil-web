@@ -2,6 +2,8 @@ import cors from 'cors';
 import express, { NextFunction, Request, Response } from 'express';
 import { health } from './controllers/health.controller';
 import { createFamilyRouter } from './routes/family.routes';
+import { createReportRouter } from './routes/report.routes';
+import { createUserRouter } from './routes/user.routes';
 import { HttpError, sendJson } from './utils/http';
 
 export function createApp() {
@@ -12,6 +14,8 @@ export function createApp() {
 
   app.get('/health', health);
   app.use('/familias', createFamilyRouter());
+  app.use('/usuarios', createUserRouter());
+  app.use('/relatorios', createReportRouter());
 
   app.use((req: Request, res: Response) => {
     return sendJson(res, 404, {

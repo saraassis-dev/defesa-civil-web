@@ -151,9 +151,11 @@ npm test
 | RF002 | POST | `/familias/sincronizar` | Recebe cadastros salvos offline e devolve um resumo com sucessos e falhas. |
 | RF004, RF009 | POST | `/familias/:id/saude` | Registra vulnerabilidade, mobilidade, gestacao e lactacao de um morador. |
 | RF006 | GET | `/familias/mapa` | Lista os cadastros que possuem coordenadas para aparecerem no mapa. |
+| RF008 | GET | `/usuarios/permissoes` | Retorna as permissoes disponiveis para agente, analista ou gestor. |
 | RF010 | GET | `/familias` | Lista os cadastros ativos com paginacao simples. |
 | RF011, RF012 | GET | `/familias/busca` | Busca por nome, setor de risco, vulnerabilidade e prioridade. |
 | RF017 | PUT | `/familias/:id` | Edita o cadastro e gera historico de auditoria. |
+| RF019 | GET | `/relatorios/exportar` | Exporta cadastros ativos em CSV para analista ou gestor. |
 | RF021 | PUT | `/familias/:id/inativar` | Inativa o cadastro sem apagar os dados. |
 
 ### Exemplo para cadastrar familia
@@ -249,6 +251,8 @@ GET http://localhost:3000/familias
 GET http://localhost:3000/familias?pagina=1&limite=10
 GET http://localhost:3000/familias/busca?nome=Maria
 GET http://localhost:3000/familias/busca?setor_risco=Setor%201&vulnerabilidade=acamado&prioridade=maxima
+GET http://localhost:3000/usuarios/permissoes?perfil=gestor
+GET http://localhost:3000/relatorios/exportar?perfil=gestor
 ```
 
 ### Exemplo para buscar dados do mapa

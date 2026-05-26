@@ -253,3 +253,44 @@ test('PUT /familias/:id/inativar inativa e impede edicao posterior', async () =>
   assert.equal(updateResponse.status, 403);
   await server.close();
 });
+
+test('GET /usuarios/permissoes retorna permissoes por perfil', async () => {
+  familyRepository.clear();
+  const server = await startTestServer();
+
+  const response = await fetch(`${server.baseUrl}/usuarios/permissoes?perfil=gestor`);
+  const body = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(body.perfil, 'gestor');
+  assert.ok(body.permissoes.includes('usuarios:permissoes'));
+  assert.ok(body.permissoes.includes('relatorios:exportar'));
+  await server.close();
+});
+
+test('GET /relatorios/exportar retorna CSV para gestor', async () => {
+  familyRepository.clear();
+  const server = await startTestServer();
+  await postFamily(server, { offlineId: 'offline-report' });
+
+  const response = await fetch(`${server.baseUrl}/relatorios/exportar?perfil=gestor`);
+  const csv = await response.text();
+
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('content-type')?.includes('text/csv'), true);
+  assert.ok(csv.includes('id,responsavel,bairro,setor_risco,prioridade,total_moradores,status'));
+  assert.ok(csv.includes('Maria Silva'));
+  await server.close();
+});
+
+test('GET /relatorios/exportar bloqueia perfil sem permissao', async () => {
+  familyRepository.clear();
+  const server = await startTestServer();
+
+  const response = await fetch(`${server.baseUrl}/relatorios/exportar?perfil=agente`);
+  const body = await response.json();
+
+  assert.equal(response.status, 403);
+  assert.equal(body.erro, 'Perfil sem permissao para exportar relatorios');
+  await server.close();
+});
