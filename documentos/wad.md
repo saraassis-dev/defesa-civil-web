@@ -1662,6 +1662,18 @@ sequenceDiagram
 
 ```
 
+O CSU06 demonstra a integração entre avaliação estrutural do imóvel e priorização operacional das famílias em situação de risco. O fluxo evidencia a arquitetura em camadas do sistema — Frontend → Controller → Service → Repository → Banco de Dados — garantindo separação de responsabilidades e centralização das regras de negócio na camada de serviço.
+
+
+#### 3. Fluxo 9 - Gerar Relatório Consolidado
+
+
+ O CSU10 - Gerar Relatório Consolidado permite que o Gestor da Defesa Civil exporte dados quantitativos consolidados com base em filtros previamente aplicados no sistema. O caso de uso inclui o CSU08 (Filtrar Famílias por Vulnerabilidade e Prioridade) e possui como pré-condição a existência de um filtro operacional ativo. Como pós-condição, o sistema gera e disponibiliza um arquivo para download no formato CSV .
+
+
+ O fluxo inicia quando o gestor aciona a opção de exportação após visualizar os dados filtrados. O FrontEnd envia `POST /relatorios/exportar` ao `RelatorioController` com os dados filtrados e o formato selecionado. O Controller delega a requisição ao `RelatorioService` por meio da chamada `gerarRelatorio(dadosFiltrados)`, aplicando a RN10 relacionada à autorização da operação. O Service executa a auto-chamada `consolidarDados()` para estruturar as informações e, em seguida, executa `gerarArquivo()` para produzir o relatório no formato solicitado. Após a geração do arquivo, o Service retorna `url_arquivo` ao Controller, que responde ao FrontEnd com `HTTP 200 OK`. O usuário então visualiza a opção de download do relatório consolidado.
+
+
 
 
 ### 3.2.5. Diagrama de Atividades ou Estados (sprint 3)
