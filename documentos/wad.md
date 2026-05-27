@@ -1674,6 +1674,119 @@ O CSU06 demonstra a integração entre avaliação estrutural do imóvel e prior
  O fluxo inicia quando o gestor aciona a opção de exportação após visualizar os dados filtrados. O FrontEnd envia `POST /relatorios/exportar` ao `RelatorioController` com os dados filtrados e o formato selecionado. O Controller delega a requisição ao `RelatorioService` por meio da chamada `gerarRelatorio(dadosFiltrados)`, aplicando a RN10 relacionada à autorização da operação. O Service executa a auto-chamada `consolidarDados()` para estruturar as informações e, em seguida, executa `gerarArquivo()` para produzir o relatório no formato solicitado. Após a geração do arquivo, o Service retorna `url_arquivo` ao Controller, que responde ao FrontEnd com `HTTP 200 OK`. O usuário então visualiza a opção de download do relatório consolidado.
 
 
+```mermaid
+sequenceDiagram
+    autonumber
+
+
+    actor G as Gestor da Defesa Civil
+
+
+    participant FE as Frontend (Aplicação Web)
+    participant RC as RelatorioController
+    participant RS as RelatorioService
+    participant RR as RelatorioRepository
+    participant DB as Banco de Dados
+
+
+    note over G,DB: Pré-condição: dados já filtrados via CSU08
+
+
+    G->>FE: visualizar dados filtrados
+
+
+    activate FE
+    FE->>RC: solicitar dados filtrados
+    activate RC
+
+
+    RC->>RS: buscarDadosFiltrados()
+    activate RS
+
+
+    RS->>RR: consultarFiltros()
+    activate RR
+
+
+    RR->>DB: SELECT dados filtrados
+    activate DB
+
+
+    DB-->>RR: retorno dos dados
+    deactivate DB
+
+
+    RR-->>RS: dados filtrados
+    deactivate RR
+
+
+    RS-->>RC: dados filtrados
+    deactivate RS
+
+
+    RC-->>FE: resposta com dados filtrados
+    deactivate RC
+
+
+    FE-->>G: exibir painel operacional
+    deactivate FE
+
+
+    G->>FE: 1. clicar em exportar relatório
+
+
+    G->>FE: 2. selecionar formato CSV
+
+
+    activate FE
+    FE->>RC: 3. POST /relatorios/exportar (dadosFiltrados, formato)
+    activate RC
+
+
+    RC->>RS: 4. gerarRelatorio(dadosFiltrados)
+    activate RS
+
+
+    RS->>RS: consolidarDados()
+
+
+    RS->>RS: gerarArquivoCSV()
+
+
+    RS-->>RC: retorno(url_arquivo)
+    deactivate RS
+
+
+    RC-->>FE: 5. 200 OK (url_arquivo)
+    deactivate RC
+
+
+    FE-->>G: 6. exibir botão download
+    deactivate FE
+
+
+    G->>FE: 7. clicar em baixar arquivo
+
+
+    activate FE
+    FE-->>G: arquivo disponível para download
+    deactivate FE
+
+
+    note over G,DB: Pós-condição: relatório exportado com base nos dados já filtrados
+```
+
+
+##### Fluxo alternativo formato inválido (FE01)
+
+
+ Caso o formato selecionado não seja suportado, o `RelatorioService` retorna `formatoInvalido` ao Controller, que responde ao FrontEnd com `HTTP 400 Bad Request`. O FrontEnd exibe uma mensagem de erro e solicita a seleção de um formato válido.
+
+
+ 
+ O CSU10 complementa o fluxo operacional do GeoRisco ao permitir a exportação estruturada dos dados filtrados para análise e apoio à tomada de decisão. O diagrama evidencia a arquitetura em camadas do sistema — Frontend → Controller → Service → Repository → Banco de Dados — com separação clara de responsabilidades e centralização das regras de negócio na camada de serviço.
+
+
 
 
 ### 3.2.5. Diagrama de Atividades ou Estados (sprint 3)
