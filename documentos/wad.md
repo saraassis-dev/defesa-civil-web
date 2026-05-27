@@ -1791,6 +1791,86 @@ sequenceDiagram
 
  O fluxo inicia quando o gestor aciona a opção de inativação na tela de consulta. O FrontEnd solicita confirmação da operação e, após a confirmação do usuário, envia PATCH /familias/{id}/inativar ao FamilyController. O Controller delega a requisição ao FamilyService através da chamada validarPermissaoEInativar(id), aplicando a RN10 relacionada ao controle de acesso. O Service consulta o FamilyRepository por meio de consultarStatusCadastro(id), que executa SELECT status no banco de dados para verificar se o cadastro está ativo. Após a validação, o Service executa validarInativacao() aplicando as RN08 e RN09. Em seguida, chama inativarCadastro(id) no Repository, responsável por executar o UPDATE familia SET status='INATIVO'. Após a atualização, o Service executa registrarHistoricoInativacao() para registrar auditoria da operação. O banco retorna a confirmação da persistência, o Service responde sucesso ao Controller e o sistema retorna HTTP 200 OK ao FrontEnd, exibindo a confirmação da inativação do cadastro.
 
+
+
+```mermaid
+sequenceDiagram
+    autonumber
+
+    actor G as Gestor da Defesa Civil
+
+    participant FE as Frontend (aplicação web)
+    participant FC as FamilyController
+    participant FS as FamilyService
+    participant FR as FamilyRepository
+    participant DB as Banco de Dados
+
+    note over G,DB: «extend» CSU04 — Cadastro ativo localizado (pré-condição)
+
+    G->>FE: 1. acionar inativação do cadastro
+
+    FE-->>G: 2. solicitar confirmação da operação
+
+    G->>FE: 3. confirmar inativação
+
+    activate FE
+    FE->>FC: 4. PATCH /familias/{id}/inativar
+    activate FC
+
+    FC->>FS: 5. validarPermissaoEInativar(id) — RN10
+    activate FS
+
+    FS->>FR: 6. consultarStatusCadastro(id)
+    activate FR
+
+    FR->>DB: SELECT status FROM familia
+    activate DB
+
+    DB-->>FR: statusCadastro
+    deactivate DB
+
+    FR-->>FS: cadastroAtivo
+    deactivate FR
+
+    FS->>FS: validarInativacao() — RN08 / RN09
+
+    FS->>FR: 7. inativarCadastro(id, data)
+    activate FR
+
+    FR->>DB: UPDATE familia SET status='INATIVO'
+    activate DB
+
+    DB-->>FR: confirmacaoAtualizacao
+    deactivate DB
+
+    FR-->>FS: cadastroInativado
+    deactivate FR
+
+    FS->>FR: 8. registrarHistoricoInativacao()
+    activate FR
+
+    FR->>DB: INSERT historico_inativacao
+    activate DB
+
+    DB-->>FR: historicoRegistrado
+    deactivate DB
+
+    FR-->>FS: auditoriaConcluida
+    deactivate FR
+
+    FS-->>FC: retorno(sucesso)
+    deactivate FS
+
+    FC-->>FE: 9. HTTP 200 OK
+    deactivate FC
+
+    FE-->>G: 10. exibir confirmação de inativação
+    deactivate FE
+
+    note over G,DB: Pós-condições: Cadastro inativo, oculto em buscas padrão e histórico preservado (RN09 / RF021)
+
+```
+
 Fluxo alternativo cadastro já inativo (FE01)
 
  Caso o cadastro selecionado já esteja inativo, o FamilyService retorna cadastroInativo ao Controller durante a validação da operação. O Controller responde ao FrontEnd com HTTP 409 Conflict, e o sistema exibe uma mensagem informando que o cadastro já se encontra inativo.
