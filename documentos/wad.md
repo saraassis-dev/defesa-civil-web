@@ -1501,7 +1501,72 @@ sequenceDiagram
     end
 ```
 
+### 3.2.4.6 Fluxo 6 - Consultar Histórico de Família Cadastrada
 
+&emsp;O CSU04 - Consultar Histórico de Família Cadastrada é o caso de uso responsável por permitir que o Agente de Campo, Analista ou Gestor consulte um cadastro já registrado no sistema e visualize seus dados completos. Esse fluxo é importante para a operação da Defesa Civil porque concentra as informações da família, dos moradores, da residência, das fotos, da localização, das vulnerabilidades e do histórico de alterações realizadas ao longo do tempo.
+
+&emsp;O fluxo se inicia quando o usuário informa um critério de busca, como nome do responsável familiar, endereço, setor de risco ou identificador do cadastro. O Frontend envia a solicitação ao `FamilyController`, que repassa a operação ao `FamilyService`. Antes de consultar os dados completos, o Service valida o perfil de acesso do usuário conforme RN10, garantindo que cada perfil visualize apenas as informações permitidas para sua função. Em seguida, o Repository consulta o banco de dados e retorna o cadastro encontrado com seus vínculos principais.
+
+&emsp;Após localizar a família, o Service aplica a RN09 para recuperar e manter visível o histórico de alterações associado ao imóvel e ao cadastro, incluindo mudanças de dados, responsáveis pela edição, datas, horários e eventual inativação. O Frontend organiza as informações em uma tela de detalhe, exibindo os dados cadastrais completos e a linha do tempo de alterações, permitindo rastreabilidade e apoio à tomada de decisão.
+
+##### Fluxo alternativo FA01 - ações a partir da consulta
+
+&emsp;A partir da visualização do histórico, o usuário com permissão adequada pode acionar ações estendidas. Caso selecione a opção de edição, o sistema direciona para o CSU07 - Editar Cadastro Existente, respeitando as permissões definidas pela RN10. Caso selecione a opção de inativação, o sistema direciona para o CSU11 - Inativar Cadastro, preservando os dados e o histórico conforme RN09. Se o perfil do usuário não possuir autorização para a ação escolhida, o Frontend bloqueia a opção ou o backend retorna acesso negado.
+
+```mermaid
+sequenceDiagram
+    actor Usuario as Usuario
+    participant Frontend as Frontend
+    participant Controller as FamilyController
+    participant Service as FamilyService
+    participant Repository as FamilyRepository
+    participant DB as Banco de dados
+
+    Usuario->>Frontend: 1. Informar criterio de busca
+    Frontend->>Controller: 2. GET /familias/busca
+    Controller->>Service: 3. consultarHistoricoFamilia(filtros, perfil)
+    Service->>Service: 4. validarPerfilAcesso()
+
+    alt acesso negado - RN10
+        Service-->>Controller: 5a. acessoNegado
+        Controller-->>Frontend: 6a. HTTP 403 Forbidden
+        Frontend-->>Usuario: 7a. Exibir restricao de acesso
+    else acesso permitido - RN10
+        Service->>Repository: 5. buscarFamiliaCompleta(filtros)
+        Repository->>DB: 6. SELECT familia e dados vinculados
+        DB-->>Repository: 7. dadosCadastro
+        Repository-->>Service: 8. cadastroEncontrado
+
+        Service->>Repository: 9. buscarHistoricoAlteracoes(idFamilia)
+        Repository->>DB: 10. SELECT historico_alteracao
+        DB-->>Repository: 11. historicoAlteracoes
+        Repository-->>Service: 12. historicoEncontrado
+
+        Service->>Service: 13. aplicarExibicaoHistorico()
+        Service-->>Controller: 14. dadosCompletosComHistorico
+        Controller-->>Frontend: 15. HTTP 200 OK
+        Frontend->>Frontend: 16. renderizarDetalhesCadastro()
+        Frontend-->>Usuario: 17. Exibir dados completos e historico
+    end
+
+    opt FA01 - acionar edicao CSU07
+        Usuario->>Frontend: 18. Selecionar editar cadastro
+        Frontend->>Controller: 19. Solicitar acao CSU07
+        Controller->>Service: 20. validarPerfilAcesso()
+        Service-->>Controller: 21. permissaoEdicao
+        Controller-->>Frontend: 22. liberarTelaEdicao
+        Frontend-->>Usuario: 23. Abrir fluxo CSU07
+    end
+
+    opt FA01 - acionar inativacao CSU11
+        Usuario->>Frontend: 24. Selecionar inativar cadastro
+        Frontend->>Controller: 25. Solicitar acao CSU11
+        Controller->>Service: 26. validarPerfilAcesso()
+        Service-->>Controller: 27. permissaoInativacao
+        Controller-->>Frontend: 28. liberarConfirmacaoInativacao
+        Frontend-->>Usuario: 29. Abrir fluxo CSU11
+end
+```
 
 ### 3.2.5. Diagrama de Atividades ou Estados (sprint 3)
 
