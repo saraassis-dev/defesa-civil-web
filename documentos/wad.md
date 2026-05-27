@@ -551,29 +551,29 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 &ensp;Essa seção consolida a rastreabilidade técnica do sistema, conectando cada requisito funcional às suas regras de negócio associadas e ao endpoint da API responsável por implementá-lo. Quando um requisito não possui regra de negócio vinculada, significa que aquela operação não apresenta restrição adicional além do próprio requisito, o que é esperado e não representa ausência de planejamento. Essa visão integrada garante que cada rota da aplicação tenha uma justificativa funcional clara e que nenhum requisito seja desenvolvido de forma isolada. No contexto desse projeto, onde decisões de sistema impactam diretamente a priorização de resgates e a integridade dos dados de famílias vulneráveis, esse rastreamento  é de grande responsibilidade do projeto.
 
 
-| RF    | RN associadas          | Endpoint                     | Método |
-| ----- | ---------------------- | ---------------------------- | ------ |
-| RF001 | RN01,14                   | `/familias`                  | POST   |
-| RF002 | RN02, RN03             | `/familias/sincronizar`      | POST   |
-| RF003 | RN04, RN12 | `/familias`                  | POST   |
-| RF004 | RN06                   | `/familias`                  | POST   |
-| RF005 | RN06, RN07             | `/familias/prioridade`       | POST   |
-| RF006 | RN15                   | `/familias/mapa`             | GET    |
-| RF007 | —                      | `/familias`                  | POST   |
-| RF008 | RN10                   | `/usuarios/permissoes`       | GET    |
-| RF009 | RN11                   | `/familias/{id}/saude`       | POST   |
-| RF010 | —                      | `/familias`                  | GET    |
-| RF011 | RN10               | `/familias/busca`            | GET    |
-| RF012 | RN13                    | `/territorios/{id}/resumo`   | GET    |
-| RF013 | —                   | `/familias/{id}/fotos`       | POST   |
-| RF014 | RN05                   | `/familias/{id}/responsavel` | PUT    |
-| RF015 | —                      | `/familias/{id}/residencia`  | PUT    |
-| RF016 | —                      | `/imoveis/{id}/sinais-risco` | POST   |
-| RF017 | RN08 e RN09               | `/familias/{id}`             | PUT    |
-| RF018 | RN16                   | `/familias/{id}/animais`     | POST   |
-| RF019 | RN10                   | `/relatorios/exportar`       | GET    |
-| RF020 | RN17                   | `/familias/desatualizadas`   | GET    |
-| RF021 | RN08, RN09             | `/familias/{id}/inativar`    | PUT    |
+| RF    | RN associadas | Endpoint | Método | Status na implementação | Observação |
+| ----- | ------------- | -------- | ------ | ----------------------- | ---------- |
+| RF001 | RN01, RN14 | `/familias` | POST | Implementado | Endpoint principal de cadastro familiar com moradia, endereço e coordenadas. |
+| RF002 | RN02, RN03 | `/familias/sincronizar` | POST | Implementado | Recebe lote de cadastros offline e retorna relatório de sucessos e falhas. |
+| RF003 | RN04, RN12 | `/familias` | POST | Implementado | Registro do núcleo familiar ocorre no payload de cadastro. |
+| RF004 | RN06 | `/familias`; `/familias/{id}/saude` | POST | Implementado | Mobilidade reduzida ou acamado gera prioridade máxima. |
+| RF005 | RN06, RN07 | `/familias`; `/familias/{id}/saude` | POST | Implementado via endpoint geral | A prioridade é calculada automaticamente no cadastro e recalculada no registro de saúde. |
+| RF006 | RN15 | `/familias/mapa` | GET | Implementado | Retorna pontos georreferenciados, total de moradores e perfis prioritários. |
+| RF007 | — | `/familias` | POST | Implementado | CPF é aceito de forma opcional dentro dos dados do responsável. |
+| RF008 | RN10 | `/usuarios/permissoes` | GET | Implementado | Retorna permissões simuladas para agente, analista e gestor. |
+| RF009 | RN11 | `/familias/{id}/saude` | POST | Implementado | Valida período gestacional/amamentação quando gestante ou lactante. |
+| RF010 | — | `/familias` | GET | Implementado | Lista cadastros ativos com paginação simples. |
+| RF011 | RN10 | `/familias/busca` | GET | Implementado | Busca por nome, setor de risco, vulnerabilidade e prioridade. |
+| RF012 | RN13 | `/familias/busca` | GET | Parcial | A busca retorna moradores e perfis; o endpoint específico `/territorios/{id}/resumo` ainda está planejado. |
+| RF013 | — | `/familias/{id}/fotos` | POST | Planejado | Upload/vínculo de fotos ainda não foi implementado. |
+| RF014 | RN05 | `/familias`; `/familias/{id}` | POST/PUT | Implementado via endpoint geral | Nome social/apelido do responsável pode ser enviado no cadastro ou atualizado no endpoint geral de edição. |
+| RF015 | — | `/familias`; `/familias/{id}` | POST/PUT | Implementado via endpoint geral | Tempo de residência pode ser enviado no cadastro ou atualizado no endpoint geral de edição. |
+| RF016 | — | `/imoveis/{id}/sinais-risco` | POST | Planejado | Registro específico de sinais de risco do imóvel ainda não foi implementado. |
+| RF017 | RN08, RN09 | `/familias/{id}` | PUT | Implementado | Atualiza cadastro ativo e registra histórico de auditoria. |
+| RF018 | RN16 | `/familias/{id}/animais` | POST | Planejado | Cadastro de animais ainda não foi implementado. |
+| RF019 | RN10 | `/relatorios/exportar` | GET | Implementado | Exporta cadastros ativos em CSV para perfis autorizados. |
+| RF020 | RN17 | `/familias/desatualizadas` | GET | Planejado | Alerta/listagem de cadastros desatualizados ainda não foi implementado. |
+| RF021 | RN08, RN09 | `/familias/{id}/inativar` | PUT | Implementado | Inativa cadastro sem exclusão física e mantém histórico. |
 
 
 
@@ -2159,32 +2159,29 @@ CREATE INDEX IF NOT EXISTS idx_historico_entidade     ON historico_alteracao (en
 
 &ensp;A Matriz de Rastreabilidade (RTM) consolida a conexão entre as necessidades dos usuários e os componentes técnicos desenvolvidos, garantindo a cobertura total do sistema em todas as suas etapas. Ela estabelece um fluxo lógico que vincula os requisitos funcionais e as regras de negócio aos seus respectivos endpoints, interfaces e planos de validação. Ao assegurar que cada funcionalidade possua uma comprovação técnica e evidência de teste correspondente, esta matriz atua como uma ferramenta de controle de qualidade que previne lacunas no desenvolvimento e garante que o software atenda rigorosamente aos critérios de segurança e eficiência exigidos na gestão de áreas de risco.
 
-| Persona | RF    | RN   | Endpoint    | Tela     | Teste | Evidência        |
-|---------|-------|------|-------------|----------|-------|------------------|
-| Jorge Faria | RF001 | RN01 |................... | ……..… |...........  |…………….. |
-| Jorge Faria | RF001 | RN14 |................... | ……..… |...........  |…………….. |
-| Jorge Faria | RF002 | RN02 |................... | ……..… |...........  |…………….. |
-| Jorge Faria | RF002 | RN03 |................... | ……..… |...........  |…………….. |
-| Jorge Faria | RF003 | RN04 |................... | ……..… |...........  |…………….. |
-| Nayara Macedo | RF004 | RN06 |................... | ……..… |...........  |…………….. |
-| Nayara Macedo | RF005 | RN07 |................... | ……..… |...........  |…………….. |
-| Nayara Macedo | RF006 | RN15 |................... | ……..… |...........  |…………….. |
-| Jorge Faria | RF007 | RN04 |................... | ……..… |...........  |…………….. |
-| Nayara Macedo | RF008 | RN10 |................... | ……..… |...........  |…………….. |
-| Jorge Faria | RF009 | RN11 |................... | ……..… |...........  |…………….. |
-| Nayara Macedo | RF010 | RN10 |................... | ……..… |...........  |…………….. |
-| Nayara Macedo | RF011 | RN10 |................... | ……..… |...........  |…………….. |
-| Nayara Macedo | RF012 | RN13 |................... | ……..… |...........  |…………….. |
-| Jorge Faria | RF013 | RN01 |................... | ……..… |...........  |…………….. |
-| Jorge Faria | RF014 | RN05 |................... | ……..… |...........  |…………….. |
-| Jorge Faria | RF015 | RN01 |................... | ……..… |...........  |…………….. |
-| Jorge Faria | RF016 | RN07 |................... | ……..… |...........  |…………….. |
-| Nayara Macedo | RF017 | RN08 e RN10 |................... | ……..… |...........  |…………….. |
-| Jorge Faria | RF018 | RN16 |................... | ……..… |...........  |…………….. |
-| Nayara Macedo | RF019 | RN10 |................... | ……..… |...........  |…………….. |
-| Nayara Macedo | RF020 | RN17 |................... | ……..… |...........  |…………….. |
-| Nayara Macedo | RF021 | RN08 |................... | ……..… |...........  |…………….. |
-| Jorge Faria | RF021 | RN09 |................... | ……..… |...........  |…………….. |
+| Persona | RF | RN | Endpoint | Tela / fluxo relacionado | Teste | Evidência | Status |
+|---------|----|----|----------|--------------------------|-------|-----------|--------|
+| Jorge Faria | RF001 | RN01, RN14 | `POST /familias` | Cadastro familiar | Teste automatizado de criação de família | `npm test` valida retorno 201, campos obrigatórios e prioridade | Implementado |
+| Jorge Faria | RF002 | RN02, RN03 | `POST /familias/sincronizar` | Sincronização offline | Testes automatizados de lote offline | `npm test` valida sincronização, duplicidade por `offlineId` e falhas por registro | Implementado |
+| Jorge Faria | RF003 | RN04, RN12 | `POST /familias` | Cadastro de moradores da residência | Teste automatizado de criação de família | O payload de cadastro inclui moradores vinculados à família | Implementado |
+| Nayara Macedo | RF004 | RN06 | `POST /familias`; `POST /familias/{id}/saude` | Registro de saúde e vulnerabilidades | Testes automatizados de vulnerabilidade | `npm test` valida mobilidade reduzida/acamado e prioridade máxima | Implementado |
+| Nayara Macedo | RF005 | RN06, RN07 | `POST /familias`; `POST /familias/{id}/saude` | Priorização de evacuação | Testes automatizados de cálculo de prioridade | A prioridade é calculada no cadastro e recalculada ao registrar saúde | Implementado via endpoint geral |
+| Nayara Macedo | RF006 | RN15 | `GET /familias/mapa` | Mapa georreferenciado | Teste automatizado de consulta do mapa | `npm test` valida pontos com coordenadas, setor de risco e perfis prioritários | Implementado |
+| Jorge Faria | RF007 | — | `POST /familias` | Cadastro familiar | Teste automatizado de criação de família | CPF pode ser informado no responsável dentro do cadastro | Implementado |
+| Nayara Macedo | RF008 | RN10 | `GET /usuarios/permissoes` | Permissões de acesso | Teste automatizado de permissões | `npm test` valida retorno de permissões por perfil | Implementado |
+| Jorge Faria | RF009 | RN11 | `POST /familias/{id}/saude` | Registro de gestante/lactante | Teste automatizado de validação condicional | `npm test` valida erro 400 sem período gestacional ou de amamentação | Implementado |
+| Nayara Macedo | RF010 | — | `GET /familias` | Listagem de cadastros | Teste automatizado de listagem | `npm test` valida paginação simples e retorno somente de cadastros ativos | Implementado |
+| Nayara Macedo | RF011 | RN10 | `GET /familias/busca` | Busca e filtros | Teste automatizado de filtros combinados | `npm test` valida filtros por nome, setor, vulnerabilidade e prioridade | Implementado |
+| Nayara Macedo | RF012 | RN13 | `GET /familias/busca` | Consulta por território/setor | Teste automatizado de busca | Busca por setor atende parte do requisito; endpoint `/territorios/{id}/resumo` fica para próxima evolução | Parcial |
+| Jorge Faria | RF013 | — | `POST /familias/{id}/fotos` | Registro de fotos | Não testado nesta sprint | Endpoint ainda não criado no backend atual | Planejado |
+| Jorge Faria | RF014 | RN05 | `POST /familias`; `PUT /familias/{id}` | Dados do responsável | Teste automatizado de criação e edição | Nome social/apelido pode ser enviado no cadastro ou alterado na edição geral | Implementado via endpoint geral |
+| Jorge Faria | RF015 | — | `POST /familias`; `PUT /familias/{id}` | Dados da residência | Teste automatizado de criação e edição | Tempo de residência pode ser enviado no cadastro ou alterado na edição geral | Implementado via endpoint geral |
+| Jorge Faria | RF016 | — | `POST /imoveis/{id}/sinais-risco` | Sinais de risco do imóvel | Não testado nesta sprint | Endpoint ainda não criado no backend atual | Planejado |
+| Nayara Macedo | RF017 | RN08, RN09, RN10 | `PUT /familias/{id}` | Edição de cadastro e auditoria | Teste automatizado de atualização | `npm test` valida edição, histórico de alteração e bloqueio de cadastro inativo | Implementado |
+| Jorge Faria | RF018 | RN16 | `POST /familias/{id}/animais` | Cadastro de animais | Não testado nesta sprint | Endpoint ainda não criado no backend atual | Planejado |
+| Nayara Macedo | RF019 | RN10 | `GET /relatorios/exportar` | Relatórios e exportação CSV | Testes automatizados de exportação | `npm test` valida CSV para perfil autorizado e 403 para perfil sem permissão | Implementado |
+| Nayara Macedo | RF020 | RN17 | `GET /familias/desatualizadas` | Alertas de atualização cadastral | Não testado nesta sprint | Endpoint ainda não criado no backend atual | Planejado |
+| Nayara Macedo | RF021 | RN08, RN09 | `PUT /familias/{id}/inativar` | Inativação de cadastro | Teste automatizado de inativação | `npm test` valida status inativo, não exclusão e bloqueio de edição posterior | Implementado |
 
 # <a name="c4"></a>4. Desenvolvimento da Aplicação Web
 
