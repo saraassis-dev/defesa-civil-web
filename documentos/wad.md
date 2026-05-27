@@ -1550,11 +1550,18 @@ A tipografia padroniza a hierarquia visual dos textos da aplicação, definindo 
 
 <p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
 
-### 3.4.3 Iconografia e imagens 
+### 3.4.3 Iconografia
 
-*(esta subseção é opcional, caso não existam ícones e imagens, apague esta subseção)*
+Os ícones complementam os textos e ajudam o usuário a identificar ações e categorias de forma rápida, especialmente em contextos de uso em campo ou mobile. No GeoRisco, os ícones seguem o estilo outline com traço de 2px e tamanho de 18px, sempre na cor institucional #00336A. A consistência de estilo entre os ícones é essencial para que o sistema visual seja percebido como coeso e profissional, evitando que diferentes estilos de ícone criem ruído visual na interface.
 
-*posicione aqui imagens e textos contendo exemplos padronizados de ícones e imagens, com seus respectivos atributos de aplicação, utilizadas na solução*
+<p align="center"><em>Figura 12 - Iconografia </em></p>
+
+<p align="center">
+  <img src="assets/Iconografia.png" alt="Iconografia guia de estilos">
+</p>
+
+<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
+
 
 ## 3.5 Protótipo de alta fidelidade (sprint 3)
 
