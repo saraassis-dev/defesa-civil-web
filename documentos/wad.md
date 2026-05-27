@@ -1585,7 +1585,6 @@ end
 ```
 
 
-
 #### 3. Fluxo 6 - Registrar Caracterização do Imóvel e Sinais de Risco
 
  O CSU06 - Registrar Caracterização do Imóvel e Sinais de Risco permite que o Agente de Campo registre informações estruturais do imóvel e classifique o grau de risco entre R1 e R4. O caso de uso está incluído no CSU01 (Cadastrar Família) e possui como pré-condição a execução do cadastro familiar. Como pós-condição, o sistema registra o grau de risco e integra essas informações ao cálculo de priorização operacional, conforme a RN07.
@@ -1783,9 +1782,22 @@ sequenceDiagram
  Caso o formato selecionado não seja suportado, o `RelatorioService` retorna `formatoInvalido` ao Controller, que responde ao FrontEnd com `HTTP 400 Bad Request`. O FrontEnd exibe uma mensagem de erro e solicita a seleção de um formato válido.
 
 
- 
  O CSU10 complementa o fluxo operacional do GeoRisco ao permitir a exportação estruturada dos dados filtrados para análise e apoio à tomada de decisão. O diagrama evidencia a arquitetura em camadas do sistema — Frontend → Controller → Service → Repository → Banco de Dados — com separação clara de responsabilidades e centralização das regras de negócio na camada de serviço.
 
+
+#### 3. Fluxo 10 - Inativar Cadastro
+
+ O CSU10 - Inativar Cadastro permite que o Gestor da Defesa Civil altere o status de um cadastro para inativo, preservando todo o histórico da família no sistema. O caso de uso estende o CSU04 (Consultar Cadastro) e possui como pré-condição a localização de um cadastro ativo. Como pós-condição, o cadastro torna-se oculto nas buscas padrão, permanecendo armazenado no banco de dados conforme a RN09.
+
+ O fluxo inicia quando o gestor aciona a opção de inativação na tela de consulta. O FrontEnd solicita confirmação da operação e, após a confirmação do usuário, envia PATCH /familias/{id}/inativar ao FamilyController. O Controller delega a requisição ao FamilyService através da chamada validarPermissaoEInativar(id), aplicando a RN10 relacionada ao controle de acesso. O Service consulta o FamilyRepository por meio de consultarStatusCadastro(id), que executa SELECT status no banco de dados para verificar se o cadastro está ativo. Após a validação, o Service executa validarInativacao() aplicando as RN08 e RN09. Em seguida, chama inativarCadastro(id) no Repository, responsável por executar o UPDATE familia SET status='INATIVO'. Após a atualização, o Service executa registrarHistoricoInativacao() para registrar auditoria da operação. O banco retorna a confirmação da persistência, o Service responde sucesso ao Controller e o sistema retorna HTTP 200 OK ao FrontEnd, exibindo a confirmação da inativação do cadastro.
+
+Fluxo alternativo cadastro já inativo (FE01)
+
+ Caso o cadastro selecionado já esteja inativo, o FamilyService retorna cadastroInativo ao Controller durante a validação da operação. O Controller responde ao FrontEnd com HTTP 409 Conflict, e o sistema exibe uma mensagem informando que o cadastro já se encontra inativo.
+
+
+
+ O CSU10 complementa o controle operacional do GeoRisco ao permitir a desativação lógica de cadastros sem perda de histórico, garantindo rastreabilidade e integridade das informações. O diagrama evidencia a arquitetura em camadas do sistema — Frontend → Controller → Service → Repository → Banco de Dados — com separação clara de responsabilidades e centralização das regras de negócio na camada de serviço.
 
 
 
