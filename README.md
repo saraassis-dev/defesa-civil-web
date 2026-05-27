@@ -95,7 +95,7 @@ Alunos inteli (remover essa observação do readme.md após leitura e execução
 
 ## Backend - Art. 8
 
-Nessa parte foi criada uma API em Node.js com TypeScript e Express para começar a testar os endpoints prioritarios do projeto. Por enquanto os dados ficam em memoria, entao eles somem quando o servidor e reiniciado. A ideia aqui foi deixar a estrutura pronta para depois ligar com o banco/Supabase.
+Nessa parte foi criada uma API em Node.js com TypeScript e Express para testar os endpoints prioritarios do projeto. A persistencia usa PostgreSQL no Supabase, seguindo o modelo relacional em que `moradia` e a entidade central do cadastro familiar. O backend nao salva dados em memoria e nao inicia sem `SUPABASE_URL` e `SUPABASE_ANON_KEY`.
 
 O backend esta dentro da pasta `src` e foi separado em:
 
@@ -121,7 +121,7 @@ npm run build
 npm start
 ```
 
-Se precisar mudar a porta, copie `.env.example` para `.env` e altere o valor de `PORT`. O arquivo tambem ja deixa separados os campos de Supabase para quando a integracao real for ligada.
+Se precisar mudar a porta, copie `.env.example` para `.env` e altere o valor de `PORT`. Tambem configure `SUPABASE_URL` e `SUPABASE_ANON_KEY`, pois elas sao obrigatorias para iniciar a API.
 
 Se estiver tudo certo, vai aparecer:
 
@@ -170,14 +170,15 @@ Body:
 
 ```json
 {
-  "offlineId": "offline-001",
+  "idProfissional": 1,
   "responsavel": {
-    "nomeCompleto": "Maria Silva"
+    "nomeCompleto": "Maria Silva",
+    "dataNascimento": "1980-05-10",
+    "sexo": "feminino"
   },
   "moradia": {
-    "grauRisco": "R3",
-    "setorRisco": "Setor 1",
-    "bairro": "Vila Luzita"
+    "destinoEvacuacao": "Abrigo Municipal",
+    "meioRecebimentoAlerta": "WhatsApp"
   },
   "endereco": {
     "rua": "Rua A",
@@ -188,9 +189,22 @@ Body:
       "longitude": -46.5
     }
   },
+  "construcao": {
+    "numeroPavimentos": "1",
+    "tipoConstrucao": "alvenaria",
+    "usoImovel": "residencial",
+    "condicaoOcupacao": "proprio",
+    "grauRisco": "R3"
+  },
+  "avaliacaoRisco": {
+    "areaRisco": "Setor 1"
+  },
   "moradores": [
     {
-      "nomeCompleto": "Maria Silva",
+      "nomeCompleto": "Joao Silva",
+      "dataNascimento": "2015-08-20",
+      "sexo": "masculino",
+      "parentesco": "filho",
       "vulnerabilidade": {
         "tipoMobilidade": "acamado"
       }
@@ -213,15 +227,13 @@ Body:
 {
   "cadastros": [
     {
-      "offlineId": "offline-001",
+      "idProfissional": 1,
       "responsavel": {
-        "nomeCompleto": "Maria Silva"
+        "nomeCompleto": "Maria Silva",
+        "dataNascimento": "1980-05-10",
+        "sexo": "feminino"
       },
-      "moradia": {
-        "grauRisco": "R3",
-        "setorRisco": "Setor 1",
-        "bairro": "Vila Luzita"
-      },
+      "moradia": {},
       "endereco": {
         "rua": "Rua A",
         "numero": "100",
@@ -231,9 +243,22 @@ Body:
           "longitude": -46.5
         }
       },
+      "construcao": {
+        "numeroPavimentos": "1",
+        "tipoConstrucao": "alvenaria",
+        "usoImovel": "residencial",
+        "condicaoOcupacao": "proprio",
+        "grauRisco": "R3"
+      },
+      "avaliacaoRisco": {
+        "areaRisco": "Setor 1"
+      },
       "moradores": [
         {
-          "nomeCompleto": "Maria Silva",
+          "nomeCompleto": "Joao Silva",
+          "dataNascimento": "2015-08-20",
+          "sexo": "masculino",
+          "parentesco": "filho",
           "vulnerabilidade": {
             "tipoMobilidade": "reduzida"
           }
@@ -290,7 +315,7 @@ PUT http://localhost:3000/familias/familia-123
 
 ```json
 {
-  "idProfissional": "prof-001",
+  "idProfissional": 1,
   "responsavel": {
     "nomeCompleto": "Maria Silva Atualizada"
   },
@@ -306,7 +331,7 @@ PUT http://localhost:3000/familias/familia-123/inativar
 
 ```json
 {
-  "idProfissional": "prof-001",
+  "idProfissional": 1,
   "motivoAlteracao": "Familia mudou de endereco"
 }
 ```

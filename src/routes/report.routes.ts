@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { NextFunction, Request, Response, Router } from 'express';
 import { exportReport } from '../controllers/report.controller';
 
 export const routes = [
@@ -7,6 +7,14 @@ export const routes = [
 
 export function createReportRouter(): Router {
   const router = Router();
-  router.get('/exportar', exportReport);
+  router.get('/exportar', asyncHandler(exportReport));
   return router;
+}
+
+function asyncHandler(
+  handler: (req: Request, res: Response, next: NextFunction) => Promise<Response>
+) {
+  return (req: Request, res: Response, next: NextFunction) => {
+    handler(req, res, next).catch(next);
+  };
 }

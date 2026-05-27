@@ -4,12 +4,12 @@ import { Family } from '../types/family.types';
 
 const allowedProfiles = ['gestor', 'analista'];
 
-export function exportFamiliesCsv(profile: string = 'gestor'): string {
+export async function exportFamiliesCsv(profile: string = 'gestor'): Promise<string> {
   if (!allowedProfiles.includes(profile)) {
     throw createHttpError(403, 'Perfil sem permissao para exportar relatorios');
   }
 
-  const families = familyRepository.findAll();
+  const families = await familyRepository.findAll();
   const header = [
     'id',
     'responsavel',

@@ -5,12 +5,13 @@ import * as familyController from '../controllers/family.controller';
 // Os paths aqui aparecem completos porque esta lista serve como referencia da API.
 // No router Express, mais abaixo, os mesmos endpoints ficam relativos a /familias.
 export const routes = [
-  // Entrada: body com responsavel, moradia, endereco e moradores da familia.
-  // Saida: 201 com mensagem e familia criada; 200 quando o offlineId ja foi sincronizado antes.
+  // Entrada: body com idProfissional, responsavel, moradia, endereco, construcao,
+  // avaliacaoRisco e moradores. Internamente, a familia e persistida como moradia.
+  // Saida: 201 com mensagem e familia agregada criada.
   { method: 'POST', path: '/familias', rf: ['RF001', 'RF003', 'RF004', 'RF005', 'RF007', 'RF014', 'RF015'], description: 'Cadastro familiar com classificacao de prioridade' },
 
-  // Entrada: body com cadastros[], usado para enviar registros feitos offline.
-  // Saida: 200 com totais de sucesso/falha e resultado individual de cada cadastro.
+  // Entrada: body com cadastros[], usado para enviar registros armazenados localmente pelo front.
+  // Saida: 200 com totais de sucesso/falha e idMoradia de cada cadastro salvo.
   { method: 'POST', path: '/familias/sincronizar', rf: ['RF002'], description: 'Sincronizacao de cadastros offline' },
 
   // Entrada: param id da familia e body com dados de saude do morador.
@@ -46,15 +47,15 @@ export function createFamilyRouter(): Router {
   router.post('/', asyncHandler(familyController.createFamily));
   router.post('/sincronizar', asyncHandler(familyController.syncFamilies));
   router.post('/:id/saude', asyncHandler(familyController.registerHealth));
-  router.get('/mapa', familyController.getMapPoints);
+  router.get('/mapa', asyncHandler(familyController.getMapPoints));
 
   // Entrada: pagina, limite e incluir_inativos pela query string.
   // Saida: familias paginadas; por padrao, so as ativas.
-  router.get('/', familyController.listFamilies);
+  router.get('/', asyncHandler(familyController.listFamilies));
 
   // Entrada: filtros de busca pela query string.
   // Saida: familias encontradas com total de registros.
-  router.get('/busca', familyController.searchFamilies);
+  router.get('/busca', asyncHandler(familyController.searchFamilies));
   router.put('/:id', asyncHandler(familyController.updateFamily));
   router.put('/:id/inativar', asyncHandler(familyController.inactivateFamily));
 

@@ -2,8 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { AddressInfo } from 'node:net';
 import { createApp } from '../src/app';
-import familyRepository from '../src/repositories/family.repository';
+import { loadEnv } from '../src/config/env';
 import { FamilyPayload } from '../src/types/family.types';
+
+loadEnv();
+
+const runDatabaseTests = process.env.RUN_SUPABASE_TESTS === 'true';
+
+function integrationTest(name: string, fn: () => Promise<void>) {
+  test(name, { skip: runDatabaseTests ? false : 'Defina RUN_SUPABASE_TESTS=true para executar testes contra o Supabase real' }, fn);
+}
 
 function startTestServer(): Promise<{ baseUrl: string; close: () => Promise<void> }> {
   const server = createApp().listen(0);
@@ -21,18 +29,42 @@ function startTestServer(): Promise<{ baseUrl: string; close: () => Promise<void
 
 function validFamily(overrides: Partial<FamilyPayload> = {}): FamilyPayload {
   return {
-    offlineId: 'offline-001',
-    responsavel: { nomeCompleto: 'Maria Silva' },
-    moradia: { grauRisco: 'R3', setorRisco: 'Setor 1', bairro: 'Vila Luzita' },
+    idProfissional: 1,
+    responsavel: {
+      nomeCompleto: 'Maria Silva',
+      dataNascimento: '1980-05-10',
+      sexo: 'feminino',
+      cpf: '123.456.789-00',
+      vulnerabilidade: { tipoMobilidade: 'normal' }
+    },
+    moradia: {
+      destinoEvacuacao: 'Abrigo Municipal',
+      meioRecebimentoAlerta: 'WhatsApp'
+    },
     endereco: {
       rua: 'Rua A',
       numero: '100',
       bairro: 'Vila Luzita',
       coordenadas: { latitude: -23.7, longitude: -46.5 }
     },
+    construcao: {
+      numeroPavimentos: '1',
+      tipoConstrucao: 'alvenaria',
+      usoImovel: 'residencial',
+      condicaoOcupacao: 'proprio',
+      tempoResidencia: '5 anos',
+      grauRisco: 'R3'
+    },
+    avaliacaoRisco: {
+      areaRisco: 'Setor 1',
+      observacoes: 'Encosta monitorada'
+    },
     moradores: [
       {
-        nomeCompleto: 'Maria Silva',
+        nomeCompleto: 'Joao Silva',
+        dataNascimento: '2015-08-20',
+        sexo: 'masculino',
+        parentesco: 'filho',
         vulnerabilidade: { tipoMobilidade: 'acamado' }
       }
     ],
@@ -50,8 +82,7 @@ async function postFamily(server: { baseUrl: string }, overrides: Partial<Family
   return response.json();
 }
 
-test('POST /familias cria familia e aplica prioridade maxima para acamado', async () => {
-  familyRepository.clear();
+integrationTest('POST /familias cria familia e aplica prioridade maxima para acamado', async () => {
   const server = await startTestServer();
 
   const response = await fetch(`${server.baseUrl}/familias`, {
@@ -66,14 +97,13 @@ test('POST /familias cria familia e aplica prioridade maxima para acamado', asyn
   await server.close();
 });
 
-test('POST /familias/sincronizar sincroniza cadastros offline', async () => {
-  familyRepository.clear();
+integrationTest('POST /familias/sincronizar sincroniza cadastros offline', async () => {
   const server = await startTestServer();
 
   const response = await fetch(`${server.baseUrl}/familias/sincronizar`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ cadastros: [validFamily({ offlineId: 'offline-sync-001' })] })
+    body: JSON.stringify({ cadastros: [validFamily()] })
   });
   const body = await response.json();
 
@@ -83,14 +113,13 @@ test('POST /familias/sincronizar sincroniza cadastros offline', async () => {
   await server.close();
 });
 
-test('POST /familias/sincronizar retorna falhas por registro invalido', async () => {
-  familyRepository.clear();
+integrationTest('POST /familias/sincronizar retorna falhas por registro invalido', async () => {
   const server = await startTestServer();
 
   const response = await fetch(`${server.baseUrl}/familias/sincronizar`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ cadastros: [validFamily({ offlineId: 'offline-sync-ok' }), { offlineId: 'erro' }] })
+    body: JSON.stringify({ cadastros: [validFamily(), { idProfissional: 1 }] })
   });
   const body = await response.json();
 
@@ -100,31 +129,29 @@ test('POST /familias/sincronizar retorna falhas por registro invalido', async ()
   await server.close();
 });
 
-test('GET /familias/mapa retorna pontos georreferenciados', async () => {
-  familyRepository.clear();
+integrationTest('GET /familias/mapa retorna pontos georreferenciados', async () => {
   const server = await startTestServer();
 
-  await postFamily(server, { offlineId: 'offline-map-001' });
+  await postFamily(server);
   const response = await fetch(`${server.baseUrl}/familias/mapa?bairro=Vila%20Luzita`);
   const body = await response.json();
 
   assert.equal(response.status, 200);
   assert.equal(body.totalPontos, 1);
-  assert.equal(body.pontos[0].totalMoradores, 1);
+  assert.equal(body.pontos[0].totalMoradores, 2);
   await server.close();
 });
 
-test('GET /familias e GET /familias/busca retornam somente cadastros ativos por padrao', async () => {
-  familyRepository.clear();
+integrationTest('GET /familias e GET /familias/busca retornam somente cadastros ativos por padrao', async () => {
   const server = await startTestServer();
 
-  const active = await postFamily(server, { offlineId: 'offline-active' });
-  const inactive = await postFamily(server, { offlineId: 'offline-inactive' });
+  const active = await postFamily(server);
+  const inactive = await postFamily(server);
 
   await fetch(`${server.baseUrl}/familias/${inactive.familia.id}/inativar`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ idProfissional: 'prof-001' })
+    body: JSON.stringify({ idProfissional: 1 })
   });
 
   const listResponse = await fetch(`${server.baseUrl}/familias`);
@@ -140,21 +167,32 @@ test('GET /familias e GET /familias/busca retornam somente cadastros ativos por 
   await server.close();
 });
 
-test('GET /familias/busca combina filtros de setor, vulnerabilidade e prioridade', async () => {
-  familyRepository.clear();
+integrationTest('GET /familias/busca combina filtros de setor, vulnerabilidade e prioridade', async () => {
   const server = await startTestServer();
 
-  await postFamily(server, { offlineId: 'offline-search-001' });
+  await postFamily(server);
   await postFamily(server, {
-    offlineId: 'offline-search-002',
-    moradia: { grauRisco: 'R1', setorRisco: 'Setor 2', bairro: 'Centro' },
     endereco: {
       rua: 'Rua B',
       numero: '200',
       bairro: 'Centro',
       coordenadas: { latitude: -23.8, longitude: -46.6 }
     },
-    moradores: [{ nomeCompleto: 'Joao Souza', vulnerabilidade: { tipoMobilidade: 'normal' } }]
+    construcao: {
+      numeroPavimentos: '1',
+      tipoConstrucao: 'alvenaria',
+      usoImovel: 'residencial',
+      condicaoOcupacao: 'proprio',
+      grauRisco: 'R1'
+    },
+    avaliacaoRisco: { areaRisco: 'Setor 2' },
+    moradores: [{
+      nomeCompleto: 'Joao Souza',
+      dataNascimento: '1990-01-01',
+      sexo: 'masculino',
+      parentesco: 'nao_parente',
+      vulnerabilidade: { tipoMobilidade: 'normal' }
+    }]
   });
 
   const response = await fetch(`${server.baseUrl}/familias/busca?setor_risco=Setor%201&vulnerabilidade=acamado&prioridade=maxima`);
@@ -166,10 +204,9 @@ test('GET /familias/busca combina filtros de setor, vulnerabilidade e prioridade
   await server.close();
 });
 
-test('POST /familias/:id/saude valida gestante e lactante com periodo obrigatorio', async () => {
-  familyRepository.clear();
+integrationTest('POST /familias/:id/saude valida gestante e lactante com periodo obrigatorio', async () => {
   const server = await startTestServer();
-  const created = await postFamily(server, { offlineId: 'offline-health-invalid' });
+  const created = await postFamily(server);
 
   const response = await fetch(`${server.baseUrl}/familias/${created.familia.id}/saude`, {
     method: 'POST',
@@ -184,20 +221,30 @@ test('POST /familias/:id/saude valida gestante e lactante com periodo obrigatori
   await server.close();
 });
 
-test('POST /familias/:id/saude registra vulnerabilidade e recalcula prioridade maxima', async () => {
-  familyRepository.clear();
+integrationTest('POST /familias/:id/saude registra vulnerabilidade e recalcula prioridade maxima', async () => {
   const server = await startTestServer();
   const created = await postFamily(server, {
-    offlineId: 'offline-health-valid',
-    moradia: { grauRisco: 'R1', setorRisco: 'Setor 1', bairro: 'Vila Luzita' },
-    moradores: [{ nomeCompleto: 'Maria Silva', vulnerabilidade: { tipoMobilidade: 'normal' } }]
+    construcao: {
+      numeroPavimentos: '1',
+      tipoConstrucao: 'alvenaria',
+      usoImovel: 'residencial',
+      condicaoOcupacao: 'proprio',
+      grauRisco: 'R1'
+    },
+    moradores: [{
+      nomeCompleto: 'Joao Silva',
+      dataNascimento: '2015-08-20',
+      sexo: 'masculino',
+      parentesco: 'filho',
+      vulnerabilidade: { tipoMobilidade: 'normal' }
+    }]
   });
 
   const response = await fetch(`${server.baseUrl}/familias/${created.familia.id}/saude`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      moradorId: created.familia.moradores[0].id,
+      moradorId: created.familia.moradores[1].id,
       tipoMobilidade: 'acamado',
       tipoDeficiencia: 'motora',
       gestante: true,
@@ -212,15 +259,14 @@ test('POST /familias/:id/saude registra vulnerabilidade e recalcula prioridade m
   await server.close();
 });
 
-test('PUT /familias/:id atualiza cadastro e gera historico', async () => {
-  familyRepository.clear();
+integrationTest('PUT /familias/:id atualiza cadastro e gera historico', async () => {
   const server = await startTestServer();
-  const created = await postFamily(server, { offlineId: 'offline-update' });
+  const created = await postFamily(server);
 
   const response = await fetch(`${server.baseUrl}/familias/${created.familia.id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ idProfissional: 'prof-001', responsavel: { nomeCompleto: 'Maria Silva Atualizada' } })
+    body: JSON.stringify({ idProfissional: 1, responsavel: { nomeCompleto: 'Maria Silva Atualizada' } })
   });
   const body = await response.json();
 
@@ -230,15 +276,14 @@ test('PUT /familias/:id atualiza cadastro e gera historico', async () => {
   await server.close();
 });
 
-test('PUT /familias/:id/inativar inativa e impede edicao posterior', async () => {
-  familyRepository.clear();
+integrationTest('PUT /familias/:id/inativar inativa e impede edicao posterior', async () => {
   const server = await startTestServer();
-  const created = await postFamily(server, { offlineId: 'offline-inactivate' });
+  const created = await postFamily(server);
 
   const inactiveResponse = await fetch(`${server.baseUrl}/familias/${created.familia.id}/inativar`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ idProfissional: 'prof-001' })
+    body: JSON.stringify({ idProfissional: 1 })
   });
   const inactiveBody = await inactiveResponse.json();
 
@@ -255,7 +300,6 @@ test('PUT /familias/:id/inativar inativa e impede edicao posterior', async () =>
 });
 
 test('GET /usuarios/permissoes retorna permissoes por perfil', async () => {
-  familyRepository.clear();
   const server = await startTestServer();
 
   const response = await fetch(`${server.baseUrl}/usuarios/permissoes?perfil=gestor`);
@@ -268,10 +312,9 @@ test('GET /usuarios/permissoes retorna permissoes por perfil', async () => {
   await server.close();
 });
 
-test('GET /relatorios/exportar retorna CSV para gestor', async () => {
-  familyRepository.clear();
+integrationTest('GET /relatorios/exportar retorna CSV para gestor', async () => {
   const server = await startTestServer();
-  await postFamily(server, { offlineId: 'offline-report' });
+  await postFamily(server);
 
   const response = await fetch(`${server.baseUrl}/relatorios/exportar?perfil=gestor`);
   const csv = await response.text();
@@ -284,7 +327,6 @@ test('GET /relatorios/exportar retorna CSV para gestor', async () => {
 });
 
 test('GET /relatorios/exportar bloqueia perfil sem permissao', async () => {
-  familyRepository.clear();
   const server = await startTestServer();
 
   const response = await fetch(`${server.baseUrl}/relatorios/exportar?perfil=agente`);
