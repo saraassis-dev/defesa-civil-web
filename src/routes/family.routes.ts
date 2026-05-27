@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { NextFunction, Request, Response, Router } from 'express';
 import * as familyController from '../controllers/family.controller';
 
 // Mapa simples dos endpoints de familia.
@@ -43,20 +43,9 @@ export function createFamilyRouter(): Router {
   // Por isso, daqui para baixo, '/' significa exatamente GET/POST /familias.
   const router = Router();
 
-  // Entrada: body FamilyPayload.
-  // Saida: cria ou reutiliza uma familia ja sincronizada pelo offlineId.
-  router.post('/', familyController.createFamily);
-
-  // Entrada: body SyncPayload, no formato { cadastros: [...] }.
-  // Saida: resumo da sincronizacao, com sucesso ou erro por item recebido.
-  router.post('/sincronizar', familyController.syncFamilies);
-
-  // Entrada: :id na URL e body HealthPayload.
-  // Saida: dados de saude gravados no morador e prioridade recalculada.
-  router.post('/:id/saude', familyController.registerHealth);
-
-  // Entrada: filtros pela query string.
-  // Saida: lista de coordenadas pronta para montar a visualizacao no mapa.
+  router.post('/', asyncHandler(familyController.createFamily));
+  router.post('/sincronizar', asyncHandler(familyController.syncFamilies));
+  router.post('/:id/saude', asyncHandler(familyController.registerHealth));
   router.get('/mapa', familyController.getMapPoints);
 
   // Entrada: pagina, limite e incluir_inativos pela query string.
@@ -66,15 +55,17 @@ export function createFamilyRouter(): Router {
   // Entrada: filtros de busca pela query string.
   // Saida: familias encontradas com total de registros.
   router.get('/busca', familyController.searchFamilies);
-
-  // Entrada: :id na URL e body com os campos do cadastro que podem mudar.
-  // Saida: cadastro atualizado junto com o historico de auditoria.
-  router.put('/:id', familyController.updateFamily);
-
-  // Entrada: :id na URL e, se vier, dados de auditoria no body.
-  // Saida: cadastro marcado como inativo e historico dessa alteracao.
-  router.put('/:id/inativar', familyController.inactivateFamily);
+  router.put('/:id', asyncHandler(familyController.updateFamily));
+  router.put('/:id/inativar', asyncHandler(familyController.inactivateFamily));
 
   // Saida final da factory: router pronto para ser plugado no app principal.
   return router;
+}
+
+function asyncHandler(
+  handler: (req: Request, res: Response, next: NextFunction) => Promise<Response>
+) {
+  return (req: Request, res: Response, next: NextFunction) => {
+    handler(req, res, next).catch(next);
+  };
 }
