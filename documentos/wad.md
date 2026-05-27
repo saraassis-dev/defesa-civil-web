@@ -1216,6 +1216,21 @@ Moradia "1" o-- "0..*" Animal : acomoda
 
 &emsp;Em conjunto, os diagramas evidenciam a aplicação consistente da arquitetura em camadas adotada pelo projeto — Frontend → Controller → Service → Repository → Banco de Dados com clara separação de responsabilidades e aplicação das regras de negócio na camada apropriada. A modelagem serviu não apenas como artefato de documentação, mas como ferramenta de validação arquitetural, permitindo alinhar a equipe quanto ao comportamento esperado do sistema antes da implementação.
 
+#### 3.Fluxo  6 - Registrar Caracterização do Imóvel e Sinais de Risco
+
+ O CSU06 - Registrar Caracterização do Imóvel e Sinais de Risco permite que o Agente de Campo registre informações estruturais do imóvel e classifique o grau de risco entre R1 e R4. O caso de uso está incluído no CSU01 (Cadastrar Família) e possui como pré-condição a execução do cadastro familiar. Como pós-condição, o sistema registra o grau de risco e integra essas informações ao cálculo de priorização operacional, conforme a RN07.
+
+ O fluxo inicia quando o agente informa o tipo de construção, número de pavimentos, setor de risco e classificação do imóvel. O FrontEnd envia `POST /imoveis/caracterizacao` ao `ImovelController` com os dados preenchidos. O Controller delega a requisição ao `ImovelService` por meio de `validarCaracterizacao(dados)`, aplicando as RN01 e RN07. O Service consulta o `ImovelRepository` através de `consultarSetorRisco(setor)`, que executa `SELECT setor_risco` no banco de dados para validar o setor informado. Após a validação, o Service executa `calcularPrioridadeRisco()` para integrar o grau de risco ao cálculo de prioridade da família. Em seguida, chama `registrarCaracterizacao(dados)` no Repository, responsável pelo `INSERT caracterizacao_imovel`. Após a persistência dos dados, o banco retorna `caracterizacaoRegistrada`, o Service responde `riscoClassificado` ao Controller e o sistema retorna `HTTP 201 Created` ao FrontEnd, confirmando o registro da caracterização do imóvel.
+
+##### Fluxo alternativo setor não informado (FE01)
+
+ Caso o setor de risco não seja informado, o `ImovelService` retorna `setorObrigatorio` ao Controller durante a validação dos dados. O Controller responde ao FrontEnd com `HTTP 400 Bad Request`, e o sistema destaca o campo obrigatório, bloqueando o avanço do fluxo até o preenchimento correto.
+
+
+ O CSU06 demonstra a integração entre avaliação estrutural do imóvel e priorização operacional das famílias em situação de risco. O fluxo evidencia a arquitetura em camadas do sistema — Frontend → Controller → Service → Repository → Banco de Dados — garantindo separação de responsabilidades e centralização das regras de negócio na camada de serviço.
+
+
+
 ### 3.2.5. Diagrama de Atividades ou Estados (sprint 3)
 
 *Ao menos um fluxo relevante em UML ou BPMN. Use a notação da ferramenta escolhida de forma consistente (sem misturar convenções).*
