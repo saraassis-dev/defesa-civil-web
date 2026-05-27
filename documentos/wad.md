@@ -831,12 +831,6 @@ O objetivo dessa modelagem é estruturar o domínio do sistema de forma clara e 
 
 
 ```mermaid
----
-config:
-  layout: elk
-  theme: dark
----
-
 classDiagram
 direction TB
 
@@ -1139,11 +1133,13 @@ Profissional "1" --> "0..*" Moradia : cadastra
 Moradia "1" o-- "0..*" Animal : acomoda
 
 
+
 ```
 
-<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 
 ## Decisões de Modelagem
+
+&ensp;A herança entre Pessoa, Membro e ChefeDeFamília foi aplicada para representar características comuns entre os indivíduos, como nome, data de nascimento, sexo, renda e escolaridade. Esses dados ficam centralizados na classe Pessoa, o que evita repetição de informações e facilita a organização. A partir dela, Membro e ChefeDeFamília são especializações, sendo que o Chefe de Família possui algumas informações adicionais por representar formalmente a unidade familiar no sistema.
 
 &ensp;A herança entre Pessoa, Membro e ChefeDeFamília foi aplicada para representar características comuns entre os indivíduos, como nome, data de nascimento, sexo, renda e escolaridade. Esses dados ficam centralizados na classe Pessoa, o que evita repetição de informações e facilita a organização. A partir dela, Membro e ChefeDeFamília são especializações, sendo que o Chefe de Família possui algumas informações adicionais por representar formalmente a unidade familiar no sistema.
 
@@ -1165,6 +1161,64 @@ Moradia "1" o-- "0..*" Animal : acomoda
 &emsp;O primeiro fluxo modelado corresponde ao CSU01 - Cadastro de Família em Área de Risco, associado ao endpoint POST /familias. Esse fluxo foi priorizado por representar uma das funcionalidades centrais do sistema GeoRisco, sendo responsável pelo registro das famílias atendidas pela Defesa Civil em campo.
 &emsp;A modelagem desse fluxo permite representar o funcionamento principal da arquitetura da aplicação, incluindo o envio das informações pelo Frontend, o processamento das regras de negócio na camada Service, a persistência dos dados no Banco de Dados e o retorno da operação ao usuário.
 &emsp;Além do fluxo principal, também foram considerados cenários alternativos importantes para o contexto operacional do projeto, como funcionamento offline e indisponibilidade do GPS, garantindo aderência às necessidades da Defesa Civil em situações de campo.
+
+```mermaid
+sequenceDiagram
+
+    actor Agente as Agente de Campo
+    participant Frontend as Frontend<br/>(aplicação web)
+    participant Controller as FamilyController
+    participant Service as FamilyService
+    participant Repository as FamilyRepository
+    participant DB as Banco de dados
+
+    Agente->>Frontend: 1. Preencher formulário da família
+
+    alt GPS disponível
+        Frontend->>Frontend: Obter coordenadas automaticamente
+    else GPS indisponível
+        Frontend-->>Agente: Solicita localização manual
+        Agente->>Frontend: Informar coordenadas manualmente
+    end
+
+    alt Online com conexão
+        Frontend->>Controller: 2. POST /familias<br/>dados da família, membros, endereço, coordenadas e fotos
+        Controller->>Service: 3. validarEProcessarCadastro(dados)<br/>RN01, RN04
+
+        Service->>Service: Include CSU02<br/>Registra perfil de vulnerabilidade
+        Service->>Service: Include CSU06<br/>Registra caracterização do imóvel e grau de risco
+        Service->>Service: calcularPrioridade()<br/>RN06, RN07
+
+        Service->>Repository: 4. salvar(familia)
+        Repository->>DB: Include CSU03<br/>salvarFotos(fotos)
+        Repository->>DB: 5. INSERT/UPDATE<br/>família, membros, endereço, localização, prioridade, risco e status
+
+        DB-->>Repository: 6. Retorno<br/>id da família
+        Repository-->>Service: 7. Retorno<br/>id da família
+        Service-->>Controller: 8. Retorno<br/>id da família
+        Controller-->>Frontend: 9. 201 Created<br/>id da família e mensagem de sucesso
+        Frontend-->>Agente: 10. Exibe confirmação de cadastro
+
+    else Offline sem conexão
+        Frontend->>Frontend: 11. salvarLocal(familia)<br/>RN03 - persiste localmente
+        Frontend-->>Agente: Confirmação do salvamento local
+    end
+
+    opt Conexão restabelecida - sincronização assíncrona
+        Frontend->>Controller: 12. Envia cadastro pendente<br/>POST /familias
+        Controller->>Service: 13. validarEProcessarCadastro(dados)<br/>mesmo fluxo da validação
+        Service->>Repository: 14. salvar(familia)
+        Repository->>DB: 15. INSERT/UPDATE
+
+        DB-->>Repository: 16. Retorno
+        Repository-->>Service: 17. Retorno
+        Service-->>Controller: 18. Retorno
+        Controller-->>Frontend: 19. Retorno<br/>sincronizado com sucesso
+        Frontend-->>Agente: 20. Sincronização concluída
+    end
+```
+
+
 
 <div align="center">
 <sub>Figura 08- Diagrama de sequência UML, fluxo 1- Defesa Civil</sub>
@@ -1189,11 +1243,67 @@ Moradia "1" o-- "0..*" Animal : acomoda
 
 &emsp;O banco retorna lista vazia. O Service sinaliza `nenhumResultado()`, o Controller responde com `consultaVazia()` e devolve `HTTP 200` com lista vazia. O FrontEnd exibe ao Gestor a mensagem de ausência de resultado com sugestão de ampliar os critérios de busca.
 
+
 <div align="center">
 <sub>Figura 09- Diagrama de sequência UML, fluxo 2- Defesa Civil</sub>
 <img src="./assets/DiagramaFluxo2.jpg">
 <sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
 </div>
+
+```mermaid
+sequenceDiagram
+
+    actor Gestor as Gestor
+    participant Frontend as FrontEnd
+    participant Controller as FamilyController
+    participant Service as FamilyService
+    participant Repository as FamilyRepository
+    participant DB as Banco de dados
+
+    Gestor->>Frontend: 1. Selecionar filtros<br/>área, risco, vulnerabilidade, prioridade etc.
+    Frontend->>Controller: 2. GET /familias/busca<br/>filtros
+    Controller->>Service: 3. buscarFamilia(filtros)
+    Service->>Repository: 4. consultarFamilia(filtros)
+    Repository->>DB: 5. SELECT familias<br/>com filtros
+    DB-->>Repository: 6. lista de familias
+    Repository-->>Service: 7. dadosFiltrados
+
+    Service->>Service: 8. aplicar RN15
+    Service-->>Controller: 9. resultadoBusca(familias + prioridade)
+    Controller-->>Frontend: 10. HTTP 200 OK<br/>dados filtrados
+    Frontend->>Frontend: 11. renderizarMapa(resultado)
+    Frontend-->>Gestor: 12. Exibe mapa agrupado<br/>e resultados prioritários
+
+    rect rgb(230, 245, 230)
+        Note over Gestor,DB: CSU09 - Gerar relatório consolidado
+
+        Gestor->>Frontend: 13. Acionar exportação de relatório
+        Frontend->>Controller: 14. GET /relatorios/exportar
+        Controller->>Service: 15. gerarRelatorio(filtros)
+        Service->>Repository: 16. consultarDadosRelatorio(filtros)
+        Repository->>DB: 17. SELECT dados<br/>com filtros
+        DB-->>Repository: 18. dados
+        Repository-->>Service: 19. retornoDados
+        Service-->>Controller: 20. arquivo CSV
+        Controller-->>Frontend: 21. HTTP 200 OK
+        Frontend-->>Gestor: 22. Exibe download do relatório
+    end
+
+    alt sem resultados
+        Gestor->>Frontend: 23. Selecionar filtros restritivos
+        Frontend->>Controller: 24. GET /familias/busca<br/>filtros restritivos
+        Controller->>Service: 25. buscarFamilia(filtros)
+        Service->>Repository: 26. consultarFamilias(filtros)
+        Repository->>DB: 27. SELECT familias<br/>com filtros
+        DB-->>Repository: 28. lista vazia
+        Repository-->>Service: 29. nenhumResultado
+        Service-->>Controller: 30. consultaVazia
+        Controller-->>Frontend: 31. HTTP 200 OK + lista vazia
+        Frontend-->>Gestor: 32. Informar ausência de resultado<br/>e sugerir ajuste nos filtros
+    end
+```
+
+
 
 
 #### 3.2.4.3 Fluxo 3 - Editar Cadastro Existente
@@ -1211,6 +1321,59 @@ Moradia "1" o-- "0..*" Animal : acomoda
 <img src="./assets/DiagramaFluxo3.jpg">
 <sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
 </div>
+
+```mermaid
+sequenceDiagram
+
+    actor Gestor as Gestor
+    participant Frontend as Frontend
+    participant Controller as FamilyController
+    participant Service as FamilyService
+    participant Repository as FamilyRepository
+    participant DB as Banco de dados
+
+
+    Gestor->>Frontend: 1. Editar cadastro
+    Frontend->>Controller: 2. PUT /familias/{id}<br/>dados atualizados
+    Controller->>Service: 3. validarPermissaoEdicao(id)
+
+
+    Note over Controller,Service: RN10 - Validar permissão de edição
+
+
+    Service->>Repository: 4. consultarStatusCadastro(id)
+    Repository->>DB: 5. SELECT status
+    DB-->>Repository: 6. statusCadastro
+    Repository-->>Service: 7. cadastroEncontrado
+
+
+    alt cadastro ativo
+        Service->>Service: 8. validarAlteracoes()
+        Service->>Repository: 9. atualizarFamilia(dados)
+        Repository->>DB: 10. UPDATE familia
+        DB-->>Repository: 11. confirmacaoAtualizacao
+        Repository-->>Service: 12. dadosAtualizados
+
+
+        Service->>Service: 13. registrarHistorico()
+        Service->>Repository: 14. INSERT historico_edicao
+        Repository-->>Service: 15. historicoRegistrado
+
+
+        Service-->>Controller: 16. auditoriaConcluida
+        Controller-->>Frontend: 17. cadastroAtualizado
+        Frontend-->>Gestor: 18. HTTP 200 OK
+        Frontend-->>Gestor: 19. Exibir confirmação de atualização
+
+
+    else cadastro inativo
+        Service-->>Controller: 8a. edicaoNaoPermitida
+        Controller-->>Frontend: 9a. HTTP 403 - edição bloqueada
+        Frontend-->>Gestor: 10a. Opção de edição desabilitada
+    end
+```
+
+
 
 &emsp;Os três fluxos modelados nesta seção: Fluxo 1 (Cadastrar Família), Fluxo 2 (Filtrar Famílias por Vulnerabilidade e Prioridade) e Fluxo 3 (Editar Cadastro Existente) cobrem o ciclo completo de vida dos dados cadastrais no GeoRisco: criação, consulta e manutenção.
 
@@ -1231,6 +1394,276 @@ Moradia "1" o-- "0..*" Animal : acomoda
 
 
 
+### 3.2.4.4 Fluxo 4 - Registrar Perfil de Vulnerabilidade dos Moradores
+
+
+
+&emsp;O CSU02 - Registrar Perfil de Vulnerabilidade dos Moradores é o caso de uso responsável por coletar e validar as informações sociais e de saúde dos moradores vinculados a uma família em área de risco. Esse fluxo é incluído obrigatoriamente no CSU01, pois os dados de vulnerabilidade alimentam o cálculo automático de prioridade de evacuação e permitem identificar perfis como idosos, crianças, gestantes, pessoas com deficiência, acamados e moradores com doenças crônicas.
+
+&emsp;O fluxo se inicia quando o Agente de Campo acessa a etapa de vulnerabilidades durante o cadastro da família e informa os dados de cada morador. O Frontend envia essas informações ao `FamilyController`, que delega a validação ao `FamilyService`. O Service aplica as regras de negócio RN06, RN07 e RN12, verificando se os campos obrigatórios foram preenchidos corretamente e se há necessidade de dados complementares, como o período gestacional. Em seguida, o Repository persiste os perfis de vulnerabilidade no banco de dados, vinculando-os ao cadastro principal. Após o registro, o Service recalcula a prioridade de evacuação da família e retorna o resultado ao Frontend para exibição ao agente.
+
+```mermaid
+sequenceDiagram
+
+    actor Agente as Agente de Campo
+    participant Frontend as Frontend
+    participant Controller as FamilyController
+    participant Service as FamilyService
+    participant Repository as FamilyRepository
+    participant DB as Banco de dados
+
+    Agente->>Frontend: 1. Preencher perfil dos moradores
+    Frontend->>Controller: 2. POST /familias/{id}/vulnerabilidades - dados dos moradores
+    Controller->>Service: 3. registrarPerfilVulnerabilidade(idFamilia, dados)
+
+    Service->>Service: 4. validarCamposObrigatorios() - RN06, RN07
+    Service->>Service: 5. identificarPerfisPrioritarios() - idosos, crianças, PCDs, gestantes e acamados
+
+    alt gestante sem período gestacional
+        Service-->>Controller: 6a. periodoGestacionalObrigatorio - RN12
+        Controller-->>Frontend: 7a. HTTP 422 - dados incompletos
+        Frontend-->>Agente: 8a. Solicita período gestacional
+    else dados válidos
+        Service->>Repository: 6. salvarVulnerabilidades(idFamilia, perfis)
+        Repository->>DB: 7. INSERT/UPDATE vulnerabilidades vinculadas à família
+        DB-->>Repository: 8. vulnerabilidadesRegistradas
+        Repository-->>Service: 9. perfisSalvos
+
+        Service->>Service: 10. recalcularPrioridadeEvacuacao() - RN06, RN07
+        Service->>Repository: 11. atualizarPrioridadeFamilia(idFamilia, prioridade)
+        Repository->>DB: 12. UPDATE familia com prioridade de evacuação
+        DB-->>Repository: 13. prioridadeAtualizada
+        Repository-->>Service: 14. confirmacaoAtualizacao
+
+        Service-->>Controller: 15. perfilRegistrado(prioridade)
+        Controller-->>Frontend: 16. HTTP 201 Created - perfil e prioridade atualizada
+        Frontend-->>Agente: 17. Exibe confirmação do perfil de vulnerabilidade
+    end
+
+    opt sem vulnerabilidades identificadas
+        Agente->>Frontend: 18. Marcar ausência de vulnerabilidades
+        Frontend->>Controller: 19. POST /familias/{id}/vulnerabilidades - sem perfis prioritários
+        Controller->>Service: 20. registrarAusenciaVulnerabilidade(idFamilia)
+        Service->>Repository: 21. salvarAusenciaVulnerabilidade(idFamilia)
+        Repository->>DB: 22. UPDATE familia sem prioridade adicional
+        DB-->>Repository: 23. registroAtualizado
+        Repository-->>Service: 24. confirmacao
+        Service-->>Controller: 25. ausenciaRegistrada
+        Controller-->>Frontend: 26. HTTP 200 OK
+        Frontend-->>Agente: 27. Avança para próxima etapa do cadastro
+    end
+```
+
+### 3.2.4.5 Fluxo 5 - Anexar Registro Fotográfico da Residência 
+
+&emsp;O CSU03 - Anexar Registro Fotográfico da Residência é o caso de uso responsável por registrar evidências visuais da fachada, do entorno e das condições aparentes da moradia durante o cadastro de uma família em área de risco. Esse fluxo é incluído obrigatoriamente no CSU01, pois as imagens complementam os dados socioestruturais, auxiliam a validação posterior pela Defesa Civil e fortalecem o histórico do imóvel para consultas, auditorias e priorização operacional.
+
+&emsp;O fluxo se inicia quando o Agente de Campo acessa a etapa de registro fotográfico durante o cadastro da família. O Frontend permite capturar fotos pela câmera do dispositivo ou selecionar imagens já disponíveis, associando cada arquivo ao cadastro em andamento. Em seguida, o sistema valida se ao menos uma foto foi anexada, prepara os metadados do registro, como identificação da família, data, origem e status de sincronização, e envia as imagens ao `FamilyController`. O Controller delega o processamento ao `FamilyService`, que aplica as regras de negócio relacionadas ao vínculo das fotos e ao funcionamento offline. O Repository persiste os arquivos e seus metadados no banco de dados, garantindo que as fotos fiquem associadas ao cadastro principal da residência.
+
+&emsp;Em campo, o fluxo também considera a possibilidade de ausência de conexão. Nessa situação, conforme RN03, o Frontend armazena localmente as fotos e os dados mínimos de vínculo, marcando o registro como pendente de sincronização. Quando a conexão é restabelecida, o sistema envia automaticamente os registros pendentes ao backend, que executa o mesmo processo de validação, persistência e confirmação. Dessa forma, o agente consegue concluir a coleta em áreas com instabilidade de internet sem perder as evidências fotográficas.
+
+##### Fluxo alternativo FE01 - nenhuma foto anexada
+
+&emsp;Caso o Agente tente avançar ou salvar o cadastro sem anexar nenhuma foto, o Frontend identifica a ausência do registro fotográfico e bloqueia a conclusão da etapa. O sistema exibe uma mensagem solicitando a captura ou seleção de ao menos uma imagem da residência, mantendo o cadastro em edição até que a pendência seja resolvida. Esse comportamento garante que o CSU03 cumpra sua função dentro do CSU01 e evita a criação de cadastros sem evidência visual obrigatória.
+
+```mermaid
+sequenceDiagram
+
+    actor Agente as Agente de Campo
+    participant Frontend as Frontend
+    participant Controller as FamilyController
+    participant Service as FamilyService
+    participant Repository as FamilyRepository
+    participant DB as Banco de dados
+
+    Agente->>Frontend: 1. Acessar etapa de fotos da residencia
+    Frontend-->>Agente: 2. Exibir opcoes de captura ou selecao
+    Agente->>Frontend: 3. Anexar fotos da fachada e entorno
+    Frontend->>Frontend: 4. validarQuantidadeFotos()
+
+    alt nenhuma foto anexada - FE01
+        Frontend-->>Agente: 5a. Bloquear avanco e solicitar ao menos uma foto
+    else fotos anexadas
+        Frontend->>Frontend: 5. prepararArquivosEMetadados()
+    end
+
+    alt online com conexao
+        Frontend->>Controller: 6. POST /familias/{id}/fotos
+        Controller->>Service: 7. anexarRegistroFotografico(idFamilia, fotos)
+        Service->>Service: 8. validarVinculoCadastro()
+        Service->>Repository: 9. salvarFotos(idFamilia, fotos)
+        Repository->>DB: 10. INSERT fotos vinculadas a familia
+        DB-->>Repository: 11. fotosRegistradas
+        Repository-->>Service: 12. retornoFotosSalvas
+        Service-->>Controller: 13. registroFotograficoVinculado
+        Controller-->>Frontend: 14. HTTP 201 Created
+        Frontend-->>Agente: 15. Exibir confirmacao de vinculo
+    else offline sem conexao - RN03
+        Frontend->>Frontend: 6a. salvarLocal(fotos, metadados)
+        Frontend-->>Agente: 7a. Informar sincronizacao pendente
+    end
+
+    opt conexao restabelecida
+        Frontend->>Controller: 16. POST /familias/{id}/fotos pendentes
+        Controller->>Service: 17. anexarRegistroFotografico(idFamilia, fotos)
+        Service->>Repository: 18. salvarFotos(idFamilia, fotos)
+        Repository->>DB: 19. INSERT fotos pendentes
+        DB-->>Repository: 20. fotosRegistradas
+        Repository-->>Service: 21. confirmacaoPersistencia
+        Service-->>Controller: 22. sincronizacaoConcluida
+        Controller-->>Frontend: 23. HTTP 200 OK
+        Frontend->>Frontend: 24. atualizarStatusLocal()
+        Frontend-->>Agente: 25. Exibir fotos sincronizadas
+    end
+```
+
+### 3.2.4.6 Fluxo 6 - Consultar Histórico de Família Cadastrada
+
+&emsp;O CSU04 - Consultar Histórico de Família Cadastrada é o caso de uso responsável por permitir que o Agente de Campo, Analista ou Gestor consulte um cadastro já registrado no sistema e visualize seus dados completos. Esse fluxo é importante para a operação da Defesa Civil porque concentra as informações da família, dos moradores, da residência, das fotos, da localização, das vulnerabilidades e do histórico de alterações realizadas ao longo do tempo.
+
+&emsp;O fluxo se inicia quando o usuário informa um critério de busca, como nome do responsável familiar, endereço, setor de risco ou identificador do cadastro. O Frontend envia a solicitação ao `FamilyController`, que repassa a operação ao `FamilyService`. Antes de consultar os dados completos, o Service valida o perfil de acesso do usuário conforme RN10, garantindo que cada perfil visualize apenas as informações permitidas para sua função. Em seguida, o Repository consulta o banco de dados e retorna o cadastro encontrado com seus vínculos principais.
+
+&emsp;Após localizar a família, o Service aplica a RN09 para recuperar e manter visível o histórico de alterações associado ao imóvel e ao cadastro, incluindo mudanças de dados, responsáveis pela edição, datas, horários e eventual inativação. O Frontend organiza as informações em uma tela de detalhe, exibindo os dados cadastrais completos e a linha do tempo de alterações, permitindo rastreabilidade e apoio à tomada de decisão.
+
+##### Fluxo alternativo FA01 - ações a partir da consulta
+
+&emsp;A partir da visualização do histórico, o usuário com permissão adequada pode acionar ações estendidas. Caso selecione a opção de edição, o sistema direciona para o CSU07 - Editar Cadastro Existente, respeitando as permissões definidas pela RN10. Caso selecione a opção de inativação, o sistema direciona para o CSU11 - Inativar Cadastro, preservando os dados e o histórico conforme RN09. Se o perfil do usuário não possuir autorização para a ação escolhida, o Frontend bloqueia a opção ou o backend retorna acesso negado.
+
+```mermaid
+sequenceDiagram
+    actor Usuario as Usuario
+    participant Frontend as Frontend
+    participant Controller as FamilyController
+    participant Service as FamilyService
+    participant Repository as FamilyRepository
+    participant DB as Banco de dados
+
+    Usuario->>Frontend: 1. Informar criterio de busca
+    Frontend->>Controller: 2. GET /familias/busca
+    Controller->>Service: 3. consultarHistoricoFamilia(filtros, perfil)
+    Service->>Service: 4. validarPerfilAcesso()
+
+    alt acesso negado - RN10
+        Service-->>Controller: 5a. acessoNegado
+        Controller-->>Frontend: 6a. HTTP 403 Forbidden
+        Frontend-->>Usuario: 7a. Exibir restricao de acesso
+    else acesso permitido - RN10
+        Service->>Repository: 5. buscarFamiliaCompleta(filtros)
+        Repository->>DB: 6. SELECT familia e dados vinculados
+        DB-->>Repository: 7. dadosCadastro
+        Repository-->>Service: 8. cadastroEncontrado
+
+        Service->>Repository: 9. buscarHistoricoAlteracoes(idFamilia)
+        Repository->>DB: 10. SELECT historico_alteracao
+        DB-->>Repository: 11. historicoAlteracoes
+        Repository-->>Service: 12. historicoEncontrado
+
+        Service->>Service: 13. aplicarExibicaoHistorico()
+        Service-->>Controller: 14. dadosCompletosComHistorico
+        Controller-->>Frontend: 15. HTTP 200 OK
+        Frontend->>Frontend: 16. renderizarDetalhesCadastro()
+        Frontend-->>Usuario: 17. Exibir dados completos e historico
+    end
+
+    opt FA01 - acionar edicao CSU07
+        Usuario->>Frontend: 18. Selecionar editar cadastro
+        Frontend->>Controller: 19. Solicitar acao CSU07
+        Controller->>Service: 20. validarPerfilAcesso()
+        Service-->>Controller: 21. permissaoEdicao
+        Controller-->>Frontend: 22. liberarTelaEdicao
+        Frontend-->>Usuario: 23. Abrir fluxo CSU07
+    end
+
+    opt FA01 - acionar inativacao CSU11
+        Usuario->>Frontend: 24. Selecionar inativar cadastro
+        Frontend->>Controller: 25. Solicitar acao CSU11
+        Controller->>Service: 26. validarPerfilAcesso()
+        Service-->>Controller: 27. permissaoInativacao
+        Controller-->>Frontend: 28. liberarConfirmacaoInativacao
+        Frontend-->>Usuario: 29. Abrir fluxo CSU11
+end
+```
+
+
+
+#### 3. Fluxo 6 - Registrar Caracterização do Imóvel e Sinais de Risco
+
+ O CSU06 - Registrar Caracterização do Imóvel e Sinais de Risco permite que o Agente de Campo registre informações estruturais do imóvel e classifique o grau de risco entre R1 e R4. O caso de uso está incluído no CSU01 (Cadastrar Família) e possui como pré-condição a execução do cadastro familiar. Como pós-condição, o sistema registra o grau de risco e integra essas informações ao cálculo de priorização operacional, conforme a RN07.
+
+ O fluxo inicia quando o agente informa o tipo de construção, número de pavimentos, setor de risco e classificação do imóvel. O FrontEnd envia `POST /imoveis/caracterizacao` ao `ImovelController` com os dados preenchidos. O Controller delega a requisição ao `ImovelService` por meio de `validarCaracterizacao(dados)`, aplicando as RN01 e RN07. O Service consulta o `ImovelRepository` através de `consultarSetorRisco(setor)`, que executa `SELECT setor_risco` no banco de dados para validar o setor informado. Após a validação, o Service executa `calcularPrioridadeRisco()` para integrar o grau de risco ao cálculo de prioridade da família. Em seguida, chama `registrarCaracterizacao(dados)` no Repository, responsável pelo `INSERT caracterizacao_imovel`. Após a persistência dos dados, o banco retorna `caracterizacaoRegistrada`, o Service responde `riscoClassificado` ao Controller e o sistema retorna `HTTP 201 Created` ao FrontEnd, confirmando o registro da caracterização do imóvel.
+
+##### Fluxo alternativo setor não informado (FE01)
+
+ Caso o setor de risco não seja informado, o `ImovelService` retorna `setorObrigatorio` ao Controller durante a validação dos dados. O Controller responde ao FrontEnd com `HTTP 400 Bad Request`, e o sistema destaca o campo obrigatório, bloqueando o avanço do fluxo até o preenchimento correto.
+
+```mermaid
+sequenceDiagram
+    autonumber
+
+    actor A as Agente de Campo
+
+    participant FE as Frontend (aplicação web)
+    participant IC as ImovelController
+    participant IS as ImovelService
+    participant IR as ImovelRepository
+    participant DB as Banco de Dados
+
+    note over A,DB: «include» CSU01 — Cadastro de família em execução (pré-condição)
+
+    A->>FE: 1. informar tipo de construção e nº de pavimentos
+    A->>FE: 2. selecionar setor e grau de risco (R1–R4)
+
+    alt FE01 — setor não preenchido
+        A->>FE: tentar avançar sem preencher setor
+        activate FE
+
+        FE->>FE: validar campo obrigatório()
+
+        FE-->>A: destacar campo + bloquear avanço
+
+        deactivate FE
+
+        A->>FE: informar setor → retomar fluxo principal
+    end
+
+    activate FE
+    FE->>IC: 3. POST /imoveis (tipo, pavimentos, setor, risco, fotos)
+    activate IC
+
+    IC->>IS: 4. validarEProcessarImovel() — RN01
+    activate IS
+
+    IS->>IS: validarSetor()
+
+    IS->>IS: calcularGrauRisco() — RN07
+
+    IS->>IR: 5. salvar(imovel)
+    activate IR
+
+    IR->>DB: INSERT/UPDATE (imóvel, grau de risco)
+    activate DB
+
+    DB-->>IR: confirmação persistência
+    deactivate DB
+
+    IR-->>IS: retorno (id_imovel)
+    deactivate IR
+
+    IS-->>IC: retorno (id_imovel)
+    deactivate IS
+
+    IC-->>FE: 6. 201 Created (id_imovel, sucesso)
+    deactivate IC
+
+    FE-->>A: 7. exibir confirmação de cadastro
+    deactivate FE
+
+    note over A,DB: Pós-condições: Grau de risco registrado, integrado à prioridade (RN07), RF005 / RF016
+
+```
+
+
+
 ### 3.2.5. Diagrama de Atividades ou Estados (sprint 3)
 
 *Ao menos um fluxo relevante em UML ou BPMN. Use a notação da ferramenta escolhida de forma consistente (sem misturar convenções).*
@@ -1243,132 +1676,94 @@ Moradia "1" o-- "0..*" Animal : acomoda
 
 *Documente os design patterns utilizados (Repository, Strategy, Factory, DTO etc.) e quais princípios SOLID se aplicam. Justifique a adoção de cada padrão com base em uma necessidade real do projeto.*
 
-## 3.3. Wireframes 
+## 3.3 Wireframes (sprint 2)
 
 
-&emsp;Nesta subseção, são apresentados os wireframes elaborados para representar a concepção inicial da interface da aplicação. Esses wireframes consistem em representações visuais simplificadas da interface que auxiliam no planejamento da estrutura do sistema, na organização dos elementos em tela e na definição do fluxo de navegação entre as páginas, antes do início do desenvolvimento definitivo. Seu propósito é evidenciar as principais funcionalidades da solução e a forma como as informações estão organizadas visualmente.
+## 3.3 Wireframes (sprint 2)
 
 
-&emsp;A organização visual das interfaces foi concebida com base em um grid responsivo, garantindo consistência entre as versões desktop e mobile, melhor hierarquia das informações e menor sobrecarga cognitiva em cenários de uso crítico. A disposição estratégica de elementos como barra de busca, filtros, listagens, botões de ação e blocos de detalhamento prioriza a escaneabilidade e a eficiência operacional. Os conjuntos de telas apresentados a seguir foram organizados de acordo com as User Stories que implementam, evidenciando como a interface proposta materializa os requisitos funcionais definidos anteriormente.
+Nesta subseção, são apresentados os wireframes elaborados para representar a concepção inicial da interface da aplicação. Esses wireframes consistem em representações visuais simplificadas da interface que auxiliam no planejamento da estrutura do sistema, na organização dos elementos em tela e na definição do fluxo de navegação entre as páginas, antes do início do desenvolvimento definitivo. Seu propósito é evidenciar as principais funcionalidades da solução e a forma como as informações estão organizadas visualmente.
 
+A organização visual das interfaces foi concebida com base em um grid responsivo, garantindo consistência entre as versões desktop e mobile, melhor hierarquia das informações e menor sobrecarga cognitiva em cenários de uso crítico. A disposição estratégica de elementos como barra de busca, filtros, listagens, botões de ação e blocos de detalhamento prioriza a escaneabilidade e a eficiência operacional. Os conjuntos de telas apresentados a seguir foram organizados de acordo com as User Stories que implementam, evidenciando como a interface proposta materializa os requisitos funcionais definidos anteriormente.
 
-&emsp;A seguir, são apresentados os principais fluxos de navegação do sistema, ilustrados por meio dos wireframes desenvolvidos, acompanhadas de suas respectivas descrições nas versões desktop e mobile. Para visualizar o conjunto completo de telas, acesse: [wireframes](https://www.figma.com/design/GA3Uq6pswzdLWKpfna9QvL/WireFrames?node-id=10-12&t=Dnmkv3M7etUqteuz-1). 
+A seguir, são apresentados os principais fluxos de navegação do sistema, ilustrados por meio dos wireframes desenvolvidos, acompanhadas de suas respectivas descrições nas versões desktop e mobile. Para visualizar o conjunto completo de telas, acesse: [wireframes](https://www.figma.com/design/GA3Uq6pswzdLWKpfna9QvL/WireFrames?node-id=10-12&t=Dnmkv3M7etUqteuz-1).
 
+**Tela de acesso:**
+Interface simples e objetiva, desenvolvida para permitir autenticação rápida por meio de código de identificação.
 
-### Tela de acesso:
-&emsp;Interface simples e objetiva, desenvolvida para permitir autenticação rápida por meio de código de identificação.
-
-<p align="center"><sub>Figura 11 - Wireframe Tela de Acesso</sub></p>
+<p align="center"><em>Figura 08 - WireFrame tela de acesso</em></p>
 
 <p align="center">
-  <img src="/assets/wireFrameAcesso.png" alt="Wireframe Tela de Acesso">
+  <img src="../assets/wireframeAcessoGeral.png" alt="Wireframe Tela de Acesso">
 </p>
 
 <p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
 
-&emsp;O fluxo principal de navegação foi estruturado para garantir agilidade tanto no uso em campo quanto no ambiente administrativo. O processo se inicia na Tela de Acesso, onde o gestor realiza sua autenticação por meio do código funcional. Após a validação, o usuário é direcionado ao Painel do Gestor ou ao Painel de Cadastro do Agente de campo.
+
+```mermaid
+sequenceDiagram
+    actor Gestor as Gestor
+    participant Frontend as Frontend
+    participant Controller as FamilyController
+    participant Service as FamilyService
+    participant Repository as FamilyRepository
+    participant DB as Banco de dados
 
 
-### Painel de Cadastro do Agente de Campo:
-&emsp;O Menu Principal funciona como hub de navegação central após autenticação bem-sucedida, oferecendo acesso rápido às funcionalidades principais do sistema. A partir deste painel, o agente de campo pode iniciar novo cadastro de família, buscar registros existentes por meio de critérios específicos ou acessar cadastros recentes para revisão e atualização.
+    Gestor->>Frontend: 1. Editar cadastro
+    Frontend->>Controller: 2. PUT /familias/{id}<br/>dados atualizados
+    Controller->>Service: 3. validarPermissaoEdicao(id)
 
-<p align="center"><sub>Figura 12 - Wireframe Menu Principal Agente de Campo</sub></p>
+
+    Note over Controller,Service: RN10 - Validar permissão de edição
+
+
+    Service->>Repository: 4. consultarStatusCadastro(id)
+    Repository->>DB: 5. SELECT status
+    DB-->>Repository: 6. statusCadastro
+    Repository-->>Service: 7. cadastroEncontrado
+
+
+    alt cadastro ativo
+        Service->>Service: 8. validarAlteracoes()
+        Service->>Repository: 9. atualizarFamilia(dados)
+        Repository->>DB: 10. UPDATE familia
+        DB-->>Repository: 11. confirmacaoAtualizacao
+        Repository-->>Service: 12. dadosAtualizados
+
+
+        Service->>Service: 13. registrarHistorico()
+        Service->>Repository: 14. INSERT historico_edicao
+        Repository-->>Service: 15. historicoRegistrado
+
+
+        Service-->>Controller: 16. auditoriaConcluida
+        Controller-->>Frontend: 17. cadastroAtualizado
+        Frontend-->>Gestor: 18. HTTP 200 OK
+        Frontend-->>Gestor: 19. Exibir confirmação de atualização
+
+
+    else cadastro inativo
+        Service-->>Controller: 8a. edicaoNaoPermitida
+        Controller-->>Frontend: 9a. HTTP 403 - edição bloqueada
+        Frontend-->>Gestor: 10a. Opção de edição desabilitada
+    end
+```
+
+
+
+
+O fluxo principal de navegação foi estruturado para garantir agilidade tanto no uso em campo quanto no ambiente administrativo. O processo se inicia na Tela de Acesso, onde o gestor realiza sua autenticação por meio do código funcional. Após a validação, o usuário é direcionado ao Painel do Gestor ou ao Painel de Cadastro do Agente de campo.
+
+**Painel do Gestor:**
+
+A partir deste painel, o gestor pode utilizar o campo de busca para localizar registros específicos ou acionar o ícone de filtros, que abre um pop-up com opções de filtragem avançada. Ao selecionar um dos cadastros listados, o usuário é direcionado à tela de Detalhes do Cadastro, onde pode visualizar informações completas do núcleo familiar, como foto, etiquetas de prioridade e demais dados associados. Nessa tela, também é possível executar ações administrativas, como editar, arquivar e exportar o registro. Ao retornar ao painel principal, o usuário pode continuar a navegação aplicando novas buscas ou filtros conforme a necessidade.
+
+<p align="center"><em>Figura 09 - WireFrame Painel do Gestor</em></p>
+
 
 <p align="center">
-  <img src="/assets/01. Home · Mobile.png" alt="Wireframe Menu Principal">
-</p>
-
-<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
-
-**Menu Principal do Agente (US01, US08):** Apresenta três seções principais de navegação. A primeira consiste em botão destacado para novo cadastro de família, dando início ao fluxo de registro. A segunda oferece campo de busca com dropdowns para filtros por setor e procedência, permitindo localizar famílias já cadastradas de forma ágil. A terceira exibe cards com cadastros recentes, mostrando ícone, nome do responsável familiar, descrição resumida e data do registro, permitindo acesso direto aos registros mais frequentes sem necessidade de busca. A barra de navegação inferior apresenta ícones para Home, Busca e Menu, seguindo padrão responsivo mobile. O design prioriza eficiência operacional, reduzindo cliques necessários para tarefas frequentes em contextos de campo com tempo limitado e conectividade instável.
-
-
-### Cadastro de Família — Etapa 1: Localização (US01)
-&emsp;Primeira etapa do formulário multi-etapa (wizard) para registro de nova família, com foco exclusivo em dados geográficos e de localização da residência. A estrutura segue padrão progressivo, indicando ao usuário que há etapas subsequentes por meio de barra de progresso visual.
-
-<p align="center"><sub>Figura 13 - Wireframe Cadastro Etapa 1 - Localização</sub></p>
-
-<p align="center">
-  <img src="/assets/02. Cadastro · Passo 1 · Mobile.png" alt="Wireframe Cadastro Localização">
-</p>
-
-<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
-
-**Seção de Localização da Residência:** Componente crítico que diferencia o GeoRisco de sistemas convencionais. Apresenta widget de mapa estático para visualização cartográfica, permitindo ao usuário confirmar o ponto selecionado. Disponibiliza dois botões de ação: "Recuperar GPS" para captura automática de coordenadas via sensor do dispositivo móvel, e "Insere Manual" para digitação direta de latitude e longitude em cenários sem sinal GPS. O campo de display exibe as coordenadas capturadas no formato decimal, garantindo feedback visual imediato do georreferenciamento realizado. Essa funcionalidade é essencial para mapeamento preciso que viabiliza análise espacial de riscos.
-
-**Seção de Informações de Endereço:** Complementa as coordenadas GPS com informações administrativas e descritivas. Inclui campo Complemento para referências de localização (ex: "próximo ao mercadinho", "entrada de serviço"), campo Bairro para identificação da região, campo Setor para classificação administrativa do território, e campo Tipo de Construção para informação sobre material/tipologia da edificação (Alvenaria, Madeira, Mista, Improvisada). Esses dados contextualizam geograficamente a residência para além das coordenadas numéricas.
-
-**Seção de Dados do Responsável Familiar:** Estabelece o primeiro contato oficial com a família. Campo Nome Completo é obrigatório (marcado com asterisco), possui validação de mínimo de caracteres e não aceita números, servindo como base para identificação única da família. Campo Nome Social/Apelido é opcional, destinado à inclusão de nomes sociais respeitando identidade de gênero, demonstrando sensibilidade social importante para população vulnerável.
-
-**Seção de Contato:** Campo Telefone/Celular para contato direto com a família, com validação de formato válido. Utilizado posteriormente para comunicações urgentes durante emergências. Ao final da etapa, o sistema valida campos obrigatórios antes de permitir avanço para a próxima etapa do formulário.
-
-
-### Cadastro de Família — Etapa 2: Composição Familiar (US02, US03, US09)
-&emsp;Segunda etapa do formulário, destinada ao registro detalhado da composição do núcleo familiar, perfis demográficos vulneráveis e condições de saúde e mobilidade. Esta etapa é fundamental para o cálculo automático de prioridade de evacuação, permitindo identificação precisa de grupos que exigem atenção específica em situações de emergência.
-
-<p align="center"><sub>Figura 14 - Wireframe Cadastro Etapa 2 - Composição Familiar</sub></p>
-
-<p align="center">
-  <img src="/assets/03. Cadastro · Passo 2 · Mobile.png" alt="Wireframe Cadastro Composição">
-</p>
-
-<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
-
-**Seção de Composição Demográfica (US02):** Apresenta campos quantitativos e qualitativos para registro de moradores por faixa etária, com ênfase especial em crianças de 0 a 12 anos e idosos acima de 60 anos. Inclui campos específicos para identificação de gestantes e lactantes, sendo que o registro desses perfis só pode ser salvo se o período gestacional ou de amamentação for informado — essa validação condicional garante completude dos dados para planejamento logístico de abrigamento. As informações de perfil demográfico ficam visíveis na aba de composição familiar durante consultas futuras, facilitando triagem visual rápida. A organização em grid de duas colunas permite entrada compacta mesmo em telas pequenas, otimizada para uso em dispositivos móveis no campo.
-
-**Seção de Saúde e Mobilidade (US03):** Permite especificar tipo de deficiência do morador com opções claras (motora, visual, auditiva, intelectual) e eventuais doenças crônicas. Fornece seleção exclusiva para identificar moradores como "acamados" ou com "mobilidade reduzida", evitando ambiguidade na classificação. Ao salvar o cadastro com um morador acamado ou com mobilidade reduzida, o sistema classifica automaticamente a residência com nível máximo de prioridade de evacuação, eliminando inconsistências de julgamento humano e acelerando triagem em desastres. Banner visual de alerta confirma ao agente que a regra automática foi acionada, reduzindo erro de interpretação.
-
-**Seção de Registro de Animais Domésticos (US09):** Implementada como seção colapsável dentro do cadastro familiar para não poluir o fluxo principal em casos de famílias sem pets. Organizada em grid de duas colunas com campos para espécie e quantidade, permitindo informar logística de resgate de cães, gatos e aves. Campo de texto livre para observações sobre saúde ou necessidades específicas dos animais. Essas informações ficam vinculadas ao cadastro familiar e viabilizam planejamento de resgate estruturado, evitando que moradores se recusem a evacuar por receio de deixar animais para trás.
-
-
-### Cadastro de Família — Etapa 3: Fotos e Sinais de Risco (US07)
-&emsp;Etapa final do formulário multi-etapa, permitindo anexar evidências visuais da residência e do entorno, além de documentar sinais de risco estruturais e ambientais observados durante a visita de campo. O registro fotográfico agregado facilita análise remota de vulnerabilidades sem necessidade de nova visita presencial.
-
-<p align="center"><sub>Figura 15 - Wireframe Cadastro Etapa 3 - Fotos e Riscos</sub></p>
-
-<p align="center">
-  <img src="/assets/04. Cadastro · Passo 3 · Mobile.png" alt="Wireframe Cadastro Fotos">
-</p>
-
-<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
-
-**Seção de Upload de Fotos (US07):** Apresenta galeria organizada em grid 2×2 para preview de fotos com área de upload destacada. Sistema permite upload de ao menos uma foto da fachada (obrigatória) nos formatos JPG ou PNG, além de imagens opcionais do entorno e interior da residência. Preview imediato confirma ao agente que a foto foi salva corretamente, reduzindo risco de perda de evidência visual. As imagens ficam permanentemente vinculadas ao cadastro da família, servindo como registro complementar aos dados estruturados e permitindo que gestores visualizem condições da moradia remotamente durante planejamento de operações.
-
-**Seção de Sinais de Risco Observados:** Campo de texto livre ou checklist estruturado permite registrar junto às fotos os sinais de risco identificados no local, tais como trincas em paredes, erosão do terreno, proximidade com encosta instável, histórico de alagamento, estrutura precária ou improvisada, fiação exposta, entre outros. Esses indicadores alimentam posteriormente o cálculo do score de risco geral da família e fundamentam decisões sobre priorização de intervenções estruturais. A documentação rápida de vulnerabilidades ambientais e construtivas é essencial para análise integrada que cruza dados sociais com dados físicos do território.
-
-
-### Detalhes do Cadastro:
-&emsp;Tela de visualização holística e consolidada de todos os dados de uma família cadastrada, integrando informações de localização, composição familiar, vulnerabilidades demográficas e de saúde, registro fotográfico e histórico completo de alterações. Serve como base centralizada para análise de risco, planejamento de intervenções e tomada de decisão fundamentada em situações de emergência.
-
-<p align="center"><sub>Figura 16 - Wireframe Detalhes do Cadastro</sub></p>
-
-<p align="center">
-  <img src="./assets/05. Detalhe da Família · Mobile.png" alt="Wireframe Detalhes Cadastro">
-</p>
-
-<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
-
-**Seção de Dados da Residência:** Exibe cabeçalho com informações completas de localização: coordenadas GPS (latitude e longitude), endereço completo com complemento, bairro, setor de risco administrativo e tipo de construção. Informações geográficas estruturadas permitem localização precisa durante operações de campo e viabilizam análise espacial integrada com camadas de risco territorial.
-
-**Seção de Perfil de Vulnerabilidade:** Apresenta composição do núcleo familiar com destaque visual diferenciado para grupos prioritários. Possível implementação por meio de cards com ícones e contadores (ex: "2 idosos", "1 criança", "1 pessoa com deficiência"), facilitando escaneabilidade rápida. Informações incluem faixas etárias detalhadas, presença de gestantes e lactantes com períodos, tipos de deficiência, condições de mobilidade (acamados, mobilidade reduzida) e doenças crônicas. Classificação automática de prioridade de evacuação é exibida de forma proeminente, orientando gestores sobre necessidade de recursos especializados (ambulâncias, cadeiras de rodas, equipe médica) durante operações de resgate.
-
-**Seção de Fotos:** Galeria visual com múltiplas miniaturas organizadas em grid, agrupando imagens por tipo (Fachada, Entorno, Interior). Cada foto apresenta rótulo identificando categoria e metadata como timestamp de captura. Interatividade permite que clique na miniatura abra imagem em tela cheia ou lightbox para inspeção detalhada. Facilita revisão das condições visuais observadas sem necessidade de nova visita de campo, sendo especialmente útil para discussão entre especialistas (engenheiros estruturais, geólogos, assistentes sociais).
-
-**Seção de Histórico de Alterações (US08):** Registro de auditoria temporal completa apresentado em lista cronológica inversa (mais recente primeiro) ou timeline visual. Cada entrada exibe data e hora precisa, ação realizada (criação, edição, exclusão), identificação do responsável que executou a modificação e descrição resumida das mudanças. Exemplo de entrada: "2024-01-15 14:35 | João da Silva | Edição | Atualizou mobilidade de 'Sem restrição' para 'Acamado'". Essa rastreabilidade garante transparência sobre quem modificou o quê e quando, essencial para auditoria e conformidade com processos administrativos.
-
-**Seção de Análise de Riscos Consolidada:** Apresenta listagem completa de sinais de risco observados registrados na etapa de fotos, score de risco geral calculado automaticamente (escala 1-5 ou classificação baixo-médio-alto), e categorizações por tipo: risco ambiental/geográfico (erosão, alagamento, encosta instável), risco social (proximidade com via de trânsito intenso, área de conflito), e risco de saúde (pessoa acamada sem cuidador, múltiplas deficiências). Sistema pode sugerir recomendações automáticas baseadas nos indicadores identificados, como "encaminhar para avaliação estrutural", "agendamento de visita especialista" ou "elegibilidade para programa de contenção de risco".
-
-**Botões de Ação:** Barra inferior com opções operacionais claramente identificadas. Botão "Voltar" retorna à tela anterior sem confirmação. Botão "Editar" abre o formulário multi-etapa em modo de edição, permitindo atualização de qualquer informação cadastrada. Botão "Excluir" remove o cadastro do sistema, mas exige confirmação via modal para prevenir deleções acidentais. Botão "Mais Opções" abre menu adicional com ações avançadas como exportar dados em PDF, gerar relatório detalhado de risco, compartilhar informações com especialista, agendar visita de retorno, atribuir responsabilidade a usuário específico ou arquivar cadastro mantendo histórico.
-
-
-### Painel do Gestor:
-&emsp;A partir deste painel, o gestor pode utilizar o campo de busca para localizar registros específicos ou acionar o ícone de filtros, que abre um pop-up com opções de filtragem avançada. Ao selecionar um dos cadastros listados, o usuário é direcionado à tela de Detalhes do Cadastro, onde pode visualizar informações completas do núcleo familiar, como foto, etiquetas de prioridade e demais dados associados. Nessa tela, também é possível executar ações administrativas, como editar, arquivar e exportar o registro. Ao retornar ao painel principal, o usuário pode continuar a navegação aplicando novas buscas ou filtros conforme a necessidade.
-
-
-<p align="center"><sub>Figura 17 - Wireframe Painel do Gestor</sub></p>
-
-<p align="center">
-  <img src="./assets/wireframesGestor.png" alt="Wireframe Painel do Gestor">
+  <img src="../assets/wireframesGestor.png" alt="Wireframe Painel do Gestor">
 </p>
 
 <p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
@@ -1376,11 +1771,31 @@ Moradia "1" o-- "0..*" Animal : acomoda
 
 **Painel de Controle do Gestor (US04):** Reúne, em uma única visualização, todos os registros coletados em campo. Conta com barra de pesquisa e recursos de filtragem ágil, favorecendo a tomada de decisões em cenários que exigem rapidez.
 
-
 **Filtros Avançados (US06 e US10):** Ambiente dedicado à segmentação detalhada dos cadastros, possibilitando a aplicação de filtros por perfis de vulnerabilidade (como idosos, gestantes e PCDs) e por áreas classificadas como de risco, servindo também como base para a geração de relatórios operacionais.
 
-
 **Detalhes do Cadastro:** Tela destinada à visualização completa das informações de cada núcleo familiar, permitindo ações administrativas como edição, exclusão e exportação individual de dados para utilização em planos de contingência.
+
+**Painel de Cadastro Do Agente de Campo:**
+A partir deste painel, o agente pode iniciar rapidamente um novo cadastro de família, buscar registros já existentes ou acessar seus cadastros recentes, priorizando agilidade no uso em campo. Diferentemente do painel do gestor, este ambiente é orientado à coleta de dados em campo, priorizando ações rápidas de cadastro e consulta com o mínimo de interação possível.
+
+Ao selecionar a opção de novo cadastro, o agente é conduzido a um formulário em etapas que orienta o preenchimento das informações de localização, composição familiar e registro visual dos riscos observados. Caso opte pela busca ou pelos registros recentes, o usuário é direcionado à tela de Detalhes do Cadastro, onde pode visualizar todas as informações consolidadas da família e, se necessário, realizar edições. Ao retornar ao painel principal, o agente pode continuar a navegação iniciando novos registros ou consultando outros cadastros conforme a demanda da operação.
+
+<p align="center"><em>Figura 10 - WireFrame Painel do Agente</em></p>
+
+<p align="center">
+  <img src="../assets/wireframesAgente.png" alt="Wireframe Painel do Agente">
+</p>
+
+<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
+
+
+**Painel Principal do Agente (US01):** Reúne, em uma única visualização, as ações essenciais para atuação em campo. Conta com acesso direto ao novo cadastro de família, campo de busca simplificado e listagem de cadastros recentes, favorecendo rapidez na coleta e consulta de dados durante as vistorias.
+
+**Cadastro de Família em Etapas (US02, US03 e US04):** Fluxo guiado em três etapas que orienta o agente no registro completo das informações da residência. Inicia-se pela captura da localização via GPS e dados do responsável, segue para o cadastro da composição familiar e identificação de vulnerabilidades, e finaliza com o registro fotográfico da residência, dos animais e dos sinais de risco observados. Esse modelo progressivo reduz erros de preenchimento e garante padronização na coleta dos dados.
+
+**Detalhes do Cadastro (US05):** Tela destinada à visualização completa das informações do núcleo familiar registrado, apresentando dados da residência, perfil familiar, fotos, histórico de alterações e análise de riscos. Permite ao agente revisar informações coletadas em campo e realizar edições quando necessário, mantendo a rastreabilidade das ações executadas.
+
+O conjunto dessas telas demonstra como o sistema atende simultaneamente às necessidades operacionais do agente em campo e às necessidades analíticas do gestor, garantindo coerência entre coleta, consulta e tomada de decisão.
 
 
 ## 3.4. Guia de estilos (sprint 3)
@@ -1824,9 +2239,12 @@ As migrations estão numeradas com prefixo sequencial (01 a 12) e devem ser exec
 
 <div align="center">
 
-<sub>Figura 23 - Migration 1 - Defesa Civil</sub>
+<sub>Figura 0x - Migration 1 - Defesa Civil</sub>
+
 <img src="./assets/profissional.png">
+
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+
 </div>
 
 ```sql
@@ -1846,9 +2264,12 @@ CREATE INDEX IF NOT EXISTS idx_profissional_cargo ON profissional (cargo);
 
 <div align="center">
 
-<sub>Figura 24 - Migration 2 - Defesa Civil</sub>
+<sub>Figura 0x - Migration 2 - Defesa Civil</sub>
+
 <img src="./assets/moradia.png">
+
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+
 </div>
 
 ```sql
@@ -1872,8 +2293,10 @@ CREATE INDEX IF NOT EXISTS idx_moradia_data_criacao ON moradia (data_criacao);
 
 <div align="center">
 
-<sub>Figura 25 - Migration 3 - Defesa Civil</sub>
+<sub>Figura 0x - Migration 3 - Defesa Civil</sub>
+
 <img src="./assets/endereco.png">
+
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
@@ -1903,8 +2326,10 @@ CREATE INDEX IF NOT EXISTS idx_endereco_coords  ON endereco USING GIST (coordena
 
 <div align="center">
 
-<sub>Figura 26 - Migration 4 - Defesa Civil</sub>
-<img src="./assets/informacaoConstrucao.png">
+<sub>Figura 0x - Migration 4 - Defesa Civil</sub>
+
+<img src="./assets/informacoeRisco.png">
+
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
@@ -1931,8 +2356,10 @@ CREATE INDEX IF NOT EXISTS idx_construcao_grau_risco ON informacoes_construcao (
 
 <div align="center">
 
-<sub>Figura  27 - Migration 5 - Defesa Civil</sub>
-<img src="./assets/avaliacaoRisco.png">
+<sub>Figura 0x - Migration 5 - Defesa Civil</sub>
+
+<img src="./assets/avaliacaorisco.png">
+
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
@@ -1955,8 +2382,10 @@ CREATE INDEX IF NOT EXISTS idx_avaliacao_area_risco ON avaliacao_risco (area_ris
 
 <div align="center">
 
-<sub>Figura 28 - Migration 6 - Defesa Civil</sub>
+<sub>Figura 0x - Migration 6 - Defesa Civil</sub>
+
 <img src="./assets/pessoa.png">
+
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
@@ -1985,8 +2414,10 @@ CREATE INDEX IF NOT EXISTS idx_pessoa_status     ON pessoa (status_vida);
 
 <div align="center">
 
-<sub>Figura 29 - Migration 7 - Defesa Civil</sub>
+<sub>Figura 0x - Migration 7 - Defesa Civil</sub>
+
 <img src="./assets/chefedefamilia.png">
+
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
@@ -2017,16 +2448,21 @@ CREATE INDEX IF NOT EXISTS idx_chefe_cpf     ON chefe_de_familia (cpf);
 CREATE INDEX IF NOT EXISTS idx_chefe_nome    ON chefe_de_familia (id_moradia, id_pessoa);
 
 ```
+
 <br>
 
 **Migration 08 - membro**
 
 <div align="center">
 
-<sub>Figura 30 - Migration 8 - Defesa Civil</sub>
+<sub>Figura 0x - Migration 8 - Defesa Civil</sub>
+
+
 <img src="./assets/membro.png">
+
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 
 
 ```sql
@@ -2050,8 +2486,10 @@ CREATE INDEX IF NOT EXISTS idx_membro_pessoa ON membro (id_pessoa);
 
 <div align="center">
 
-<sub>Figura 31 - Migration 9 - Defesa Civil</sub>
+<sub>Figura 0x - Migration 9 - Defesa Civil</sub>
+
 <img src="./assets/vulnerabilidade.png">
+
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
@@ -2085,8 +2523,10 @@ CREATE INDEX IF NOT EXISTS idx_vulnerabilidade_defic      ON vulnerabilidade (ti
 
 <div align="center">
 
-<sub>Figura 32 - Migration 10 - Defesa Civil</sub>
+<sub>Figura 0x - Migration 10 - Defesa Civil</sub>
+
 <img src="./assets/animal.png">
+
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
@@ -2111,8 +2551,10 @@ CREATE INDEX IF NOT EXISTS idx_animal_especie ON animal (especie);
 
 <div align="center">
 
-<sub>Figura 33 - Migration 11 - Defesa Civil</sub>
-<img src="./assets/fotos.png">
+<sub>Figura 0x - Migration 11 - Defesa Civil</sub>
+
+<img src="./assets/foto.png">
+
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
@@ -2135,8 +2577,10 @@ CREATE INDEX IF NOT EXISTS idx_foto_tipo     ON foto (tipo);
 
 <div align="center">
 
-<sub>Figura 34 - Migration 12 - Defesa Civil</sub>
-<img src="./assets/historicoAlteracao.png">
+<sub>Figura 0x - Migration 12 - Defesa Civil</sub>
+
+<img src="./assets/historicoalteracao.png">
+
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
