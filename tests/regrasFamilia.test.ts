@@ -15,6 +15,8 @@ import {
 import {
   calculatePriorityFromInputs,
   calculatePriorityFromPayload,
+  calculatePriorityScoreFromInputs,
+  calculatePriorityScoreFromPayload,
   normalizeMobility,
   normalizeVulnerability
 } from '../src/utils/prioridade.util';
@@ -207,6 +209,27 @@ test('[POST /familias/prioridade][RF005] prioridade por payload considera respon
 test('[POST /familias/prioridade][RF005] prioridade por payload considera membros', () => {
   const dto = toCreateFamilyDto(validFamily({ moradores: [{ nomeCompleto: 'Ana', dataNascimento: '2010-01-01', sexo: 'feminino', parentesco: 'filha', vulnerabilidade: { tipoMobilidade: 'acamado' } }] }));
   assert.equal(calculatePriorityFromPayload(dto), 'maxima');
+});
+
+test('[POST /familias/prioridade][RF005] acamado tem pontuacao maior que mobilidade reduzida', () => {
+  const acamado = calculatePriorityScoreFromInputs([{ tipoMobilidade: 'acamado' }], 'R1');
+  const reduzida = calculatePriorityScoreFromInputs([{ tipoMobilidade: 'reduzida' }], 'R1');
+  assert.ok(acamado > reduzida);
+});
+
+test('[POST /familias/prioridade][RF005] PCD em R4 fica acima de R4 simples', () => {
+  const comDeficiencia = calculatePriorityScoreFromInputs([{ tipoMobilidade: 'normal', tipoDeficiencia: 'motora' }], 'R4');
+  const semDeficiencia = calculatePriorityScoreFromInputs([{ tipoMobilidade: 'normal', tipoDeficiencia: 'nenhuma' }], 'R4');
+  assert.ok(comDeficiencia > semDeficiencia);
+});
+
+test('[POST /familias/prioridade][RF005] pontuacao por payload soma risco e vulnerabilidades', () => {
+  const dto = toCreateFamilyDto(validFamily({
+    construcao: { grauRisco: 'R4' },
+    moradores: [],
+    responsavel: { vulnerabilidade: { tipoMobilidade: 'normal', tipoDeficiencia: 'visual', necessitaMedicacao: true } }
+  }));
+  assert.equal(calculatePriorityScoreFromPayload(dto), 140);
 });
 
 test('[POST /familias/prioridade][RF005] vulnerabilidade padrao e normal sem deficiencia', () => {

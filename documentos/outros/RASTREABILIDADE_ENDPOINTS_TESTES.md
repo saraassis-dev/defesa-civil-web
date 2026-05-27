@@ -2,83 +2,94 @@
 
 Este arquivo mostra onde ver cada endpoint do backend, quais requisitos e regras de negocio ele atende e quais testes cobrem o comportamento.
 
-## Onde ver as rotas
+## Onde ver
 
 - Rotas de familia: `src/routes/familia.routes.ts`
-- Rotas de relatorio: `src/routes/relatorio.routes.ts`
-- Rotas de territorio: `src/routes/territorio.routes.ts`
-- Rotas de usuario: `src/routes/usuario.routes.ts`
-- Rotas de saude/infra: `src/routes/saude.routes.ts`
-- Agregador das rotas: `src/routes/indice.ts`
-
-## Onde ver regras por camada
-
-- Validacoes de entrada e DTOs: `src/dtos/familia.dto.ts`
 - Regras de familia: `src/services/familia.service.ts`
-- Regras de usuario/permissao: `src/services/usuario.service.ts`
-- Regras de relatorio: `src/services/relatorio.service.ts`
-- Regras territoriais/faixa etaria: `src/services/territorio.service.ts`
+- Acesso ao banco: `src/repositories/familia.repository.ts`
+- DTOs e validacoes: `src/dtos/familia.dto.ts`
 - Prioridade de evacuacao: `src/utils/prioridade.util.ts`
-- Auditoria: `src/utils/auditoria.util.ts`
-- Faixa etaria: `src/utils/idade.util.ts`
+- Schema do DER novo: `src/database/migration/migracao.sql`
+- Models do banco: `src/database/models/georisco.model.ts`
 
-## Testes
+O DER novo removeu `MEMBRO` e `HISTORICO_ALTERACAO`. O cadastro agora usa `PESSOA.parentesco`, `PESSOA.situacao_operacional` e a tabela `VINCULO_MORADIA_PESSOA` para registrar vinculo, transferencia e historico.
 
-- Testes de regras e DTOs: `tests/regrasFamilia.test.ts`
-- Testes de rotas que nao precisam de banco: `tests/rotasSemBanco.test.ts`
-- Testes de utilitarios e permissoes: `tests/utilitariosServicos.test.ts`
-- Testes de integracao com Supabase real: `tests/familyRoutes.test.ts`
+## Ordem de prioridade dos endpoints
 
-Os testes de integracao com Supabase ficam pulados por padrao. Para executar:
+1. `POST /familias` - RF001, RF003, RF004, RF005, RF007, RF014, RF015, RF016
+2. `POST /familias/sincronizar` - RF002
+3. `POST /familias/:id/saude` - RF004, RF009
+4. `POST /familias/prioridade` - RF005
+5. `GET /familias/mapa` - RF006
+6. `GET /usuarios/permissoes` - RF008
+7. `GET /familias` - RF010
+8. `GET /familias/:id` - RF010, RF017, RF021
+9. `GET /familias/busca` - RF011, RF012
+10. `GET /territorios/:id/resumo` - RF012
+11. `POST /familias/:id/fotos` - RF013
+12. `DELETE /familias/:id/fotos/:fotoId` - RF013, RN10
+13. `PUT /familias/:id/responsavel` - RF014
+14. `PUT /familias/:id/residencia` - RF015, RF016
+15. `POST /imoveis/:id/sinais-risco` - RF016
+16. `PUT /familias/:id` - RF017
+17. `GET /familias/:id/historico` - RF017, RN09
+18. `POST /familias/:id/transferir-moradores` - RF017, RN09
+19. `POST /familias/:id/animais` - RF018
+20. `GET /relatorios/exportar` - RF019
+21. `GET /familias/desatualizadas` - RF020
+22. `PUT /familias/:id/inativar` - RF021
+23. `GET /health` - suporte de infraestrutura
 
-```bash
-RUN_SUPABASE_TESTS=true npm test
-```
+CSU09 foi desconsiderado conforme orientacao mais recente.
 
-No Windows PowerShell:
+## Regras principais atendidas
 
-```powershell
-$env:RUN_SUPABASE_TESTS='true'; npm.cmd test
-```
+- Operador de campo (`agente_campo`) pode cadastrar, editar, inativar, transferir moradores, consultar historico e remover fotos do cadastro.
+- Analista consulta e exporta informacoes, mas nao altera cadastros.
+- Gestor consulta, filtra, exporta e tambem pode executar operacoes administrativas.
+- A prioridade usa categoria (`baixa`, `media`, `alta`, `maxima`) e tambem uma pontuacao interna. Isso diferencia prioridades dentro da mesma categoria, por exemplo R4 com PCD fica acima de R4 sem vulnerabilidade adicional.
+- Fotos removidas pelo endpoint `DELETE /familias/:id/fotos/:fotoId` sao apagadas do cadastro.
+- Transferencia move moradores da moradia de origem para a moradia de destino e encerra o vinculo antigo.
 
 ## Matriz endpoint x requisito x teste
 
-| Endpoint | Caso de uso | RF | RN | Onde esta implementado | Testes principais |
-|---|---|---|---|---|---|
-| `POST /familias` | CSU01, CSU02, CSU06 | RF001, RF003, RF004, RF005, RF007, RF014, RF015, RF016 | RN01, RN04, RN05, RN06, RN07, RN12, RN14 | `familia.controller.ts`, `familia.service.ts`, `familia.repository.ts`, `familia.dto.ts` | `regrasFamilia.test.ts`: validacao de moradia/endereco, responsavel, construcao, risco, parentesco, vulnerabilidade, fotos e animais. `rotasSemBanco.test.ts`: erros 400 sem acionar banco. `familyRoutes.test.ts`: criacao real com Supabase. |
-| `POST /familias/sincronizar` | CSU01 FA01 | RF002 | RN02, RN03 | `syncFamilies`, `syncOfflineFamilies`, `findByOfflineId` | `regrasFamilia.test.ts`: lote invalido/vazio/valido. `rotasSemBanco.test.ts`: respostas 400. `familyRoutes.test.ts`: sincronizacao real e falha parcial. |
-| `POST /familias/prioridade` | CSU01, CSU02 | RF005 | RN06, RN07 | `calculatePriority`, `calculatePriorityFromPayloadService`, `prioridade.util.ts` | `regrasFamilia.test.ts`: mobilidade reduzida, acamado, R4, R3, baixa. `rotasSemBanco.test.ts`: chamadas HTTP de prioridade. |
-| `GET /familias` | CSU04 | RF010 | - | `listFamilies`, `findFamilies` | `regrasFamilia.test.ts`: filtros de paginacao. `familyRoutes.test.ts`: listagem real apenas de ativos. |
-| `GET /familias/:id` | CSU04 | RF010, RF017, RF021 | RN08, RN09 | `getFamilyById`, `getFamilyDetails`, `findFamilyAggregateById` | `familyRoutes.test.ts`: coberto indiretamente por criacao/edicao/inativacao. |
-| `GET /familias/busca` | CSU08 | RF011, RF012 | RN10, RN13 | `searchFamilies`, `searchFamilyAggregates`, filtros em repository | `regrasFamilia.test.ts`: normalizacao de filtros. `familyRoutes.test.ts`: busca real por nome/setor/vulnerabilidade/prioridade. |
-| `GET /familias/mapa` | CSU09 | RF006 | RN15 | `getMapPoints`, `getGroupedMapPoints`, `findMapPoints` | `familyRoutes.test.ts`: pontos georreferenciados reais. |
-| `POST /familias/:id/saude` | CSU02 | RF004, RF009 | RN06, RN07, RN11 | `registerHealth`, `registerResidentHealth`, `upsertVulnerability` | `regrasFamilia.test.ts`: pessoa obrigatoria, gestante/lactante. `rotasSemBanco.test.ts`: HTTP 400. `familyRoutes.test.ts`: registro real e recalculo de prioridade. |
-| `POST /familias/:id/fotos` | CSU03 | RF013 | RN03 | `addFamilyPhoto`, `addPhoto`, `insertPhoto` | `regrasFamilia.test.ts`: tipo/url. `rotasSemBanco.test.ts`: HTTP 400. |
-| `PUT /familias/:id/responsavel` | CSU07 parcial | RF014 | RN05, RN08, RN09, RN10 | `updateResponsible`, `updatePessoa`, `updateChefe`, historico | `rotasSemBanco.test.ts`: bloqueio por perfil antes do banco. `utilitariosServicos.test.ts`: permissoes e auditoria. |
-| `PUT /familias/:id/residencia` | CSU06, CSU07 parcial | RF015, RF016 | RN07, RN08, RN09, RN10 | `updateResidence`, `updateEndereco`, `updateConstrucao`, `updateAvaliacaoRisco` | `rotasSemBanco.test.ts`: bloqueio por perfil. `regrasFamilia.test.ts`: risco e update DTO. |
-| `POST /imoveis/:id/sinais-risco` | CSU06 | RF016 | RN07 | `registerRiskSigns`, `upsertRiskAssessment`, `addPhoto` | Coberto por testes de risco/DTO; integracao real recomendada com `RUN_SUPABASE_TESTS=true`. |
-| `PUT /familias/:id` | CSU07 | RF017 | RN08, RN09, RN10 | `updateFamily`, `updateFamilyAggregate`, `insertHistoryMany` | `regrasFamilia.test.ts`: update DTO. `rotasSemBanco.test.ts`: bloqueio por perfil. `familyRoutes.test.ts`: update real e historico. |
-| `POST /familias/:id/animais` | CSU05 | RF018 | RN16 | `addAnimals`, `insertAnimals` | `regrasFamilia.test.ts`: DTO de animal e especie no cadastro. `rotasSemBanco.test.ts`: body invalido. |
-| `GET /relatorios/exportar` | CSU10 | RF019 | RN10 | `exportReport`, `generateReportCsv`, `findReportRows`, `csv.util.ts` | `rotasSemBanco.test.ts`: bloqueio de agente. `utilitariosServicos.test.ts`: CSV e permissao. `familyRoutes.test.ts`: exportacao real para gestor. |
-| `GET /territorios/:id/resumo` | CSU08 | RF012 | RN13 | `getTerritorySummary`, `calculateAgeGroups`, `findTerritorySummary` | `utilitariosServicos.test.ts`: faixas etarias RN13. Integracao territorial real recomendada com banco. |
-| `GET /familias/desatualizadas` | Painel gestor | RF020 | RN17 | `listOutdatedFamilies`, `findOutdatedFamilies` | Coberto por regra de service/repository; teste com banco recomendado para cutoff de 12 meses. |
-| `PUT /familias/:id/inativar` | CSU11 | RF021 | RN08, RN09, RN10 | `inactivateFamily`, `updateMoradiaStatus`, `insertHistory` | `rotasSemBanco.test.ts`: bloqueio por perfil. `familyRoutes.test.ts`: inativacao real e bloqueio de edicao posterior. |
-| `GET /usuarios/permissoes` | Acesso/perfil | RF008 | RN10 | `getUserPermissions`, `getPermissions`, `usuario.service.ts` | `rotasSemBanco.test.ts`: perfil default/header. `utilitariosServicos.test.ts`: gestor, analista, agente, permissoes de editar/exportar/inativar. |
-| `GET /health` | Infraestrutura | RNF suporte | - | `saude.controller.ts`, `banco.config.ts` | `rotasSemBanco.test.ts`: status, Supabase configurado, pooler. |
+| Endpoint | Caso de uso | RF/RN | Implementacao | Testes principais |
+|---|---|---|---|---|
+| `POST /familias` | Cadastro de chefe, moradia e moradores | RF001, RF003, RF004, RF005, RF007, RF014, RF015, RF016 / RN01, RN04, RN05, RN06, RN07, RN12, RN14 | controller, service, repository, DTO, migration | `regrasFamilia.test.ts`, `rotasSemBanco.test.ts`, integracao Supabase opcional |
+| `POST /familias/sincronizar` | Sincronizacao offline | RF002 / RN02, RN03 | `syncFamilies`, `syncOfflineFamilies`, `findByOfflineId` | lote invalido, vazio, valido e falha parcial |
+| `POST /familias/prioridade` | Calculo de prioridade | RF005 / RN06, RN07 | `prioridade.util.ts` | categoria por mobilidade/risco e pontuacao entre prioridades |
+| `GET /familias` | Listagem paginada | RF010 | `listFamilies`, `findFamilies` | filtros de paginacao e integracao opcional |
+| `GET /familias/:id` | Detalhe do agregado | RF010, RF017, RF021 / RN08, RN09 | `getFamilyDetails`, `hydrateFamily` | coberto indiretamente por fluxos de criacao, edicao e inativacao |
+| `GET /familias/busca` | Filtros operacionais do gestor | RF011, RF012 / RN10, RN13 | `searchFamilies`, `applyFamilyFilters` | normalizacao de filtros e ordenacao por prioridade |
+| `GET /familias/mapa` | Pontos georreferenciados | RF006 / RN15 | `getGroupedMapPoints` | integracao opcional; alerta sem coordenadas no service |
+| `POST /familias/:id/saude` | Vulnerabilidades do morador | RF004, RF009 / RN06, RN07, RN11 | `registerResidentHealth`, `upsertVulnerability` | pessoa obrigatoria, gestante/lactante, recalculo de prioridade |
+| `POST /familias/:id/fotos` | Cadastro de foto | RF013 | `addFamilyPhoto`, `insertPhoto` | tipo e URL obrigatorios |
+| `DELETE /familias/:id/fotos/:fotoId` | Remocao de foto | RF013 / RN10 | `removeFamilyPhoto`, `removePhoto`, `deletePhotoByFamilyId` | bloqueio de analista antes do banco |
+| `PUT /familias/:id/responsavel` | Edicao do chefe | RF014 / RN05, RN08, RN09, RN10 | `updateResponsible`, `updatePessoa`, `updateChefe` | permissao e auditoria |
+| `PUT /familias/:id/residencia` | Edicao da moradia | RF015, RF016 / RN07, RN08, RN09, RN10 | `updateResidence`, `updateEndereco`, `updateConstrucao`, `updateAvaliacaoRisco` | permissao, risco e update DTO |
+| `POST /imoveis/:id/sinais-risco` | Sinais de risco no imovel | RF016 / RN07 | `registerRiskSigns` | coberto por DTOs de risco/foto; integracao recomendada |
+| `PUT /familias/:id` | Edicao completa do cadastro | RF017 / RN08, RN09, RN10 | `updateFamilyAggregate`, `insertHistoryMany` | permissao, DTO e integracao opcional |
+| `GET /familias/:id/historico` | Historico do cadastro | RF017 / RN09, RN10 | `getFamilyHistory`, `findHistoryByFamilyId` | bloqueio de analista antes do banco |
+| `POST /familias/:id/transferir-moradores` | Transferencia de moradores | RF017 / RN09, RN10 | `transferResidents`, `transferResidentsByChief` | destino obrigatorio e bloqueio de analista |
+| `POST /familias/:id/animais` | Animais da moradia | RF018 / RN16 | `addAnimals`, `insertAnimals` | especie obrigatoria e DTO de animal |
+| `GET /relatorios/exportar` | Exportacao CSV | RF019 / RN10 | `generateReportCsv`, `csv.util.ts` | permissao e serializacao CSV |
+| `GET /territorios/:id/resumo` | Resumo territorial | RF012 / RN13 | `getTerritorySummary`, `calculateAgeGroups` | faixas etarias |
+| `GET /familias/desatualizadas` | Alerta de cadastro antigo | RF020 / RN17 | `listOutdatedFamilies`, `findOutdatedFamilies` | cutoff de 12 meses recomendado com banco real |
+| `PUT /familias/:id/inativar` | Inativacao de cadastro | RF021 / RN08, RN09, RN10 | `inactivateFamily`, `updateMoradiaStatus`, `insertHistory` | permissao e integracao opcional |
+| `GET /usuarios/permissoes` | Permissoes por perfil | RF008 / RN10 | `getPermissions` | gestor, analista, agente e perfil desconhecido |
+| `GET /health` | Verificacao local | Infra | `saude.controller.ts`, `banco.config.ts` | status, Supabase e pooler |
 
 ## Situacao atual dos testes
 
 Com `npm.cmd test`:
 
-- Total: 119 testes
-- Passando localmente: 108
+- Total: 131 testes
+- Passando localmente: 120
 - Falhando: 0
 - Pulados: 11
 
-Os 11 pulados sao testes de integracao que dependem de banco Supabase real. Eles ficam protegidos por `RUN_SUPABASE_TESTS=true` para nao poluir execucao local.
+Os 11 pulados sao testes de integracao com Supabase real. Para executar:
 
-## Observacoes de qualidade
-
-- A maior cobertura local esta em regras de negocio, DTOs, permissoes e rotas que falham antes do banco.
-- Endpoints que exigem leitura/escrita real no Supabase tem testes de integracao separados.
-- Para aumentar ainda mais a robustez, o proximo passo ideal e criar um banco Supabase/Postgres de teste e rodar todos os endpoints com `RUN_SUPABASE_TESTS=true` no CI.
+```powershell
+$env:RUN_SUPABASE_TESTS='true'; npm.cmd test
+```

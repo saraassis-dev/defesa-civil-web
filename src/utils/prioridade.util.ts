@@ -21,14 +21,27 @@ export function normalizeVulnerability(value?: Partial<VulnerabilityDto> & { tip
 }
 
 export function calculatePriorityFromInputs(vulnerabilities: VulnerabilityDto[], grauRisco?: RiskLevel | string): Priority {
-  const hasMobilityPriority = vulnerabilities.some((item) => {
-    return item.tipoMobilidade === 'reduzida' || item.tipoMobilidade === 'acamado';
-  });
-
-  if (hasMobilityPriority) return 'maxima';
-  if (grauRisco === 'R4') return 'alta';
-  if (grauRisco === 'R3') return 'media';
+  const score = calculatePriorityScoreFromInputs(vulnerabilities, grauRisco);
+  if (score >= 100) return 'maxima';
+  if (score >= 70) return 'alta';
+  if (score >= 40) return 'media';
   return 'baixa';
+}
+
+export function calculatePriorityScoreFromInputs(vulnerabilities: VulnerabilityDto[], grauRisco?: RiskLevel | string): number {
+  const riskScore = { R4: 70, R3: 40, R2: 20, R1: 10 }[String(grauRisco)] ?? 10;
+  const vulnerabilityScore = vulnerabilities.reduce((total, item) => {
+    const mobility = item.tipoMobilidade === 'acamado' ? 110 : item.tipoMobilidade === 'reduzida' ? 100 : 0;
+    const disability = item.tipoDeficiencia && item.tipoDeficiencia !== 'nenhuma' ? 45 : 0;
+    const medication = item.necessitaMedicacao ? 25 : 0;
+    const pregnancy = item.gestante ? 35 : 0;
+    const breastfeeding = item.lactante ? 25 : 0;
+
+    // A soma separa prioridades iguais: um R4 com PCD fica acima de um R4 simples.
+    return total + mobility + disability + medication + pregnancy + breastfeeding;
+  }, 0);
+
+  return riskScore + vulnerabilityScore;
 }
 
 export function calculatePriorityFromPayload(payload: Partial<CreateFamilyDto>): Priority {
@@ -40,6 +53,15 @@ export function calculatePriorityFromPayload(payload: Partial<CreateFamilyDto>):
   return calculatePriorityFromInputs(vulnerabilities, payload.construcao?.grauRisco);
 }
 
+export function calculatePriorityScoreFromPayload(payload: Partial<CreateFamilyDto>): number {
+  const vulnerabilities = [
+    payload.responsavel?.vulnerabilidade,
+    ...(payload.membros ?? []).map((membro) => membro.vulnerabilidade)
+  ].filter(Boolean) as VulnerabilityDto[];
+
+  return calculatePriorityScoreFromInputs(vulnerabilities, payload.construcao?.grauRisco);
+}
+
 export function calculatePriorityFromAggregate(family: FamilyAggregate): Priority {
   const vulnerabilities = [
     family.responsavel.vulnerabilidade,
@@ -47,4 +69,13 @@ export function calculatePriorityFromAggregate(family: FamilyAggregate): Priorit
   ];
 
   return calculatePriorityFromInputs(vulnerabilities, family.construcao.grauRisco);
+}
+
+export function calculatePriorityScoreFromAggregate(family: FamilyAggregate): number {
+  const vulnerabilities = [
+    family.responsavel.vulnerabilidade,
+    ...family.membros.map((membro) => membro.vulnerabilidade)
+  ];
+
+  return calculatePriorityScoreFromInputs(vulnerabilities, family.construcao.grauRisco);
 }

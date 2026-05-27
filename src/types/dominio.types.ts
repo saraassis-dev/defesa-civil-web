@@ -31,7 +31,8 @@ export type Kinship =
   | 'outro_parente'
   | 'nao_parente';
 
-export type OperationalSituation = 'presente' | 'evacuado' | 'desaparecido' | 'hospitalizado' | 'falecido';
+export type OperationalSituation = 'presente' | 'evacuado' | 'desaparecido' | 'hospitalizado' | 'falecido' | 'transferido';
+export type LinkStatus = 'ativo' | 'inativo' | 'transferido' | 'historico';
 
 export interface Actor {
   profile: UserProfile;
@@ -167,6 +168,7 @@ export interface FamilyAggregate {
   animais: Array<AnimalDto & { id: string }>;
   historicoAlteracao: HistoryEntry[];
   prioridadeEvacuacao: Priority;
+  pontuacaoPrioridade: number;
   totalMoradores: number;
   criadoEm: string;
   sincronizadoEm?: string | null;
@@ -180,12 +182,23 @@ export interface HistoryEntry {
   id?: string;
   idMoradia: string;
   idProfissional: string;
+  idPessoa?: string | null;
   entidadeAlterada: string;
   campoAlterado: string;
   valorAnterior: unknown;
   valorNovo: unknown;
   motivoAlteracao: string;
   dataAlteracao?: string;
+  statusVinculo?: LinkStatus;
+  dataInicio?: string | null;
+  dataFim?: string | null;
+}
+
+export interface TransferResidentsDto {
+  idMoradiaDestino?: string;
+  idChefeDestino?: string;
+  idProfissional?: number;
+  motivoAlteracao?: string;
 }
 
 export interface FamilyFilters {

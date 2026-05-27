@@ -8,6 +8,8 @@ import { createUserRouter } from './usuario.routes';
 export function createApiRouter(): Router {
   const router = Router();
 
+  // Ordem geral por prioridade do artefato:
+  // infraestrutura, familias (RF001+), relatorios/territorios e usuarios.
   router.use(createHealthRouter());
   router.use(createFamilyRouter());
   router.use(createReportRouter());

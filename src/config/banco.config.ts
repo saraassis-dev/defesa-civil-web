@@ -7,7 +7,7 @@ dotenv.config();
 type BancoConfig = {
   provider: 'supabase';
   url?: string;
-  anonKey?: string;
+  anonKeyConfigured: boolean;
   poolerUrl?: string;
   poolerHost?: string;
   poolerPort?: number;
@@ -26,21 +26,24 @@ export function getSupabaseClient(): SupabaseClient<Database> {
   if (supabaseClient) return supabaseClient;
 
   const config = getDatabaseConfig();
-  if (!config.url || !config.anonKey) {
+  const anonKey = process.env.SUPABASE_ANON_KEY;
+  if (!config.url || !anonKey) {
+    // Nao barramos o boot do servidor. O erro aparece apenas quando a rota usa banco.
     throw new Error('Supabase obrigatorio: configure SUPABASE_URL e SUPABASE_ANON_KEY para iniciar a API.');
   }
 
-  supabaseClient = createClient<Database>(config.url, config.anonKey);
+  supabaseClient = createClient<Database>(config.url, anonKey);
   return supabaseClient;
 }
 
 export function getDatabaseConfig(): BancoConfig {
+  // O Supabase client usa a API HTTP. O pooler fica documentado para scripts/uso direto em Postgres.
   const poolerUrl = process.env.SUPABASE_POOLER_URL || process.env.DATABASE_URL;
 
   return {
     provider: 'supabase',
     url: process.env.SUPABASE_URL,
-    anonKey: process.env.SUPABASE_ANON_KEY,
+    anonKeyConfigured: Boolean(process.env.SUPABASE_ANON_KEY),
     poolerUrl,
     poolerHost: process.env.SUPABASE_POOLER_HOST,
     poolerPort: process.env.SUPABASE_POOLER_PORT ? Number(process.env.SUPABASE_POOLER_PORT) : undefined,

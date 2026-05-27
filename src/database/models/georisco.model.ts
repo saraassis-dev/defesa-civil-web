@@ -5,6 +5,9 @@ export type GrauRisco = 'R1' | 'R2' | 'R3' | 'R4';
 export type TipoMobilidade = 'normal' | 'reduzida' | 'acamado';
 export type TipoFoto = 'fachada' | 'entorno' | 'interior' | 'sinal_risco' | 'outro';
 export type EspecieAnimal = 'cao' | 'gato' | 'ave' | 'roedor' | 'reptil' | 'outro';
+export type StatusVida = 'ativo' | 'falecido' | 'evacuado' | 'desaparecido';
+export type SituacaoOperacional = 'presente' | 'evacuado' | 'desaparecido' | 'hospitalizado' | 'falecido' | 'transferido';
+export type StatusVinculo = 'ativo' | 'inativo' | 'transferido' | 'historico';
 
 export interface UsuarioModel {
   id: number;
@@ -28,13 +31,13 @@ export interface MoradiaModel {
   id: number;
   id_profissional: number;
   destino_evacuacao: string | null;
+  data_criacao: string;
   meio_recebimento_alerta: string | null;
   status: StatusCadastro;
   offline_id: string | null;
   sincronizado_em: string | null;
   data_ultima_confirmacao: string;
   data_atualizacao: string;
-  data_criacao: string;
 }
 
 export interface EnderecoModel {
@@ -65,9 +68,9 @@ export interface InformacoesConstrucaoModel {
 export interface AvaliacaoRiscoModel {
   id: number;
   id_moradia: number;
-  area_risco: string;
   observacoes: string | null;
   historico_ocorrencias: string | null;
+  area_risco: string;
 }
 
 export interface PessoaModel {
@@ -78,11 +81,13 @@ export interface PessoaModel {
   sexo: Sexo;
   renda: number | null;
   escolaridade: string | null;
-  status_vida: 'ativo' | 'falecido' | 'evacuado' | 'desaparecido';
+  status_vida: StatusVida;
+  parentesco: string | null;
+  situacao_operacional: SituacaoOperacional;
   criado_em: string;
 }
 
-export interface ChefeDeFamiliaModel {
+export interface ChefeFamiliaModel {
   id: number;
   id_moradia: number;
   id_pessoa: number;
@@ -101,14 +106,6 @@ export interface ChefeDeFamiliaModel {
   telefone_emergencia: string | null;
 }
 
-export interface MembroModel {
-  id: number;
-  id_chefe: number;
-  id_pessoa: number;
-  parentesco: string;
-  situacao_operacional: 'presente' | 'evacuado' | 'desaparecido' | 'hospitalizado' | 'falecido';
-}
-
 export interface VulnerabilidadeModel {
   id: number;
   id_pessoa: number;
@@ -118,16 +115,16 @@ export interface VulnerabilidadeModel {
   necessita_medicacao: boolean;
   medicacao: string | null;
   gestante: boolean;
-  periodo_gestacional: string | null;
   lactante: boolean;
+  periodo_gestacao: string | null;
   periodo_amamentacao: string | null;
 }
 
 export interface AnimalModel {
   id: number;
   id_moradia: number;
-  especie: EspecieAnimal;
   porte: 'pequeno' | 'medio' | 'grande' | 'nao_aplicavel' | null;
+  especie: EspecieAnimal;
   quantidade: number;
   observacoes: string | null;
 }
@@ -139,16 +136,20 @@ export interface FotoModel {
   url: string;
 }
 
-export interface HistoricoAlteracaoModel {
+export interface VinculoMoradiaPessoaModel {
   id: number;
   id_moradia: number;
-  id_profissional: number;
-  entidade_alterada: string;
-  campo_alterado: string;
+  id_profissional: number | null;
+  id_pessoa: number | null;
+  entidade_alterada: string | null;
+  campo_alterado: string | null;
   valor_anterior: string | null;
   valor_novo: string | null;
   motivo_alteracao: string | null;
   data_alteracao: string;
+  status_vinculo: StatusVinculo;
+  data_fim: string | null;
+  data_inicio: string;
 }
 
 export interface GeoriscoDatabaseModel {
@@ -159,12 +160,11 @@ export interface GeoriscoDatabaseModel {
   INFORMACOES_CONSTRUCAO: InformacoesConstrucaoModel;
   AVALIACAO_RISCO: AvaliacaoRiscoModel;
   PESSOA: PessoaModel;
-  CHEFE_DE_FAMILIA: ChefeDeFamiliaModel;
-  MEMBRO: MembroModel;
+  CHEFE_FAMILIA: ChefeFamiliaModel;
   VULNERABILIDADE: VulnerabilidadeModel;
   ANIMAL: AnimalModel;
   FOTO: FotoModel;
-  HISTORICO_ALTERACAO: HistoricoAlteracaoModel;
+  VINCULO_MORADIA_PESSOA: VinculoMoradiaPessoaModel;
 }
 
 export const tabelasGeorisco = {
@@ -175,10 +175,9 @@ export const tabelasGeorisco = {
   informacoesConstrucao: 'INFORMACOES_CONSTRUCAO',
   avaliacaoRisco: 'AVALIACAO_RISCO',
   pessoa: 'PESSOA',
-  chefeDeFamilia: 'CHEFE_DE_FAMILIA',
-  membro: 'MEMBRO',
+  chefeFamilia: 'CHEFE_FAMILIA',
   vulnerabilidade: 'VULNERABILIDADE',
   animal: 'ANIMAL',
   foto: 'FOTO',
-  historicoAlteracao: 'HISTORICO_ALTERACAO'
+  vinculoMoradiaPessoa: 'VINCULO_MORADIA_PESSOA'
 } as const;

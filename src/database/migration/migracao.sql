@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS "USUARIOS" (
 );
 
 CREATE TABLE IF NOT EXISTS "PROFISSIONAL" (
-    id SERIAL PRIMARY KEY,
+    id BIGSERIAL PRIMARY KEY,
     cpf VARCHAR(14) UNIQUE NOT NULL,
     nome_completo VARCHAR(255) NOT NULL,
     cargo VARCHAR(100) NOT NULL,
@@ -19,16 +19,16 @@ CREATE TABLE IF NOT EXISTS "PROFISSIONAL" (
 );
 
 CREATE TABLE IF NOT EXISTS "MORADIA" (
-    id SERIAL PRIMARY KEY,
-    id_profissional INTEGER NOT NULL,
+    id BIGSERIAL PRIMARY KEY,
+    id_profissional BIGINT NOT NULL,
     destino_evacuacao TEXT,
+    data_criacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     meio_recebimento_alerta VARCHAR(100),
     status VARCHAR(20) DEFAULT 'ativo',
     offline_id VARCHAR(100) UNIQUE,
     sincronizado_em TIMESTAMP,
     data_ultima_confirmacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     data_atualizacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    data_criacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_moradia_profissional
         FOREIGN KEY (id_profissional) REFERENCES "PROFISSIONAL"(id),
     CONSTRAINT chk_moradia_status
@@ -36,8 +36,8 @@ CREATE TABLE IF NOT EXISTS "MORADIA" (
 );
 
 CREATE TABLE IF NOT EXISTS "ENDERECO" (
-    id SERIAL PRIMARY KEY,
-    id_moradia INTEGER UNIQUE NOT NULL,
+    id BIGSERIAL PRIMARY KEY,
+    id_moradia BIGINT UNIQUE NOT NULL,
     rua VARCHAR(255) NOT NULL,
     numero VARCHAR(20) NOT NULL,
     bairro VARCHAR(150) NOT NULL,
@@ -52,8 +52,8 @@ CREATE TABLE IF NOT EXISTS "ENDERECO" (
 );
 
 CREATE TABLE IF NOT EXISTS "INFORMACOES_CONSTRUCAO" (
-    id SERIAL PRIMARY KEY,
-    id_moradia INTEGER UNIQUE NOT NULL,
+    id BIGSERIAL PRIMARY KEY,
+    id_moradia BIGINT UNIQUE NOT NULL,
     numero_pavimentos VARCHAR(10) NOT NULL,
     tipo_construcao VARCHAR(100) NOT NULL,
     uso_imovel VARCHAR(100) NOT NULL,
@@ -75,37 +75,43 @@ CREATE TABLE IF NOT EXISTS "INFORMACOES_CONSTRUCAO" (
 );
 
 CREATE TABLE IF NOT EXISTS "AVALIACAO_RISCO" (
-    id SERIAL PRIMARY KEY,
-    id_moradia INTEGER UNIQUE NOT NULL,
-    area_risco VARCHAR(150) NOT NULL,
+    id BIGSERIAL PRIMARY KEY,
+    id_moradia BIGINT UNIQUE NOT NULL,
     observacoes TEXT,
     historico_ocorrencias TEXT,
+    area_risco VARCHAR(150) NOT NULL,
     CONSTRAINT fk_avaliacao_moradia
         FOREIGN KEY (id_moradia) REFERENCES "MORADIA"(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS "PESSOA" (
-    id SERIAL PRIMARY KEY,
-    id_moradia INTEGER NOT NULL,
+    id BIGSERIAL PRIMARY KEY,
+    id_moradia BIGINT NOT NULL,
     nome_completo VARCHAR(255) NOT NULL,
     data_nascimento DATE NOT NULL,
     sexo VARCHAR(20) NOT NULL,
     renda NUMERIC(10, 2),
     escolaridade VARCHAR(100),
     status_vida VARCHAR(20) DEFAULT 'ativo',
+    parentesco VARCHAR(100),
+    situacao_operacional VARCHAR(50) DEFAULT 'presente',
     criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_pessoa_moradia
         FOREIGN KEY (id_moradia) REFERENCES "MORADIA"(id),
     CONSTRAINT chk_pessoa_sexo
         CHECK (sexo IN ('masculino', 'feminino', 'nao_informado')),
     CONSTRAINT chk_pessoa_status_vida
-        CHECK (status_vida IN ('ativo', 'falecido', 'evacuado', 'desaparecido'))
+        CHECK (status_vida IN ('ativo', 'falecido', 'evacuado', 'desaparecido')),
+    CONSTRAINT chk_pessoa_parentesco
+        CHECK (parentesco IS NULL OR parentesco IN ('conjuge', 'filho', 'filha', 'pai', 'mae', 'irmao', 'irma', 'avo', 'avoa', 'neto', 'neta', 'tio', 'tia', 'sobrinho', 'sobrinha', 'outro_parente', 'nao_parente')),
+    CONSTRAINT chk_pessoa_situacao_operacional
+        CHECK (situacao_operacional IN ('presente', 'evacuado', 'desaparecido', 'hospitalizado', 'falecido', 'transferido'))
 );
 
-CREATE TABLE IF NOT EXISTS "CHEFE_DE_FAMILIA" (
-    id SERIAL PRIMARY KEY,
-    id_moradia INTEGER UNIQUE NOT NULL,
-    id_pessoa INTEGER UNIQUE NOT NULL,
+CREATE TABLE IF NOT EXISTS "CHEFE_FAMILIA" (
+    id BIGSERIAL PRIMARY KEY,
+    id_moradia BIGINT UNIQUE NOT NULL,
+    id_pessoa BIGINT UNIQUE NOT NULL,
     nome_social VARCHAR(255),
     cpf VARCHAR(14) UNIQUE,
     rg VARCHAR(20),
@@ -129,35 +135,17 @@ CREATE TABLE IF NOT EXISTS "CHEFE_DE_FAMILIA" (
         CHECK (estado_civil IS NULL OR estado_civil IN ('solteiro', 'casado', 'divorciado', 'viuvo', 'uniao_estavel', 'outro'))
 );
 
-CREATE TABLE IF NOT EXISTS "MEMBRO" (
-    id SERIAL PRIMARY KEY,
-    id_chefe INTEGER NOT NULL,
-    id_pessoa INTEGER NOT NULL,
-    parentesco VARCHAR(100) NOT NULL,
-    situacao_operacional VARCHAR(50) DEFAULT 'presente',
-    CONSTRAINT fk_membro_chefe
-        FOREIGN KEY (id_chefe) REFERENCES "CHEFE_DE_FAMILIA"(id) ON DELETE CASCADE,
-    CONSTRAINT fk_membro_pessoa
-        FOREIGN KEY (id_pessoa) REFERENCES "PESSOA"(id) ON DELETE CASCADE,
-    CONSTRAINT uq_membro_chefe_pessoa
-        UNIQUE (id_chefe, id_pessoa),
-    CONSTRAINT chk_membro_parentesco
-        CHECK (parentesco IN ('conjuge', 'filho', 'filha', 'pai', 'mae', 'irmao', 'irma', 'avo', 'avoa', 'neto', 'neta', 'tio', 'tia', 'sobrinho', 'sobrinha', 'outro_parente', 'nao_parente')),
-    CONSTRAINT chk_membro_situacao
-        CHECK (situacao_operacional IN ('presente', 'evacuado', 'desaparecido', 'hospitalizado', 'falecido'))
-);
-
 CREATE TABLE IF NOT EXISTS "VULNERABILIDADE" (
-    id SERIAL PRIMARY KEY,
-    id_pessoa INTEGER UNIQUE NOT NULL,
+    id BIGSERIAL PRIMARY KEY,
+    id_pessoa BIGINT UNIQUE NOT NULL,
     tipo_deficiencia VARCHAR(50) DEFAULT 'nenhuma',
     observacao TEXT,
     tipo_mobilidade VARCHAR(50) DEFAULT 'normal',
     necessita_medicacao BOOLEAN DEFAULT FALSE,
     medicacao TEXT,
     gestante BOOLEAN DEFAULT FALSE,
-    periodo_gestacional VARCHAR(50),
     lactante BOOLEAN DEFAULT FALSE,
+    periodo_gestacao VARCHAR(50),
     periodo_amamentacao VARCHAR(50),
     CONSTRAINT fk_vulnerabilidade_pessoa
         FOREIGN KEY (id_pessoa) REFERENCES "PESSOA"(id) ON DELETE CASCADE,
@@ -166,16 +154,16 @@ CREATE TABLE IF NOT EXISTS "VULNERABILIDADE" (
     CONSTRAINT chk_vulnerabilidade_mobilidade
         CHECK (tipo_mobilidade IN ('normal', 'reduzida', 'acamado')),
     CONSTRAINT chk_vulnerabilidade_gestante
-        CHECK ((gestante = FALSE AND periodo_gestacional IS NULL) OR (gestante = TRUE AND periodo_gestacional IS NOT NULL)),
+        CHECK ((gestante = FALSE AND periodo_gestacao IS NULL) OR (gestante = TRUE AND periodo_gestacao IS NOT NULL)),
     CONSTRAINT chk_vulnerabilidade_lactante
         CHECK ((lactante = FALSE AND periodo_amamentacao IS NULL) OR (lactante = TRUE AND periodo_amamentacao IS NOT NULL))
 );
 
 CREATE TABLE IF NOT EXISTS "ANIMAL" (
-    id SERIAL PRIMARY KEY,
-    id_moradia INTEGER NOT NULL,
-    especie VARCHAR(100) NOT NULL,
+    id BIGSERIAL PRIMARY KEY,
+    id_moradia BIGINT NOT NULL,
     porte VARCHAR(20),
+    especie VARCHAR(100) NOT NULL,
     quantidade INTEGER DEFAULT 1,
     observacoes TEXT,
     CONSTRAINT fk_animal_moradia
@@ -189,8 +177,8 @@ CREATE TABLE IF NOT EXISTS "ANIMAL" (
 );
 
 CREATE TABLE IF NOT EXISTS "FOTO" (
-    id SERIAL PRIMARY KEY,
-    id_endereco INTEGER NOT NULL,
+    id BIGSERIAL PRIMARY KEY,
+    id_endereco BIGINT NOT NULL,
     tipo VARCHAR(50) NOT NULL,
     url TEXT NOT NULL,
     CONSTRAINT fk_foto_endereco
@@ -199,20 +187,28 @@ CREATE TABLE IF NOT EXISTS "FOTO" (
         CHECK (tipo IN ('fachada', 'entorno', 'interior', 'sinal_risco', 'outro'))
 );
 
-CREATE TABLE IF NOT EXISTS "HISTORICO_ALTERACAO" (
-    id SERIAL PRIMARY KEY,
-    id_moradia INTEGER NOT NULL,
-    id_profissional INTEGER NOT NULL,
-    entidade_alterada VARCHAR(100) NOT NULL,
-    campo_alterado VARCHAR(100) NOT NULL,
+CREATE TABLE IF NOT EXISTS "VINCULO_MORADIA_PESSOA" (
+    id BIGSERIAL PRIMARY KEY,
+    id_moradia BIGINT NOT NULL,
+    id_profissional BIGINT,
+    id_pessoa BIGINT,
+    entidade_alterada VARCHAR(100),
+    campo_alterado VARCHAR(100),
     valor_anterior TEXT,
     valor_novo TEXT,
     motivo_alteracao TEXT,
     data_alteracao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_historico_moradia
-        FOREIGN KEY (id_moradia) REFERENCES "MORADIA"(id),
-    CONSTRAINT fk_historico_profissional
-        FOREIGN KEY (id_profissional) REFERENCES "PROFISSIONAL"(id)
+    status_vinculo VARCHAR(50) DEFAULT 'ativo',
+    data_fim TIMESTAMP,
+    data_inicio TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_vinculo_moradia
+        FOREIGN KEY (id_moradia) REFERENCES "MORADIA"(id) ON DELETE CASCADE,
+    CONSTRAINT fk_vinculo_profissional
+        FOREIGN KEY (id_profissional) REFERENCES "PROFISSIONAL"(id),
+    CONSTRAINT fk_vinculo_pessoa
+        FOREIGN KEY (id_pessoa) REFERENCES "PESSOA"(id) ON DELETE SET NULL,
+    CONSTRAINT chk_vinculo_status
+        CHECK (status_vinculo IN ('ativo', 'inativo', 'transferido', 'historico'))
 );
 
 CREATE INDEX IF NOT EXISTS idx_profissional_cpf ON "PROFISSIONAL"(cpf);
@@ -227,11 +223,14 @@ CREATE INDEX IF NOT EXISTS idx_avaliacao_moradia ON "AVALIACAO_RISCO"(id_moradia
 CREATE INDEX IF NOT EXISTS idx_avaliacao_area ON "AVALIACAO_RISCO"(area_risco);
 CREATE INDEX IF NOT EXISTS idx_pessoa_moradia ON "PESSOA"(id_moradia);
 CREATE INDEX IF NOT EXISTS idx_pessoa_nascimento ON "PESSOA"(data_nascimento);
-CREATE INDEX IF NOT EXISTS idx_chefe_moradia ON "CHEFE_DE_FAMILIA"(id_moradia);
-CREATE INDEX IF NOT EXISTS idx_membro_chefe ON "MEMBRO"(id_chefe);
-CREATE INDEX IF NOT EXISTS idx_membro_pessoa ON "MEMBRO"(id_pessoa);
+CREATE INDEX IF NOT EXISTS idx_pessoa_parentesco ON "PESSOA"(parentesco);
+CREATE INDEX IF NOT EXISTS idx_chefe_moradia ON "CHEFE_FAMILIA"(id_moradia);
+CREATE INDEX IF NOT EXISTS idx_chefe_pessoa ON "CHEFE_FAMILIA"(id_pessoa);
 CREATE INDEX IF NOT EXISTS idx_vulnerabilidade_pessoa ON "VULNERABILIDADE"(id_pessoa);
 CREATE INDEX IF NOT EXISTS idx_animal_moradia ON "ANIMAL"(id_moradia);
 CREATE INDEX IF NOT EXISTS idx_foto_endereco ON "FOTO"(id_endereco);
-CREATE INDEX IF NOT EXISTS idx_historico_moradia ON "HISTORICO_ALTERACAO"(id_moradia);
-CREATE INDEX IF NOT EXISTS idx_historico_data ON "HISTORICO_ALTERACAO"(data_alteracao);
+CREATE INDEX IF NOT EXISTS idx_vinculo_moradia ON "VINCULO_MORADIA_PESSOA"(id_moradia);
+CREATE INDEX IF NOT EXISTS idx_vinculo_pessoa ON "VINCULO_MORADIA_PESSOA"(id_pessoa);
+CREATE INDEX IF NOT EXISTS idx_vinculo_profissional ON "VINCULO_MORADIA_PESSOA"(id_profissional);
+CREATE INDEX IF NOT EXISTS idx_vinculo_status ON "VINCULO_MORADIA_PESSOA"(status_vinculo);
+CREATE INDEX IF NOT EXISTS idx_vinculo_data ON "VINCULO_MORADIA_PESSOA"(data_alteracao);

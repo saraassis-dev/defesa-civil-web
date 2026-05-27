@@ -1,16 +1,15 @@
 import {
   AnimalModel,
   AvaliacaoRiscoModel,
-  ChefeDeFamiliaModel,
+  ChefeFamiliaModel,
   EnderecoModel,
   FotoModel,
-  HistoricoAlteracaoModel,
   InformacoesConstrucaoModel,
-  MembroModel,
   MoradiaModel,
   PessoaModel,
   ProfissionalModel,
   UsuarioModel,
+  VinculoMoradiaPessoaModel,
   VulnerabilidadeModel
 } from './models';
 
@@ -33,12 +32,11 @@ type NovoEndereco = Omit<EnderecoModel, 'id'>;
 type NovaConstrucao = Omit<InformacoesConstrucaoModel, 'id'>;
 type NovaAvaliacao = Omit<AvaliacaoRiscoModel, 'id'>;
 type NovaPessoa = Omit<PessoaModel, 'id' | 'criado_em'>;
-type NovoChefe = Omit<ChefeDeFamiliaModel, 'id'>;
-type NovoMembro = Omit<MembroModel, 'id'>;
+type NovoChefe = Omit<ChefeFamiliaModel, 'id'>;
 type NovaVulnerabilidade = Omit<VulnerabilidadeModel, 'id'>;
 type NovoAnimal = Omit<AnimalModel, 'id'>;
 type NovaFoto = Omit<FotoModel, 'id'>;
-type NovoHistorico = Omit<HistoricoAlteracaoModel, 'id' | 'data_alteracao'>;
+type NovoVinculo = Omit<VinculoMoradiaPessoaModel, 'id' | 'data_alteracao' | 'data_inicio'>;
 
 export type Database = {
   public: {
@@ -50,12 +48,11 @@ export type Database = {
       INFORMACOES_CONSTRUCAO: Tabela<InformacoesConstrucaoModel, NovaConstrucao>;
       AVALIACAO_RISCO: Tabela<AvaliacaoRiscoModel, NovaAvaliacao>;
       PESSOA: Tabela<PessoaModel, NovaPessoa>;
-      CHEFE_DE_FAMILIA: Tabela<ChefeDeFamiliaModel, NovoChefe>;
-      MEMBRO: Tabela<MembroModel, NovoMembro>;
+      CHEFE_FAMILIA: Tabela<ChefeFamiliaModel, NovoChefe>;
       VULNERABILIDADE: Tabela<VulnerabilidadeModel, NovaVulnerabilidade>;
       ANIMAL: Tabela<AnimalModel, NovoAnimal>;
       FOTO: Tabela<FotoModel, NovaFoto>;
-      HISTORICO_ALTERACAO: Tabela<HistoricoAlteracaoModel, NovoHistorico>;
+      VINCULO_MORADIA_PESSOA: Tabela<VinculoMoradiaPessoaModel, NovoVinculo>;
     };
     Views: Record<string, never>;
     Functions: Record<string, never>;

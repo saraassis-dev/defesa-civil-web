@@ -97,6 +97,7 @@ test('[POST /familias/prioridade][RF005/RN06] calcula prioridade maxima para aca
 
   assert.equal(response.status, 200);
   assert.equal(body.prioridadeEvacuacao, 'maxima');
+  assert.ok(body.pontuacaoPrioridade >= 100);
   await server.close();
 });
 
@@ -167,11 +168,11 @@ test('[POST /familias/:id/animais][RF018/RN16] retorna 400 quando body nao e arr
   await server.close();
 });
 
-test('[PUT /familias/:id/responsavel][RF014/RN10] bloqueia agente de campo antes do banco', async () => {
+test('[PUT /familias/:id/responsavel][RF014/RN10] bloqueia analista antes do banco', async () => {
   const server = await startTestServer();
   const { response, body } = await requestJson(server, '/familias/1/responsavel', {
     method: 'PUT',
-    headers: { 'x-user-profile': 'agente_campo' },
+    headers: { 'x-user-profile': 'analista' },
     body: JSON.stringify({ nomeCompleto: 'Nova Pessoa' })
   });
 
@@ -180,11 +181,11 @@ test('[PUT /familias/:id/responsavel][RF014/RN10] bloqueia agente de campo antes
   await server.close();
 });
 
-test('[PUT /familias/:id/residencia][RF015/RF016/RN10] bloqueia agente de campo antes do banco', async () => {
+test('[PUT /familias/:id/residencia][RF015/RF016/RN10] bloqueia analista antes do banco', async () => {
   const server = await startTestServer();
   const { response, body } = await requestJson(server, '/familias/1/residencia', {
     method: 'PUT',
-    headers: { 'x-user-profile': 'agente_campo' },
+    headers: { 'x-user-profile': 'analista' },
     body: JSON.stringify({ endereco: { bairro: 'Novo Bairro' } })
   });
 
@@ -193,12 +194,61 @@ test('[PUT /familias/:id/residencia][RF015/RF016/RN10] bloqueia agente de campo 
   await server.close();
 });
 
-test('[PUT /familias/:id][RF017/RN10] bloqueia agente de campo antes do banco', async () => {
+test('[PUT /familias/:id][RF017/RN10] bloqueia analista antes do banco', async () => {
   const server = await startTestServer();
   const { response, body } = await requestJson(server, '/familias/1', {
     method: 'PUT',
-    headers: { 'x-user-profile': 'agente_campo' },
+    headers: { 'x-user-profile': 'analista' },
     body: JSON.stringify({ responsavel: { nomeCompleto: 'Nova Pessoa' } })
+  });
+
+  assert.equal(response.status, 403);
+  assert.equal(body.erro, 'Perfil sem permissao para editar cadastros');
+  await server.close();
+});
+
+test('[GET /familias/:id/historico][RF017/RN09] bloqueia analista antes do banco', async () => {
+  const server = await startTestServer();
+  const { response, body } = await requestJson(server, '/familias/1/historico', {
+    headers: { 'x-user-profile': 'analista' }
+  });
+
+  assert.equal(response.status, 403);
+  assert.equal(body.erro, 'Perfil sem permissao para editar cadastros');
+  await server.close();
+});
+
+test('[POST /familias/:id/transferir-moradores][RF017/RN09] exige destino antes do banco', async () => {
+  const server = await startTestServer();
+  const { response, body } = await requestJson(server, '/familias/1/transferir-moradores', {
+    method: 'POST',
+    headers: { 'x-user-profile': 'agente_campo' },
+    body: JSON.stringify({ idProfissional: 1 })
+  });
+
+  assert.equal(response.status, 400);
+  assert.equal(body.erro, 'Informe idMoradiaDestino ou idChefeDestino para transferir moradores');
+  await server.close();
+});
+
+test('[POST /familias/:id/transferir-moradores][RN10] bloqueia analista antes do banco', async () => {
+  const server = await startTestServer();
+  const { response, body } = await requestJson(server, '/familias/1/transferir-moradores', {
+    method: 'POST',
+    headers: { 'x-user-profile': 'analista' },
+    body: JSON.stringify({ idMoradiaDestino: 2, idProfissional: 1 })
+  });
+
+  assert.equal(response.status, 403);
+  assert.equal(body.erro, 'Perfil sem permissao para editar cadastros');
+  await server.close();
+});
+
+test('[DELETE /familias/:id/fotos/:fotoId][RF013/RN10] bloqueia analista antes do banco', async () => {
+  const server = await startTestServer();
+  const { response, body } = await requestJson(server, '/familias/1/fotos/99', {
+    method: 'DELETE',
+    headers: { 'x-user-profile': 'analista' }
   });
 
   assert.equal(response.status, 403);

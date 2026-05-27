@@ -11,10 +11,11 @@ import {
   MemberDto,
   PhotoDto,
   ResponsibleDto,
+  TransferResidentsDto,
   UpdateFamilyDto,
   VulnerabilityDto
 } from '../types/dominio.types';
-import { calculatePriorityFromInputs, normalizeVulnerability } from '../utils/prioridade.util';
+import { calculatePriorityFromInputs, calculatePriorityScoreFromInputs, normalizeVulnerability } from '../utils/prioridade.util';
 
 type Row = Record<string, any>;
 type SupabaseError = {
@@ -31,12 +32,11 @@ const TABLES = {
   construcao: 'INFORMACOES_CONSTRUCAO',
   avaliacaoRisco: 'AVALIACAO_RISCO',
   pessoa: 'PESSOA',
-  chefe: 'CHEFE_DE_FAMILIA',
-  membro: 'MEMBRO',
+  chefe: 'CHEFE_FAMILIA',
   vulnerabilidade: 'VULNERABILIDADE',
   animal: 'ANIMAL',
   foto: 'FOTO',
-  historico: 'HISTORICO_ALTERACAO'
+  vinculo: 'VINCULO_MORADIA_PESSOA'
 };
 
 export async function createFamilyAggregate(dto: CreateFamilyDto): Promise<FamilyAggregate> {
@@ -44,6 +44,8 @@ export async function createFamilyAggregate(dto: CreateFamilyDto): Promise<Famil
 
   await assertProfessionalExists(dto.idProfissional);
 
+  // A API fala em familia, mas no banco a entidade raiz e MORADIA.
+  // Todo o resto pendura nesse id para montar o agregado completo.
   const moradia = await insertMoradiaWithOptionalOfflineId(dto);
   const idMoradia = moradia.id;
 
@@ -52,12 +54,13 @@ export async function createFamilyAggregate(dto: CreateFamilyDto): Promise<Famil
   await insertSingle(client, TABLES.avaliacaoRisco, toRiskAssessmentRow(dto.avaliacaoRisco, idMoradia), 'criar avaliacao de risco');
 
   const responsiblePerson = await insertSingle(client, TABLES.pessoa, toPersonRow(dto.responsavel, idMoradia), 'criar pessoa responsavel');
-  const chefe = await insertSingle(client, TABLES.chefe, toResponsibleRow(dto.responsavel, idMoradia, responsiblePerson.id), 'criar chefe de familia');
+  await insertSingle(client, TABLES.chefe, toResponsibleRow(dto.responsavel, idMoradia, responsiblePerson.id), 'criar chefe de familia');
+  await insertPersonLink(idMoradia, responsiblePerson.id, dto.idProfissional, 'Cadastro do chefe de familia');
   await upsertVulnerability(responsiblePerson.id, dto.responsavel.vulnerabilidade);
 
   for (const membro of dto.membros) {
     const person = await insertSingle(client, TABLES.pessoa, toPersonRow(membro, idMoradia), 'criar membro familiar');
-    await insertSingle(client, TABLES.membro, toMemberRow(membro, chefe.id, person.id), 'criar vinculo familiar');
+    await insertPersonLink(idMoradia, person.id, dto.idProfissional, 'Cadastro de morador');
     await upsertVulnerability(person.id, membro.vulnerabilidade);
   }
 
@@ -111,6 +114,8 @@ export async function findFamilies(filters: FamilyFilters = {}): Promise<FamilyA
 
   if (error) throw toRepositoryError('listar moradias', error);
 
+  // A listagem retorna o mesmo formato agregado usado no detalhe.
+  // Isso evita respostas diferentes para o mesmo recurso.
   const hydrated = await Promise.all((data ?? []).map((moradia: Row) => hydrateFamily(moradia)));
   return applyFamilyFilters(hydrated, filters);
 }
@@ -175,7 +180,9 @@ export async function updatePessoa(pessoaId: string, dto: Partial<ResponsibleDto
     sexo: dto.sexo,
     renda: dto.renda,
     escolaridade: dto.escolaridade,
-    status_vida: dto.statusVida
+    status_vida: dto.statusVida,
+    parentesco: 'parentesco' in dto ? dto.parentesco : undefined,
+    situacao_operacional: 'situacaoOperacional' in dto ? dto.situacaoOperacional : undefined
   }), 'atualizar pessoa');
 }
 
@@ -260,12 +267,6 @@ export async function updateFamilyAggregate(moradiaId: string, dto: UpdateFamily
     if (!membro.id) continue;
     await updatePessoa(membro.id, membro);
     if (membro.vulnerabilidade) await upsertVulnerability(membro.id, membro.vulnerabilidade);
-    if (membro.parentesco || membro.situacaoOperacional) {
-      await updateRows(client, TABLES.membro, { id_pessoa: membro.id }, cleanRow({
-        parentesco: membro.parentesco,
-        situacao_operacional: membro.situacaoOperacional
-      }), 'atualizar membro');
-    }
   }
 
   const aggregate = await findFamilyAggregateById(moradiaId);
@@ -320,7 +321,7 @@ export async function updateMoradiaStatus(moradiaId: string, status: FamilyStatu
 export async function insertHistory(entry: HistoryEntry): Promise<HistoryEntry> {
   const client: any = getSupabaseClient();
   const { data, error } = await client
-    .from(TABLES.historico)
+    .from(TABLES.vinculo)
     .insert(toHistoryRow(entry))
     .select()
     .single();
@@ -335,6 +336,107 @@ export async function insertHistoryMany(entries: HistoryEntry[]): Promise<Histor
     saved.push(await insertHistory(entry));
   }
   return saved;
+}
+
+export async function findHistoryByFamilyId(moradiaId: string): Promise<HistoryEntry[]> {
+  const client: any = getSupabaseClient();
+  const rows = await selectMany(client, TABLES.vinculo, { id_moradia: moradiaId }, 'buscar historico de vinculos');
+  return rows
+    .map(normalizeHistoryRow)
+    .sort((a, b) => String(b.dataAlteracao).localeCompare(String(a.dataAlteracao)));
+}
+
+export async function deletePhotoByFamilyId(moradiaId: string, fotoId: string): Promise<void> {
+  const client: any = getSupabaseClient();
+  const endereco = await findEnderecoByMoradiaId(moradiaId);
+  if (!endereco) throw new Error('Endereco da familia nao encontrado');
+
+  const foto = await selectMaybeSingle(client, TABLES.foto, { id: fotoId, id_endereco: endereco.id }, 'buscar foto da familia');
+  if (!foto) throw new Error('Foto nao encontrada na familia informada');
+
+  const { error } = await client
+    .from(TABLES.foto)
+    .delete()
+    .eq('id', fotoId)
+    .eq('id_endereco', endereco.id);
+
+  if (error) throw toRepositoryError('remover foto', error);
+}
+
+export async function transferResidentsByChief(moradiaOrigemId: string, dto: TransferResidentsDto): Promise<{ origem: string; destino: string; transferidos: number }> {
+  const client: any = getSupabaseClient();
+  const moradiaDestinoId = await resolveDestinationHousing(dto);
+  if (String(moradiaDestinoId) === String(moradiaOrigemId)) throw new Error('Moradia de destino deve ser diferente da origem');
+
+  const origem = await selectMaybeSingle(client, TABLES.moradia, { id: moradiaOrigemId }, 'buscar moradia origem');
+  const destino = await selectMaybeSingle(client, TABLES.moradia, { id: moradiaDestinoId }, 'buscar moradia destino');
+  if (!origem) throw new Error('Moradia de origem nao encontrada');
+  if (!destino) throw new Error('Moradia de destino nao encontrada');
+
+  const chefeOrigem = await findChiefByMoradiaId(moradiaOrigemId);
+  const pessoas = await selectMany(client, TABLES.pessoa, { id_moradia: moradiaOrigemId }, 'buscar moradores da origem');
+  const moradores = pessoas.filter((pessoa) => String(pessoa.id) !== String(chefeOrigem?.id_pessoa));
+
+  for (const pessoa of moradores) {
+    await updateRows(client, TABLES.pessoa, { id: pessoa.id }, {
+      id_moradia: moradiaDestinoId,
+      situacao_operacional: 'presente'
+    }, 'transferir morador');
+
+    await finishActiveLinks(String(pessoa.id), moradiaOrigemId);
+    await insertPersonLink(moradiaDestinoId, pessoa.id, dto.idProfissional, dto.motivoAlteracao || 'Transferencia de moradores');
+  }
+
+  return { origem: String(moradiaOrigemId), destino: String(moradiaDestinoId), transferidos: moradores.length };
+}
+
+async function insertPersonLink(
+  moradiaId: string | number,
+  pessoaId: string | number,
+  idProfissional?: string | number | null,
+  motivoAlteracao = 'Vinculo de pessoa com moradia'
+): Promise<void> {
+  const client: any = getSupabaseClient();
+  await insertSingle(client, TABLES.vinculo, {
+    id_moradia: moradiaId,
+    id_profissional: idProfissional ?? null,
+    id_pessoa: pessoaId,
+    entidade_alterada: 'PESSOA',
+    campo_alterado: 'id_moradia',
+    valor_anterior: null,
+    valor_novo: String(moradiaId),
+    motivo_alteracao: motivoAlteracao,
+    status_vinculo: 'ativo',
+    data_inicio: new Date().toISOString()
+  }, 'criar vinculo moradia-pessoa');
+}
+
+async function finishActiveLinks(pessoaId: string, moradiaId: string): Promise<void> {
+  const client: any = getSupabaseClient();
+  const { error } = await client
+    .from(TABLES.vinculo)
+    .update({
+      status_vinculo: 'transferido',
+      data_fim: new Date().toISOString()
+    })
+    .eq('id_pessoa', pessoaId)
+    .eq('id_moradia', moradiaId)
+    .eq('status_vinculo', 'ativo');
+
+  if (error) throw toRepositoryError('encerrar vinculo antigo', error);
+}
+
+async function resolveDestinationHousing(dto: TransferResidentsDto): Promise<string> {
+  if (dto.idMoradiaDestino) return String(dto.idMoradiaDestino);
+
+  if (dto.idChefeDestino) {
+    const client: any = getSupabaseClient();
+    const chefeDestino = await selectMaybeSingle(client, TABLES.chefe, { id: dto.idChefeDestino }, 'buscar chefe destino');
+    if (!chefeDestino) throw new Error('Chefe de familia destino nao encontrado');
+    return String(chefeDestino.id_moradia);
+  }
+
+  throw new Error('Informe idMoradiaDestino ou idChefeDestino para transferir moradores');
 }
 
 async function assertProfessionalExists(idProfissional: number): Promise<void> {
@@ -355,6 +457,7 @@ async function insertMoradiaWithOptionalOfflineId(dto: CreateFamilyDto): Promise
   if (!dto.offlineId) return insertSingle(client, TABLES.moradia, base, 'criar moradia');
 
   try {
+    // offline_id existe na migration atual. O fallback cobre bancos antigos do grupo.
     return await insertSingle(client, TABLES.moradia, {
       ...base,
       offline_id: dto.offlineId,
@@ -369,6 +472,7 @@ async function insertMoradiaWithOptionalOfflineId(dto: CreateFamilyDto): Promise
 async function hydrateFamily(moradia: Row): Promise<FamilyAggregate> {
   const client: any = getSupabaseClient();
   const idMoradia = moradia.id;
+  // Leitura em paralelo das tabelas 1:1 e 1:N ligadas a MORADIA.
   const [endereco, construcao, avaliacaoRisco, pessoas, chefe, animais, historico] = await Promise.all([
     selectMaybeSingle(client, TABLES.endereco, { id_moradia: idMoradia }, 'buscar endereco'),
     selectMaybeSingle(client, TABLES.construcao, { id_moradia: idMoradia }, 'buscar construcao'),
@@ -376,7 +480,7 @@ async function hydrateFamily(moradia: Row): Promise<FamilyAggregate> {
     selectMany(client, TABLES.pessoa, { id_moradia: idMoradia }, 'buscar pessoas'),
     selectMaybeSingle(client, TABLES.chefe, { id_moradia: idMoradia }, 'buscar chefe'),
     selectMany(client, TABLES.animal, { id_moradia: idMoradia }, 'buscar animais'),
-    selectMany(client, TABLES.historico, { id_moradia: idMoradia }, 'buscar historico')
+    selectMany(client, TABLES.vinculo, { id_moradia: idMoradia }, 'buscar historico')
   ]);
 
   const fotos = endereco?.id ? await selectMany(client, TABLES.foto, { id_endereco: endereco.id }, 'buscar fotos') : [];
@@ -384,10 +488,8 @@ async function hydrateFamily(moradia: Row): Promise<FamilyAggregate> {
   const vulnerabilidades = personIds.length
     ? await selectIn(client, TABLES.vulnerabilidade, 'id_pessoa', personIds, 'buscar vulnerabilidades')
     : [];
-  const membrosRows = chefe?.id ? await selectMany(client, TABLES.membro, { id_chefe: chefe.id }, 'buscar membros') : [];
 
   const vulnerabilityByPersonId = new Map(vulnerabilidades.map((row) => [String(row.id_pessoa), normalizeVulnerabilityRow(row)]));
-  const memberByPersonId = new Map(membrosRows.map((row) => [String(row.id_pessoa), row]));
   const responsiblePerson = pessoas.find((pessoa) => String(pessoa.id) === String(chefe?.id_pessoa)) ?? pessoas[0];
 
   if (!responsiblePerson) throw new Error(`Moradia ${idMoradia} sem pessoa responsavel`);
@@ -395,13 +497,14 @@ async function hydrateFamily(moradia: Row): Promise<FamilyAggregate> {
   const responsavel = mapResponsible(responsiblePerson, chefe, vulnerabilityByPersonId.get(String(responsiblePerson.id)));
   const membros = pessoas
     .filter((pessoa) => String(pessoa.id) !== String(responsiblePerson.id))
-    .map((pessoa) => mapMember(pessoa, vulnerabilityByPersonId.get(String(pessoa.id)), memberByPersonId.get(String(pessoa.id))));
+    .map((pessoa) => mapMember(pessoa, vulnerabilityByPersonId.get(String(pessoa.id))));
   const moradores = [responsavel, ...membros];
   const normalizedConstruction = normalizeConstructionRow(construcao);
   const normalizedAddress = normalizeAddressRow(endereco);
   const normalizedRisk = normalizeRiskAssessmentRow(avaliacaoRisco);
   const vulnerabilities = [responsavel.vulnerabilidade, ...membros.map((membro) => membro.vulnerabilidade)];
   const prioridadeEvacuacao = calculatePriorityFromInputs(vulnerabilities, normalizedConstruction.grauRisco);
+  const pontuacaoPrioridade = calculatePriorityScoreFromInputs(vulnerabilities, normalizedConstruction.grauRisco);
 
   return {
     id: String(idMoradia),
@@ -426,6 +529,7 @@ async function hydrateFamily(moradia: Row): Promise<FamilyAggregate> {
     animais: animais.map(normalizeAnimalRow),
     historicoAlteracao: historico.map(normalizeHistoryRow),
     prioridadeEvacuacao,
+    pontuacaoPrioridade,
     totalMoradores: moradores.length,
     criadoEm: moradia.data_criacao,
     sincronizadoEm: moradia.sincronizado_em ?? null
@@ -433,6 +537,8 @@ async function hydrateFamily(moradia: Row): Promise<FamilyAggregate> {
 }
 
 function applyFamilyFilters(families: FamilyAggregate[], filters: FamilyFilters): FamilyAggregate[] {
+  // Filtros em memoria porque o agregado vem de varias tabelas normalizadas.
+  // Para volume alto, isso pode virar view/materialized view no banco.
   return families.filter((family) => {
     if (!filters.incluirInativos && family.moradia.status === 'inativo') return false;
     if (filters.nome && !family.moradores.some((person) => normalizeSearch(person.nomeCompleto).includes(normalizeSearch(filters.nome)))) return false;
@@ -559,7 +665,9 @@ function toPersonRow(dto: ResponsibleDto | MemberDto, idMoradia: string | number
     sexo: dto.sexo,
     renda: dto.renda ?? null,
     escolaridade: dto.escolaridade ?? null,
-    status_vida: dto.statusVida || 'ativo'
+    status_vida: dto.statusVida || 'ativo',
+    parentesco: 'parentesco' in dto ? dto.parentesco : null,
+    situacao_operacional: 'situacaoOperacional' in dto ? (dto.situacaoOperacional || 'presente') : 'presente'
   };
 }
 
@@ -589,15 +697,6 @@ function toResponsiblePatchRow(dto: Partial<ResponsibleDto>): Row {
   };
 }
 
-function toMemberRow(dto: MemberDto, idChefe: string | number, idPessoa: string | number): Row {
-  return {
-    id_chefe: idChefe,
-    id_pessoa: idPessoa,
-    parentesco: dto.parentesco,
-    situacao_operacional: dto.situacaoOperacional || 'presente'
-  };
-}
-
 function toVulnerabilityRow(idPessoa: string | number, dto: VulnerabilityDto): Row {
   return {
     id_pessoa: idPessoa,
@@ -607,7 +706,7 @@ function toVulnerabilityRow(idPessoa: string | number, dto: VulnerabilityDto): R
     necessita_medicacao: Boolean(dto.necessitaMedicacao),
     medicacao: dto.medicacao ?? null,
     gestante: Boolean(dto.gestante),
-    periodo_gestacional: dto.periodoGestacional ?? null,
+    periodo_gestacao: dto.periodoGestacional ?? null,
     lactante: Boolean(dto.lactante),
     periodo_amamentacao: dto.periodoAmamentacao ?? null
   };
@@ -617,12 +716,16 @@ function toHistoryRow(entry: HistoryEntry): Row {
   return {
     id_moradia: entry.idMoradia,
     id_profissional: entry.idProfissional,
+    id_pessoa: entry.idPessoa ?? null,
     entidade_alterada: entry.entidadeAlterada,
     campo_alterado: entry.campoAlterado,
     valor_anterior: stringifyHistoryValue(entry.valorAnterior),
     valor_novo: stringifyHistoryValue(entry.valorNovo),
     motivo_alteracao: entry.motivoAlteracao,
-    data_alteracao: entry.dataAlteracao ?? new Date().toISOString()
+    data_alteracao: entry.dataAlteracao ?? new Date().toISOString(),
+    status_vinculo: entry.statusVinculo ?? 'historico',
+    data_inicio: entry.dataInicio ?? null,
+    data_fim: entry.dataFim ?? null
   };
 }
 
@@ -646,11 +749,11 @@ function mapResponsible(person: Row, chefe: Row | null, vulnerability?: Vulnerab
   };
 }
 
-function mapMember(person: Row, vulnerability?: VulnerabilityDto, member?: Row): MemberDto & { id: string; vulnerabilidade: VulnerabilityDto } {
+function mapMember(person: Row, vulnerability?: VulnerabilityDto): MemberDto & { id: string; vulnerabilidade: VulnerabilityDto } {
   return {
     ...mapPersonBase(person),
-    parentesco: member?.parentesco || 'nao_parente',
-    situacaoOperacional: member?.situacao_operacional || 'presente',
+    parentesco: person.parentesco || 'nao_parente',
+    situacaoOperacional: person.situacao_operacional || 'presente',
     vulnerabilidade: vulnerability || normalizeVulnerability()
   };
 }
@@ -708,7 +811,7 @@ function normalizeVulnerabilityRow(row: Row | null): VulnerabilityDto {
     necessitaMedicacao: row?.necessita_medicacao,
     medicacao: row?.medicacao,
     gestante: row?.gestante,
-    periodoGestacional: row?.periodo_gestacional,
+    periodoGestacional: row?.periodo_gestacao ?? row?.periodo_gestacional,
     lactante: row?.lactante,
     periodoAmamentacao: row?.periodo_amamentacao
   });
@@ -736,13 +839,17 @@ function normalizeHistoryRow(row: Row): HistoryEntry {
   return {
     id: String(row.id),
     idMoradia: String(row.id_moradia),
-    idProfissional: String(row.id_profissional),
-    entidadeAlterada: row.entidade_alterada,
-    campoAlterado: row.campo_alterado,
+    idProfissional: row.id_profissional ? String(row.id_profissional) : '',
+    idPessoa: row.id_pessoa ? String(row.id_pessoa) : null,
+    entidadeAlterada: row.entidade_alterada || 'vinculo_moradia_pessoa',
+    campoAlterado: row.campo_alterado || 'status_vinculo',
     valorAnterior: row.valor_anterior,
     valorNovo: row.valor_novo,
-    motivoAlteracao: row.motivo_alteracao,
-    dataAlteracao: row.data_alteracao
+    motivoAlteracao: row.motivo_alteracao || '',
+    dataAlteracao: row.data_alteracao,
+    statusVinculo: row.status_vinculo,
+    dataInicio: row.data_inicio,
+    dataFim: row.data_fim
   };
 }
 

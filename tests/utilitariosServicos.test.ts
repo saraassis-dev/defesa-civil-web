@@ -1,11 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { buildHistoryEntries, flattenObject } from '../src/utils/auditoria.util';
 import { calculateAge, calculateAgeGroups, emptyAgeGroups, getAgeGroup } from '../src/utils/idade.util';
 import { csvValue, toCsv } from '../src/utils/csv.util';
 import { createHttpError } from '../src/utils/http.util';
 import { getDatabaseConfig } from '../src/config/banco.config';
 import { assertCanEdit, assertCanExport, assertCanInactivate, getPermissions } from '../src/services/usuario.service';
+
+const migrationSql = readFileSync('src/database/migration/migracao.sql', 'utf8');
 
 test('[utils idade][RN13] calcula idade antes do aniversario', () => {
   assert.equal(calculateAge('2000-12-10', new Date('2026-05-26T00:00:00')), 25);
@@ -120,6 +123,19 @@ test('[config banco] reconhece pooler por DATABASE_URL', () => {
   process.env.DATABASE_URL = original;
 });
 
+test('[database DER] migration remove tabela MEMBRO do modelo antigo', () => {
+  assert.equal(migrationSql.includes('CREATE TABLE IF NOT EXISTS "MEMBRO"'), false);
+});
+
+test('[database DER] migration usa CHEFE_FAMILIA do DER novo', () => {
+  assert.ok(migrationSql.includes('CREATE TABLE IF NOT EXISTS "CHEFE_FAMILIA"'));
+});
+
+test('[database DER] migration usa VINCULO_MORADIA_PESSOA para vinculo e historico', () => {
+  assert.ok(migrationSql.includes('CREATE TABLE IF NOT EXISTS "VINCULO_MORADIA_PESSOA"'));
+  assert.equal(migrationSql.includes('CREATE TABLE IF NOT EXISTS "HISTORICO_ALTERACAO"'), false);
+});
+
 test('[GET /usuarios/permissoes][RF008/RN10] perfil gestor tem permissoes administrativas', () => {
   const result = getPermissions('gestor');
   assert.equal(result.perfil, 'gestor');
@@ -144,6 +160,10 @@ test('[permissoes][RN10] gestor pode editar', () => {
   assert.doesNotThrow(() => assertCanEdit('gestor'));
 });
 
+test('[permissoes][RN10] agente pode editar cadastro de campo', () => {
+  assert.doesNotThrow(() => assertCanEdit('agente_campo'));
+});
+
 test('[permissoes][RN10] analista nao pode editar', () => {
   assert.throws(() => assertCanEdit('analista'), /Perfil sem permissao para editar/);
 });
@@ -152,8 +172,12 @@ test('[permissoes][RN10] gestor pode inativar', () => {
   assert.doesNotThrow(() => assertCanInactivate('gestor'));
 });
 
-test('[permissoes][RN10] agente nao pode inativar', () => {
-  assert.throws(() => assertCanInactivate('agente_campo'), /Perfil sem permissao para inativar/);
+test('[permissoes][RN10] agente pode inativar cadastro de campo', () => {
+  assert.doesNotThrow(() => assertCanInactivate('agente_campo'));
+});
+
+test('[permissoes][RN10] analista nao pode inativar', () => {
+  assert.throws(() => assertCanInactivate('analista'), /Perfil sem permissao para inativar/);
 });
 
 test('[permissoes][RN10] gestor pode exportar', () => {

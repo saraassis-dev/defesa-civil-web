@@ -10,7 +10,12 @@ const permissionsByProfile: Record<UserProfile, string[]> = {
     'familias:fotos',
     'familias:animais',
     'familias:consultar',
-    'familias:mapa'
+    'familias:mapa',
+    'familias:editar',
+    'familias:inativar',
+    'familias:historico',
+    'familias:transferir',
+    'familias:remover-fotos'
   ],
   analista: [
     'familias:consultar',
@@ -31,6 +36,9 @@ const permissionsByProfile: Record<UserProfile, string[]> = {
     'familias:mapa',
     'familias:editar',
     'familias:inativar',
+    'familias:historico',
+    'familias:transferir',
+    'familias:remover-fotos',
     'familias:desatualizadas',
     'territorios:resumo',
     'relatorios:exportar',
@@ -48,7 +56,7 @@ export function getPermissions(profile: string = 'agente_campo') {
 }
 
 export function assertCanEdit(profile: UserProfile) {
-  if (profile !== 'gestor') throw createHttpError(403, 'Perfil sem permissao para editar cadastros');
+  if (profile !== 'gestor' && profile !== 'agente_campo') throw createHttpError(403, 'Perfil sem permissao para editar cadastros');
 }
 
 export function assertCanExport(profile: UserProfile) {
@@ -56,7 +64,7 @@ export function assertCanExport(profile: UserProfile) {
 }
 
 export function assertCanInactivate(profile: UserProfile) {
-  if (profile !== 'gestor') throw createHttpError(403, 'Perfil sem permissao para inativar cadastros');
+  if (profile !== 'gestor' && profile !== 'agente_campo') throw createHttpError(403, 'Perfil sem permissao para inativar cadastros');
 }
 
 function normalizeProfile(profile: string): UserProfile {

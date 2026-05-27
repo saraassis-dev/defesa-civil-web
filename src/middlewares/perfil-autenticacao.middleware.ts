@@ -8,6 +8,7 @@ export function authProfileMiddleware(req: Request, res: Response, next: NextFun
   const profile = normalizeProfile(String(rawProfile));
   const rawProfessionalId = req.header('x-profissional-id') || req.query.idProfissional || req.query.id_profissional;
 
+  // Enquanto nao ha auth real, o perfil vem do header/query para testar RN10.
   (req as Request & { actor: Actor }).actor = {
     profile,
     idProfissional: rawProfessionalId ? Number(rawProfessionalId) : undefined

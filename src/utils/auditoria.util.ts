@@ -10,6 +10,7 @@ export function buildHistoryEntries(
   }
 ): HistoryEntry[] {
   const entries: HistoryEntry[] = [];
+  // Achatar facilita comparar campos sem escrever regra manual para cada tabela.
   const beforeFlat = flattenObject(before);
   const afterFlat = flattenObject(after);
   const now = new Date().toISOString();

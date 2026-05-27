@@ -48,7 +48,8 @@ const VALID_OPERATIONAL_SITUATIONS: OperationalSituation[] = [
   'evacuado',
   'desaparecido',
   'hospitalizado',
-  'falecido'
+  'falecido',
+  'transferido'
 ];
 const VALID_PHOTO_TYPES: PhotoType[] = ['fachada', 'entorno', 'interior', 'sinal_risco', 'outro'];
 
@@ -58,6 +59,7 @@ export function validateCreateFamilyDto(payload: unknown): string[] {
 
   if (!body || typeof body !== 'object') return ['Body deve ser um objeto JSON'];
 
+  // Validacao mais cedo possivel: evita chegar no repository com agregado incompleto.
   const idProfissional = body.idProfissional ?? body.id_profissional;
   if (!isPositiveInteger(idProfissional)) errors.push('idProfissional deve ser um numero inteiro positivo');
 
@@ -115,6 +117,7 @@ export function validateCreateFamilyDto(payload: unknown): string[] {
 }
 
 export function toCreateFamilyDto(payload: Record<string, any>): CreateFamilyDto {
+  // O front pode mandar "moradores"; no service mantemos "membros" como nome de contrato da API.
   const membros = payload.membros ?? payload.moradores ?? [];
 
   return {
@@ -309,6 +312,7 @@ function normalizePerson(person: Record<string, any>) {
 }
 
 function normalizeIncomingVulnerability(value?: Record<string, any>) {
+  // Mantem compatibilidade com camelCase e snake_case nos payloads do front.
   return normalizeVulnerability({
     tipoMobilidade: normalizeMobility(value?.tipoMobilidade ?? value?.tipo_mobilidade),
     tipoDeficiencia: value?.tipoDeficiencia ?? value?.tipo_deficiencia,

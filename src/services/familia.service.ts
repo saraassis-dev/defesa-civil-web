@@ -6,15 +6,17 @@ import {
   HealthDto,
   HistoryEntry,
   PhotoDto,
+  TransferResidentsDto,
   UpdateFamilyDto
 } from '../types/dominio.types';
 import { buildHistoryEntries } from '../utils/auditoria.util';
-import { calculatePriorityFromPayload } from '../utils/prioridade.util';
+import { calculatePriorityFromPayload, calculatePriorityScoreFromPayload } from '../utils/prioridade.util';
 import { createHttpError } from '../utils/http.util';
 import * as familyRepository from '../repositories/familia.repository';
 import { assertCanEdit, assertCanInactivate } from './usuario.service';
 
 export async function createFamilyAggregate(dto: CreateFamilyDto, actor?: Actor) {
+  // RN01/RN14 ficam aqui porque sao regra do fluxo, nao detalhe do banco.
   assertAddressStartsRegistration(dto);
   assertManualLocationIsJustified(dto);
   return familyRepository.createFamilyAggregate(dto);
@@ -25,6 +27,7 @@ export async function syncOfflineFamilies(dto: { cadastros: CreateFamilyDto[] },
 
   for (const [indice, cadastro] of dto.cadastros.entries()) {
     try {
+      // Idempotencia simples: se o offlineId ja existe, devolve o cadastro salvo.
       const existing = cadastro.offlineId ? await familyRepository.findByOfflineId(cadastro.offlineId) : null;
       if (existing) {
         resultados.push({ indice, sucesso: true, reutilizado: true, idMoradia: existing.idMoradia });
@@ -49,11 +52,13 @@ export async function syncOfflineFamilies(dto: { cadastros: CreateFamilyDto[] },
 
 export function calculatePriorityFromPayloadService(payload: Partial<CreateFamilyDto>) {
   return {
-    prioridadeEvacuacao: calculatePriorityFromPayload(payload)
+    prioridadeEvacuacao: calculatePriorityFromPayload(payload),
+    pontuacaoPrioridade: calculatePriorityScoreFromPayload(payload)
   };
 }
 
 export async function listFamilies(filters: FamilyFilters = {}) {
+  // Paginacao fica no service para o repository continuar focado em leitura do agregado.
   const pagina = Math.max(Number(filters.pagina) || 1, 1);
   const limite = Math.min(Math.max(Number(filters.limite) || 20, 1), 100);
   const registros = await familyRepository.findFamilies(filters);
@@ -77,7 +82,11 @@ export async function searchFamilies(filters: FamilyFilters, actor?: Actor) {
   const registros = await familyRepository.searchFamilyAggregates(filters);
   return {
     total: registros.length,
-    registros: registros.sort((a, b) => priorityWeight(b.prioridadeEvacuacao) - priorityWeight(a.prioridadeEvacuacao))
+    registros: registros.sort((a, b) => {
+      const byScore = (b.pontuacaoPrioridade ?? 0) - (a.pontuacaoPrioridade ?? 0);
+      if (byScore !== 0) return byScore;
+      return priorityWeight(b.prioridadeEvacuacao) - priorityWeight(a.prioridadeEvacuacao);
+    })
   };
 }
 
@@ -88,6 +97,7 @@ export async function getGroupedMapPoints(filters: FamilyFilters = {}) {
   const pontos = families.flatMap((family) => {
     const coordenadas = family.endereco.coordenadas;
     if (!coordenadas) {
+      // O mapa nao perde o registro: ele vira alerta operacional para revisao de GPS.
       semCoordenadas.push({ idMoradia: family.idMoradia, responsavel: family.responsavel.nomeCompleto });
       return [];
     }
@@ -132,6 +142,64 @@ export async function addPhoto(familyId: string, dto: PhotoDto, actor?: Actor) {
   const endereco = await familyRepository.findEnderecoByMoradiaId(familyId);
   if (!endereco) throw createHttpError(404, 'Endereco da familia nao encontrado');
   return familyRepository.insertPhoto(endereco.id, dto);
+}
+
+export async function removePhoto(familyId: string, photoId: string, actor: Actor) {
+  assertCanEdit(actor.profile);
+  await assertFamilyCanBeEdited(familyId);
+
+  try {
+    await familyRepository.deletePhotoByFamilyId(familyId, photoId);
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('Foto nao encontrada')) {
+      throw createHttpError(404, error.message);
+    }
+    throw error;
+  }
+
+  return { idFoto: photoId, removida: true };
+}
+
+export async function getFamilyHistory(familyId: string, actor: Actor) {
+  assertCanEdit(actor.profile);
+  await assertFamilyExists(familyId);
+  const historicoAlteracao = await familyRepository.findHistoryByFamilyId(familyId);
+  return { total: historicoAlteracao.length, historicoAlteracao };
+}
+
+export async function transferResidents(familyId: string, dto: TransferResidentsDto, actor: Actor) {
+  assertCanEdit(actor.profile);
+  await assertFamilyCanBeEdited(familyId);
+
+  const idProfissional = dto.idProfissional ?? actor.idProfissional;
+  if (!idProfissional) throw createHttpError(400, 'idProfissional e obrigatorio para transferir moradores');
+
+  try {
+    const resultado = await familyRepository.transferResidentsByChief(familyId, {
+      ...dto,
+      idProfissional,
+      motivoAlteracao: dto.motivoAlteracao || 'Transferencia de moradores entre moradias'
+    });
+
+    const history = await familyRepository.insertHistory({
+      idMoradia: familyId,
+      idProfissional: String(idProfissional),
+      entidadeAlterada: 'VINCULO_MORADIA_PESSOA',
+      campoAlterado: 'id_moradia',
+      valorAnterior: familyId,
+      valorNovo: resultado.destino,
+      motivoAlteracao: dto.motivoAlteracao || 'Transferencia de moradores entre moradias',
+      dataAlteracao: new Date().toISOString(),
+      statusVinculo: 'historico'
+    });
+
+    return { transferencia: resultado, historicoAlteracao: [history] };
+  } catch (error) {
+    if (error instanceof Error && (error.message.includes('nao encontrada') || error.message.includes('Informe') || error.message.includes('destino deve'))) {
+      throw createHttpError(error.message.includes('nao encontrada') ? 404 : 400, error.message);
+    }
+    throw error;
+  }
 }
 
 export async function updateResponsible(familyId: string, dto: UpdateFamilyDto['responsavel'], actor: Actor) {
@@ -229,6 +297,11 @@ async function assertFamilyCanBeEdited(familyId: string) {
   if (status === 'inativo') throw createHttpError(403, 'Cadastro inativo nao pode ser editado');
 }
 
+async function assertFamilyExists(familyId: string) {
+  const status = await familyRepository.findFamilyStatus(familyId);
+  if (!status) throw createHttpError(404, 'Familia nao encontrada');
+}
+
 function assertAddressStartsRegistration(dto: CreateFamilyDto) {
   if (!dto.moradia || !dto.endereco) throw createHttpError(400, 'Cadastro so pode iniciar com moradia e endereco (RN01)');
 }
@@ -244,6 +317,7 @@ async function saveHistory(before: unknown, after: unknown, actor: Actor, motivo
   if (!idMoradia) return [];
   if (!actor.idProfissional) throw createHttpError(400, 'idProfissional e obrigatorio para registrar historico');
 
+  // Auditoria e gerada por diferenca entre o agregado antes/depois.
   const entries = buildHistoryEntries(before, after, {
     idMoradia,
     idProfissional: String(actor.idProfissional),
