@@ -1567,6 +1567,47 @@ sequenceDiagram
         Frontend-->>Usuario: 29. Abrir fluxo CSU11
 end
 ```
+### 3.2.4.7 Fluxo 7 - Registrar Dados de Animais Domésticos
+
+&emsp;O CSU05 - Registrar Dados de Animais Domésticos é o caso de uso responsável por registrar os animais existentes na residência durante o cadastro da família. Esse fluxo estende o CSU01 de forma opcional, sendo acionado quando a família informa possuir animais domésticos. As informações coletadas apoiam o planejamento de resgate e acolhimento em situações de evacuação, permitindo que a Defesa Civil saiba previamente a espécie, a quantidade e observações relevantes sobre os animais vinculados à moradia.
+
+&emsp;O fluxo principal se inicia quando o Agente de Campo acessa a etapa de animais no cadastro e informa a espécie, a quantidade e eventuais observações, como necessidade de transporte específico, animal de grande porte, animal agressivo ou condição especial de cuidado. O Frontend envia os dados ao `FamilyController`, que delega a validação ao `FamilyService`. A camada Service aplica a RN16, verificando se a espécie foi especificada antes de permitir a persistência do registro. Em seguida, o `FamilyRepository` grava os dados no banco de dados, vinculando os animais ao cadastro da família e à moradia correspondente.
+
+&emsp;Caso o Agente informe quantidade ou observações, mas não especifique a espécie do animal, o sistema bloqueia o salvamento e solicita o preenchimento do campo obrigatório. Dessa forma, o registro permanece incompleto até que a espécie seja indicada, garantindo que os dados tenham utilidade operacional para a logística de resgate.
+
+```mermaid
+sequenceDiagram
+    actor Agente as Agente de Campo
+    participant Frontend as Frontend
+    participant Controller as FamilyController
+    participant Service as FamilyService
+    participant Repository as FamilyRepository
+    participant DB as Banco de dados
+
+    Agente->>Frontend: 1. Acessar etapa de animais
+    Frontend-->>Agente: 2. Exibir formulario de animais
+    Agente->>Frontend: 3. Informar especie quantidade e observacoes
+    Frontend->>Controller: 4. POST /familias/{id}/animais
+    Controller->>Service: 5. registrarAnimais(idFamilia, dados)
+    Service->>Service: 6. validarEspecieObrigatoria()
+
+    alt especie nao informada - RN16
+        Service-->>Controller: 7a. especieObrigatoria
+        Controller-->>Frontend: 8a. HTTP 422 Unprocessable Entity
+        Frontend-->>Agente: 9a. Solicitar preenchimento da especie
+    else especie informada - RN16
+        Service->>Service: 7. validarQuantidadeEObservacoes()
+        Service->>Repository: 8. salvarAnimais(idFamilia, animais)
+        Repository->>DB: 9. INSERT animais vinculados a familia
+        DB-->>Repository: 10. animaisRegistrados
+        Repository-->>Service: 11. retornoAnimaisSalvos
+        Service-->>Controller: 12. animaisVinculadosAoCadastro
+        Controller-->>Frontend: 13. HTTP 201 Created
+        Frontend-->>Agente: 14. Exibir confirmacao de registro
+    end
+```
+
+
 
 ### 3.2.5. Diagrama de Atividades ou Estados (sprint 3)
 
