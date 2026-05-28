@@ -1554,7 +1554,17 @@ A tipografia padroniza a hierarquia visual dos textos da aplicação, definindo 
 
 Os ícones complementam os textos e ajudam o usuário a identificar ações e categorias de forma rápida, especialmente em contextos de uso em campo ou mobile. No GeoRisco, os ícones seguem o estilo outline com traço de 2px e tamanho de 18px, sempre na cor institucional #00336A. A consistência de estilo entre os ícones é essencial para que o sistema visual seja percebido como coeso e profissional, evitando que diferentes estilos de ícone criem ruído visual na interface.
 
-<p align="center"><em>Figura 12 - Iconografia </em></p>
+O calendário representa a seleção e filtragem por data ou período, usado nos filtros de busca para delimitar o intervalo de tempo das consultas realizadas pela gestora.
+
+Os filtros indicam o ajuste dos critérios de busca, acionados para exibir ou recolher as opções de filtragem por setor de risco, vulnerabilidade e prioridade.
+
+A seta para a esquerda representa a ação de voltar à tela anterior, permitindo que o agente ou gestor retorne sem perder os dados em edição.
+
+A lupa aciona a consulta de registros na barra de pesquisa, localizando famílias por nome, setor de risco ou nível de prioridade.
+
+A câmera representa o registro fotográfico da residência e do entorno, acionada no formulário de cadastro para abrir a câmera do dispositivo ou selecionar imagens da galeria, conforme RF013.
+
+<p align="center"><em>Figura 13 - Iconografia </em></p>
 
 <p align="center">
   <img src="assets/Iconografia.png" alt="Iconografia guia de estilos">
@@ -1562,6 +1572,19 @@ Os ícones complementam os textos e ajudam o usuário a identificar ações e ca
 
 <p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
 
+### 3.4.4 Espaçamento:
+
+O espaçamento define as distâncias entre os elementos da tela, organizando a leitura e o fluxo de interação. No GeoRisco, esses valores foram medidos diretamente nas telas da aplicação, garantindo que o layout construído no Figma se comporte da mesma forma que o produto implementado.
+
+A barra superior guarda 7px até o nome, mantendo o texto próximo ao topo sem comprimir a leitura. Entre o label de um campo e o input correspondente a distância é de 4px, associando visualmente a etiqueta ao seu campo sem afastamento desnecessário. Entre blocos de campos distintos o espaço aumenta para 15px, criando uma separação clara entre seções sem romper a continuidade do formulário. O último bloco de campos guarda 26px até o fim da tela, assim como a tabela de resultados em relação ao botão de exportar, garantindo respiro visual antes da borda inferior. O padding lateral é de 18px em ambos os lados, delimitando a área de conteúdo e evitando que os elementos toquem as bordas da tela. Entre botões o espaço é de 20px, diferenciando as ações sem dispersá-las. O campo superior guarda 46px até o último botão, assim como o último botão até o fim da tela, criando uma zona de conforto consistente nas extremidades do fluxo de ação. Entre cards a distância é de apenas 5px, mantendo os itens da lista agrupados e facilitando a leitura sequencial.
+
+<p align="center"><em>Figura 14 - Espaçamento </em></p>
+
+<p align="center">
+  <img src="assets/Espaçamento.png" alt="Espaçamento guia de estilos">
+</p>
+
+<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
 
 ## 3.5 Protótipo de alta fidelidade (sprint 3)
 
