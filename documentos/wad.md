@@ -56,7 +56,7 @@
 A aplicação do modelo das Cinco Forças de Porter, criado em 1979<sup>1</sup>, é uma ferramenta de análise estratégica originalmente empresarial, mas que pode ser adaptada a organizações públicas<sup>7</sup>. A Defesa Civil de Santo André é um órgão público sem fins lucrativos que coordena ações de proteção e defesa civil no município<sup>5</sup>. A análise a seguir adapta cada força ao contexto desse órgão.
 
 <div align="center">
-<sub>Figura 01 - 5 Forças de Porter - Defesa Civil</sub>
+<sub>Figura 1 - 5 Forças de Porter - Defesa Civil</sub>
 <img src="./assets/5forçasdeporter.png">
 <sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
 </div>
@@ -1139,6 +1139,7 @@ Moradia "1" o-- "0..*" Animal : acomoda
 
 ## Decisões de Modelagem
 
+&ensp;A herança entre Pessoa, Membro e ChefeDeFamília foi aplicada para representar características comuns entre os indivíduos, como nome, data de nascimento, sexo, renda e escolaridade. Esses dados ficam centralizados na classe Pessoa, o que evita repetição de informações e facilita a organização. A partir dela, Membro e ChefeDeFamília são especializações, sendo que o Chefe de Família possui algumas informações adicionais por representar formalmente a unidade familiar no sistema.
 
 &ensp;A herança entre Pessoa, Membro e ChefeDeFamília foi aplicada para representar características comuns entre os indivíduos, como nome, data de nascimento, sexo, renda e escolaridade. Esses dados ficam centralizados na classe Pessoa, o que evita repetição de informações e facilita a organização. A partir dela, Membro e ChefeDeFamília são especializações, sendo que o Chefe de Família possui algumas informações adicionais por representar formalmente a unidade familiar no sistema.
 
@@ -1316,7 +1317,7 @@ sequenceDiagram
 &emsp;Caso o cadastro consultado esteja inativo, o `FamilyService` sinaliza `edicaoNaoPermitida` ao Controller, que responde ao FrontEnd com `HTTP 403` indicando edição bloqueada. O FrontEnd desabilita a opção de edição para o usuário, conforme FE01 do CSU07.
 
 <div align="center">
-<sub>Figura 07- Diagrama de sequência UML, fluxo 2- Defesa Civil</sub>
+<sub>Figura 10- Diagrama de sequência UML, fluxo 2- Defesa Civil</sub>
 <img src="./assets/DiagramaFluxo3.jpg">
 <sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
 </div>
@@ -1377,6 +1378,21 @@ sequenceDiagram
 &emsp;Os três fluxos modelados nesta seção: Fluxo 1 (Cadastrar Família), Fluxo 2 (Filtrar Famílias por Vulnerabilidade e Prioridade) e Fluxo 3 (Editar Cadastro Existente) cobrem o ciclo completo de vida dos dados cadastrais no GeoRisco: criação, consulta e manutenção.
 
 &emsp;Em conjunto, os diagramas evidenciam a aplicação consistente da arquitetura em camadas adotada pelo projeto — Frontend → Controller → Service → Repository → Banco de Dados com clara separação de responsabilidades e aplicação das regras de negócio na camada apropriada. A modelagem serviu não apenas como artefato de documentação, mas como ferramenta de validação arquitetural, permitindo alinhar a equipe quanto ao comportamento esperado do sistema antes da implementação.
+
+#### 3.Fluxo  6 - Registrar Caracterização do Imóvel e Sinais de Risco
+
+ O CSU06 - Registrar Caracterização do Imóvel e Sinais de Risco permite que o Agente de Campo registre informações estruturais do imóvel e classifique o grau de risco entre R1 e R4. O caso de uso está incluído no CSU01 (Cadastrar Família) e possui como pré-condição a execução do cadastro familiar. Como pós-condição, o sistema registra o grau de risco e integra essas informações ao cálculo de priorização operacional, conforme a RN07.
+
+ O fluxo inicia quando o agente informa o tipo de construção, número de pavimentos, setor de risco e classificação do imóvel. O FrontEnd envia `POST /imoveis/caracterizacao` ao `ImovelController` com os dados preenchidos. O Controller delega a requisição ao `ImovelService` por meio de `validarCaracterizacao(dados)`, aplicando as RN01 e RN07. O Service consulta o `ImovelRepository` através de `consultarSetorRisco(setor)`, que executa `SELECT setor_risco` no banco de dados para validar o setor informado. Após a validação, o Service executa `calcularPrioridadeRisco()` para integrar o grau de risco ao cálculo de prioridade da família. Em seguida, chama `registrarCaracterizacao(dados)` no Repository, responsável pelo `INSERT caracterizacao_imovel`. Após a persistência dos dados, o banco retorna `caracterizacaoRegistrada`, o Service responde `riscoClassificado` ao Controller e o sistema retorna `HTTP 201 Created` ao FrontEnd, confirmando o registro da caracterização do imóvel.
+
+##### Fluxo alternativo setor não informado (FE01)
+
+ Caso o setor de risco não seja informado, o `ImovelService` retorna `setorObrigatorio` ao Controller durante a validação dos dados. O Controller responde ao FrontEnd com `HTTP 400 Bad Request`, e o sistema destaca o campo obrigatório, bloqueando o avanço do fluxo até o preenchimento correto.
+
+
+ O CSU06 demonstra a integração entre avaliação estrutural do imóvel e priorização operacional das famílias em situação de risco. O fluxo evidencia a arquitetura em camadas do sistema — Frontend → Controller → Service → Repository → Banco de Dados — garantindo separação de responsabilidades e centralização das regras de negócio na camada de serviço.
+
+
 
 ### 3.2.4.4 Fluxo 4 - Registrar Perfil de Vulnerabilidade dos Moradores
 
@@ -1609,6 +1625,303 @@ sequenceDiagram
 
 
 
+
+#### 3. Fluxo 6 - Registrar Caracterização do Imóvel e Sinais de Risco
+
+ O CSU06 - Registrar Caracterização do Imóvel e Sinais de Risco permite que o Agente de Campo registre informações estruturais do imóvel e classifique o grau de risco entre R1 e R4. O caso de uso está incluído no CSU01 (Cadastrar Família) e possui como pré-condição a execução do cadastro familiar. Como pós-condição, o sistema registra o grau de risco e integra essas informações ao cálculo de priorização operacional, conforme a RN07.
+
+ O fluxo inicia quando o agente informa o tipo de construção, número de pavimentos, setor de risco e classificação do imóvel. O FrontEnd envia `POST /imoveis/caracterizacao` ao `ImovelController` com os dados preenchidos. O Controller delega a requisição ao `ImovelService` por meio de `validarCaracterizacao(dados)`, aplicando as RN01 e RN07. O Service consulta o `ImovelRepository` através de `consultarSetorRisco(setor)`, que executa `SELECT setor_risco` no banco de dados para validar o setor informado. Após a validação, o Service executa `calcularPrioridadeRisco()` para integrar o grau de risco ao cálculo de prioridade da família. Em seguida, chama `registrarCaracterizacao(dados)` no Repository, responsável pelo `INSERT caracterizacao_imovel`. Após a persistência dos dados, o banco retorna `caracterizacaoRegistrada`, o Service responde `riscoClassificado` ao Controller e o sistema retorna `HTTP 201 Created` ao FrontEnd, confirmando o registro da caracterização do imóvel.
+
+##### Fluxo alternativo setor não informado (FE01)
+
+ Caso o setor de risco não seja informado, o `ImovelService` retorna `setorObrigatorio` ao Controller durante a validação dos dados. O Controller responde ao FrontEnd com `HTTP 400 Bad Request`, e o sistema destaca o campo obrigatório, bloqueando o avanço do fluxo até o preenchimento correto.
+
+```mermaid
+sequenceDiagram
+    autonumber
+
+    actor A as Agente de Campo
+
+    participant FE as Frontend (aplicação web)
+    participant IC as ImovelController
+    participant IS as ImovelService
+    participant IR as ImovelRepository
+    participant DB as Banco de Dados
+
+    note over A,DB: «include» CSU01 — Cadastro de família em execução (pré-condição)
+
+    A->>FE: 1. informar tipo de construção e nº de pavimentos
+    A->>FE: 2. selecionar setor e grau de risco (R1–R4)
+
+    alt FE01 — setor não preenchido
+        A->>FE: tentar avançar sem preencher setor
+        activate FE
+
+        FE->>FE: validar campo obrigatório()
+
+        FE-->>A: destacar campo + bloquear avanço
+
+        deactivate FE
+
+        A->>FE: informar setor → retomar fluxo principal
+    end
+
+    activate FE
+    FE->>IC: 3. POST /imoveis (tipo, pavimentos, setor, risco, fotos)
+    activate IC
+
+    IC->>IS: 4. validarEProcessarImovel() — RN01
+    activate IS
+
+    IS->>IS: validarSetor()
+
+    IS->>IS: calcularGrauRisco() — RN07
+
+    IS->>IR: 5. salvar(imovel)
+    activate IR
+
+    IR->>DB: INSERT/UPDATE (imóvel, grau de risco)
+    activate DB
+
+    DB-->>IR: confirmação persistência
+    deactivate DB
+
+    IR-->>IS: retorno (id_imovel)
+    deactivate IR
+
+    IS-->>IC: retorno (id_imovel)
+    deactivate IS
+
+    IC-->>FE: 6. 201 Created (id_imovel, sucesso)
+    deactivate IC
+
+    FE-->>A: 7. exibir confirmação de cadastro
+    deactivate FE
+
+    note over A,DB: Pós-condições: Grau de risco registrado, integrado à prioridade (RN07), RF005 / RF016
+
+```
+
+O CSU06 demonstra a integração entre avaliação estrutural do imóvel e priorização operacional das famílias em situação de risco. O fluxo evidencia a arquitetura em camadas do sistema — Frontend → Controller → Service → Repository → Banco de Dados — garantindo separação de responsabilidades e centralização das regras de negócio na camada de serviço.
+
+
+#### 3. Fluxo 9 - Gerar Relatório Consolidado
+
+
+ O CSU10 - Gerar Relatório Consolidado permite que o Gestor da Defesa Civil exporte dados quantitativos consolidados com base em filtros previamente aplicados no sistema. O caso de uso inclui o CSU08 (Filtrar Famílias por Vulnerabilidade e Prioridade) e possui como pré-condição a existência de um filtro operacional ativo. Como pós-condição, o sistema gera e disponibiliza um arquivo para download no formato CSV .
+
+
+ O fluxo inicia quando o gestor aciona a opção de exportação após visualizar os dados filtrados. O FrontEnd envia `POST /relatorios/exportar` ao `RelatorioController` com os dados filtrados e o formato selecionado. O Controller delega a requisição ao `RelatorioService` por meio da chamada `gerarRelatorio(dadosFiltrados)`, aplicando a RN10 relacionada à autorização da operação. O Service executa a auto-chamada `consolidarDados()` para estruturar as informações e, em seguida, executa `gerarArquivo()` para produzir o relatório no formato solicitado. Após a geração do arquivo, o Service retorna `url_arquivo` ao Controller, que responde ao FrontEnd com `HTTP 200 OK`. O usuário então visualiza a opção de download do relatório consolidado.
+
+
+```mermaid
+sequenceDiagram
+    autonumber
+
+
+    actor G as Gestor da Defesa Civil
+
+
+    participant FE as Frontend (Aplicação Web)
+    participant RC as RelatorioController
+    participant RS as RelatorioService
+    participant RR as RelatorioRepository
+    participant DB as Banco de Dados
+
+
+    note over G,DB: Pré-condição: dados já filtrados via CSU08
+
+
+    G->>FE: visualizar dados filtrados
+
+
+    activate FE
+    FE->>RC: solicitar dados filtrados
+    activate RC
+
+
+    RC->>RS: buscarDadosFiltrados()
+    activate RS
+
+
+    RS->>RR: consultarFiltros()
+    activate RR
+
+
+    RR->>DB: SELECT dados filtrados
+    activate DB
+
+
+    DB-->>RR: retorno dos dados
+    deactivate DB
+
+
+    RR-->>RS: dados filtrados
+    deactivate RR
+
+
+    RS-->>RC: dados filtrados
+    deactivate RS
+
+
+    RC-->>FE: resposta com dados filtrados
+    deactivate RC
+
+
+    FE-->>G: exibir painel operacional
+    deactivate FE
+
+
+    G->>FE: 1. clicar em exportar relatório
+
+
+    G->>FE: 2. selecionar formato CSV
+
+
+    activate FE
+    FE->>RC: 3. POST /relatorios/exportar (dadosFiltrados, formato)
+    activate RC
+
+
+    RC->>RS: 4. gerarRelatorio(dadosFiltrados)
+    activate RS
+
+
+    RS->>RS: consolidarDados()
+
+
+    RS->>RS: gerarArquivoCSV()
+
+
+    RS-->>RC: retorno(url_arquivo)
+    deactivate RS
+
+
+    RC-->>FE: 5. 200 OK (url_arquivo)
+    deactivate RC
+
+
+    FE-->>G: 6. exibir botão download
+    deactivate FE
+
+
+    G->>FE: 7. clicar em baixar arquivo
+
+
+    activate FE
+    FE-->>G: arquivo disponível para download
+    deactivate FE
+
+
+    note over G,DB: Pós-condição: relatório exportado com base nos dados já filtrados
+```
+
+
+##### Fluxo alternativo formato inválido (FE01)
+
+
+ Caso o formato selecionado não seja suportado, o `RelatorioService` retorna `formatoInvalido` ao Controller, que responde ao FrontEnd com `HTTP 400 Bad Request`. O FrontEnd exibe uma mensagem de erro e solicita a seleção de um formato válido.
+
+
+ O CSU10 complementa o fluxo operacional do GeoRisco ao permitir a exportação estruturada dos dados filtrados para análise e apoio à tomada de decisão. O diagrama evidencia a arquitetura em camadas do sistema — Frontend → Controller → Service → Repository → Banco de Dados — com separação clara de responsabilidades e centralização das regras de negócio na camada de serviço.
+
+
+#### 3. Fluxo 10 - Inativar Cadastro
+
+ O CSU10 - Inativar Cadastro permite que o Gestor da Defesa Civil altere o status de um cadastro para inativo, preservando todo o histórico da família no sistema. O caso de uso estende o CSU04 (Consultar Cadastro) e possui como pré-condição a localização de um cadastro ativo. Como pós-condição, o cadastro torna-se oculto nas buscas padrão, permanecendo armazenado no banco de dados conforme a RN09.
+
+ O fluxo inicia quando o gestor aciona a opção de inativação na tela de consulta. O FrontEnd solicita confirmação da operação e, após a confirmação do usuário, envia PATCH /familias/{id}/inativar ao FamilyController. O Controller delega a requisição ao FamilyService através da chamada validarPermissaoEInativar(id), aplicando a RN10 relacionada ao controle de acesso. O Service consulta o FamilyRepository por meio de consultarStatusCadastro(id), que executa SELECT status no banco de dados para verificar se o cadastro está ativo. Após a validação, o Service executa validarInativacao() aplicando as RN08 e RN09. Em seguida, chama inativarCadastro(id) no Repository, responsável por executar o UPDATE familia SET status='INATIVO'. Após a atualização, o Service executa registrarHistoricoInativacao() para registrar auditoria da operação. O banco retorna a confirmação da persistência, o Service responde sucesso ao Controller e o sistema retorna HTTP 200 OK ao FrontEnd, exibindo a confirmação da inativação do cadastro.
+
+
+
+```mermaid
+sequenceDiagram
+    autonumber
+
+    actor G as Gestor da Defesa Civil
+
+    participant FE as Frontend (aplicação web)
+    participant FC as FamilyController
+    participant FS as FamilyService
+    participant FR as FamilyRepository
+    participant DB as Banco de Dados
+
+    note over G,DB: «extend» CSU04 — Cadastro ativo localizado (pré-condição)
+
+    G->>FE: 1. acionar inativação do cadastro
+
+    FE-->>G: 2. solicitar confirmação da operação
+
+    G->>FE: 3. confirmar inativação
+
+    activate FE
+    FE->>FC: 4. PATCH /familias/{id}/inativar
+    activate FC
+
+    FC->>FS: 5. validarPermissaoEInativar(id) — RN10
+    activate FS
+
+    FS->>FR: 6. consultarStatusCadastro(id)
+    activate FR
+
+    FR->>DB: SELECT status FROM familia
+    activate DB
+
+    DB-->>FR: statusCadastro
+    deactivate DB
+
+    FR-->>FS: cadastroAtivo
+    deactivate FR
+
+    FS->>FS: validarInativacao() — RN08 / RN09
+
+    FS->>FR: 7. inativarCadastro(id, data)
+    activate FR
+
+    FR->>DB: UPDATE familia SET status='INATIVO'
+    activate DB
+
+    DB-->>FR: confirmacaoAtualizacao
+    deactivate DB
+
+    FR-->>FS: cadastroInativado
+    deactivate FR
+
+    FS->>FR: 8. registrarHistoricoInativacao()
+    activate FR
+
+    FR->>DB: INSERT historico_inativacao
+    activate DB
+
+    DB-->>FR: historicoRegistrado
+    deactivate DB
+
+    FR-->>FS: auditoriaConcluida
+    deactivate FR
+
+    FS-->>FC: retorno(sucesso)
+    deactivate FS
+
+    FC-->>FE: 9. HTTP 200 OK
+    deactivate FC
+
+    FE-->>G: 10. exibir confirmação de inativação
+    deactivate FE
+
+    note over G,DB: Pós-condições: Cadastro inativo, oculto em buscas padrão e histórico preservado (RN09 / RF021)
+
+```
+
+Fluxo alternativo cadastro já inativo (FE01)
+
+ Caso o cadastro selecionado já esteja inativo, o FamilyService retorna cadastroInativo ao Controller durante a validação da operação. O Controller responde ao FrontEnd com HTTP 409 Conflict, e o sistema exibe uma mensagem informando que o cadastro já se encontra inativo.
+
+
+
+ O CSU10 complementa o controle operacional do GeoRisco ao permitir a desativação lógica de cadastros sem perda de histórico, garantindo rastreabilidade e integridade das informações. O diagrama evidencia a arquitetura em camadas do sistema — Frontend → Controller → Service → Repository → Banco de Dados — com separação clara de responsabilidades e centralização das regras de negócio na camada de serviço.
+
+
+
 ### 3.2.5. Diagrama de Atividades ou Estados (sprint 3)
 
 *Ao menos um fluxo relevante em UML ou BPMN. Use a notação da ferramenta escolhida de forma consistente (sem misturar convenções).*
@@ -1775,14 +2088,14 @@ O Modelo Entidade-Relacionamento (MER) estabelece a arquitetura de persistência
 
 
 <div align="center">
-<sub>Figura 8 - Modelo de Entidade - Relacionamento (MER)</sub>
+<sub>Figura 18 - Modelo de Entidade - Relacionamento (MER)</sub>
 <img src="./assets/modeloEntidade.png"  width="700">
 
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
 <div align="center">
-<sub>Figura 9 - Modelo de Entidade - Relacionamento (MER)</sub>
+<sub>Figura 19 - Modelo de Entidade - Relacionamento (MER)</sub>
 <img src="./assets/mer1.png"  width="700">
 
 
@@ -1790,7 +2103,7 @@ O Modelo Entidade-Relacionamento (MER) estabelece a arquitetura de persistência
 </div>
 
 <div align="center">
-<sub>Figura 10 - Modelo de Entidade - Relacionamento (MER)</sub>
+<sub>Figura 20 - Modelo de Entidade - Relacionamento (MER)</sub>
 <img src="./assets/mer3.png"  width="700">
 
 
@@ -1911,7 +2224,7 @@ processamento offline.
 &emsp;O DER (Diagrama Entidade-Relacionamento) é uma representação visual utilizada na modelagem de bancos de dados para organizar e estruturar informações de um sistema. Ele mostra quais são as entidades do projeto, seus atributos e como elas se relacionam entre si. O objetivo principal do DER é facilitar o planejamento do banco de dados antes da implementação, garantindo maior organização, consistência e integridade das informações.
 
 <div align="center">
-<sub>Figura 11 - Diagrama entidade-relacionamento - Defesa Civil</sub>
+<sub>Figura 21 - Diagrama entidade-relacionamento - Defesa Civil</sub>
 <img src="./assets/Diagrama-ER.png">
 <sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
 </div>
@@ -1959,7 +2272,7 @@ O modelo é composto por 12 tabelas organizadas em torno da entidade central MOR
 **3.6.3.1.2 Esquema Detalhado por Tabela**
 
 <div align="center">
-<sub>Figura 0x - Modelo Relacional - Defesa Civil</sub>
+<sub>Figura 22 - Modelo Relacional - Defesa Civil</sub>
 <img src="./assets/relacional.png">
 
 <sup>Fonte: Equipe 5 
