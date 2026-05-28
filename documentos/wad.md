@@ -1259,6 +1259,12 @@ Outro padrão identificado é o **Singleton com inicialização tardia**, aplica
 
 Por fim, há uso de **Data Mapper**, por meio de funções que convertem dados do banco para objetos utilizados pela aplicação e também transformam objetos do domínio em registros compatíveis com as tabelas. Esse padrão é necessário porque o banco segue uma estrutura relacional, enquanto a API trabalha com objetos de domínio, como família, responsável, membros, endereço, vulnerabilidade e prioridade de evacuação.
 
+Em relação aos princípios **SOLID**, o projeto aplica principalmente o **Single Responsibility Principle**, pois cada camada possui uma responsabilidade bem definida: controllers lidam com HTTP, services com regras de negócio, repositories com persistência, DTOs com validação e transformação de dados, e middlewares com comportamentos transversais.
+
+Também há aplicação do **Open/Closed Principle**, já que a estrutura em camadas permite adicionar novos endpoints, filtros ou regras sem alterar profundamente o funcionamento existente. Além disso, o projeto aplica parcialmente o **Dependency Inversion Principle**, pois os controllers dependem dos services e os services dependem dos repositories, evitando acesso direto dos controllers ao banco de dados.
+
+Dessa forma, os padrões adotados contribuem para um backend mais organizado, coeso e preparado para evolução. Essa estrutura atende às necessidades reais do GeoRisco, especialmente por se tratar de um sistema com cadastros complexos, regras de prioridade, controle de perfis, auditoria, sincronização offline e integração com Supabase/PostgreSQL.
+
 
 ## 3.3 Wireframes (sprint 2)
 
