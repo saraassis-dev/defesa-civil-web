@@ -1564,6 +1564,8 @@ A lupa aciona a consulta de registros na barra de pesquisa, localizando família
 
 A câmera representa o registro fotográfico da residência e do entorno, acionada no formulário de cadastro para abrir a câmera do dispositivo ou selecionar imagens da galeria, conforme RF013.
 
+O ícone de mais (`+`) representa ações de adição ou criação de novos itens no sistema. Ele é usado em botões e recursos relacionados a inserir informações, como adicionar um novo cadastro, incluir moradores, registrar fotos, animais ou outros dados complementares.
+
 <p align="center"><em>Figura 13 - Iconografia </em></p>
 
 <p align="center">
@@ -1601,6 +1603,8 @@ O **ghost** tem fundo azul bem claro com borda cinza. É usado para ações neut
 
 O **desativado** tem fundo e texto em cinza com opacidade de 40%, sinalizando que aquela ação não está disponível no momento. Não responde a cliques.
 
+O **ativo** representa uma ação que está selecionada, aplicada ou em execução na interface. Esse estado indica ao usuário qual recurso está ativo naquele momento, como um filtro aplicado, uma etapa selecionada do cadastro ou uma opção marcada em um conjunto de ações.
+
 <p align="center"><em>Figura 15 - Botões e Recursos</em></p>
 
 <p align="center">
@@ -1611,7 +1615,7 @@ O **desativado** tem fundo e texto em cinza com opacidade de 40%, sinalizando qu
 
 ### 3.4.6 Badges e prioridades:
 
-Os badges comunicam de forma imediata o grau de risco e as características dos moradores cadastrados. As tags de prioridade seguem a escala de cores semânticas: vermelho #A92F2F para prioridade crítica (P1), laranja #CB733F para prioridade alta (P2) e verde #109D47 para prioridade baixa (P3). Os badges de grupos vulneráveis identificam características específicas dos moradores: rosa #CF3765 para mobilidade reduzida, roxo #663D98 para idosos e crianças, rosa #C13C8C para gestantes e lactantes e amarelo #D2B43C para pessoas com deficiência. Todos os badges utilizam texto branco, fonte Inter SemiBold e raio de canto de 20px, garantindo legibilidade mesmo em telas de menor resolução ou uso em campo.
+Os badges comunicam de forma imediata o grau de prioridade e as características dos moradores cadastrados. As tags de prioridade são definidas a partir das informações registradas sobre os usuários, como condição de mobilidade, presença de idosos, crianças, gestantes, lactantes, pessoas com deficiência e grau de risco da moradia. A prioridade alta indica cadastros que exigem atenção imediata da Defesa Civil, por reunirem maior vulnerabilidade ou risco operacional. A prioridade média representa situações que demandam acompanhamento, mas sem o mesmo nível de urgência da prioridade alta. A prioridade baixa identifica cadastros com menor criticidade, ainda relevantes para monitoramento e planejamento preventivo. Visualmente, os badges seguem uma escala semântica de cores: vermelho #A92F2F para prioridade alta, laranja #CB733F para prioridade média e verde #109D47 para prioridade baixa. Os badges de grupos vulneráveis identificam características específicas dos moradores: rosa #CF3765 para mobilidade reduzida, roxo #663D98 para idosos e crianças, rosa #C13C8C para gestantes e lactantes e amarelo #D2B43C para pessoas com deficiência. Todos os badges utilizam texto branco, fonte Inter SemiBold e raio de canto de 20px, garantindo legibilidade mesmo em telas de menor resolução ou uso em campo.
 
 <p align="center"><em>Figura 16 - Badges e prioridade</em></p>
 
@@ -1641,20 +1645,6 @@ A logo do GeoRisco é composta por três elementos integrados: o contorno do mun
 
 O contorno do município é traçado em laranja e azul petróleo, delimitando geograficamente a área de atuação do sistema e reforçando o caráter territorial da aplicação. Esse elemento ancora visualmente a marca ao contexto da Defesa Civil de Santo André.
 
-### 3.4.9 Conclusão
-
-Este guia reúne as decisões visuais que orientam o desenvolvimento do GeoRisco: paleta de cores, tipografia, espaçamentos, componentes, iconografia e logo. Cada escolha responde a um contexto real de uso em campo, onde agentes da Defesa Civil operam sob pressão e com conectividade instável.
-Portanto, guia decisões importantes que facilitaram o acesso dos agentes de campo.
-
-<p align="center"><em>Figura 17 - Guia de Esilos</em></p>
-
-<p align="center">
-  <img src="assets/GuiaDeEstilos.jpg" alt="Guia de Estilos">
-</p>
-
-<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
-
-
 O nome "GeoRisco" é dividido em duas linhas, "GEO" e "RISCO", em tipografia bold azul petróleo (`#00336A`). A última letra "O" de "RISCO" é substituída pelo ícone de pin de localização em laranja com um triângulo de alerta ao centro, unindo em um único símbolo os conceitos de georreferenciamento e risco.
 
 A logo existe em duas versões. A versão colorida, com o contorno do município e as cores completas, é destinada a fundos claros e contextos de maior destaque. A versão simplificada, em cinza claro, mantém apenas o texto e o ícone de localização, sendo usada em contextos de menor destaque ou espaços reduzidos.
@@ -1667,6 +1657,19 @@ As restrições de uso são: não redimensionar de forma desproporcional, não a
 
 <p align="center">
   <img src="assets/Logo.png" alt="Logo guia de estilo">
+</p>
+
+<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
+
+### 3.4.9 Conclusão
+
+Este guia reúne as decisões visuais que orientam o desenvolvimento do GeoRisco: paleta de cores, tipografia, espaçamentos, componentes, iconografia e logo. Cada escolha responde a um contexto real de uso em campo, onde agentes da Defesa Civil operam sob pressão e com conectividade instável.
+Portanto, guia decisões importantes que facilitaram o acesso dos agentes de campo.
+
+<p align="center"><em>Figura 17 - Guia de Esilos</em></p>
+
+<p align="center">
+  <img src="assets/GuiaDeEstilos.jpg" alt="Guia de Estilos">
 </p>
 
 <p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
