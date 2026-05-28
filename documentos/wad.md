@@ -1585,6 +1585,28 @@ HistoricoRepository ..> HistoricoAlteracao
 <div align="center">
 <sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
 </div>
+&emsp;A leitura do diagrama flui da esquerda para a direita. As quatro classes centrais — `CONTROLLER`, `SERVICE`, `REPOSITORY` e `MODEL` — funcionam como títulos de cada camada, agrupando visualmente os componentes que pertencem a ela. As setas pontilhadas entre as classes-título mostram o fluxo geral `delega → persiste → mapeia`, enquanto as setas pontilhadas entre componentes individuais detalham cada dependência específica.
+
+&emsp;Na camada Model, os relacionamentos UML reproduzem fielmente a seção 3.2.3: herança de `Pessoa` para `ChefeDeFamilia` e `Membro`; composições de `Moradia` com `Endereco`, `InformacoesConstrucao` e `HistoricoAlteracao`; agregações com `Pessoa`, `AvaliacaoRisco` e `Animal`. Atributos completos e 13 enumerações na seção 3.2.3.
+
+---
+
+#### Rastreabilidade Camada × Requisito
+
+| Controller | Service | Repository | Model | CSU | RF | RN |
+|---|---|---|---|---|---|---|
+| `MoradiaController` | `MoradiaService` | `MoradiaRepository` | `Moradia` | CSU01, CSU04, CSU07, CSU11 | RF001, RF002, RF010, RF017, RF021 | RN01, RN03, RN08, RN09 |
+| `ChefeFamiliaController` | `ChefeFamiliaService` | `ChefeFamiliaRepository` | `ChefeDeFamilia` | CSU01, CSU07 | RF003, RF007, RF014 | RN04, RN05 |
+| `MembroController` | `ChefeFamiliaService` | `MembroRepository` | `Membro` | CSU01, CSU07 | RF003 | RN12 |
+| `VulnerabilidadeController` | `VulnerabilidadeService` | `VulnerabilidadeRepository` | `Vulnerabilidade` | CSU02 | RF004, RF005, RF009 | RN06, RN07, RN11 |
+| `FotoController` | `FotoService` | `FotoRepository` | `Foto` | CSU03 | RF013 | RN03 |
+| `AnimalController` | `AnimalService` | `AnimalRepository` | `Animal` | CSU05 | RF018 | RN16 |
+| `AvalRiscoController` | `AvalRiscoService` | `AvalRiscoRepository` | `AvaliacaoRisco` | CSU06 | RF005, RF016 | RN07 |
+| `InfConstrucaoController` | `InfConstrucaoService` | `InfConstrucaoRepository` | `InformacoesConstrucao` | CSU06 | RF016 | RN01, RN07 |
+| `ProfissionalController` | `ProfissionalService` | `ProfissionalRepository` | `Profissional` | CSU07 | RF008, RF017 | RN10 |
+| `HistoricoController` | `HistoricoService` | `HistoricoRepository` | `HistoricoAlteracao` | CSU07 | RF017, RF020 | RN08, RN09, RN17 |
+| `RelatorioController` | `RelatorioService` | `MoradiaRepository` | `Moradia`, `Vulnerabilidade` | CSU08, CSU09, CSU10 | RF006, RF011, RF012, RF019 | RN10, RN13, RN15 |
+
 
 ### 3.2.4. Diagrama de Sequência UML (sprint 3)
 
