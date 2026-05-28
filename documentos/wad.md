@@ -1641,6 +1641,20 @@ A logo do GeoRisco é composta por três elementos integrados: o contorno do mun
 
 O contorno do município é traçado em laranja e azul petróleo, delimitando geograficamente a área de atuação do sistema e reforçando o caráter territorial da aplicação. Esse elemento ancora visualmente a marca ao contexto da Defesa Civil de Santo André.
 
+### 3.4.9 Conclusão
+
+Este guia reúne as decisões visuais que orientam o desenvolvimento do GeoRisco: paleta de cores, tipografia, espaçamentos, componentes, iconografia e logo. Cada escolha responde a um contexto real de uso em campo, onde agentes da Defesa Civil operam sob pressão e com conectividade instável.
+Portanto, guia decisões importantes que facilitaram o acesso dos agentes de campo.
+
+<p align="center"><em>Figura 17 - Guia de Esilos</em></p>
+
+<p align="center">
+  <img src="assets/GuiaDeEstilos.jpg" alt="Guia de Estilos">
+</p>
+
+<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
+
+
 O nome "GeoRisco" é dividido em duas linhas, "GEO" e "RISCO", em tipografia bold azul petróleo (`#00336A`). A última letra "O" de "RISCO" é substituída pelo ícone de pin de localização em laranja com um triângulo de alerta ao centro, unindo em um único símbolo os conceitos de georreferenciamento e risco.
 
 A logo existe em duas versões. A versão colorida, com o contorno do município e as cores completas, é destinada a fundos claros e contextos de maior destaque. A versão simplificada, em cinza claro, mantém apenas o texto e o ícone de localização, sendo usada em contextos de menor destaque ou espaços reduzidos.
