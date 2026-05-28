@@ -1586,6 +1586,57 @@ A barra superior guarda 7px até o nome, mantendo o texto próximo ao topo sem c
 
 <p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
 
+### 3.4.5 Botões e recursos:
+
+Os botões são os principais elementos de ação da interface e seguem regras visuais definidas para garantir consistência e clareza. No GeoRisco, todos os botões utilizam a fonte Inter SemiBold entre 20 e 24px, raio de canto de 8px e altura de 44px. O botão primário tem fundo em #00336A com texto branco e borda branca de 0.7px, sendo usado para ações principais como salvar e cadastrar. O botão secundário tem fundo transparente com borda e texto em #00336A, indicando ações de apoio como filtrar. O botão destrutivo segue o mesmo padrão do primário, mas com fundo em #A92F2F, sinalizando ações irreversíveis como excluir. O botão ghost tem borda e texto em cinza, para ações neutras como cancelar. O botão desativado aparece em #EAF4F6 com opacidade reduzida a 60%, indicando que a ação não está disponível naquele momento.
+
+
+O **primário** tem fundo azul petróleo (`#00336A`), texto branco, raio de canto de 8px e altura de 40px. É usado para a ação principal da tela, como "Novo Cadastro".
+
+O **secundário** tem fundo transparente com borda e texto em azul petróleo. Indica ações de apoio que não são a principal, como "Filtrar resultados".
+
+O **destrutivo** tem fundo vermelho escuro (`#A92F2F`) e texto branco. É reservado para ações irreversíveis que exigem atenção do usuário, como "Excluir cadastro".
+
+O **ghost** tem fundo azul bem claro com borda cinza. É usado para ações neutras ou de saída, como "Cancelar", sem competir visualmente com os demais.
+
+O **desativado** tem fundo e texto em cinza com opacidade de 40%, sinalizando que aquela ação não está disponível no momento. Não responde a cliques.
+
+<p align="center"><em>Figura 15 - Botões e Recursos</em></p>
+
+<p align="center">
+  <img src="assets/Botões.png" alt="Botões guia de estilo">
+</p>
+
+<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
+
+### 3.4.6 Badges e prioridades:
+
+Os badges comunicam de forma imediata o grau de risco e as características dos moradores cadastrados. As tags de prioridade seguem a escala de cores semânticas: vermelho #A92F2F para prioridade crítica (P1), laranja #CB733F para prioridade alta (P2) e verde #109D47 para prioridade baixa (P3). Os badges de grupos vulneráveis identificam características específicas dos moradores: rosa #CF3765 para mobilidade reduzida, roxo #663D98 para idosos e crianças, rosa #C13C8C para gestantes e lactantes e amarelo #D2B43C para pessoas com deficiência. Todos os badges utilizam texto branco, fonte Inter SemiBold e raio de canto de 20px, garantindo legibilidade mesmo em telas de menor resolução ou uso em campo.
+
+<p align="center"><em>Figura 16 - Badges e prioridade</em></p>
+
+<p align="center">
+  <img src="assets/Badges.png" alt="Badges e prioridade guia de estilo">
+</p>
+
+<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
+
+
+### 3.4.7 Border Radius:
+
+O raio de canto define o nível de suavidade das bordas dos elementos e contribui para a identidade visual da aplicação. No GeoRisco, cards utilizam 8px de raio, conferindo um aspecto moderno sem perder a seriedade exigida por um sistema de órgão público. Os botões, tags de filtro e badges de grupo vulnerável utilizam 20px, tornando-os visualmente distintos dos botões e facilitando a identificação rápida na interface.
+
+
+<p align="center"><em>Figura 16 - Border Radius</em></p>
+
+<p align="center">
+  <img src="assets/BorderRadius.png" alt="Border Radius guia de estilo">
+</p>
+
+<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
+
+
+
 ## 3.5 Protótipo de alta fidelidade (sprint 3)
 
 *posicione aqui algumas imagens demonstrativas de seu protótipo de alta fidelidade e o link para acesso ao protótipo completo (mantenha o link sempre público para visualização)*
