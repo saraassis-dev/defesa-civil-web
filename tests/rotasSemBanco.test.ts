@@ -30,6 +30,18 @@ test('[GET /health][infra] informa configuracao do pooler', async () => {
   await server.close();
 });
 
+test('[GET /teste-supabase][view] entrega tela simples de teste do Supabase', async () => {
+  const server = await startTestServer();
+  const response = await fetch(`${server.baseUrl}/teste-supabase`);
+  const body = await response.text();
+
+  assert.equal(response.status, 200);
+  assert.ok(response.headers.get('content-type')?.includes('text/html'));
+  assert.ok(body.includes('GeoRisco - teste de insercao no Supabase'));
+  assert.ok(body.includes('/familias'));
+  await server.close();
+});
+
 test('[POST /familias][RF001/RN01] retorna 400 para body vazio sem acionar banco', async () => {
   const server = await startTestServer();
   const { response, body } = await requestJson(server, '/familias', { method: 'POST', body: JSON.stringify({}) });

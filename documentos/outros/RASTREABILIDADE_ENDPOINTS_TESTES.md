@@ -11,6 +11,7 @@ Este arquivo mostra onde ver cada endpoint do backend, quais requisitos e regras
 - Prioridade de evacuacao: `src/utils/prioridade.util.ts`
 - Schema do DER novo: `src/database/migration/migracao.sql`
 - Models do banco: `src/database/models/georisco.model.ts`
+- Tela de teste Supabase: `src/views/painel-supabase.view.ts`
 
 O DER novo removeu `MEMBRO` e `HISTORICO_ALTERACAO`. O cadastro agora usa `PESSOA.parentesco`, `PESSOA.situacao_operacional` e a tabela `VINCULO_MORADIA_PESSOA` para registrar vinculo, transferencia e historico.
 
@@ -39,6 +40,7 @@ O DER novo removeu `MEMBRO` e `HISTORICO_ALTERACAO`. O cadastro agora usa `PESSO
 21. `GET /familias/desatualizadas` - RF020
 22. `PUT /familias/:id/inativar` - RF021
 23. `GET /health` - suporte de infraestrutura
+24. `GET /teste-supabase` - tela de apoio para validar insercao e leitura no Supabase
 
 CSU09 foi desconsiderado conforme orientacao mais recente.
 
@@ -78,13 +80,14 @@ CSU09 foi desconsiderado conforme orientacao mais recente.
 | `PUT /familias/:id/inativar` | Inativacao de cadastro | RF021 / RN08, RN09, RN10 | `inactivateFamily`, `updateMoradiaStatus`, `insertHistory` | permissao e integracao opcional |
 | `GET /usuarios/permissoes` | Permissoes por perfil | RF008 / RN10 | `getPermissions` | gestor, analista, agente e perfil desconhecido |
 | `GET /health` | Verificacao local | Infra | `saude.controller.ts`, `banco.config.ts` | status, Supabase e pooler |
+| `GET /teste-supabase` | Validacao manual | Apoio tecnico | `visualizacao.controller.ts`, `painel-supabase.view.ts` | entrega HTML e referencia `/familias` |
 
 ## Situacao atual dos testes
 
 Com `npm.cmd test`:
 
-- Total: 131 testes
-- Passando localmente: 120
+- Total: 132 testes
+- Passando localmente: 121
 - Falhando: 0
 - Pulados: 11
 
@@ -93,3 +96,37 @@ Os 11 pulados sao testes de integracao com Supabase real. Para executar:
 ```powershell
 $env:RUN_SUPABASE_TESTS='true'; npm.cmd test
 ```
+
+## Validacao HTTP real
+
+Tambem foi feita uma bateria HTTP local, equivalente ao fluxo que seria testado no Thunder Client, com o backend rodando em uma porta temporaria e gravando no Supabase.
+
+Resultado: `TOTAL_FAIL=0`.
+
+Endpoints validados com resposta 2xx:
+
+- `GET /`
+- `GET /teste-supabase`
+- `GET /health`
+- `GET /usuarios/permissoes`
+- `POST /familias/prioridade`
+- `POST /familias`
+- `POST /familias/sincronizar`
+- `GET /familias`
+- `GET /familias/busca`
+- `GET /familias/mapa`
+- `GET /familias/desatualizadas`
+- `GET /familias/:id`
+- `GET /familias/:id/historico`
+- `POST /familias/:id/saude`
+- `POST /familias/:id/fotos`
+- `DELETE /familias/:id/fotos/:fotoId`
+- `POST /familias/:id/animais`
+- `PUT /familias/:id/responsavel`
+- `PUT /familias/:id/residencia`
+- `POST /imoveis/:id/sinais-risco`
+- `PUT /familias/:id`
+- `POST /familias/:id/transferir-moradores`
+- `GET /territorios/:id/resumo`
+- `GET /relatorios/exportar`
+- `PUT /familias/:id/inativar`
