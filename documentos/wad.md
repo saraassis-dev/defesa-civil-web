@@ -1166,7 +1166,7 @@ Moradia "1" o-- "0..*" Animal : acomoda
 sequenceDiagram
 
     actor Agente as Agente de Campo
-    participant Frontend as Frontend<br/>(aplicação web)
+    participant Frontend as Frontend aplicacao web
     participant Controller as FamilyController
     participant Service as FamilyService
     participant Repository as FamilyRepository
@@ -1218,185 +1218,11 @@ sequenceDiagram
     end
 ```
 
-
-
 <div align="center">
-<sub>Figura 08- Diagrama de sequência UML, fluxo 1- Defesa Civil</sub>
-<img src="./assets/DiagramaFluxo1.jpg.jpg">
 <sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
 </div>
 
-#### 3.2.4.2 Fluxo 2 - Filtrar Cadastros por Critérios Operacionais:
-
-&emsp;O CSU08 é o caso de uso responsável por permitir que o Gestor da Defesa Civil filtre os cadastros de famílias registrados no sistema com base em critérios operacionais: área geográfica, nível de risco, vulnerabilidade e prioridade. Ele foi escolhido por ser a base obrigatória para o CSU10 e ponto de extensão do CSU09, sendo central para a tomada de decisão operacional da Defesa Civil.
-&emsp;O fluxo se inicia quando o Gestor define os critérios no painel de filtros. O FrontEnd dispara `GET /familias/busca` ao `FamilyController`, que repassa ao `FamilyService` via `buscarFamilia(filtros)`. O Service delega ao `FamilyRepository` via `consultarFamilia(filtros)`, que executa o `SELECT` no banco e devolve a lista encontrada. De volta ao Service, é executada a auto-chamada `aplicarRN15()`, agrupando os registros por residência e calculando moradores e perfis prioritários por ponto. O resultado sobe pela cadeia, o FrontEnd recebe `HTTP 200 OK` e executa `renderizarMapa(resultado)` internamente. O Gestor visualiza o mapa agrupado com os resultados prioritários.
-
-##### Extensão opcional CSU09 (Visualizar Dados Georreferenciados no Mapa)
-
-&emsp;O Gestor aciona a visualização. O FrontEnd dispara `GET /familias/mapa`, o Controller delega ao Service via `buscarPontosGeo()`, que consulta o Repository com `SELECT coords`. As coordenadas retornam pela cadeia. Repository devolve retorno coords ao Service, que repassa ao Controller via retorno coords, que responde ao FrontEnd com `HTTP 200 OK`. Cadastros sem GPS são sinalizados como alertas laterais (FE01).
-
-##### Extensão opcional CSU10 (Gerar Relatório Consolidado)
-
-&emsp;O Gestor aciona a exportação. O FrontEnd dispara `GET /relatorios/exportar`, o Controller delega ao Service via `gerarRelatorio(filtros)`, que consulta o Repository com `SELECT dados`. O banco executa o `SELECT`, retorna os dados, o Repository devolve ao Service, que gera o arquivo CSV e repassa ao Controller. O FrontEnd recebe `HTTP 200 OK` com o arquivo e apresenta o download. O Gestor realiza o download do relatório.
-
-##### Fluxo alternativo sem resultados (FA01)
-
-&emsp;O banco retorna lista vazia. O Service sinaliza `nenhumResultado()`, o Controller responde com `consultaVazia()` e devolve `HTTP 200` com lista vazia. O FrontEnd exibe ao Gestor a mensagem de ausência de resultado com sugestão de ampliar os critérios de busca.
-
-
-<div align="center">
-<sub>Figura 09- Diagrama de sequência UML, fluxo 2- Defesa Civil</sub>
-<img src="./assets/DiagramaFluxo2.jpg">
-<sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
-</div>
-
-```mermaid
-sequenceDiagram
-
-    actor Gestor as Gestor
-    participant Frontend as FrontEnd
-    participant Controller as FamilyController
-    participant Service as FamilyService
-    participant Repository as FamilyRepository
-    participant DB as Banco de dados
-
-    Gestor->>Frontend: 1. Selecionar filtros<br/>área, risco, vulnerabilidade, prioridade etc.
-    Frontend->>Controller: 2. GET /familias/busca<br/>filtros
-    Controller->>Service: 3. buscarFamilia(filtros)
-    Service->>Repository: 4. consultarFamilia(filtros)
-    Repository->>DB: 5. SELECT familias<br/>com filtros
-    DB-->>Repository: 6. lista de familias
-    Repository-->>Service: 7. dadosFiltrados
-
-    Service->>Service: 8. aplicar RN15
-    Service-->>Controller: 9. resultadoBusca(familias + prioridade)
-    Controller-->>Frontend: 10. HTTP 200 OK<br/>dados filtrados
-    Frontend->>Frontend: 11. renderizarMapa(resultado)
-    Frontend-->>Gestor: 12. Exibe mapa agrupado<br/>e resultados prioritários
-
-    rect rgb(230, 245, 230)
-        Note over Gestor,DB: CSU09 - Gerar relatório consolidado
-
-        Gestor->>Frontend: 13. Acionar exportação de relatório
-        Frontend->>Controller: 14. GET /relatorios/exportar
-        Controller->>Service: 15. gerarRelatorio(filtros)
-        Service->>Repository: 16. consultarDadosRelatorio(filtros)
-        Repository->>DB: 17. SELECT dados<br/>com filtros
-        DB-->>Repository: 18. dados
-        Repository-->>Service: 19. retornoDados
-        Service-->>Controller: 20. arquivo CSV
-        Controller-->>Frontend: 21. HTTP 200 OK
-        Frontend-->>Gestor: 22. Exibe download do relatório
-    end
-
-    alt sem resultados
-        Gestor->>Frontend: 23. Selecionar filtros restritivos
-        Frontend->>Controller: 24. GET /familias/busca<br/>filtros restritivos
-        Controller->>Service: 25. buscarFamilia(filtros)
-        Service->>Repository: 26. consultarFamilias(filtros)
-        Repository->>DB: 27. SELECT familias<br/>com filtros
-        DB-->>Repository: 28. lista vazia
-        Repository-->>Service: 29. nenhumResultado
-        Service-->>Controller: 30. consultaVazia
-        Controller-->>Frontend: 31. HTTP 200 OK + lista vazia
-        Frontend-->>Gestor: 32. Informar ausência de resultado<br/>e sugerir ajuste nos filtros
-    end
-```
-
-
-
-
-#### 3.2.4.3 Fluxo 3 - Editar Cadastro Existente
-
-&emsp;O CSU07 - Editar Cadastro Existente é o caso de uso responsável por permitir que o Gestor da Defesa Civil atualize os dados de um cadastro de família já registrado no sistema. Ele foi escolhido por ser essencial para manter a integridade e a atualidade das informações operacionais, garantindo que decisões de evacuação e priorização sejam tomadas com base em dados verídicos. O caso de uso estende o CSU04 (consulta de cadastros) e exige como pré-condições que o cadastro tenha sido previamente localizado e que o usuário possua permissão de edição (RN10). Como pós-condição, produz um registro do histórico de alterações para fins de auditoria, com data, hora e responsável (RF017).
-
-&emsp;O fluxo se inicia quando o usuário aciona a edição e altera os campos. O FrontEnd dispara `PUT /familias/{id}` ao `FamilyController` com os dados atualizados. O Controller delega ao `FamilyService` via `validarPermissãoEdicao(id)`, aplicando a RN10 (controle de acesso por perfil). O Service consulta o `FamilyRepository` via `consultarStatusCadastro(id)`, que executa `SELECT status` no banco. O banco retorna `statusCadastro` ao Repository, que devolve `cadastroEncontrado` ao Service. O Service executa a auto-chamada `validarAlteracoes()` aplicando RN08 e RN09, e em seguida chama `atualizarFamilia(dados)` no Repository, que executa o `UPDATE familia` no banco. Após a `confirmacaoAtualizacao`, o Repository retorna `dadosAtualizados` ao Service, que executa a auto-chamada `registrarHistorico()` e dispara o `INSERT historico_edicao` (RF017) com data, hora e responsável. O banco confirma com `historicoRegistrado`, o Service responde `auditoriaConcluida` ao Controller, que devolve `cadastroAtualizado` ao FrontEnd com `HTTP 200 OK`. O usuário visualiza a confirmação da atualização.
-
-##### Fluxo alternativo cadastro inativo (FE01)
-
-&emsp;Caso o cadastro consultado esteja inativo, o `FamilyService` sinaliza `edicaoNaoPermitida` ao Controller, que responde ao FrontEnd com `HTTP 403` indicando edição bloqueada. O FrontEnd desabilita a opção de edição para o usuário, conforme FE01 do CSU07.
-
-<div align="center">
-<sub>Figura 10- Diagrama de sequência UML, fluxo 2- Defesa Civil</sub>
-<img src="./assets/DiagramaFluxo3.jpg">
-<sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
-</div>
-
-```mermaid
-sequenceDiagram
-
-    actor Gestor as Gestor
-    participant Frontend as Frontend
-    participant Controller as FamilyController
-    participant Service as FamilyService
-    participant Repository as FamilyRepository
-    participant DB as Banco de dados
-
-
-    Gestor->>Frontend: 1. Editar cadastro
-    Frontend->>Controller: 2. PUT /familias/{id}<br/>dados atualizados
-    Controller->>Service: 3. validarPermissaoEdicao(id)
-
-
-    Note over Controller,Service: RN10 - Validar permissão de edição
-
-
-    Service->>Repository: 4. consultarStatusCadastro(id)
-    Repository->>DB: 5. SELECT status
-    DB-->>Repository: 6. statusCadastro
-    Repository-->>Service: 7. cadastroEncontrado
-
-
-    alt cadastro ativo
-        Service->>Service: 8. validarAlteracoes()
-        Service->>Repository: 9. atualizarFamilia(dados)
-        Repository->>DB: 10. UPDATE familia
-        DB-->>Repository: 11. confirmacaoAtualizacao
-        Repository-->>Service: 12. dadosAtualizados
-
-
-        Service->>Service: 13. registrarHistorico()
-        Service->>Repository: 14. INSERT historico_edicao
-        Repository-->>Service: 15. historicoRegistrado
-
-
-        Service-->>Controller: 16. auditoriaConcluida
-        Controller-->>Frontend: 17. cadastroAtualizado
-        Frontend-->>Gestor: 18. HTTP 200 OK
-        Frontend-->>Gestor: 19. Exibir confirmação de atualização
-
-
-    else cadastro inativo
-        Service-->>Controller: 8a. edicaoNaoPermitida
-        Controller-->>Frontend: 9a. HTTP 403 - edição bloqueada
-        Frontend-->>Gestor: 10a. Opção de edição desabilitada
-    end
-```
-
-
-
-&emsp;Os três fluxos modelados nesta seção: Fluxo 1 (Cadastrar Família), Fluxo 2 (Filtrar Famílias por Vulnerabilidade e Prioridade) e Fluxo 3 (Editar Cadastro Existente) cobrem o ciclo completo de vida dos dados cadastrais no GeoRisco: criação, consulta e manutenção.
-
-&emsp;Em conjunto, os diagramas evidenciam a aplicação consistente da arquitetura em camadas adotada pelo projeto — Frontend → Controller → Service → Repository → Banco de Dados com clara separação de responsabilidades e aplicação das regras de negócio na camada apropriada. A modelagem serviu não apenas como artefato de documentação, mas como ferramenta de validação arquitetural, permitindo alinhar a equipe quanto ao comportamento esperado do sistema antes da implementação.
-
-#### 3.Fluxo  6 - Registrar Caracterização do Imóvel e Sinais de Risco
-
- O CSU06 - Registrar Caracterização do Imóvel e Sinais de Risco permite que o Agente de Campo registre informações estruturais do imóvel e classifique o grau de risco entre R1 e R4. O caso de uso está incluído no CSU01 (Cadastrar Família) e possui como pré-condição a execução do cadastro familiar. Como pós-condição, o sistema registra o grau de risco e integra essas informações ao cálculo de priorização operacional, conforme a RN07.
-
- O fluxo inicia quando o agente informa o tipo de construção, número de pavimentos, setor de risco e classificação do imóvel. O FrontEnd envia `POST /imoveis/caracterizacao` ao `ImovelController` com os dados preenchidos. O Controller delega a requisição ao `ImovelService` por meio de `validarCaracterizacao(dados)`, aplicando as RN01 e RN07. O Service consulta o `ImovelRepository` através de `consultarSetorRisco(setor)`, que executa `SELECT setor_risco` no banco de dados para validar o setor informado. Após a validação, o Service executa `calcularPrioridadeRisco()` para integrar o grau de risco ao cálculo de prioridade da família. Em seguida, chama `registrarCaracterizacao(dados)` no Repository, responsável pelo `INSERT caracterizacao_imovel`. Após a persistência dos dados, o banco retorna `caracterizacaoRegistrada`, o Service responde `riscoClassificado` ao Controller e o sistema retorna `HTTP 201 Created` ao FrontEnd, confirmando o registro da caracterização do imóvel.
-
-##### Fluxo alternativo setor não informado (FE01)
-
- Caso o setor de risco não seja informado, o `ImovelService` retorna `setorObrigatorio` ao Controller durante a validação dos dados. O Controller responde ao FrontEnd com `HTTP 400 Bad Request`, e o sistema destaca o campo obrigatório, bloqueando o avanço do fluxo até o preenchimento correto.
-
-
- O CSU06 demonstra a integração entre avaliação estrutural do imóvel e priorização operacional das famílias em situação de risco. O fluxo evidencia a arquitetura em camadas do sistema — Frontend → Controller → Service → Repository → Banco de Dados — garantindo separação de responsabilidades e centralização das regras de negócio na camada de serviço.
-
-
-
-### 3.2.4.4 Fluxo 4 - Registrar Perfil de Vulnerabilidade dos Moradores
-
-
+#### 3.2.4.2 Fluxo 2 - Registrar Perfil de Vulnerabilidade dos Moradores 
 
 &emsp;O CSU02 - Registrar Perfil de Vulnerabilidade dos Moradores é o caso de uso responsável por coletar e validar as informações sociais e de saúde dos moradores vinculados a uma família em área de risco. Esse fluxo é incluído obrigatoriamente no CSU01, pois os dados de vulnerabilidade alimentam o cálculo automático de prioridade de evacuação e permitem identificar perfis como idosos, crianças, gestantes, pessoas com deficiência, acamados e moradores com doenças crônicas.
 
@@ -1454,7 +1280,13 @@ sequenceDiagram
     end
 ```
 
-### 3.2.4.5 Fluxo 5 - Anexar Registro Fotográfico da Residência 
+<div align="center">
+<sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
+</div>
+
+
+
+#### 3.2.4.3 Fluxo 3 - Anexar Registro Fotográfico da Residência
 
 &emsp;O CSU03 - Anexar Registro Fotográfico da Residência é o caso de uso responsável por registrar evidências visuais da fachada, do entorno e das condições aparentes da moradia durante o cadastro de uma família em área de risco. Esse fluxo é incluído obrigatoriamente no CSU01, pois as imagens complementam os dados socioestruturais, auxiliam a validação posterior pela Defesa Civil e fortalecem o histórico do imóvel para consultas, auditorias e priorização operacional.
 
@@ -1516,8 +1348,13 @@ sequenceDiagram
         Frontend-->>Agente: 25. Exibir fotos sincronizadas
     end
 ```
+<div align="center">
+<sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
+</div>
 
-### 3.2.4.6 Fluxo 6 - Consultar Histórico de Família Cadastrada
+
+
+#### 3.2.4.4 Fluxo 4 - Consultar Histórico de Família Cadastrada
 
 &emsp;O CSU04 - Consultar Histórico de Família Cadastrada é o caso de uso responsável por permitir que o Agente de Campo, Analista ou Gestor consulte um cadastro já registrado no sistema e visualize seus dados completos. Esse fluxo é importante para a operação da Defesa Civil porque concentra as informações da família, dos moradores, da residência, das fotos, da localização, das vulnerabilidades e do histórico de alterações realizadas ao longo do tempo.
 
@@ -1527,7 +1364,7 @@ sequenceDiagram
 
 ##### Fluxo alternativo FA01 - ações a partir da consulta
 
-&emsp;A partir da visualização do histórico, o usuário com permissão adequada pode acionar ações estendidas. Caso selecione a opção de edição, o sistema direciona para o CSU07 - Editar Cadastro Existente, respeitando as permissões definidas pela RN10. Caso selecione a opção de inativação, o sistema direciona para o CSU11 - Inativar Cadastro, preservando os dados e o histórico conforme RN09. Se o perfil do usuário não possuir autorização para a ação escolhida, o Frontend bloqueia a opção ou o backend retorna acesso negado.
+&emsp;A partir da visualização do histórico, o usuário com permissão adequada pode acionar ações estendidas. Caso selecione a opção de edição, o sistema direciona para o CSU07 - Editar Cadastro Existente, respeitando as permissões definidas pela RN10. Caso selecione a opção de inativação, o sistema direciona para o CSU10 - Inativar Cadastro, preservando os dados e o histórico conforme RN09. Se o perfil do usuário não possuir autorização para a ação escolhida, o Frontend bloqueia a opção ou o backend retorna acesso negado.
 
 ```mermaid
 sequenceDiagram
@@ -1574,16 +1411,21 @@ sequenceDiagram
         Frontend-->>Usuario: 23. Abrir fluxo CSU07
     end
 
-    opt FA01 - acionar inativacao CSU11
+    opt FA01 - acionar inativacao CSU10
         Usuario->>Frontend: 24. Selecionar inativar cadastro
         Frontend->>Controller: 25. Solicitar acao CSU11
         Controller->>Service: 26. validarPerfilAcesso()
         Service-->>Controller: 27. permissaoInativacao
         Controller-->>Frontend: 28. liberarConfirmacaoInativacao
         Frontend-->>Usuario: 29. Abrir fluxo CSU11
-end
+    end
 ```
-### 3.2.4.7 Fluxo 7 - Registrar Dados de Animais Domésticos
+<div align="center">
+<sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
+</div>
+
+
+#### 3.2.4.5 Fluxo 5 - Registrar Dados de Animais Domésticos
 
 &emsp;O CSU05 - Registrar Dados de Animais Domésticos é o caso de uso responsável por registrar os animais existentes na residência durante o cadastro da família. Esse fluxo estende o CSU01 de forma opcional, sendo acionado quando a família informa possuir animais domésticos. As informações coletadas apoiam o planejamento de resgate e acolhimento em situações de evacuação, permitindo que a Defesa Civil saiba previamente a espécie, a quantidade e observações relevantes sobre os animais vinculados à moradia.
 
@@ -1622,13 +1464,13 @@ sequenceDiagram
         Frontend-->>Agente: 14. Exibir confirmacao de registro
     end
 ```
+<div align="center">
+<sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
+</div>
 
+#### 3.2.4.6 Fluxo 6 - Registrar Caracterização do Imóvel e Sinais de Risco
 
-
-
-#### 3. Fluxo 6 - Registrar Caracterização do Imóvel e Sinais de Risco
-
- O CSU06 - Registrar Caracterização do Imóvel e Sinais de Risco permite que o Agente de Campo registre informações estruturais do imóvel e classifique o grau de risco entre R1 e R4. O caso de uso está incluído no CSU01 (Cadastrar Família) e possui como pré-condição a execução do cadastro familiar. Como pós-condição, o sistema registra o grau de risco e integra essas informações ao cálculo de priorização operacional, conforme a RN07.
+O CSU06 - Registrar Caracterização do Imóvel e Sinais de Risco permite que o Agente de Campo registre informações estruturais do imóvel e classifique o grau de risco entre R1 e R4. O caso de uso está incluído no CSU01 (Cadastrar Família) e possui como pré-condição a execução do cadastro familiar. Como pós-condição, o sistema registra o grau de risco e integra essas informações ao cálculo de priorização operacional, conforme a RN07.
 
  O fluxo inicia quando o agente informa o tipo de construção, número de pavimentos, setor de risco e classificação do imóvel. O FrontEnd envia `POST /imoveis/caracterizacao` ao `ImovelController` com os dados preenchidos. O Controller delega a requisição ao `ImovelService` por meio de `validarCaracterizacao(dados)`, aplicando as RN01 e RN07. O Service consulta o `ImovelRepository` através de `consultarSetorRisco(setor)`, que executa `SELECT setor_risco` no banco de dados para validar o setor informado. Após a validação, o Service executa `calcularPrioridadeRisco()` para integrar o grau de risco ao cálculo de prioridade da família. Em seguida, chama `registrarCaracterizacao(dados)` no Repository, responsável pelo `INSERT caracterizacao_imovel`. Após a persistência dos dados, o banco retorna `caracterizacaoRegistrada`, o Service responde `riscoClassificado` ao Controller e o sistema retorna `HTTP 201 Created` ao FrontEnd, confirmando o registro da caracterização do imóvel.
 
@@ -1642,48 +1484,48 @@ sequenceDiagram
 
     actor A as Agente de Campo
 
-    participant FE as Frontend (aplicação web)
+    participant FE as Frontend aplicacao web
     participant IC as ImovelController
     participant IS as ImovelService
     participant IR as ImovelRepository
     participant DB as Banco de Dados
 
-    note over A,DB: «include» CSU01 — Cadastro de família em execução (pré-condição)
+    Note over A,DB: include CSU01 - Cadastro de familia em execucao
 
-    A->>FE: 1. informar tipo de construção e nº de pavimentos
-    A->>FE: 2. selecionar setor e grau de risco (R1–R4)
+    A->>FE: 1. informar tipo de construcao e numero de pavimentos
+    A->>FE: 2. selecionar setor e grau de risco R1-R4
 
-    alt FE01 — setor não preenchido
-        A->>FE: tentar avançar sem preencher setor
+    alt FE01 - setor nao preenchido
+        A->>FE: tentar avancar sem preencher setor
         activate FE
 
-        FE->>FE: validar campo obrigatório()
+        FE->>FE: validar campo obrigatorio()
 
-        FE-->>A: destacar campo + bloquear avanço
+        FE-->>A: destacar campo e bloquear avanco
 
         deactivate FE
 
-        A->>FE: informar setor → retomar fluxo principal
+        A->>FE: informar setor e retomar fluxo principal
     end
 
     activate FE
     FE->>IC: 3. POST /imoveis (tipo, pavimentos, setor, risco, fotos)
     activate IC
 
-    IC->>IS: 4. validarEProcessarImovel() — RN01
+    IC->>IS: 4. validarEProcessarImovel() - RN01
     activate IS
 
     IS->>IS: validarSetor()
 
-    IS->>IS: calcularGrauRisco() — RN07
+    IS->>IS: calcularGrauRisco() - RN07
 
     IS->>IR: 5. salvar(imovel)
     activate IR
 
-    IR->>DB: INSERT/UPDATE (imóvel, grau de risco)
+    IR->>DB: INSERT/UPDATE imovel e grau de risco
     activate DB
 
-    DB-->>IR: confirmação persistência
+    DB-->>IR: confirmacao persistencia
     deactivate DB
 
     IR-->>IS: retorno (id_imovel)
@@ -1695,20 +1537,170 @@ sequenceDiagram
     IC-->>FE: 6. 201 Created (id_imovel, sucesso)
     deactivate IC
 
-    FE-->>A: 7. exibir confirmação de cadastro
+    FE-->>A: 7. exibir confirmacao de cadastro
     deactivate FE
 
-    note over A,DB: Pós-condições: Grau de risco registrado, integrado à prioridade (RN07), RF005 / RF016
+    Note over A,DB: Pos-condicoes: grau de risco registrado e integrado a prioridade
 
 ```
 
 O CSU06 demonstra a integração entre avaliação estrutural do imóvel e priorização operacional das famílias em situação de risco. O fluxo evidencia a arquitetura em camadas do sistema — Frontend → Controller → Service → Repository → Banco de Dados — garantindo separação de responsabilidades e centralização das regras de negócio na camada de serviço.
 
 
-#### 3. Fluxo 9 - Gerar Relatório Consolidado
+
+#### 3.2.4.7 Fluxo 7 - Editar Cadastro Existente
+
+&emsp;O CSU07 - Editar Cadastro Existente é o caso de uso responsável por permitir que o Gestor da Defesa Civil atualize os dados de um cadastro de família já registrado no sistema. Ele foi escolhido por ser essencial para manter a integridade e a atualidade das informações operacionais, garantindo que decisões de evacuação e priorização sejam tomadas com base em dados verídicos. O caso de uso estende o CSU04 (consulta de cadastros) e exige como pré-condições que o cadastro tenha sido previamente localizado e que o usuário possua permissão de edição (RN10). Como pós-condição, produz um registro do histórico de alterações para fins de auditoria, com data, hora e responsável (RF017).
+
+&emsp;O fluxo se inicia quando o usuário aciona a edição e altera os campos. O FrontEnd dispara `PUT /familias/{id}` ao `FamilyController` com os dados atualizados. O Controller delega ao `FamilyService` via `validarPermissãoEdicao(id)`, aplicando a RN10 (controle de acesso por perfil). O Service consulta o `FamilyRepository` via `consultarStatusCadastro(id)`, que executa `SELECT status` no banco. O banco retorna `statusCadastro` ao Repository, que devolve `cadastroEncontrado` ao Service. O Service executa a auto-chamada `validarAlteracoes()` aplicando RN08 e RN09, e em seguida chama `atualizarFamilia(dados)` no Repository, que executa o `UPDATE familia` no banco. Após a `confirmacaoAtualizacao`, o Repository retorna `dadosAtualizados` ao Service, que executa a auto-chamada `registrarHistorico()` e dispara o `INSERT historico_edicao` (RF017) com data, hora e responsável. O banco confirma com `historicoRegistrado`, o Service responde `auditoriaConcluida` ao Controller, que devolve `cadastroAtualizado` ao FrontEnd com `HTTP 200 OK`. O usuário visualiza a confirmação da atualização.
+
+##### Fluxo alternativo cadastro inativo (FE01)
+
+&emsp;Caso o cadastro consultado esteja inativo, o `FamilyService` sinaliza `edicaoNaoPermitida` ao Controller, que responde ao FrontEnd com `HTTP 403` indicando edição bloqueada. O FrontEnd desabilita a opção de edição para o usuário, conforme FE01 do CSU07.
+
+<div align="center">
+<sub>Figura 07- Diagrama de sequência UML, fluxo 2- Defesa Civil</sub>
+<img src="./assets/DiagramaFluxo3.jpg">
+<sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
+</div>
+
+```mermaid
+sequenceDiagram
+
+    actor Gestor as Gestor
+    participant Frontend as Frontend
+    participant Controller as FamilyController
+    participant Service as FamilyService
+    participant Repository as FamilyRepository
+    participant DB as Banco de dados
 
 
- O CSU10 - Gerar Relatório Consolidado permite que o Gestor da Defesa Civil exporte dados quantitativos consolidados com base em filtros previamente aplicados no sistema. O caso de uso inclui o CSU08 (Filtrar Famílias por Vulnerabilidade e Prioridade) e possui como pré-condição a existência de um filtro operacional ativo. Como pós-condição, o sistema gera e disponibiliza um arquivo para download no formato CSV .
+    Gestor->>Frontend: 1. Editar cadastro
+    Frontend->>Controller: 2. PUT /familias/{id}<br/>dados atualizados
+    Controller->>Service: 3. validarPermissaoEdicao(id)
+
+
+    Note over Controller,Service: RN10 - Validar permissão de edição
+
+
+    Service->>Repository: 4. consultarStatusCadastro(id)
+    Repository->>DB: 5. SELECT status
+    DB-->>Repository: 6. statusCadastro
+    Repository-->>Service: 7. cadastroEncontrado
+
+
+    alt cadastro ativo
+        Service->>Service: 8. validarAlteracoes()
+        Service->>Repository: 9. atualizarFamilia(dados)
+        Repository->>DB: 10. UPDATE familia
+        DB-->>Repository: 11. confirmacaoAtualizacao
+        Repository-->>Service: 12. dadosAtualizados
+
+
+        Service->>Service: 13. registrarHistorico()
+        Service->>Repository: 14. INSERT historico_edicao
+        Repository-->>Service: 15. historicoRegistrado
+
+
+        Service-->>Controller: 16. auditoriaConcluida
+        Controller-->>Frontend: 17. cadastroAtualizado
+        Frontend-->>Gestor: 18. HTTP 200 OK
+        Frontend-->>Gestor: 19. Exibir confirmação de atualização
+
+
+    else cadastro inativo
+        Service-->>Controller: 8a. edicaoNaoPermitida
+        Controller-->>Frontend: 9a. HTTP 403 - edição bloqueada
+        Frontend-->>Gestor: 10a. Opção de edição desabilitada
+    end
+```
+
+
+
+&emsp;Os três fluxos modelados nesta seção: Fluxo 1 (Cadastrar Família), Fluxo 2 (Filtrar Famílias por Vulnerabilidade e Prioridade) e Fluxo 3 (Editar Cadastro Existente) cobrem o ciclo completo de vida dos dados cadastrais no GeoRisco: criação, consulta e manutenção.
+
+&emsp;Em conjunto, os diagramas evidenciam a aplicação consistente da arquitetura em camadas adotada pelo projeto — Frontend → Controller → Service → Repository → Banco de Dados com clara separação de responsabilidades e aplicação das regras de negócio na camada apropriada. A modelagem serviu não apenas como artefato de documentação, mas como ferramenta de validação arquitetural, permitindo alinhar a equipe quanto ao comportamento esperado do sistema antes da implementação.
+
+<div align="center">
+<sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
+</div>
+
+
+#### 3.2.4.8 Fluxo 8 - Filtrar Cadastros por Critérios Operacionais
+
+&emsp;O CSU08 é o caso de uso responsável por permitir que o Gestor da Defesa Civil filtre os cadastros de famílias registrados no sistema com base em critérios operacionais: área geográfica, nível de risco, vulnerabilidade e prioridade. Ele foi escolhido por ser a base obrigatória para o CSU10 e ponto de extensão do CSU09, sendo central para a tomada de decisão operacional da Defesa Civil.
+&emsp;O fluxo se inicia quando o Gestor define os critérios no painel de filtros. O FrontEnd dispara `GET /familias/busca` ao `FamilyController`, que repassa ao `FamilyService` via `buscarFamilia(filtros)`. O Service delega ao `FamilyRepository` via `consultarFamilia(filtros)`, que executa o `SELECT` no banco e devolve a lista encontrada. De volta ao Service, é executada a auto-chamada `aplicarRN15()`, agrupando os registros por residência e calculando moradores e perfis prioritários por ponto. O resultado sobe pela cadeia, o FrontEnd recebe `HTTP 200 OK` e executa `renderizarMapa(resultado)` internamente. O Gestor visualiza o mapa agrupado com os resultados prioritários.
+
+##### Extensão opcional CSU09 (Visualizar Dados Georreferenciados no Mapa)
+
+&emsp;O Gestor aciona a visualização. O FrontEnd dispara `GET /familias/mapa`, o Controller delega ao Service via `buscarPontosGeo()`, que consulta o Repository com `SELECT coords`. As coordenadas retornam pela cadeia. Repository devolve retorno coords ao Service, que repassa ao Controller via retorno coords, que responde ao FrontEnd com `HTTP 200 OK`. Cadastros sem GPS são sinalizados como alertas laterais (FE01).
+
+##### Extensão opcional CSU10 (Gerar Relatório Consolidado)
+
+&emsp;O Gestor aciona a exportação. O FrontEnd dispara `GET /relatorios/exportar`, o Controller delega ao Service via `gerarRelatorio(filtros)`, que consulta o Repository com `SELECT dados`. O banco executa o `SELECT`, retorna os dados, o Repository devolve ao Service, que gera o arquivo CSV e repassa ao Controller. O FrontEnd recebe `HTTP 200 OK` com o arquivo e apresenta o download. O Gestor realiza o download do relatório.
+
+##### Fluxo alternativo sem resultados (FA01)
+
+&emsp;O banco retorna lista vazia. O Service sinaliza `nenhumResultado()`, o Controller responde com `consultaVazia()` e devolve `HTTP 200` com lista vazia. O FrontEnd exibe ao Gestor a mensagem de ausência de resultado com sugestão de ampliar os critérios de busca.
+
+
+```mermaid
+sequenceDiagram
+
+    actor Gestor as Gestor
+    participant Frontend as FrontEnd
+    participant Controller as FamilyController
+    participant Service as FamilyService
+    participant Repository as FamilyRepository
+    participant DB as Banco de dados
+
+    Gestor->>Frontend: 1. Selecionar filtros<br/>área, risco, vulnerabilidade, prioridade etc.
+    Frontend->>Controller: 2. GET /familias/busca<br/>filtros
+    Controller->>Service: 3. buscarFamilia(filtros)
+    Service->>Repository: 4. consultarFamilia(filtros)
+    Repository->>DB: 5. SELECT familias<br/>com filtros
+    DB-->>Repository: 6. lista de familias
+    Repository-->>Service: 7. dadosFiltrados
+
+    Service->>Service: 8. aplicar RN15
+    Service-->>Controller: 9. resultadoBusca(familias + prioridade)
+    Controller-->>Frontend: 10. HTTP 200 OK<br/>dados filtrados
+    Frontend->>Frontend: 11. renderizarMapa(resultado)
+    Frontend-->>Gestor: 12. Exibe mapa agrupado<br/>e resultados prioritários
+
+    rect rgb(230, 245, 230)
+        Note over Gestor,DB: CSU09 - Gerar relatório consolidado
+
+        Gestor->>Frontend: 13. Acionar exportação de relatório
+        Frontend->>Controller: 14. GET /relatorios/exportar
+        Controller->>Service: 15. gerarRelatorio(filtros)
+        Service->>Repository: 16. consultarDadosRelatorio(filtros)
+        Repository->>DB: 17. SELECT dados<br/>com filtros
+        DB-->>Repository: 18. dados
+        Repository-->>Service: 19. retornoDados
+        Service-->>Controller: 20. arquivo CSV
+        Controller-->>Frontend: 21. HTTP 200 OK
+        Frontend-->>Gestor: 22. Exibe download do relatório
+    end
+
+    alt sem resultados
+        Gestor->>Frontend: 23. Selecionar filtros restritivos
+        Frontend->>Controller: 24. GET /familias/busca<br/>filtros restritivos
+        Controller->>Service: 25. buscarFamilia(filtros)
+        Service->>Repository: 26. consultarFamilias(filtros)
+        Repository->>DB: 27. SELECT familias<br/>com filtros
+        DB-->>Repository: 28. lista vazia
+        Repository-->>Service: 29. nenhumResultado
+        Service-->>Controller: 30. consultaVazia
+        Controller-->>Frontend: 31. HTTP 200 OK + lista vazia
+        Frontend-->>Gestor: 32. Informar ausência de resultado<br/>e sugerir ajuste nos filtros
+    end
+```
+
+
+#### 3.2.4.9 Fluxo 9 - Visualizar Dados Georreferenciados em Mapa
+
+O CSU09 - Gerar Relatório Consolidado permite que o Gestor da Defesa Civil exporte dados quantitativos consolidados com base em filtros previamente aplicados no sistema. O caso de uso inclui o CSU08 (Filtrar Famílias por Vulnerabilidade e Prioridade) e possui como pré-condição a existência de um filtro operacional ativo. Como pós-condição, o sistema gera e disponibiliza um arquivo para download no formato CSV .
 
 
  O fluxo inicia quando o gestor aciona a opção de exportação após visualizar os dados filtrados. O FrontEnd envia `POST /relatorios/exportar` ao `RelatorioController` com os dados filtrados e o formato selecionado. O Controller delega a requisição ao `RelatorioService` por meio da chamada `gerarRelatorio(dadosFiltrados)`, aplicando a RN10 relacionada à autorização da operação. O Service executa a auto-chamada `consolidarDados()` para estruturar as informações e, em seguida, executa `gerarArquivo()` para produzir o relatório no formato solicitado. Após a geração do arquivo, o Service retorna `url_arquivo` ao Controller, que responde ao FrontEnd com `HTTP 200 OK`. O usuário então visualiza a opção de download do relatório consolidado.
@@ -1722,14 +1714,14 @@ sequenceDiagram
     actor G as Gestor da Defesa Civil
 
 
-    participant FE as Frontend (Aplicação Web)
+    participant FE as Frontend Aplicacao Web
     participant RC as RelatorioController
     participant RS as RelatorioService
     participant RR as RelatorioRepository
     participant DB as Banco de Dados
 
 
-    note over G,DB: Pré-condição: dados já filtrados via CSU08
+    Note over G,DB: Pre-condicao: dados ja filtrados via CSU08
 
 
     G->>FE: visualizar dados filtrados
@@ -1772,7 +1764,7 @@ sequenceDiagram
     deactivate FE
 
 
-    G->>FE: 1. clicar em exportar relatório
+    G->>FE: 1. clicar em exportar relatorio
 
 
     G->>FE: 2. selecionar formato CSV
@@ -1801,7 +1793,7 @@ sequenceDiagram
     deactivate RC
 
 
-    FE-->>G: 6. exibir botão download
+    FE-->>G: 6. exibir botao download
     deactivate FE
 
 
@@ -1809,11 +1801,11 @@ sequenceDiagram
 
 
     activate FE
-    FE-->>G: arquivo disponível para download
+    FE-->>G: arquivo disponivel para download
     deactivate FE
 
 
-    note over G,DB: Pós-condição: relatório exportado com base nos dados já filtrados
+    Note over G,DB: Pos-condicao: relatorio exportado com base nos dados ja filtrados
 ```
 
 
@@ -1823,10 +1815,11 @@ sequenceDiagram
  Caso o formato selecionado não seja suportado, o `RelatorioService` retorna `formatoInvalido` ao Controller, que responde ao FrontEnd com `HTTP 400 Bad Request`. O FrontEnd exibe uma mensagem de erro e solicita a seleção de um formato válido.
 
 
- O CSU10 complementa o fluxo operacional do GeoRisco ao permitir a exportação estruturada dos dados filtrados para análise e apoio à tomada de decisão. O diagrama evidencia a arquitetura em camadas do sistema — Frontend → Controller → Service → Repository → Banco de Dados — com separação clara de responsabilidades e centralização das regras de negócio na camada de serviço.
+ O CSU09 complementa o fluxo operacional do GeoRisco ao permitir a exportação estruturada dos dados filtrados para análise e apoio à tomada de decisão. O diagrama evidencia a arquitetura em camadas do sistema — Frontend → Controller → Service → Repository → Banco de Dados — com separação clara de responsabilidades e centralização das regras de negócio na camada de serviço.
 
 
-#### 3. Fluxo 10 - Inativar Cadastro
+
+#### 3.2.4.10 Fluxo 10 - Inativar Cadastro
 
  O CSU10 - Inativar Cadastro permite que o Gestor da Defesa Civil altere o status de um cadastro para inativo, preservando todo o histórico da família no sistema. O caso de uso estende o CSU04 (Consultar Cadastro) e possui como pré-condição a localização de um cadastro ativo. Como pós-condição, o cadastro torna-se oculto nas buscas padrão, permanecendo armazenado no banco de dados conforme a RN09.
 
@@ -1840,25 +1833,25 @@ sequenceDiagram
 
     actor G as Gestor da Defesa Civil
 
-    participant FE as Frontend (aplicação web)
+    participant FE as Frontend aplicacao web
     participant FC as FamilyController
     participant FS as FamilyService
     participant FR as FamilyRepository
     participant DB as Banco de Dados
 
-    note over G,DB: «extend» CSU04 — Cadastro ativo localizado (pré-condição)
+    Note over G,DB: extend CSU04 - Cadastro ativo localizado
 
-    G->>FE: 1. acionar inativação do cadastro
+    G->>FE: 1. acionar inativacao do cadastro
 
-    FE-->>G: 2. solicitar confirmação da operação
+    FE-->>G: 2. solicitar confirmacao da operacao
 
-    G->>FE: 3. confirmar inativação
+    G->>FE: 3. confirmar inativacao
 
     activate FE
     FE->>FC: 4. PATCH /familias/{id}/inativar
     activate FC
 
-    FC->>FS: 5. validarPermissaoEInativar(id) — RN10
+    FC->>FS: 5. validarPermissaoEInativar(id) - RN10
     activate FS
 
     FS->>FR: 6. consultarStatusCadastro(id)
@@ -1873,7 +1866,7 @@ sequenceDiagram
     FR-->>FS: cadastroAtivo
     deactivate FR
 
-    FS->>FS: validarInativacao() — RN08 / RN09
+    FS->>FS: validarInativacao() - RN08 / RN09
 
     FS->>FR: 7. inativarCadastro(id, data)
     activate FR
@@ -1905,20 +1898,18 @@ sequenceDiagram
     FC-->>FE: 9. HTTP 200 OK
     deactivate FC
 
-    FE-->>G: 10. exibir confirmação de inativação
+    FE-->>G: 10. exibir confirmacao de inativacao
     deactivate FE
 
-    note over G,DB: Pós-condições: Cadastro inativo, oculto em buscas padrão e histórico preservado (RN09 / RF021)
+    Note over G,DB: Pos-condicoes: cadastro inativo e historico preservado
 
 ```
 
 Fluxo alternativo cadastro já inativo (FE01)
 
  Caso o cadastro selecionado já esteja inativo, o FamilyService retorna cadastroInativo ao Controller durante a validação da operação. O Controller responde ao FrontEnd com HTTP 409 Conflict, e o sistema exibe uma mensagem informando que o cadastro já se encontra inativo.
-
-
-
  O CSU10 complementa o controle operacional do GeoRisco ao permitir a desativação lógica de cadastros sem perda de histórico, garantindo rastreabilidade e integridade das informações. O diagrama evidencia a arquitetura em camadas do sistema — Frontend → Controller → Service → Repository → Banco de Dados — com separação clara de responsabilidades e centralização das regras de negócio na camada de serviço.
+
 
 
 
