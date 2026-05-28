@@ -569,7 +569,6 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 
 ### 3.2.1. Diagrama de Arquitetura (sprints 3 e 4)
 
-*Posicione aqui o diagrama de arquitetura da solução, indicando as camadas principais (Controller, Service, Repository, Model) e suas responsabilidades. Atualize sempre que necessário.*
 
 ### 3.2.2. Diagrama de Casos de Uso 
 
@@ -1149,6 +1148,464 @@ Moradia "1" o-- "0..*" Animal : acomoda
 &ensp;Já a entidade Animal foi associada diretamente à Moradia, e não à pessoa, porque os animais pertencem à casa e não necessariamente ao responsável familiar. Isso também garante que, mesmo que o chefe da família seja alterado, os animais continuam vinculados ao local correto.
 
 &ensp;Em resumo, o diagrama foi construído com base nos requisitos funcionais e nos casos de uso do sistema da Defesa Civil. Ele representa as principais entidades e suas relações de forma estruturada, considerando regras reais do sistema. As multiplicidades indicam situações como uma moradia ter várias vulnerabilidades, vários animais e diversos registros de histórico ao longo do tempo, refletindo o funcionamento real do sistema.
+
+### 3.2.3.1 Diagrama de Classes Arquitetural
+
+
+&emsp;O Diagrama de Arquitetura representa a estrutura do sistema GeoRisco Santo André em quatro camadas: **Controller**, **Service**, **Repository** e **Model**. Cada camada possui responsabilidades específicas e se comunica apenas com a camada adjacente, garantindo separação de responsabilidades e baixo acoplamento.
+
+&emsp;A camada **Model** contém as 12 entidades de domínio com seus métodos de negócio (atributos e enumerações detalhados na seção 3.2.3). A camada **Repository** define as interfaces de acesso a dados (padrão Repository, seção 3.2.7). A camada **Service** implementa as regras de negócio RN01–RN17. A camada **Controller** expõe os endpoints REST conforme a Matriz RF → RN → Endpoint (seção 3.1.4).
+
+&emsp;As dependências seguem direção única: `Controller → Service → Repository → Model`. As setas pontilhadas representam injeção de dependência entre camadas.
+
+
+<div align="center">
+<sub>Figura 07 - Diagrama de Arquitetura em Camadas — GeoRisco Defesa Civil</sub>
+</div>
+
+```mermaid
+classDiagram
+direction LR
+
+%% ═══════════════════════════════════════════
+%% CONTROLLER — API REST
+%% ═══════════════════════════════════════════
+
+class CONTROLLER {
+    <<API REST>>
+}
+
+class MoradiaController {
+    +cadastrar(req) Response
+    +listar(req) Response
+    +buscarPorId(id) Response
+    +atualizarStatus(id, req) Response
+    +inativar(id) Response
+}
+
+class ChefeFamiliaController {
+    +definir(idMoradia, req) Response
+    +atualizar(idMoradia, req) Response
+}
+
+class MembroController {
+    +vincular(idChefe, req) Response
+    +desvincular(idChefe, idMembro) Response
+}
+
+class VulnerabilidadeController {
+    +registrar(idPessoa, req) Response
+    +atualizar(idPessoa, req) Response
+}
+
+class FotoController {
+    +anexar(idEndereco, req) Response
+    +remover(id) Response
+}
+
+class AnimalController {
+    +registrar(idMoradia, req) Response
+    +atualizar(id, req) Response
+    +remover(id) Response
+}
+
+class AvalRiscoController {
+    +registrar(idMoradia, req) Response
+    +atualizar(id, req) Response
+}
+
+class InfConstrucaoController {
+    +registrar(idMoradia, req) Response
+    +atualizar(idMoradia, req) Response
+}
+
+class ProfissionalController {
+    +buscarPorId(id) Response
+    +atualizar(id, req) Response
+}
+
+class HistoricoController {
+    +listarPorMoradia(id) Response
+    +listarPorProfissional(id) Response
+}
+
+class RelatorioController {
+    +exportar(filtros) Response
+    +visualizarMapa(filtros) Response
+}
+
+CONTROLLER -- MoradiaController
+CONTROLLER -- ChefeFamiliaController
+CONTROLLER -- MembroController
+CONTROLLER -- VulnerabilidadeController
+CONTROLLER -- FotoController
+CONTROLLER -- AnimalController
+CONTROLLER -- AvalRiscoController
+CONTROLLER -- InfConstrucaoController
+CONTROLLER -- ProfissionalController
+CONTROLLER -- HistoricoController
+CONTROLLER -- RelatorioController
+
+%% ═══════════════════════════════════════════
+%% SERVICE — REGRAS DE NEGÓCIO
+%% ═══════════════════════════════════════════
+
+class SERVICE {
+    <<Regras de Negócio>>
+}
+
+class MoradiaService {
+    +registrarMoradia(dados) Moradia
+    +atualizarSituacaoMoradia(id, dados) Moradia
+    +consultarAlteracoes(id) List
+    +inativarMoradia(id) void
+    +buscarPorFiltros(filtros) List
+}
+
+class PessoaService {
+    +atualizarComposicaoFamiliar(id, dados) void
+    +consultarResponsavelFamiliar(id) ChefeDeFamilia
+}
+
+class ChefeFamiliaService {
+    +definirResponsavel(id, dados) ChefeDeFamilia
+    +vincularMembro(idChefe, dados) Membro
+    +desvincularMembro(idChefe, idMembro) void
+}
+
+class ProfissionalService {
+    +cadastrarMoradia(dados) Moradia
+    +editarCadastro(id, dados) Moradia
+    +registrarAlteracao(dados) HistoricoAlteracao
+}
+
+class EnderecoService {
+    +validarLocalizacao(dados) Boolean
+    +atualizarEndereco(id, dados) Endereco
+}
+
+class FotoService {
+    +anexarFoto(idEndereco, dados) Foto
+    +removerFoto(id) void
+}
+
+class AvalRiscoService {
+    +registrarOcorrencia(id, dados) AvaliacaoRisco
+    +atualizarClassificacao(id, dados) AvaliacaoRisco
+}
+
+class InfConstrucaoService {
+    +atualizarCaracteristicas(id, dados) InformacoesConstrucao
+}
+
+class VulnerabilidadeService {
+    +registrarCondicao(idPessoa, dados) Vulnerabilidade
+    +atualizarCondicao(id, dados) Vulnerabilidade
+}
+
+class AnimalService {
+    +registrarAnimal(idMoradia, dados) Animal
+    +atualizarAnimal(id, dados) Animal
+    +removerAnimal(id) void
+}
+
+class HistoricoService {
+    +registrarAlteracao(dados) HistoricoAlteracao
+    +consultarHistorico(filtros) List
+}
+
+class RelatorioService {
+    +gerarRelatorio(filtros) Arquivo
+    +exportarCSV(filtros) Arquivo
+}
+
+SERVICE -- MoradiaService
+SERVICE -- PessoaService
+SERVICE -- ChefeFamiliaService
+SERVICE -- ProfissionalService
+SERVICE -- EnderecoService
+SERVICE -- FotoService
+SERVICE -- AvalRiscoService
+SERVICE -- InfConstrucaoService
+SERVICE -- VulnerabilidadeService
+SERVICE -- AnimalService
+SERVICE -- HistoricoService
+SERVICE -- RelatorioService
+
+%% ═══════════════════════════════════════════
+%% REPOSITORY — ACESSO A DADOS
+%% ═══════════════════════════════════════════
+
+class REPOSITORY {
+    <<Acesso a Dados>>
+}
+
+class MoradiaRepository {
+    <<interface>>
+    +findById(id) Moradia
+    +findAll() List
+    +findByStatus(status) List
+    +save(moradia) Moradia
+}
+
+class PessoaRepository {
+    <<interface>>
+    +findByMoradia(id) List
+    +save(pessoa) Pessoa
+}
+
+class ChefeFamiliaRepository {
+    <<interface>>
+    +findByMoradia(id) ChefeDeFamilia
+    +findByCpf(cpf) ChefeDeFamilia
+    +save(chefe) ChefeDeFamilia
+}
+
+class MembroRepository {
+    <<interface>>
+    +findByChefe(id) List
+    +save(membro) Membro
+    +delete(id) void
+}
+
+class ProfissionalRepository {
+    <<interface>>
+    +findById(id) Profissional
+    +findByCpf(cpf) Profissional
+    +save(prof) Profissional
+}
+
+class EnderecoRepository {
+    <<interface>>
+    +findByMoradia(id) Endereco
+    +save(endereco) Endereco
+}
+
+class FotoRepository {
+    <<interface>>
+    +findByEndereco(id) List
+    +save(foto) Foto
+    +delete(id) void
+}
+
+class AvalRiscoRepository {
+    <<interface>>
+    +findByMoradia(id) List
+    +save(aval) AvaliacaoRisco
+}
+
+class InfConstrucaoRepository {
+    <<interface>>
+    +findByMoradia(id) InformacoesConstrucao
+    +save(info) InformacoesConstrucao
+}
+
+class VulnerabilidadeRepository {
+    <<interface>>
+    +findByPessoa(id) Vulnerabilidade
+    +save(vuln) Vulnerabilidade
+}
+
+class AnimalRepository {
+    <<interface>>
+    +findByMoradia(id) List
+    +save(animal) Animal
+    +delete(id) void
+}
+
+class HistoricoRepository {
+    <<interface>>
+    +findByMoradia(id) List
+    +findByProfissional(id) List
+    +save(hist) HistoricoAlteracao
+}
+
+REPOSITORY -- MoradiaRepository
+REPOSITORY -- PessoaRepository
+REPOSITORY -- ChefeFamiliaRepository
+REPOSITORY -- MembroRepository
+REPOSITORY -- ProfissionalRepository
+REPOSITORY -- EnderecoRepository
+REPOSITORY -- FotoRepository
+REPOSITORY -- AvalRiscoRepository
+REPOSITORY -- InfConstrucaoRepository
+REPOSITORY -- VulnerabilidadeRepository
+REPOSITORY -- AnimalRepository
+REPOSITORY -- HistoricoRepository
+
+%% ═══════════════════════════════════════════
+%% MODEL — ENTIDADES DE DOMÍNIO
+%% ═══════════════════════════════════════════
+
+class MODEL {
+    <<Entidades de Domínio>>
+}
+
+class Pessoa {
+    <<abstract>>
+    +atualizarComposicaoFamiliar()
+    +consultarResponsavelFamiliar()
+}
+
+class ChefeDeFamilia {
+    +definirResponsavelFamiliar()
+    +vincularMembroFamiliar()
+    +desvincularMembroFamiliar()
+}
+
+class Membro
+
+class Moradia {
+    +registrarMoradia()
+    +atualizarSituacaoMoradia()
+    +consultarAlteracoes()
+}
+
+class Profissional {
+    +cadastrarMoradia()
+    +editarCadastro()
+    +registrarAlteracao()
+}
+
+class Endereco {
+    +validarLocalizacao()
+    +atualizarEnderecoMoradia()
+}
+
+class Foto
+
+class AvaliacaoRisco {
+    +registrarOcorrenciaRisco()
+    +atualizarClassificacaoRisco()
+}
+
+class InformacoesConstrucao {
+    +atualizarCaracteristicasConstrucao()
+}
+
+class Vulnerabilidade {
+    +registrarCondicaoVulnerabilidade()
+    +atualizarCondicaoVulnerabilidade()
+}
+
+class Animal {
+    +registrarAnimalMoradia()
+    +atualizarInformacoesAnimal()
+}
+
+class HistoricoAlteracao {
+    +registrarAlteracaoSistema()
+    +consultarHistoricoAlteracoes()
+}
+
+MODEL -- Moradia
+MODEL -- Pessoa
+MODEL -- ChefeDeFamilia
+MODEL -- Membro
+MODEL -- Profissional
+MODEL -- Endereco
+MODEL -- Foto
+MODEL -- AvaliacaoRisco
+MODEL -- InformacoesConstrucao
+MODEL -- Vulnerabilidade
+MODEL -- Animal
+MODEL -- HistoricoAlteracao
+%% ═══════════════════════════════════════════
+%% FLUXO ENTRE CAMADAS
+%% ═══════════════════════════════════════════
+
+CONTROLLER ..> SERVICE : delega
+SERVICE ..> REPOSITORY : persiste
+REPOSITORY ..> MODEL : mapeia
+
+%% ═══════ DOMÍNIO — Herança ═══════
+Pessoa <|-- ChefeDeFamilia
+Pessoa <|-- Membro
+
+%% ═══════ DOMÍNIO — Composição / Agregação ═══════
+Moradia "1" o-- "1..*" Pessoa : abriga
+Moradia "1" o-- "1" ChefeDeFamilia : contem
+Moradia "1" *-- "1" Endereco : utiliza
+Moradia "1" o-- "1..*" AvaliacaoRisco : recebe
+Moradia "1" *-- "1" InformacoesConstrucao : tem
+Moradia "1" *-- "0..*" HistoricoAlteracao : possui
+Moradia "1" o-- "0..*" Animal : acomoda
+ChefeDeFamilia "1" --> "0..*" Membro : representa
+Pessoa "1" *-- "0..*" Vulnerabilidade : apresenta
+Endereco "1" *-- "0..*" Foto : exibe
+Profissional "1" --> "0..*" Moradia : cadastra
+Profissional "1" --> "0..*" HistoricoAlteracao : realiza
+
+%% ═══════ CONTROLLER → SERVICE (detalhado) ═══════
+MoradiaController ..> MoradiaService
+MoradiaController ..> ProfissionalService
+ChefeFamiliaController ..> ChefeFamiliaService
+MembroController ..> ChefeFamiliaService
+VulnerabilidadeController ..> VulnerabilidadeService
+FotoController ..> FotoService
+AnimalController ..> AnimalService
+AvalRiscoController ..> AvalRiscoService
+InfConstrucaoController ..> InfConstrucaoService
+ProfissionalController ..> ProfissionalService
+HistoricoController ..> HistoricoService
+RelatorioController ..> RelatorioService
+RelatorioController ..> MoradiaService
+
+%% ═══════ SERVICE → REPOSITORY ═══════
+MoradiaService ..> MoradiaRepository
+MoradiaService ..> HistoricoRepository
+PessoaService ..> PessoaRepository
+ChefeFamiliaService ..> ChefeFamiliaRepository
+ChefeFamiliaService ..> MembroRepository
+ProfissionalService ..> ProfissionalRepository
+EnderecoService ..> EnderecoRepository
+FotoService ..> FotoRepository
+AvalRiscoService ..> AvalRiscoRepository
+InfConstrucaoService ..> InfConstrucaoRepository
+VulnerabilidadeService ..> VulnerabilidadeRepository
+AnimalService ..> AnimalRepository
+HistoricoService ..> HistoricoRepository
+RelatorioService ..> MoradiaRepository
+
+%% ═══════ REPOSITORY → MODEL ═══════
+MoradiaRepository ..> Moradia
+PessoaRepository ..> Pessoa
+ChefeFamiliaRepository ..> ChefeDeFamilia
+MembroRepository ..> Membro
+ProfissionalRepository ..> Profissional
+EnderecoRepository ..> Endereco
+FotoRepository ..> Foto
+AvalRiscoRepository ..> AvaliacaoRisco
+InfConstrucaoRepository ..> InformacoesConstrucao
+VulnerabilidadeRepository ..> Vulnerabilidade
+AnimalRepository ..> Animal
+HistoricoRepository ..> HistoricoAlteracao
+```
+
+<div align="center">
+<sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
+</div>
+&emsp;A leitura do diagrama flui da esquerda para a direita. As quatro classes centrais — `CONTROLLER`, `SERVICE`, `REPOSITORY` e `MODEL` — funcionam como títulos de cada camada, agrupando visualmente os componentes que pertencem a ela. As setas pontilhadas entre as classes-título mostram o fluxo geral `delega → persiste → mapeia`, enquanto as setas pontilhadas entre componentes individuais detalham cada dependência específica.
+
+&emsp;Na camada Model, os relacionamentos UML reproduzem fielmente a seção 3.2.3: herança de `Pessoa` para `ChefeDeFamilia` e `Membro`; composições de `Moradia` com `Endereco`, `InformacoesConstrucao` e `HistoricoAlteracao`; agregações com `Pessoa`, `AvaliacaoRisco` e `Animal`. Atributos completos e 13 enumerações na seção 3.2.3.
+
+---
+
+#### Rastreabilidade Camada × Requisito
+
+| Controller | Service | Repository | Model | CSU | RF | RN |
+|---|---|---|---|---|---|---|
+| `MoradiaController` | `MoradiaService` | `MoradiaRepository` | `Moradia` | CSU01, CSU04, CSU07, CSU11 | RF001, RF002, RF010, RF017, RF021 | RN01, RN03, RN08, RN09 |
+| `ChefeFamiliaController` | `ChefeFamiliaService` | `ChefeFamiliaRepository` | `ChefeDeFamilia` | CSU01, CSU07 | RF003, RF007, RF014 | RN04, RN05 |
+| `MembroController` | `ChefeFamiliaService` | `MembroRepository` | `Membro` | CSU01, CSU07 | RF003 | RN12 |
+| `VulnerabilidadeController` | `VulnerabilidadeService` | `VulnerabilidadeRepository` | `Vulnerabilidade` | CSU02 | RF004, RF005, RF009 | RN06, RN07, RN11 |
+| `FotoController` | `FotoService` | `FotoRepository` | `Foto` | CSU03 | RF013 | RN03 |
+| `AnimalController` | `AnimalService` | `AnimalRepository` | `Animal` | CSU05 | RF018 | RN16 |
+| `AvalRiscoController` | `AvalRiscoService` | `AvalRiscoRepository` | `AvaliacaoRisco` | CSU06 | RF005, RF016 | RN07 |
+| `InfConstrucaoController` | `InfConstrucaoService` | `InfConstrucaoRepository` | `InformacoesConstrucao` | CSU06 | RF016 | RN01, RN07 |
+| `ProfissionalController` | `ProfissionalService` | `ProfissionalRepository` | `Profissional` | CSU07 | RF008, RF017 | RN10 |
+| `HistoricoController` | `HistoricoService` | `HistoricoRepository` | `HistoricoAlteracao` | CSU07 | RF017, RF020 | RN08, RN09, RN17 |
+| `RelatorioController` | `RelatorioService` | `MoradiaRepository` | `Moradia`, `Vulnerabilidade` | CSU08, CSU09, CSU10 | RF006, RF011, RF012, RF019 | RN10, RN13, RN15 |
 
 
 ### 3.2.4. Diagrama de Sequência UML (sprint 3)
