@@ -56,7 +56,7 @@
 A aplicação do modelo das Cinco Forças de Porter, criado em 1979<sup>1</sup>, é uma ferramenta de análise estratégica originalmente empresarial, mas que pode ser adaptada a organizações públicas<sup>7</sup>. A Defesa Civil de Santo André é um órgão público sem fins lucrativos que coordena ações de proteção e defesa civil no município<sup>5</sup>. A análise a seguir adapta cada força ao contexto desse órgão.
 
 <div align="center">
-<sub>Figura 01 - 5 Forças de Porter - Defesa Civil</sub>
+<sub>Figura 1 - 5 Forças de Porter - Defesa Civil</sub>
 <img src="./assets/5forçasdeporter.png">
 <sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
 </div>
@@ -569,7 +569,27 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 
 ### 3.2.1. Diagrama de Arquitetura (sprints 3 e 4)
 
-*Posicione aqui o diagrama de arquitetura da solução, indicando as camadas principais (Controller, Service, Repository, Model) e suas responsabilidades. Atualize sempre que necessário.*
+&ensp;A arquitetura do sistema foi desenvolvida seguindo o padrão de Arquitetura em Camadas (Layered Architecture), utilizando TypeScript no ambiente Node.js. Essa abordagem garante a separação de responsabilidades, facilitando a manutenção do código, a criação de testes automatizados e a escalabilidade do projeto.
+
+<p align="center"><sub>Figura 7 - Arquitetura em Camadas</sub></p>
+
+<p align="center">
+  <img src="./assets/arquiteturaEmCamadas.png" alt="Arquitetura em Camadas" width="100%">
+</p>
+<p align="center">Fonte: Equipe 5, Faculdade Inteli 2026</p>
+
+Abaixo são descritas as responsabilidades de cada uma das camadas principais que compõem a solução:
+
+* **Frontend / Interface Web:** Camada externa composta por telas HTML, CSS e JavaScript (formulários de campo, mapas e dashboards). Comunica-se com o backend exclusivamente por meio de requisições HTTP, trafegando dados no formato JSON.
+* **Camada Controller (`src/controllers`):** Ponto de entrada das requisições na API. Sua única responsabilidade é receber os dados da interface, validar o formato básico da requisição e encaminhar a demanda para a camada de negócio, retornando a resposta adequada (status HTTP e dados) para o cliente. 
+  * *Exemplos:* `usuario.controller.ts`, `familia.controller.ts`, `territorio.controller.ts`, `saude.controller.ts`, `relatorio.controller.ts`.
+* **Camada Service (`src/services`):** Onde ficam isoladas todas as regras de negócio e validações complexas. É nesta camada que ocorrem as lógicas de consistência de dados, o cruzamento de vínculos de dependentes em relação ao chefe de família e a triagem de indicadores operacionais.
+  * *Exemplos:* `familia.service.ts`, `relatorio.service.ts`.
+* **Camada Model (`src/models`):** Responsável pela tipagem e representação lógica das entidades do sistema. Centralizada no arquivo `georisco.model.ts`, ela espelha fielmente a estrutura do banco de dados (como as interfaces `MoradiaModel`, `PessoaModel` e `VulnerabilidadeModel`), garantindo consistência e tipagem forte em todo o fluxo de dados.
+* **Camada Repository (`src/repositories`):** Camada de prevenção e abstração de dados encarregada de realizar a comunicação direta com o provedor de banco de dados. Ela isola as consultas, inserções e atualizações, permitindo que as regras de negócio não dependam de detalhes de infraestrutura.
+  * *Exemplos:* `usuario.repository.ts`, `familia.repository.ts`, `territorio.repository.ts`, `relatorio.repository.ts`.
+* **Persistência (Supabase / PostgreSQL):** Camada final de armazenamento físico, estruturada através de tabelas relacionais em caixa alta (como `MORADIA`, `PESSOA`, `VULNERABILIDADE`), garantindo a integridade referencial dos cadastros sociohabitacionais e georreferenciados coletados em campo.
+
 
 ### 3.2.2. Diagrama de Casos de Uso 
 
@@ -1139,6 +1159,7 @@ Moradia "1" o-- "0..*" Animal : acomoda
 
 ## Decisões de Modelagem
 
+&ensp;A herança entre Pessoa, Membro e ChefeDeFamília foi aplicada para representar características comuns entre os indivíduos, como nome, data de nascimento, sexo, renda e escolaridade. Esses dados ficam centralizados na classe Pessoa, o que evita repetição de informações e facilita a organização. A partir dela, Membro e ChefeDeFamília são especializações, sendo que o Chefe de Família possui algumas informações adicionais por representar formalmente a unidade familiar no sistema.
 
 &ensp;A herança entre Pessoa, Membro e ChefeDeFamília foi aplicada para representar características comuns entre os indivíduos, como nome, data de nascimento, sexo, renda e escolaridade. Esses dados ficam centralizados na classe Pessoa, o que evita repetição de informações e facilita a organização. A partir dela, Membro e ChefeDeFamília são especializações, sendo que o Chefe de Família possui algumas informações adicionais por representar formalmente a unidade familiar no sistema.
 
@@ -1149,6 +1170,464 @@ Moradia "1" o-- "0..*" Animal : acomoda
 &ensp;Já a entidade Animal foi associada diretamente à Moradia, e não à pessoa, porque os animais pertencem à casa e não necessariamente ao responsável familiar. Isso também garante que, mesmo que o chefe da família seja alterado, os animais continuam vinculados ao local correto.
 
 &ensp;Em resumo, o diagrama foi construído com base nos requisitos funcionais e nos casos de uso do sistema da Defesa Civil. Ele representa as principais entidades e suas relações de forma estruturada, considerando regras reais do sistema. As multiplicidades indicam situações como uma moradia ter várias vulnerabilidades, vários animais e diversos registros de histórico ao longo do tempo, refletindo o funcionamento real do sistema.
+
+### 3.2.3.1 Diagrama de Classes Arquitetural
+
+
+&emsp;O Diagrama de Arquitetura representa a estrutura do sistema GeoRisco Santo André em quatro camadas: **Controller**, **Service**, **Repository** e **Model**. Cada camada possui responsabilidades específicas e se comunica apenas com a camada adjacente, garantindo separação de responsabilidades e baixo acoplamento.
+
+&emsp;A camada **Model** contém as 12 entidades de domínio com seus métodos de negócio (atributos e enumerações detalhados na seção 3.2.3). A camada **Repository** define as interfaces de acesso a dados (padrão Repository, seção 3.2.7). A camada **Service** implementa as regras de negócio RN01–RN17. A camada **Controller** expõe os endpoints REST conforme a Matriz RF → RN → Endpoint (seção 3.1.4).
+
+&emsp;As dependências seguem direção única: `Controller → Service → Repository → Model`. As setas pontilhadas representam injeção de dependência entre camadas.
+
+
+<div align="center">
+<sub>Figura 07 - Diagrama de Arquitetura em Camadas — GeoRisco Defesa Civil</sub>
+</div>
+
+```mermaid
+classDiagram
+direction LR
+
+%% ═══════════════════════════════════════════
+%% CONTROLLER — API REST
+%% ═══════════════════════════════════════════
+
+class CONTROLLER {
+    <<API REST>>
+}
+
+class MoradiaController {
+    +cadastrar(req) Response
+    +listar(req) Response
+    +buscarPorId(id) Response
+    +atualizarStatus(id, req) Response
+    +inativar(id) Response
+}
+
+class ChefeFamiliaController {
+    +definir(idMoradia, req) Response
+    +atualizar(idMoradia, req) Response
+}
+
+class MembroController {
+    +vincular(idChefe, req) Response
+    +desvincular(idChefe, idMembro) Response
+}
+
+class VulnerabilidadeController {
+    +registrar(idPessoa, req) Response
+    +atualizar(idPessoa, req) Response
+}
+
+class FotoController {
+    +anexar(idEndereco, req) Response
+    +remover(id) Response
+}
+
+class AnimalController {
+    +registrar(idMoradia, req) Response
+    +atualizar(id, req) Response
+    +remover(id) Response
+}
+
+class AvalRiscoController {
+    +registrar(idMoradia, req) Response
+    +atualizar(id, req) Response
+}
+
+class InfConstrucaoController {
+    +registrar(idMoradia, req) Response
+    +atualizar(idMoradia, req) Response
+}
+
+class ProfissionalController {
+    +buscarPorId(id) Response
+    +atualizar(id, req) Response
+}
+
+class HistoricoController {
+    +listarPorMoradia(id) Response
+    +listarPorProfissional(id) Response
+}
+
+class RelatorioController {
+    +exportar(filtros) Response
+    +visualizarMapa(filtros) Response
+}
+
+CONTROLLER -- MoradiaController
+CONTROLLER -- ChefeFamiliaController
+CONTROLLER -- MembroController
+CONTROLLER -- VulnerabilidadeController
+CONTROLLER -- FotoController
+CONTROLLER -- AnimalController
+CONTROLLER -- AvalRiscoController
+CONTROLLER -- InfConstrucaoController
+CONTROLLER -- ProfissionalController
+CONTROLLER -- HistoricoController
+CONTROLLER -- RelatorioController
+
+%% ═══════════════════════════════════════════
+%% SERVICE — REGRAS DE NEGÓCIO
+%% ═══════════════════════════════════════════
+
+class SERVICE {
+    <<Regras de Negócio>>
+}
+
+class MoradiaService {
+    +registrarMoradia(dados) Moradia
+    +atualizarSituacaoMoradia(id, dados) Moradia
+    +consultarAlteracoes(id) List
+    +inativarMoradia(id) void
+    +buscarPorFiltros(filtros) List
+}
+
+class PessoaService {
+    +atualizarComposicaoFamiliar(id, dados) void
+    +consultarResponsavelFamiliar(id) ChefeDeFamilia
+}
+
+class ChefeFamiliaService {
+    +definirResponsavel(id, dados) ChefeDeFamilia
+    +vincularMembro(idChefe, dados) Membro
+    +desvincularMembro(idChefe, idMembro) void
+}
+
+class ProfissionalService {
+    +cadastrarMoradia(dados) Moradia
+    +editarCadastro(id, dados) Moradia
+    +registrarAlteracao(dados) HistoricoAlteracao
+}
+
+class EnderecoService {
+    +validarLocalizacao(dados) Boolean
+    +atualizarEndereco(id, dados) Endereco
+}
+
+class FotoService {
+    +anexarFoto(idEndereco, dados) Foto
+    +removerFoto(id) void
+}
+
+class AvalRiscoService {
+    +registrarOcorrencia(id, dados) AvaliacaoRisco
+    +atualizarClassificacao(id, dados) AvaliacaoRisco
+}
+
+class InfConstrucaoService {
+    +atualizarCaracteristicas(id, dados) InformacoesConstrucao
+}
+
+class VulnerabilidadeService {
+    +registrarCondicao(idPessoa, dados) Vulnerabilidade
+    +atualizarCondicao(id, dados) Vulnerabilidade
+}
+
+class AnimalService {
+    +registrarAnimal(idMoradia, dados) Animal
+    +atualizarAnimal(id, dados) Animal
+    +removerAnimal(id) void
+}
+
+class HistoricoService {
+    +registrarAlteracao(dados) HistoricoAlteracao
+    +consultarHistorico(filtros) List
+}
+
+class RelatorioService {
+    +gerarRelatorio(filtros) Arquivo
+    +exportarCSV(filtros) Arquivo
+}
+
+SERVICE -- MoradiaService
+SERVICE -- PessoaService
+SERVICE -- ChefeFamiliaService
+SERVICE -- ProfissionalService
+SERVICE -- EnderecoService
+SERVICE -- FotoService
+SERVICE -- AvalRiscoService
+SERVICE -- InfConstrucaoService
+SERVICE -- VulnerabilidadeService
+SERVICE -- AnimalService
+SERVICE -- HistoricoService
+SERVICE -- RelatorioService
+
+%% ═══════════════════════════════════════════
+%% REPOSITORY — ACESSO A DADOS
+%% ═══════════════════════════════════════════
+
+class REPOSITORY {
+    <<Acesso a Dados>>
+}
+
+class MoradiaRepository {
+    <<interface>>
+    +findById(id) Moradia
+    +findAll() List
+    +findByStatus(status) List
+    +save(moradia) Moradia
+}
+
+class PessoaRepository {
+    <<interface>>
+    +findByMoradia(id) List
+    +save(pessoa) Pessoa
+}
+
+class ChefeFamiliaRepository {
+    <<interface>>
+    +findByMoradia(id) ChefeDeFamilia
+    +findByCpf(cpf) ChefeDeFamilia
+    +save(chefe) ChefeDeFamilia
+}
+
+class MembroRepository {
+    <<interface>>
+    +findByChefe(id) List
+    +save(membro) Membro
+    +delete(id) void
+}
+
+class ProfissionalRepository {
+    <<interface>>
+    +findById(id) Profissional
+    +findByCpf(cpf) Profissional
+    +save(prof) Profissional
+}
+
+class EnderecoRepository {
+    <<interface>>
+    +findByMoradia(id) Endereco
+    +save(endereco) Endereco
+}
+
+class FotoRepository {
+    <<interface>>
+    +findByEndereco(id) List
+    +save(foto) Foto
+    +delete(id) void
+}
+
+class AvalRiscoRepository {
+    <<interface>>
+    +findByMoradia(id) List
+    +save(aval) AvaliacaoRisco
+}
+
+class InfConstrucaoRepository {
+    <<interface>>
+    +findByMoradia(id) InformacoesConstrucao
+    +save(info) InformacoesConstrucao
+}
+
+class VulnerabilidadeRepository {
+    <<interface>>
+    +findByPessoa(id) Vulnerabilidade
+    +save(vuln) Vulnerabilidade
+}
+
+class AnimalRepository {
+    <<interface>>
+    +findByMoradia(id) List
+    +save(animal) Animal
+    +delete(id) void
+}
+
+class HistoricoRepository {
+    <<interface>>
+    +findByMoradia(id) List
+    +findByProfissional(id) List
+    +save(hist) HistoricoAlteracao
+}
+
+REPOSITORY -- MoradiaRepository
+REPOSITORY -- PessoaRepository
+REPOSITORY -- ChefeFamiliaRepository
+REPOSITORY -- MembroRepository
+REPOSITORY -- ProfissionalRepository
+REPOSITORY -- EnderecoRepository
+REPOSITORY -- FotoRepository
+REPOSITORY -- AvalRiscoRepository
+REPOSITORY -- InfConstrucaoRepository
+REPOSITORY -- VulnerabilidadeRepository
+REPOSITORY -- AnimalRepository
+REPOSITORY -- HistoricoRepository
+
+%% ═══════════════════════════════════════════
+%% MODEL — ENTIDADES DE DOMÍNIO
+%% ═══════════════════════════════════════════
+
+class MODEL {
+    <<Entidades de Domínio>>
+}
+
+class Pessoa {
+    <<abstract>>
+    +atualizarComposicaoFamiliar()
+    +consultarResponsavelFamiliar()
+}
+
+class ChefeDeFamilia {
+    +definirResponsavelFamiliar()
+    +vincularMembroFamiliar()
+    +desvincularMembroFamiliar()
+}
+
+class Membro
+
+class Moradia {
+    +registrarMoradia()
+    +atualizarSituacaoMoradia()
+    +consultarAlteracoes()
+}
+
+class Profissional {
+    +cadastrarMoradia()
+    +editarCadastro()
+    +registrarAlteracao()
+}
+
+class Endereco {
+    +validarLocalizacao()
+    +atualizarEnderecoMoradia()
+}
+
+class Foto
+
+class AvaliacaoRisco {
+    +registrarOcorrenciaRisco()
+    +atualizarClassificacaoRisco()
+}
+
+class InformacoesConstrucao {
+    +atualizarCaracteristicasConstrucao()
+}
+
+class Vulnerabilidade {
+    +registrarCondicaoVulnerabilidade()
+    +atualizarCondicaoVulnerabilidade()
+}
+
+class Animal {
+    +registrarAnimalMoradia()
+    +atualizarInformacoesAnimal()
+}
+
+class HistoricoAlteracao {
+    +registrarAlteracaoSistema()
+    +consultarHistoricoAlteracoes()
+}
+
+MODEL -- Moradia
+MODEL -- Pessoa
+MODEL -- ChefeDeFamilia
+MODEL -- Membro
+MODEL -- Profissional
+MODEL -- Endereco
+MODEL -- Foto
+MODEL -- AvaliacaoRisco
+MODEL -- InformacoesConstrucao
+MODEL -- Vulnerabilidade
+MODEL -- Animal
+MODEL -- HistoricoAlteracao
+%% ═══════════════════════════════════════════
+%% FLUXO ENTRE CAMADAS
+%% ═══════════════════════════════════════════
+
+CONTROLLER ..> SERVICE : delega
+SERVICE ..> REPOSITORY : persiste
+REPOSITORY ..> MODEL : mapeia
+
+%% ═══════ DOMÍNIO — Herança ═══════
+Pessoa <|-- ChefeDeFamilia
+Pessoa <|-- Membro
+
+%% ═══════ DOMÍNIO — Composição / Agregação ═══════
+Moradia "1" o-- "1..*" Pessoa : abriga
+Moradia "1" o-- "1" ChefeDeFamilia : contem
+Moradia "1" *-- "1" Endereco : utiliza
+Moradia "1" o-- "1..*" AvaliacaoRisco : recebe
+Moradia "1" *-- "1" InformacoesConstrucao : tem
+Moradia "1" *-- "0..*" HistoricoAlteracao : possui
+Moradia "1" o-- "0..*" Animal : acomoda
+ChefeDeFamilia "1" --> "0..*" Membro : representa
+Pessoa "1" *-- "0..*" Vulnerabilidade : apresenta
+Endereco "1" *-- "0..*" Foto : exibe
+Profissional "1" --> "0..*" Moradia : cadastra
+Profissional "1" --> "0..*" HistoricoAlteracao : realiza
+
+%% ═══════ CONTROLLER → SERVICE (detalhado) ═══════
+MoradiaController ..> MoradiaService
+MoradiaController ..> ProfissionalService
+ChefeFamiliaController ..> ChefeFamiliaService
+MembroController ..> ChefeFamiliaService
+VulnerabilidadeController ..> VulnerabilidadeService
+FotoController ..> FotoService
+AnimalController ..> AnimalService
+AvalRiscoController ..> AvalRiscoService
+InfConstrucaoController ..> InfConstrucaoService
+ProfissionalController ..> ProfissionalService
+HistoricoController ..> HistoricoService
+RelatorioController ..> RelatorioService
+RelatorioController ..> MoradiaService
+
+%% ═══════ SERVICE → REPOSITORY ═══════
+MoradiaService ..> MoradiaRepository
+MoradiaService ..> HistoricoRepository
+PessoaService ..> PessoaRepository
+ChefeFamiliaService ..> ChefeFamiliaRepository
+ChefeFamiliaService ..> MembroRepository
+ProfissionalService ..> ProfissionalRepository
+EnderecoService ..> EnderecoRepository
+FotoService ..> FotoRepository
+AvalRiscoService ..> AvalRiscoRepository
+InfConstrucaoService ..> InfConstrucaoRepository
+VulnerabilidadeService ..> VulnerabilidadeRepository
+AnimalService ..> AnimalRepository
+HistoricoService ..> HistoricoRepository
+RelatorioService ..> MoradiaRepository
+
+%% ═══════ REPOSITORY → MODEL ═══════
+MoradiaRepository ..> Moradia
+PessoaRepository ..> Pessoa
+ChefeFamiliaRepository ..> ChefeDeFamilia
+MembroRepository ..> Membro
+ProfissionalRepository ..> Profissional
+EnderecoRepository ..> Endereco
+FotoRepository ..> Foto
+AvalRiscoRepository ..> AvaliacaoRisco
+InfConstrucaoRepository ..> InformacoesConstrucao
+VulnerabilidadeRepository ..> Vulnerabilidade
+AnimalRepository ..> Animal
+HistoricoRepository ..> HistoricoAlteracao
+```
+
+<div align="center">
+<sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
+</div>
+&emsp;A leitura do diagrama flui da esquerda para a direita. As quatro classes centrais — `CONTROLLER`, `SERVICE`, `REPOSITORY` e `MODEL` — funcionam como títulos de cada camada, agrupando visualmente os componentes que pertencem a ela. As setas pontilhadas entre as classes-título mostram o fluxo geral `delega → persiste → mapeia`, enquanto as setas pontilhadas entre componentes individuais detalham cada dependência específica.
+
+&emsp;Na camada Model, os relacionamentos UML reproduzem fielmente a seção 3.2.3: herança de `Pessoa` para `ChefeDeFamilia` e `Membro`; composições de `Moradia` com `Endereco`, `InformacoesConstrucao` e `HistoricoAlteracao`; agregações com `Pessoa`, `AvaliacaoRisco` e `Animal`. Atributos completos e 13 enumerações na seção 3.2.3.
+
+---
+
+#### Rastreabilidade Camada × Requisito
+
+| Controller | Service | Repository | Model | CSU | RF | RN |
+|---|---|---|---|---|---|---|
+| `MoradiaController` | `MoradiaService` | `MoradiaRepository` | `Moradia` | CSU01, CSU04, CSU07, CSU11 | RF001, RF002, RF010, RF017, RF021 | RN01, RN03, RN08, RN09 |
+| `ChefeFamiliaController` | `ChefeFamiliaService` | `ChefeFamiliaRepository` | `ChefeDeFamilia` | CSU01, CSU07 | RF003, RF007, RF014 | RN04, RN05 |
+| `MembroController` | `ChefeFamiliaService` | `MembroRepository` | `Membro` | CSU01, CSU07 | RF003 | RN12 |
+| `VulnerabilidadeController` | `VulnerabilidadeService` | `VulnerabilidadeRepository` | `Vulnerabilidade` | CSU02 | RF004, RF005, RF009 | RN06, RN07, RN11 |
+| `FotoController` | `FotoService` | `FotoRepository` | `Foto` | CSU03 | RF013 | RN03 |
+| `AnimalController` | `AnimalService` | `AnimalRepository` | `Animal` | CSU05 | RF018 | RN16 |
+| `AvalRiscoController` | `AvalRiscoService` | `AvalRiscoRepository` | `AvaliacaoRisco` | CSU06 | RF005, RF016 | RN07 |
+| `InfConstrucaoController` | `InfConstrucaoService` | `InfConstrucaoRepository` | `InformacoesConstrucao` | CSU06 | RF016 | RN01, RN07 |
+| `ProfissionalController` | `ProfissionalService` | `ProfissionalRepository` | `Profissional` | CSU07 | RF008, RF017 | RN10 |
+| `HistoricoController` | `HistoricoService` | `HistoricoRepository` | `HistoricoAlteracao` | CSU07 | RF017, RF020 | RN08, RN09, RN17 |
+| `RelatorioController` | `RelatorioService` | `MoradiaRepository` | `Moradia`, `Vulnerabilidade` | CSU08, CSU09, CSU10 | RF006, RF011, RF012, RF019 | RN10, RN13, RN15 |
 
 
 ### 3.2.4. Diagrama de Sequência UML (sprint 3)
@@ -1163,8 +1642,9 @@ Moradia "1" o-- "0..*" Animal : acomoda
 
 ```mermaid
 sequenceDiagram
+
     actor Agente as Agente de Campo
-    participant Frontend as Frontend<br/>(aplicação web)
+    participant Frontend as Frontend aplicacao web
     participant Controller as FamilyController
     participant Service as FamilyService
     participant Repository as FamilyRepository
@@ -1216,94 +1696,337 @@ sequenceDiagram
     end
 ```
 
-
-
 <div align="center">
-<sub>Figura 08- Diagrama de sequência UML, fluxo 1- Defesa Civil</sub>
-<img src="./assets/DiagramaFluxo1.jpg.jpg">
 <sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
 </div>
 
-#### 3.2.4.2 Fluxo 2 - Filtrar Cadastros por Critérios Operacionais:
+#### 3.2.4.2 Fluxo 2 - Registrar Perfil de Vulnerabilidade dos Moradores 
 
-&emsp;O CSU08 é o caso de uso responsável por permitir que o Gestor da Defesa Civil filtre os cadastros de famílias registrados no sistema com base em critérios operacionais: área geográfica, nível de risco, vulnerabilidade e prioridade. Ele foi escolhido por ser a base obrigatória para o CSU10 e ponto de extensão do CSU09, sendo central para a tomada de decisão operacional da Defesa Civil.
-&emsp;O fluxo se inicia quando o Gestor define os critérios no painel de filtros. O FrontEnd dispara `GET /familias/busca` ao `FamilyController`, que repassa ao `FamilyService` via `buscarFamilia(filtros)`. O Service delega ao `FamilyRepository` via `consultarFamilia(filtros)`, que executa o `SELECT` no banco e devolve a lista encontrada. De volta ao Service, é executada a auto-chamada `aplicarRN15()`, agrupando os registros por residência e calculando moradores e perfis prioritários por ponto. O resultado sobe pela cadeia, o FrontEnd recebe `HTTP 200 OK` e executa `renderizarMapa(resultado)` internamente. O Gestor visualiza o mapa agrupado com os resultados prioritários.
+&emsp;O CSU02 - Registrar Perfil de Vulnerabilidade dos Moradores é o caso de uso responsável por coletar e validar as informações sociais e de saúde dos moradores vinculados a uma família em área de risco. Esse fluxo é incluído obrigatoriamente no CSU01, pois os dados de vulnerabilidade alimentam o cálculo automático de prioridade de evacuação e permitem identificar perfis como idosos, crianças, gestantes, pessoas com deficiência, acamados e moradores com doenças crônicas.
 
-##### Extensão opcional CSU09 (Visualizar Dados Georreferenciados no Mapa)
-
-&emsp;O Gestor aciona a visualização. O FrontEnd dispara `GET /familias/mapa`, o Controller delega ao Service via `buscarPontosGeo()`, que consulta o Repository com `SELECT coords`. As coordenadas retornam pela cadeia. Repository devolve retorno coords ao Service, que repassa ao Controller via retorno coords, que responde ao FrontEnd com `HTTP 200 OK`. Cadastros sem GPS são sinalizados como alertas laterais (FE01).
-
-##### Extensão opcional CSU10 (Gerar Relatório Consolidado)
-
-&emsp;O Gestor aciona a exportação. O FrontEnd dispara `GET /relatorios/exportar`, o Controller delega ao Service via `gerarRelatorio(filtros)`, que consulta o Repository com `SELECT dados`. O banco executa o `SELECT`, retorna os dados, o Repository devolve ao Service, que gera o arquivo CSV e repassa ao Controller. O FrontEnd recebe `HTTP 200 OK` com o arquivo e apresenta o download. O Gestor realiza o download do relatório.
-
-##### Fluxo alternativo sem resultados (FA01)
-
-&emsp;O banco retorna lista vazia. O Service sinaliza `nenhumResultado()`, o Controller responde com `consultaVazia()` e devolve `HTTP 200` com lista vazia. O FrontEnd exibe ao Gestor a mensagem de ausência de resultado com sugestão de ampliar os critérios de busca.
-
-
-<div align="center">
-<sub>Figura 09- Diagrama de sequência UML, fluxo 2- Defesa Civil</sub>
-<img src="./assets/DiagramaFluxo2.jpg">
-<sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
-</div>
+&emsp;O fluxo se inicia quando o Agente de Campo acessa a etapa de vulnerabilidades durante o cadastro da família e informa os dados de cada morador. O Frontend envia essas informações ao `FamilyController`, que delega a validação ao `FamilyService`. O Service aplica as regras de negócio RN06, RN07 e RN12, verificando se os campos obrigatórios foram preenchidos corretamente e se há necessidade de dados complementares, como o período gestacional. Em seguida, o Repository persiste os perfis de vulnerabilidade no banco de dados, vinculando-os ao cadastro principal. Após o registro, o Service recalcula a prioridade de evacuação da família e retorna o resultado ao Frontend para exibição ao agente.
 
 ```mermaid
 sequenceDiagram
-    actor Gestor as Gestor
-    participant Frontend as FrontEnd
+
+    actor Agente as Agente de Campo
+    participant Frontend as Frontend
     participant Controller as FamilyController
     participant Service as FamilyService
     participant Repository as FamilyRepository
     participant DB as Banco de dados
 
-    Gestor->>Frontend: 1. Selecionar filtros<br/>área, risco, vulnerabilidade, prioridade etc.
-    Frontend->>Controller: 2. GET /familias/busca<br/>filtros
-    Controller->>Service: 3. buscarFamilia(filtros)
-    Service->>Repository: 4. consultarFamilia(filtros)
-    Repository->>DB: 5. SELECT familias<br/>com filtros
-    DB-->>Repository: 6. lista de familias
-    Repository-->>Service: 7. dadosFiltrados
+    Agente->>Frontend: 1. Preencher perfil dos moradores
+    Frontend->>Controller: 2. POST /familias/{id}/vulnerabilidades - dados dos moradores
+    Controller->>Service: 3. registrarPerfilVulnerabilidade(idFamilia, dados)
 
-    Service->>Service: 8. aplicar RN15
-    Service-->>Controller: 9. resultadoBusca(familias + prioridade)
-    Controller-->>Frontend: 10. HTTP 200 OK<br/>dados filtrados
-    Frontend->>Frontend: 11. renderizarMapa(resultado)
-    Frontend-->>Gestor: 12. Exibe mapa agrupado<br/>e resultados prioritários
+    Service->>Service: 4. validarCamposObrigatorios() - RN06, RN07
+    Service->>Service: 5. identificarPerfisPrioritarios() - idosos, crianças, PCDs, gestantes e acamados
 
-    rect rgb(230, 245, 230)
-        Note over Gestor,DB: CSU09 - Gerar relatório consolidado
+    alt gestante sem período gestacional
+        Service-->>Controller: 6a. periodoGestacionalObrigatorio - RN12
+        Controller-->>Frontend: 7a. HTTP 422 - dados incompletos
+        Frontend-->>Agente: 8a. Solicita período gestacional
+    else dados válidos
+        Service->>Repository: 6. salvarVulnerabilidades(idFamilia, perfis)
+        Repository->>DB: 7. INSERT/UPDATE vulnerabilidades vinculadas à família
+        DB-->>Repository: 8. vulnerabilidadesRegistradas
+        Repository-->>Service: 9. perfisSalvos
 
-        Gestor->>Frontend: 13. Acionar exportação de relatório
-        Frontend->>Controller: 14. GET /relatorios/exportar
-        Controller->>Service: 15. gerarRelatorio(filtros)
-        Service->>Repository: 16. consultarDadosRelatorio(filtros)
-        Repository->>DB: 17. SELECT dados<br/>com filtros
-        DB-->>Repository: 18. dados
-        Repository-->>Service: 19. retornoDados
-        Service-->>Controller: 20. arquivo CSV
-        Controller-->>Frontend: 21. HTTP 200 OK
-        Frontend-->>Gestor: 22. Exibe download do relatório
+        Service->>Service: 10. recalcularPrioridadeEvacuacao() - RN06, RN07
+        Service->>Repository: 11. atualizarPrioridadeFamilia(idFamilia, prioridade)
+        Repository->>DB: 12. UPDATE familia com prioridade de evacuação
+        DB-->>Repository: 13. prioridadeAtualizada
+        Repository-->>Service: 14. confirmacaoAtualizacao
+
+        Service-->>Controller: 15. perfilRegistrado(prioridade)
+        Controller-->>Frontend: 16. HTTP 201 Created - perfil e prioridade atualizada
+        Frontend-->>Agente: 17. Exibe confirmação do perfil de vulnerabilidade
     end
 
-    alt sem resultados
-        Gestor->>Frontend: 23. Selecionar filtros restritivos
-        Frontend->>Controller: 24. GET /familias/busca<br/>filtros restritivos
-        Controller->>Service: 25. buscarFamilia(filtros)
-        Service->>Repository: 26. consultarFamilias(filtros)
-        Repository->>DB: 27. SELECT familias<br/>com filtros
-        DB-->>Repository: 28. lista vazia
-        Repository-->>Service: 29. nenhumResultado
-        Service-->>Controller: 30. consultaVazia
-        Controller-->>Frontend: 31. HTTP 200 OK + lista vazia
-        Frontend-->>Gestor: 32. Informar ausência de resultado<br/>e sugerir ajuste nos filtros
+    opt sem vulnerabilidades identificadas
+        Agente->>Frontend: 18. Marcar ausência de vulnerabilidades
+        Frontend->>Controller: 19. POST /familias/{id}/vulnerabilidades - sem perfis prioritários
+        Controller->>Service: 20. registrarAusenciaVulnerabilidade(idFamilia)
+        Service->>Repository: 21. salvarAusenciaVulnerabilidade(idFamilia)
+        Repository->>DB: 22. UPDATE familia sem prioridade adicional
+        DB-->>Repository: 23. registroAtualizado
+        Repository-->>Service: 24. confirmacao
+        Service-->>Controller: 25. ausenciaRegistrada
+        Controller-->>Frontend: 26. HTTP 200 OK
+        Frontend-->>Agente: 27. Avança para próxima etapa do cadastro
     end
 ```
 
+<div align="center">
+<sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
+</div>
 
 
 
-#### 3.2.4.3 Fluxo 3 - Editar Cadastro Existente
+#### 3.2.4.3 Fluxo 3 - Anexar Registro Fotográfico da Residência
+
+&emsp;O CSU03 - Anexar Registro Fotográfico da Residência é o caso de uso responsável por registrar evidências visuais da fachada, do entorno e das condições aparentes da moradia durante o cadastro de uma família em área de risco. Esse fluxo é incluído obrigatoriamente no CSU01, pois as imagens complementam os dados socioestruturais, auxiliam a validação posterior pela Defesa Civil e fortalecem o histórico do imóvel para consultas, auditorias e priorização operacional.
+
+&emsp;O fluxo se inicia quando o Agente de Campo acessa a etapa de registro fotográfico durante o cadastro da família. O Frontend permite capturar fotos pela câmera do dispositivo ou selecionar imagens já disponíveis, associando cada arquivo ao cadastro em andamento. Em seguida, o sistema valida se ao menos uma foto foi anexada, prepara os metadados do registro, como identificação da família, data, origem e status de sincronização, e envia as imagens ao `FamilyController`. O Controller delega o processamento ao `FamilyService`, que aplica as regras de negócio relacionadas ao vínculo das fotos e ao funcionamento offline. O Repository persiste os arquivos e seus metadados no banco de dados, garantindo que as fotos fiquem associadas ao cadastro principal da residência.
+
+&emsp;Em campo, o fluxo também considera a possibilidade de ausência de conexão. Nessa situação, conforme RN03, o Frontend armazena localmente as fotos e os dados mínimos de vínculo, marcando o registro como pendente de sincronização. Quando a conexão é restabelecida, o sistema envia automaticamente os registros pendentes ao backend, que executa o mesmo processo de validação, persistência e confirmação. Dessa forma, o agente consegue concluir a coleta em áreas com instabilidade de internet sem perder as evidências fotográficas.
+
+##### Fluxo alternativo FE01 - nenhuma foto anexada
+
+&emsp;Caso o Agente tente avançar ou salvar o cadastro sem anexar nenhuma foto, o Frontend identifica a ausência do registro fotográfico e bloqueia a conclusão da etapa. O sistema exibe uma mensagem solicitando a captura ou seleção de ao menos uma imagem da residência, mantendo o cadastro em edição até que a pendência seja resolvida. Esse comportamento garante que o CSU03 cumpra sua função dentro do CSU01 e evita a criação de cadastros sem evidência visual obrigatória.
+
+```mermaid
+sequenceDiagram
+
+    actor Agente as Agente de Campo
+    participant Frontend as Frontend
+    participant Controller as FamilyController
+    participant Service as FamilyService
+    participant Repository as FamilyRepository
+    participant DB as Banco de dados
+
+    Agente->>Frontend: 1. Acessar etapa de fotos da residencia
+    Frontend-->>Agente: 2. Exibir opcoes de captura ou selecao
+    Agente->>Frontend: 3. Anexar fotos da fachada e entorno
+    Frontend->>Frontend: 4. validarQuantidadeFotos()
+
+    alt nenhuma foto anexada - FE01
+        Frontend-->>Agente: 5a. Bloquear avanco e solicitar ao menos uma foto
+    else fotos anexadas
+        Frontend->>Frontend: 5. prepararArquivosEMetadados()
+    end
+
+    alt online com conexao
+        Frontend->>Controller: 6. POST /familias/{id}/fotos
+        Controller->>Service: 7. anexarRegistroFotografico(idFamilia, fotos)
+        Service->>Service: 8. validarVinculoCadastro()
+        Service->>Repository: 9. salvarFotos(idFamilia, fotos)
+        Repository->>DB: 10. INSERT fotos vinculadas a familia
+        DB-->>Repository: 11. fotosRegistradas
+        Repository-->>Service: 12. retornoFotosSalvas
+        Service-->>Controller: 13. registroFotograficoVinculado
+        Controller-->>Frontend: 14. HTTP 201 Created
+        Frontend-->>Agente: 15. Exibir confirmacao de vinculo
+    else offline sem conexao - RN03
+        Frontend->>Frontend: 6a. salvarLocal(fotos, metadados)
+        Frontend-->>Agente: 7a. Informar sincronizacao pendente
+    end
+
+    opt conexao restabelecida
+        Frontend->>Controller: 16. POST /familias/{id}/fotos pendentes
+        Controller->>Service: 17. anexarRegistroFotografico(idFamilia, fotos)
+        Service->>Repository: 18. salvarFotos(idFamilia, fotos)
+        Repository->>DB: 19. INSERT fotos pendentes
+        DB-->>Repository: 20. fotosRegistradas
+        Repository-->>Service: 21. confirmacaoPersistencia
+        Service-->>Controller: 22. sincronizacaoConcluida
+        Controller-->>Frontend: 23. HTTP 200 OK
+        Frontend->>Frontend: 24. atualizarStatusLocal()
+        Frontend-->>Agente: 25. Exibir fotos sincronizadas
+    end
+```
+<div align="center">
+<sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
+</div>
+
+
+
+#### 3.2.4.4 Fluxo 4 - Consultar Histórico de Família Cadastrada
+
+&emsp;O CSU04 - Consultar Histórico de Família Cadastrada é o caso de uso responsável por permitir que o Agente de Campo, Analista ou Gestor consulte um cadastro já registrado no sistema e visualize seus dados completos. Esse fluxo é importante para a operação da Defesa Civil porque concentra as informações da família, dos moradores, da residência, das fotos, da localização, das vulnerabilidades e do histórico de alterações realizadas ao longo do tempo.
+
+&emsp;O fluxo se inicia quando o usuário informa um critério de busca, como nome do responsável familiar, endereço, setor de risco ou identificador do cadastro. O Frontend envia a solicitação ao `FamilyController`, que repassa a operação ao `FamilyService`. Antes de consultar os dados completos, o Service valida o perfil de acesso do usuário conforme RN10, garantindo que cada perfil visualize apenas as informações permitidas para sua função. Em seguida, o Repository consulta o banco de dados e retorna o cadastro encontrado com seus vínculos principais.
+
+&emsp;Após localizar a família, o Service aplica a RN09 para recuperar e manter visível o histórico de alterações associado ao imóvel e ao cadastro, incluindo mudanças de dados, responsáveis pela edição, datas, horários e eventual inativação. O Frontend organiza as informações em uma tela de detalhe, exibindo os dados cadastrais completos e a linha do tempo de alterações, permitindo rastreabilidade e apoio à tomada de decisão.
+
+##### Fluxo alternativo FA01 - ações a partir da consulta
+
+&emsp;A partir da visualização do histórico, o usuário com permissão adequada pode acionar ações estendidas. Caso selecione a opção de edição, o sistema direciona para o CSU07 - Editar Cadastro Existente, respeitando as permissões definidas pela RN10. Caso selecione a opção de inativação, o sistema direciona para o CSU10 - Inativar Cadastro, preservando os dados e o histórico conforme RN09. Se o perfil do usuário não possuir autorização para a ação escolhida, o Frontend bloqueia a opção ou o backend retorna acesso negado.
+
+```mermaid
+sequenceDiagram
+    actor Usuario as Usuario
+    participant Frontend as Frontend
+    participant Controller as FamilyController
+    participant Service as FamilyService
+    participant Repository as FamilyRepository
+    participant DB as Banco de dados
+
+    Usuario->>Frontend: 1. Informar criterio de busca
+    Frontend->>Controller: 2. GET /familias/busca
+    Controller->>Service: 3. consultarHistoricoFamilia(filtros, perfil)
+    Service->>Service: 4. validarPerfilAcesso()
+
+    alt acesso negado - RN10
+        Service-->>Controller: 5a. acessoNegado
+        Controller-->>Frontend: 6a. HTTP 403 Forbidden
+        Frontend-->>Usuario: 7a. Exibir restricao de acesso
+    else acesso permitido - RN10
+        Service->>Repository: 5. buscarFamiliaCompleta(filtros)
+        Repository->>DB: 6. SELECT familia e dados vinculados
+        DB-->>Repository: 7. dadosCadastro
+        Repository-->>Service: 8. cadastroEncontrado
+
+        Service->>Repository: 9. buscarHistoricoAlteracoes(idFamilia)
+        Repository->>DB: 10. SELECT historico_alteracao
+        DB-->>Repository: 11. historicoAlteracoes
+        Repository-->>Service: 12. historicoEncontrado
+
+        Service->>Service: 13. aplicarExibicaoHistorico()
+        Service-->>Controller: 14. dadosCompletosComHistorico
+        Controller-->>Frontend: 15. HTTP 200 OK
+        Frontend->>Frontend: 16. renderizarDetalhesCadastro()
+        Frontend-->>Usuario: 17. Exibir dados completos e historico
+    end
+
+    opt FA01 - acionar edicao CSU07
+        Usuario->>Frontend: 18. Selecionar editar cadastro
+        Frontend->>Controller: 19. Solicitar acao CSU07
+        Controller->>Service: 20. validarPerfilAcesso()
+        Service-->>Controller: 21. permissaoEdicao
+        Controller-->>Frontend: 22. liberarTelaEdicao
+        Frontend-->>Usuario: 23. Abrir fluxo CSU07
+    end
+
+    opt FA01 - acionar inativacao CSU10
+        Usuario->>Frontend: 24. Selecionar inativar cadastro
+        Frontend->>Controller: 25. Solicitar acao CSU11
+        Controller->>Service: 26. validarPerfilAcesso()
+        Service-->>Controller: 27. permissaoInativacao
+        Controller-->>Frontend: 28. liberarConfirmacaoInativacao
+        Frontend-->>Usuario: 29. Abrir fluxo CSU11
+    end
+```
+<div align="center">
+<sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
+</div>
+
+
+#### 3.2.4.5 Fluxo 5 - Registrar Dados de Animais Domésticos
+
+&emsp;O CSU05 - Registrar Dados de Animais Domésticos é o caso de uso responsável por registrar os animais existentes na residência durante o cadastro da família. Esse fluxo estende o CSU01 de forma opcional, sendo acionado quando a família informa possuir animais domésticos. As informações coletadas apoiam o planejamento de resgate e acolhimento em situações de evacuação, permitindo que a Defesa Civil saiba previamente a espécie, a quantidade e observações relevantes sobre os animais vinculados à moradia.
+
+&emsp;O fluxo principal se inicia quando o Agente de Campo acessa a etapa de animais no cadastro e informa a espécie, a quantidade e eventuais observações, como necessidade de transporte específico, animal de grande porte, animal agressivo ou condição especial de cuidado. O Frontend envia os dados ao `FamilyController`, que delega a validação ao `FamilyService`. A camada Service aplica a RN16, verificando se a espécie foi especificada antes de permitir a persistência do registro. Em seguida, o `FamilyRepository` grava os dados no banco de dados, vinculando os animais ao cadastro da família e à moradia correspondente.
+
+&emsp;Caso o Agente informe quantidade ou observações, mas não especifique a espécie do animal, o sistema bloqueia o salvamento e solicita o preenchimento do campo obrigatório. Dessa forma, o registro permanece incompleto até que a espécie seja indicada, garantindo que os dados tenham utilidade operacional para a logística de resgate.
+
+```mermaid
+sequenceDiagram
+    actor Agente as Agente de Campo
+    participant Frontend as Frontend
+    participant Controller as FamilyController
+    participant Service as FamilyService
+    participant Repository as FamilyRepository
+    participant DB as Banco de dados
+
+    Agente->>Frontend: 1. Acessar etapa de animais
+    Frontend-->>Agente: 2. Exibir formulario de animais
+    Agente->>Frontend: 3. Informar especie quantidade e observacoes
+    Frontend->>Controller: 4. POST /familias/{id}/animais
+    Controller->>Service: 5. registrarAnimais(idFamilia, dados)
+    Service->>Service: 6. validarEspecieObrigatoria()
+
+    alt especie nao informada - RN16
+        Service-->>Controller: 7a. especieObrigatoria
+        Controller-->>Frontend: 8a. HTTP 422 Unprocessable Entity
+        Frontend-->>Agente: 9a. Solicitar preenchimento da especie
+    else especie informada - RN16
+        Service->>Service: 7. validarQuantidadeEObservacoes()
+        Service->>Repository: 8. salvarAnimais(idFamilia, animais)
+        Repository->>DB: 9. INSERT animais vinculados a familia
+        DB-->>Repository: 10. animaisRegistrados
+        Repository-->>Service: 11. retornoAnimaisSalvos
+        Service-->>Controller: 12. animaisVinculadosAoCadastro
+        Controller-->>Frontend: 13. HTTP 201 Created
+        Frontend-->>Agente: 14. Exibir confirmacao de registro
+    end
+```
+<div align="center">
+<sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
+</div>
+
+#### 3.2.4.6 Fluxo 6 - Registrar Caracterização do Imóvel e Sinais de Risco
+
+O CSU06 - Registrar Caracterização do Imóvel e Sinais de Risco permite que o Agente de Campo registre informações estruturais do imóvel e classifique o grau de risco entre R1 e R4. O caso de uso está incluído no CSU01 (Cadastrar Família) e possui como pré-condição a execução do cadastro familiar. Como pós-condição, o sistema registra o grau de risco e integra essas informações ao cálculo de priorização operacional, conforme a RN07.
+
+ O fluxo inicia quando o agente informa o tipo de construção, número de pavimentos, setor de risco e classificação do imóvel. O FrontEnd envia `POST /imoveis/caracterizacao` ao `ImovelController` com os dados preenchidos. O Controller delega a requisição ao `ImovelService` por meio de `validarCaracterizacao(dados)`, aplicando as RN01 e RN07. O Service consulta o `ImovelRepository` através de `consultarSetorRisco(setor)`, que executa `SELECT setor_risco` no banco de dados para validar o setor informado. Após a validação, o Service executa `calcularPrioridadeRisco()` para integrar o grau de risco ao cálculo de prioridade da família. Em seguida, chama `registrarCaracterizacao(dados)` no Repository, responsável pelo `INSERT caracterizacao_imovel`. Após a persistência dos dados, o banco retorna `caracterizacaoRegistrada`, o Service responde `riscoClassificado` ao Controller e o sistema retorna `HTTP 201 Created` ao FrontEnd, confirmando o registro da caracterização do imóvel.
+
+##### Fluxo alternativo setor não informado (FE01)
+
+ Caso o setor de risco não seja informado, o `ImovelService` retorna `setorObrigatorio` ao Controller durante a validação dos dados. O Controller responde ao FrontEnd com `HTTP 400 Bad Request`, e o sistema destaca o campo obrigatório, bloqueando o avanço do fluxo até o preenchimento correto.
+
+```mermaid
+sequenceDiagram
+    autonumber
+
+    actor A as Agente de Campo
+
+    participant FE as Frontend aplicacao web
+    participant IC as ImovelController
+    participant IS as ImovelService
+    participant IR as ImovelRepository
+    participant DB as Banco de Dados
+
+    Note over A,DB: include CSU01 - Cadastro de familia em execucao
+
+    A->>FE: 1. informar tipo de construcao e numero de pavimentos
+    A->>FE: 2. selecionar setor e grau de risco R1-R4
+
+    alt FE01 - setor nao preenchido
+        A->>FE: tentar avancar sem preencher setor
+        activate FE
+
+        FE->>FE: validar campo obrigatorio()
+
+        FE-->>A: destacar campo e bloquear avanco
+
+        deactivate FE
+
+        A->>FE: informar setor e retomar fluxo principal
+    end
+
+    activate FE
+    FE->>IC: 3. POST /imoveis (tipo, pavimentos, setor, risco, fotos)
+    activate IC
+
+    IC->>IS: 4. validarEProcessarImovel() - RN01
+    activate IS
+
+    IS->>IS: validarSetor()
+
+    IS->>IS: calcularGrauRisco() - RN07
+
+    IS->>IR: 5. salvar(imovel)
+    activate IR
+
+    IR->>DB: INSERT/UPDATE imovel e grau de risco
+    activate DB
+
+    DB-->>IR: confirmacao persistencia
+    deactivate DB
+
+    IR-->>IS: retorno (id_imovel)
+    deactivate IR
+
+    IS-->>IC: retorno (id_imovel)
+    deactivate IS
+
+    IC-->>FE: 6. 201 Created (id_imovel, sucesso)
+    deactivate IC
+
+    FE-->>A: 7. exibir confirmacao de cadastro
+    deactivate FE
+
+    Note over A,DB: Pos-condicoes: grau de risco registrado e integrado a prioridade
+
+```
+
+O CSU06 demonstra a integração entre avaliação estrutural do imóvel e priorização operacional das famílias em situação de risco. O fluxo evidencia a arquitetura em camadas do sistema — Frontend → Controller → Service → Repository → Banco de Dados — garantindo separação de responsabilidades e centralização das regras de negócio na camada de serviço.
+
+
+
+#### 3.2.4.7 Fluxo 7 - Editar Cadastro Existente
 
 &emsp;O CSU07 - Editar Cadastro Existente é o caso de uso responsável por permitir que o Gestor da Defesa Civil atualize os dados de um cadastro de família já registrado no sistema. Ele foi escolhido por ser essencial para manter a integridade e a atualidade das informações operacionais, garantindo que decisões de evacuação e priorização sejam tomadas com base em dados verídicos. O caso de uso estende o CSU04 (consulta de cadastros) e exige como pré-condições que o cadastro tenha sido previamente localizado e que o usuário possua permissão de edição (RN10). Como pós-condição, produz um registro do histórico de alterações para fins de auditoria, com data, hora e responsável (RF017).
 
@@ -1321,6 +2044,7 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
+
     actor Gestor as Gestor
     participant Frontend as Frontend
     participant Controller as FamilyController
@@ -1375,8 +2099,294 @@ sequenceDiagram
 
 &emsp;Em conjunto, os diagramas evidenciam a aplicação consistente da arquitetura em camadas adotada pelo projeto — Frontend → Controller → Service → Repository → Banco de Dados com clara separação de responsabilidades e aplicação das regras de negócio na camada apropriada. A modelagem serviu não apenas como artefato de documentação, mas como ferramenta de validação arquitetural, permitindo alinhar a equipe quanto ao comportamento esperado do sistema antes da implementação.
 
-### 3.2.4.4 Fluxo 4 - Registrar Perfil de Vulnerabilidade dos Moradores
+<div align="center">
+<sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
+</div>
 
+
+#### 3.2.4.8 Fluxo 8 - Filtrar Cadastros por Critérios Operacionais
+
+&emsp;O CSU08 é o caso de uso responsável por permitir que o Gestor da Defesa Civil filtre os cadastros de famílias registrados no sistema com base em critérios operacionais: área geográfica, nível de risco, vulnerabilidade e prioridade. Ele foi escolhido por ser a base obrigatória para o CSU10 e ponto de extensão do CSU09, sendo central para a tomada de decisão operacional da Defesa Civil.
+&emsp;O fluxo se inicia quando o Gestor define os critérios no painel de filtros. O FrontEnd dispara `GET /familias/busca` ao `FamilyController`, que repassa ao `FamilyService` via `buscarFamilia(filtros)`. O Service delega ao `FamilyRepository` via `consultarFamilia(filtros)`, que executa o `SELECT` no banco e devolve a lista encontrada. De volta ao Service, é executada a auto-chamada `aplicarRN15()`, agrupando os registros por residência e calculando moradores e perfis prioritários por ponto. O resultado sobe pela cadeia, o FrontEnd recebe `HTTP 200 OK` e executa `renderizarMapa(resultado)` internamente. O Gestor visualiza o mapa agrupado com os resultados prioritários.
+
+##### Extensão opcional CSU09 (Visualizar Dados Georreferenciados no Mapa)
+
+&emsp;O Gestor aciona a visualização. O FrontEnd dispara `GET /familias/mapa`, o Controller delega ao Service via `buscarPontosGeo()`, que consulta o Repository com `SELECT coords`. As coordenadas retornam pela cadeia. Repository devolve retorno coords ao Service, que repassa ao Controller via retorno coords, que responde ao FrontEnd com `HTTP 200 OK`. Cadastros sem GPS são sinalizados como alertas laterais (FE01).
+
+##### Extensão opcional CSU10 (Gerar Relatório Consolidado)
+
+&emsp;O Gestor aciona a exportação. O FrontEnd dispara `GET /relatorios/exportar`, o Controller delega ao Service via `gerarRelatorio(filtros)`, que consulta o Repository com `SELECT dados`. O banco executa o `SELECT`, retorna os dados, o Repository devolve ao Service, que gera o arquivo CSV e repassa ao Controller. O FrontEnd recebe `HTTP 200 OK` com o arquivo e apresenta o download. O Gestor realiza o download do relatório.
+
+##### Fluxo alternativo sem resultados (FA01)
+
+&emsp;O banco retorna lista vazia. O Service sinaliza `nenhumResultado()`, o Controller responde com `consultaVazia()` e devolve `HTTP 200` com lista vazia. O FrontEnd exibe ao Gestor a mensagem de ausência de resultado com sugestão de ampliar os critérios de busca.
+
+
+```mermaid
+sequenceDiagram
+
+    actor Gestor as Gestor
+    participant Frontend as FrontEnd
+    participant Controller as FamilyController
+    participant Service as FamilyService
+    participant Repository as FamilyRepository
+    participant DB as Banco de dados
+
+    Gestor->>Frontend: 1. Selecionar filtros<br/>área, risco, vulnerabilidade, prioridade etc.
+    Frontend->>Controller: 2. GET /familias/busca<br/>filtros
+    Controller->>Service: 3. buscarFamilia(filtros)
+    Service->>Repository: 4. consultarFamilia(filtros)
+    Repository->>DB: 5. SELECT familias<br/>com filtros
+    DB-->>Repository: 6. lista de familias
+    Repository-->>Service: 7. dadosFiltrados
+
+    Service->>Service: 8. aplicar RN15
+    Service-->>Controller: 9. resultadoBusca(familias + prioridade)
+    Controller-->>Frontend: 10. HTTP 200 OK<br/>dados filtrados
+    Frontend->>Frontend: 11. renderizarMapa(resultado)
+    Frontend-->>Gestor: 12. Exibe mapa agrupado<br/>e resultados prioritários
+
+    rect rgb(230, 245, 230)
+        Note over Gestor,DB: CSU09 - Gerar relatório consolidado
+
+        Gestor->>Frontend: 13. Acionar exportação de relatório
+        Frontend->>Controller: 14. GET /relatorios/exportar
+        Controller->>Service: 15. gerarRelatorio(filtros)
+        Service->>Repository: 16. consultarDadosRelatorio(filtros)
+        Repository->>DB: 17. SELECT dados<br/>com filtros
+        DB-->>Repository: 18. dados
+        Repository-->>Service: 19. retornoDados
+        Service-->>Controller: 20. arquivo CSV
+        Controller-->>Frontend: 21. HTTP 200 OK
+        Frontend-->>Gestor: 22. Exibe download do relatório
+    end
+
+    alt sem resultados
+        Gestor->>Frontend: 23. Selecionar filtros restritivos
+        Frontend->>Controller: 24. GET /familias/busca<br/>filtros restritivos
+        Controller->>Service: 25. buscarFamilia(filtros)
+        Service->>Repository: 26. consultarFamilias(filtros)
+        Repository->>DB: 27. SELECT familias<br/>com filtros
+        DB-->>Repository: 28. lista vazia
+        Repository-->>Service: 29. nenhumResultado
+        Service-->>Controller: 30. consultaVazia
+        Controller-->>Frontend: 31. HTTP 200 OK + lista vazia
+        Frontend-->>Gestor: 32. Informar ausência de resultado<br/>e sugerir ajuste nos filtros
+    end
+```
+
+
+#### 3.2.4.9 Fluxo 9 - Gerar Relatório Consolidado
+
+O CSU09 - Gerar Relatório Consolidado permite que o Gestor da Defesa Civil exporte dados quantitativos consolidados com base em filtros previamente aplicados no sistema. O caso de uso inclui o CSU08 (Filtrar Famílias por Vulnerabilidade e Prioridade) e possui como pré-condição a existência de um filtro operacional ativo. Como pós-condição, o sistema gera e disponibiliza um arquivo para download no formato CSV .
+
+
+ O fluxo inicia quando o gestor aciona a opção de exportação após visualizar os dados filtrados. O FrontEnd envia `POST /relatorios/exportar` ao `RelatorioController` com os dados filtrados e o formato selecionado. O Controller delega a requisição ao `RelatorioService` por meio da chamada `gerarRelatorio(dadosFiltrados)`, aplicando a RN10 relacionada à autorização da operação. O Service executa a auto-chamada `consolidarDados()` para estruturar as informações e, em seguida, executa `gerarArquivo()` para produzir o relatório no formato solicitado. Após a geração do arquivo, o Service retorna `url_arquivo` ao Controller, que responde ao FrontEnd com `HTTP 200 OK`. O usuário então visualiza a opção de download do relatório consolidado.
+
+
+```mermaid
+sequenceDiagram
+    autonumber
+
+
+    actor G as Gestor da Defesa Civil
+
+
+    participant FE as Frontend Aplicacao Web
+    participant RC as RelatorioController
+    participant RS as RelatorioService
+    participant RR as RelatorioRepository
+    participant DB as Banco de Dados
+
+
+    Note over G,DB: Pre-condicao: dados ja filtrados via CSU08
+
+
+    G->>FE: visualizar dados filtrados
+
+
+    activate FE
+    FE->>RC: solicitar dados filtrados
+    activate RC
+
+
+    RC->>RS: buscarDadosFiltrados()
+    activate RS
+
+
+    RS->>RR: consultarFiltros()
+    activate RR
+
+
+    RR->>DB: SELECT dados filtrados
+    activate DB
+
+
+    DB-->>RR: retorno dos dados
+    deactivate DB
+
+
+    RR-->>RS: dados filtrados
+    deactivate RR
+
+
+    RS-->>RC: dados filtrados
+    deactivate RS
+
+
+    RC-->>FE: resposta com dados filtrados
+    deactivate RC
+
+
+    FE-->>G: exibir painel operacional
+    deactivate FE
+
+
+    G->>FE: 1. clicar em exportar relatorio
+
+
+    G->>FE: 2. selecionar formato CSV
+
+
+    activate FE
+    FE->>RC: 3. POST /relatorios/exportar (dadosFiltrados, formato)
+    activate RC
+
+
+    RC->>RS: 4. gerarRelatorio(dadosFiltrados)
+    activate RS
+
+
+    RS->>RS: consolidarDados()
+
+
+    RS->>RS: gerarArquivoCSV()
+
+
+    RS-->>RC: retorno(url_arquivo)
+    deactivate RS
+
+
+    RC-->>FE: 5. 200 OK (url_arquivo)
+    deactivate RC
+
+
+    FE-->>G: 6. exibir botao download
+    deactivate FE
+
+
+    G->>FE: 7. clicar em baixar arquivo
+
+
+    activate FE
+    FE-->>G: arquivo disponivel para download
+    deactivate FE
+
+
+    Note over G,DB: Pos-condicao: relatorio exportado com base nos dados ja filtrados
+```
+
+
+##### Fluxo alternativo formato inválido (FE01)
+
+
+ Caso o formato selecionado não seja suportado, o `RelatorioService` retorna `formatoInvalido` ao Controller, que responde ao FrontEnd com `HTTP 400 Bad Request`. O FrontEnd exibe uma mensagem de erro e solicita a seleção de um formato válido.
+
+
+ O CSU09 complementa o fluxo operacional do GeoRisco ao permitir a exportação estruturada dos dados filtrados para análise e apoio à tomada de decisão. O diagrama evidencia a arquitetura em camadas do sistema — Frontend → Controller → Service → Repository → Banco de Dados — com separação clara de responsabilidades e centralização das regras de negócio na camada de serviço.
+
+
+
+#### 3.2.4.10 Fluxo 10 - Inativar Cadastro
+
+ O CSU10 - Inativar Cadastro permite que o Gestor da Defesa Civil altere o status de um cadastro para inativo, preservando todo o histórico da família no sistema. O caso de uso estende o CSU04 (Consultar Cadastro) e possui como pré-condição a localização de um cadastro ativo. Como pós-condição, o cadastro torna-se oculto nas buscas padrão, permanecendo armazenado no banco de dados conforme a RN09.
+
+ O fluxo inicia quando o gestor aciona a opção de inativação na tela de consulta. O FrontEnd solicita confirmação da operação e, após a confirmação do usuário, envia PATCH /familias/{id}/inativar ao FamilyController. O Controller delega a requisição ao FamilyService através da chamada validarPermissaoEInativar(id), aplicando a RN10 relacionada ao controle de acesso. O Service consulta o FamilyRepository por meio de consultarStatusCadastro(id), que executa SELECT status no banco de dados para verificar se o cadastro está ativo. Após a validação, o Service executa validarInativacao() aplicando as RN08 e RN09. Em seguida, chama inativarCadastro(id) no Repository, responsável por executar o UPDATE familia SET status='INATIVO'. Após a atualização, o Service executa registrarHistoricoInativacao() para registrar auditoria da operação. O banco retorna a confirmação da persistência, o Service responde sucesso ao Controller e o sistema retorna HTTP 200 OK ao FrontEnd, exibindo a confirmação da inativação do cadastro.
+
+
+
+```mermaid
+sequenceDiagram
+    autonumber
+
+    actor G as Gestor da Defesa Civil
+
+    participant FE as Frontend aplicacao web
+    participant FC as FamilyController
+    participant FS as FamilyService
+    participant FR as FamilyRepository
+    participant DB as Banco de Dados
+
+    Note over G,DB: extend CSU04 - Cadastro ativo localizado
+
+    G->>FE: 1. acionar inativacao do cadastro
+
+    FE-->>G: 2. solicitar confirmacao da operacao
+
+    G->>FE: 3. confirmar inativacao
+
+    activate FE
+    FE->>FC: 4. PATCH /familias/{id}/inativar
+    activate FC
+
+    FC->>FS: 5. validarPermissaoEInativar(id) - RN10
+    activate FS
+
+    FS->>FR: 6. consultarStatusCadastro(id)
+    activate FR
+
+    FR->>DB: SELECT status FROM familia
+    activate DB
+
+    DB-->>FR: statusCadastro
+    deactivate DB
+
+    FR-->>FS: cadastroAtivo
+    deactivate FR
+
+    FS->>FS: validarInativacao() - RN08 / RN09
+
+    FS->>FR: 7. inativarCadastro(id, data)
+    activate FR
+
+    FR->>DB: UPDATE familia SET status='INATIVO'
+    activate DB
+
+    DB-->>FR: confirmacaoAtualizacao
+    deactivate DB
+
+    FR-->>FS: cadastroInativado
+    deactivate FR
+
+    FS->>FR: 8. registrarHistoricoInativacao()
+    activate FR
+
+    FR->>DB: INSERT historico_inativacao
+    activate DB
+
+    DB-->>FR: historicoRegistrado
+    deactivate DB
+
+    FR-->>FS: auditoriaConcluida
+    deactivate FR
+
+    FS-->>FC: retorno(sucesso)
+    deactivate FS
+
+    FC-->>FE: 9. HTTP 200 OK
+    deactivate FC
+
+    FE-->>G: 10. exibir confirmacao de inativacao
+    deactivate FE
+
+    Note over G,DB: Pos-condicoes: cadastro inativo e historico preservado
+
+```
+
+Fluxo alternativo cadastro já inativo (FE01)
+
+ Caso o cadastro selecionado já esteja inativo, o FamilyService retorna cadastroInativo ao Controller durante a validação da operação. O Controller responde ao FrontEnd com HTTP 409 Conflict, e o sistema exibe uma mensagem informando que o cadastro já se encontra inativo.
+ O CSU10 complementa o controle operacional do GeoRisco ao permitir a desativação lógica de cadastros sem perda de histórico, garantindo rastreabilidade e integridade das informações. O diagrama evidencia a arquitetura em camadas do sistema — Frontend → Controller → Service → Repository → Banco de Dados — com separação clara de responsabilidades e centralização das regras de negócio na camada de serviço.
 
 
 ### 3.2.5. Diagrama de Atividades ou Estados (sprint 3)
@@ -1515,25 +2525,186 @@ O conjunto dessas telas demonstra como o sistema atende simultaneamente às nece
 
 ## 3.4. Guia de estilos (sprint 3)
 
-*Descreva aqui orientações gerais para o leitor sobre como utilizar os componentes do guia de estilos de sua solução*
+Um guia de estilos é um documento que padroniza os elementos visuais de uma aplicação, como cores, tipografia, espaçamentos e componentes, funcionando como referência compartilhada entre designers, desenvolvedores e demais membros do time.
+
+Na prototipação, ele elimina retrabalho e ambiguidade. O designer parte de decisões já tomadas em vez de recriá-las a cada tela, mantendo a consistência visual ao longo de todo o projeto. O desenvolvedor, por sua vez, recebe especificações exatas com valores de cor, espaçamento e tipografia já definidos, sem precisar interpretar o design para implementá-lo.
+
+Em projetos que evoluem ao longo de sprints ou envolvem múltiplos designers, o guia também garante que pessoas diferentes produzam telas coerentes entre si, mesmo trabalhando de forma paralela. O resultado é um produto mais consistente, entregas mais ágeis e menos ciclos de revisão entre design e desenvolvimento.
+
 
 ### 3.4.1 Cores
 
-*Apresente aqui a paleta de cores, com seus códigos de aplicação e suas respectivas funções*
+A paleta do GeoRisco é dividida em quatro grupos: cores primárias, filtros de prioridade, filtros de grupos vulneráveis e cores de interface.
+As cores primárias definem a identidade visual institucional. O azul #004FA3 é usado em botões, links e estados de foco. O azul marinho #00336A aparece em hovers e estados ativos. O cinza escuro #2C3E50 é a cor principal de texto.
+Os filtros de prioridade comunicam o grau de risco de cada família. O vermelho #A92F2F sinaliza prioridade crítica (P1), o laranja #CB733F indica prioridade alta (P2) e o verde #109D47 marca prioridade baixa (P3). Essas cores aparecem como badges e tags com raio de canto de 20px.
+Os filtros de grupos vulneráveis identificam características específicas dos moradores. O rosa #CF3765 representa mobilidade reduzida, o roxo #663D98 identifica idosos e crianças, o rosa #C13C8C sinaliza gestantes e lactantes, o amarelo #D2B43C marca pessoas com deficiência (PCD) e o cinza #858283 é reservado para filtros de período e data.
+As cores de interface estruturam os elementos visuais da aplicação. O azul escuro #00336A é usado como fundo de popups, barras superiores e inferiores, cabeçalho de tabelas e fundo de botões com texto branco #FFFFFF sobre ele. O azul claro #EAF4F6 preenche inputs, selects e as linhas ímpares da tabela de resultado. O #C2CFDC aparece nas linhas pares da mesma tabela. O #F7F7F6 é o background geral da tela. O preto #000000 é usado no contorno do campo de busca.
+
+<p align="center"><em>Figura 11 - Paleta de cores</em></p>
+
+<p align="center">
+  <img src="assets/Paletacores.png" alt="Paleta de Cores guia de estilos">
+</p>
+
+<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
 
 ### 3.4.2 Tipografia
 
-*Apresente aqui a tipografia da solução, com famílias de fontes e suas respectivas funções*
+A tipografia padroniza a hierarquia visual dos textos da aplicação, definindo qual fonte, peso e tamanho usar em cada contexto. No GeoRisco, a fonte Inter é utilizada em todos os elementos, variando em peso e tamanho conforme a função do texto. Títulos principais usam Inter Bold em 32px, títulos de campos usam Inter Medium em 24px, textos de botões usam Inter SemiBold entre 20 e 24px e textos de corpo seguem Inter Regular em 14px. Essa hierarquia garante que o usuário identifique rapidamente o que é título, o que é campo e o que é ação, sem depender apenas da posição dos elementos na tela.
 
-### 3.4.3 Iconografia e imagens 
+<p align="center"><em>Figura 12 - Tipografia</em></p>
 
-*(esta subseção é opcional, caso não existam ícones e imagens, apague esta subseção)*
+<p align="center">
+  <img src="assets/Tipografia.png" alt="Paleta de Cores guia de estilos">
+</p>
 
-*posicione aqui imagens e textos contendo exemplos padronizados de ícones e imagens, com seus respectivos atributos de aplicação, utilizadas na solução*
+<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
 
-## 3.5 Protótipo de alta fidelidade (sprint 3)
+### 3.4.3 Iconografia
 
-*posicione aqui algumas imagens demonstrativas de seu protótipo de alta fidelidade e o link para acesso ao protótipo completo (mantenha o link sempre público para visualização)*
+Os ícones complementam os textos e ajudam o usuário a identificar ações e categorias de forma rápida, especialmente em contextos de uso em campo ou mobile. No GeoRisco, os ícones seguem o estilo outline com traço de 2px e tamanho de 18px, sempre na cor institucional #00336A. A consistência de estilo entre os ícones é essencial para que o sistema visual seja percebido como coeso e profissional, evitando que diferentes estilos de ícone criem ruído visual na interface.
+
+O calendário representa a seleção e filtragem por data ou período, usado nos filtros de busca para delimitar o intervalo de tempo das consultas realizadas pela gestora.
+
+Os filtros indicam o ajuste dos critérios de busca, acionados para exibir ou recolher as opções de filtragem por setor de risco, vulnerabilidade e prioridade.
+
+A seta para a esquerda representa a ação de voltar à tela anterior, permitindo que o agente ou gestor retorne sem perder os dados em edição.
+
+A lupa aciona a consulta de registros na barra de pesquisa, localizando famílias por nome, setor de risco ou nível de prioridade.
+
+A câmera representa o registro fotográfico da residência e do entorno, acionada no formulário de cadastro para abrir a câmera do dispositivo ou selecionar imagens da galeria, conforme RF013.
+
+O ícone de mais (`+`) representa ações de adição ou criação de novos itens no sistema. Ele é usado em botões e recursos relacionados a inserir informações, como adicionar um novo cadastro, incluir moradores, registrar fotos, animais ou outros dados complementares.
+
+<p align="center"><em>Figura 13 - Iconografia </em></p>
+
+<p align="center">
+  <img src="assets/Iconografia.png" alt="Iconografia guia de estilos">
+</p>
+
+<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
+
+### 3.4.4 Espaçamento:
+
+O espaçamento define as distâncias entre os elementos da tela, organizando a leitura e o fluxo de interação. No GeoRisco, esses valores foram medidos diretamente nas telas da aplicação, garantindo que o layout construído no Figma se comporte da mesma forma que o produto implementado.
+
+A barra superior guarda 7px até o nome, mantendo o texto próximo ao topo sem comprimir a leitura. Entre o label de um campo e o input correspondente a distância é de 4px, associando visualmente a etiqueta ao seu campo sem afastamento desnecessário. Entre blocos de campos distintos o espaço aumenta para 15px, criando uma separação clara entre seções sem romper a continuidade do formulário. O último bloco de campos guarda 26px até o fim da tela, assim como a tabela de resultados em relação ao botão de exportar, garantindo respiro visual antes da borda inferior. O padding lateral é de 18px em ambos os lados, delimitando a área de conteúdo e evitando que os elementos toquem as bordas da tela. Entre botões o espaço é de 20px, diferenciando as ações sem dispersá-las. O campo superior guarda 46px até o último botão, assim como o último botão até o fim da tela, criando uma zona de conforto consistente nas extremidades do fluxo de ação. Entre cards a distância é de apenas 5px, mantendo os itens da lista agrupados e facilitando a leitura sequencial.
+
+<p align="center"><em>Figura 14 - Espaçamento </em></p>
+
+<p align="center">
+  <img src="assets/Espaçamento.png" alt="Espaçamento guia de estilos">
+</p>
+
+<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
+
+### 3.4.5 Botões e recursos:
+
+Os botões são os principais elementos de ação da interface e seguem regras visuais definidas para garantir consistência e clareza. No GeoRisco, todos os botões utilizam a fonte Inter SemiBold entre 20 e 24px, raio de canto de 8px e altura de 44px. O botão primário tem fundo em #00336A com texto branco e borda branca de 0.7px, sendo usado para ações principais como salvar e cadastrar. O botão secundário tem fundo transparente com borda e texto em #00336A, indicando ações de apoio como filtrar. O botão destrutivo segue o mesmo padrão do primário, mas com fundo em #A92F2F, sinalizando ações irreversíveis como excluir. O botão ghost tem borda e texto em cinza, para ações neutras como cancelar. O botão desativado aparece em #EAF4F6 com opacidade reduzida a 60%, indicando que a ação não está disponível naquele momento.
+
+
+O **primário** tem fundo azul petróleo (`#00336A`), texto branco, raio de canto de 8px e altura de 40px. É usado para a ação principal da tela, como "Novo Cadastro".
+
+O **secundário** tem fundo transparente com borda e texto em azul petróleo. Indica ações de apoio que não são a principal, como "Filtrar resultados".
+
+O **destrutivo** tem fundo vermelho escuro (`#A92F2F`) e texto branco. É reservado para ações irreversíveis que exigem atenção do usuário, como "Excluir cadastro".
+
+O **ghost** tem fundo azul bem claro com borda cinza. É usado para ações neutras ou de saída, como "Cancelar", sem competir visualmente com os demais.
+
+O **desativado** tem fundo e texto em cinza com opacidade de 40%, sinalizando que aquela ação não está disponível no momento. Não responde a cliques.
+
+O **ativo** representa uma ação que está selecionada, aplicada ou em execução na interface. Esse estado indica ao usuário qual recurso está ativo naquele momento, como um filtro aplicado, uma etapa selecionada do cadastro ou uma opção marcada em um conjunto de ações.
+
+<p align="center"><em>Figura 15 - Botões e Recursos</em></p>
+
+<p align="center">
+  <img src="assets/Botões.png" alt="Botões guia de estilo">
+</p>
+
+<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
+
+### 3.4.6 Badges e prioridades:
+
+Os badges comunicam de forma imediata o grau de prioridade e as características dos moradores cadastrados. As tags de prioridade são definidas a partir das informações registradas sobre os usuários, como condição de mobilidade, presença de idosos, crianças, gestantes, lactantes, pessoas com deficiência e grau de risco da moradia. A prioridade alta indica cadastros que exigem atenção imediata da Defesa Civil, por reunirem maior vulnerabilidade ou risco operacional. A prioridade média representa situações que demandam acompanhamento, mas sem o mesmo nível de urgência da prioridade alta. A prioridade baixa identifica cadastros com menor criticidade, ainda relevantes para monitoramento e planejamento preventivo. Visualmente, os badges seguem uma escala semântica de cores: vermelho #A92F2F para prioridade alta, laranja #CB733F para prioridade média e verde #109D47 para prioridade baixa. Os badges de grupos vulneráveis identificam características específicas dos moradores: rosa #CF3765 para mobilidade reduzida, roxo #663D98 para idosos e crianças, rosa #C13C8C para gestantes e lactantes e amarelo #D2B43C para pessoas com deficiência. Todos os badges utilizam texto branco, fonte Inter SemiBold e raio de canto de 20px, garantindo legibilidade mesmo em telas de menor resolução ou uso em campo.
+
+<p align="center"><em>Figura 16 - Badges e prioridade</em></p>
+
+<p align="center">
+  <img src="assets/Badges.png" alt="Badges e prioridade guia de estilo">
+</p>
+
+<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
+
+
+### 3.4.7 Border Radius:
+
+O raio de canto define o nível de suavidade das bordas dos elementos e contribui para a identidade visual da aplicação. No GeoRisco, cards utilizam 8px de raio, conferindo um aspecto moderno sem perder a seriedade exigida por um sistema de órgão público. Os botões, tags de filtro e badges de grupo vulnerável utilizam 20px, tornando-os visualmente distintos dos botões e facilitando a identificação rápida na interface.
+
+
+<p align="center"><em>Figura 16 - Border Radius</em></p>
+
+<p align="center">
+  <img src="assets/BorderRadius.png" alt="Border Radius guia de estilo">
+</p>
+
+<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
+
+### 3.4.8 Logo:
+
+A logo do GeoRisco é composta por três elementos integrados: o contorno do município de Santo André, o nome da aplicação e um ícone de localização.
+
+O contorno do município é traçado em laranja e azul petróleo, delimitando geograficamente a área de atuação do sistema e reforçando o caráter territorial da aplicação. Esse elemento ancora visualmente a marca ao contexto da Defesa Civil de Santo André.
+
+O nome "GeoRisco" é dividido em duas linhas, "GEO" e "RISCO", em tipografia bold azul petróleo (`#00336A`). A última letra "O" de "RISCO" é substituída pelo ícone de pin de localização em laranja com um triângulo de alerta ao centro, unindo em um único símbolo os conceitos de georreferenciamento e risco.
+
+A logo existe em duas versões. A versão colorida, com o contorno do município e as cores completas, é destinada a fundos claros e contextos de maior destaque. A versão simplificada, em cinza claro, mantém apenas o texto e o ícone de localização, sendo usada em contextos de menor destaque ou espaços reduzidos.
+
+Em ambas as versões, o ícone de pin com o triângulo de alerta funciona como símbolo autônomo da aplicação, reconhecível mesmo sem o texto ao lado.
+
+As restrições de uso são: não redimensionar de forma desproporcional, não aplicar sobre fundos que comprometam a legibilidade, não separar os elementos entre si e não alterar as cores institucionais.
+
+<p align="center"><em>Figura 17 - Logo </em></p>
+
+<p align="center">
+  <img src="assets/Logo.png" alt="Logo guia de estilo">
+</p>
+
+<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
+
+### 3.4.9 Conclusão
+
+Este guia reúne as decisões visuais que orientam o desenvolvimento do GeoRisco: paleta de cores, tipografia, espaçamentos, componentes, iconografia e logo. Cada escolha responde a um contexto real de uso em campo, onde agentes da Defesa Civil operam sob pressão e com conectividade instável.
+Portanto, guia decisões importantes que facilitaram o acesso dos agentes de campo.
+
+<p align="center"><em>Figura 17 - Guia de Esilos</em></p>
+
+<p align="center">
+  <img src="assets/GuiaDeEstilos.jpg" alt="Guia de Estilos">
+</p>
+
+<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
+
+
+## 3.5 Protótipo de alta fidelidade 
+&ensp;Nessa seção são apresentadas algumas imagens demonstrativas do protótipo de alta fidelidade desenvolvido, utilizando o Figma para representar visualmente a interface final do sistema. O protótipo contempla telas com identidade visual definida, componentes interativos, navegação entre páginas e organização das funcionalidades principais da plataforma.
+&ensp;A seguir, estão algumas imagens demonstrativas do protótipo desenvolvido:
+
+
+<div align="center">
+<sub>Figura 8 - Protótipo Telas do perfil Gestor</sub>
+
+![Tela Gestor](/assets/protótipoGestor.png)
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+<div align="center">
+<sub>Figura 9 - Protótipo Telas do perfil Agente de Campo</sub>
+![Tela Agente](/assets/protótipoAgente.png)
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+Link para acesso ao protótipo completo no Figma:
+[Protótipo no Figma](https://www.figma.com/design/0AfIjKfGizglP6NoqU8X6N/prot%C3%B3tipo?node-id=0-1&t=QLLYgwGQQwc7zupv-1)
 
 ## 3.6. Modelagem do banco de dados 
 
@@ -1545,14 +2716,14 @@ O Modelo Entidade-Relacionamento (MER) estabelece a arquitetura de persistência
 
 
 <div align="center">
-<sub>Figura 8 - Modelo de Entidade - Relacionamento (MER)</sub>
+<sub>Figura 18 - Modelo de Entidade - Relacionamento (MER)</sub>
 <img src="./assets/modeloEntidade.png"  width="700">
 
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
 <div align="center">
-<sub>Figura 9 - Modelo de Entidade - Relacionamento (MER)</sub>
+<sub>Figura 19 - Modelo de Entidade - Relacionamento (MER)</sub>
 <img src="./assets/mer1.png"  width="700">
 
 
@@ -1560,7 +2731,7 @@ O Modelo Entidade-Relacionamento (MER) estabelece a arquitetura de persistência
 </div>
 
 <div align="center">
-<sub>Figura 10 - Modelo de Entidade - Relacionamento (MER)</sub>
+<sub>Figura 20 - Modelo de Entidade - Relacionamento (MER)</sub>
 <img src="./assets/mer3.png"  width="700">
 
 
@@ -1681,7 +2852,7 @@ processamento offline.
 &emsp;O DER (Diagrama Entidade-Relacionamento) é uma representação visual utilizada na modelagem de bancos de dados para organizar e estruturar informações de um sistema. Ele mostra quais são as entidades do projeto, seus atributos e como elas se relacionam entre si. O objetivo principal do DER é facilitar o planejamento do banco de dados antes da implementação, garantindo maior organização, consistência e integridade das informações.
 
 <div align="center">
-<sub>Figura 11 - Diagrama entidade-relacionamento - Defesa Civil</sub>
+<sub>Figura 21 - Diagrama entidade-relacionamento - Defesa Civil</sub>
 <img src="./assets/DER-Diagrama-ER.png">
 <sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
 </div>
@@ -1727,11 +2898,13 @@ O modelo é composto por 12 tabelas organizadas em torno da entidade central MOR
 **3.6.3.1.2 Esquema Detalhado por Tabela**
 
 <div align="center">
-<sub>Figura 0x - Modelo Relacional - Defesa Civil</sub>
+<sub>Figura 22 - Modelo Relacional - Defesa Civil</sub>
 <img src="./assets/relacional.png">
 
 <sup>Fonte: Equipe 5 
 Faculdade Inteli 2026</sup>
+
+
 </div>
 
 **Tabela: profissional - Migration 01**
@@ -1948,6 +3121,8 @@ Por fim, a historico_alteracao funciona como o log de auditoria do sistema. Ela 
 
 As migrations estão numeradas com prefixo sequencial (01 a 12) e devem ser executadas nesta ordem no Supabase SQL Editor ou via ferramenta de migração (ex: Flyway, Knex migrations). O arquivo completo migration.sql acompanha este documento.
 
+  [clique aqui para acessar o arquivo](../src/migration/migration.sql)
+  
 **Migration 01 - profissional**
 
 <div align="center">
