@@ -569,7 +569,6 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 
 ### 3.2.1. Diagrama de Arquitetura (sprints 3 e 4)
 
-*Posicione aqui o diagrama de arquitetura da solução, indicando as camadas principais (Controller, Service, Repository, Model) e suas responsabilidades. Atualize sempre que necessário.*
 
 ### 3.2.2. Diagrama de Casos de Uso 
 
@@ -1150,6 +1149,464 @@ Moradia "1" o-- "0..*" Animal : acomoda
 &ensp;Já a entidade Animal foi associada diretamente à Moradia, e não à pessoa, porque os animais pertencem à casa e não necessariamente ao responsável familiar. Isso também garante que, mesmo que o chefe da família seja alterado, os animais continuam vinculados ao local correto.
 
 &ensp;Em resumo, o diagrama foi construído com base nos requisitos funcionais e nos casos de uso do sistema da Defesa Civil. Ele representa as principais entidades e suas relações de forma estruturada, considerando regras reais do sistema. As multiplicidades indicam situações como uma moradia ter várias vulnerabilidades, vários animais e diversos registros de histórico ao longo do tempo, refletindo o funcionamento real do sistema.
+
+### 3.2.3.1 Diagrama de Classes Arquitetural
+
+
+&emsp;O Diagrama de Arquitetura representa a estrutura do sistema GeoRisco Santo André em quatro camadas: **Controller**, **Service**, **Repository** e **Model**. Cada camada possui responsabilidades específicas e se comunica apenas com a camada adjacente, garantindo separação de responsabilidades e baixo acoplamento.
+
+&emsp;A camada **Model** contém as 12 entidades de domínio com seus métodos de negócio (atributos e enumerações detalhados na seção 3.2.3). A camada **Repository** define as interfaces de acesso a dados (padrão Repository, seção 3.2.7). A camada **Service** implementa as regras de negócio RN01–RN17. A camada **Controller** expõe os endpoints REST conforme a Matriz RF → RN → Endpoint (seção 3.1.4).
+
+&emsp;As dependências seguem direção única: `Controller → Service → Repository → Model`. As setas pontilhadas representam injeção de dependência entre camadas.
+
+
+<div align="center">
+<sub>Figura 07 - Diagrama de Arquitetura em Camadas — GeoRisco Defesa Civil</sub>
+</div>
+
+```mermaid
+classDiagram
+direction LR
+
+%% ═══════════════════════════════════════════
+%% CONTROLLER — API REST
+%% ═══════════════════════════════════════════
+
+class CONTROLLER {
+    <<API REST>>
+}
+
+class MoradiaController {
+    +cadastrar(req) Response
+    +listar(req) Response
+    +buscarPorId(id) Response
+    +atualizarStatus(id, req) Response
+    +inativar(id) Response
+}
+
+class ChefeFamiliaController {
+    +definir(idMoradia, req) Response
+    +atualizar(idMoradia, req) Response
+}
+
+class MembroController {
+    +vincular(idChefe, req) Response
+    +desvincular(idChefe, idMembro) Response
+}
+
+class VulnerabilidadeController {
+    +registrar(idPessoa, req) Response
+    +atualizar(idPessoa, req) Response
+}
+
+class FotoController {
+    +anexar(idEndereco, req) Response
+    +remover(id) Response
+}
+
+class AnimalController {
+    +registrar(idMoradia, req) Response
+    +atualizar(id, req) Response
+    +remover(id) Response
+}
+
+class AvalRiscoController {
+    +registrar(idMoradia, req) Response
+    +atualizar(id, req) Response
+}
+
+class InfConstrucaoController {
+    +registrar(idMoradia, req) Response
+    +atualizar(idMoradia, req) Response
+}
+
+class ProfissionalController {
+    +buscarPorId(id) Response
+    +atualizar(id, req) Response
+}
+
+class HistoricoController {
+    +listarPorMoradia(id) Response
+    +listarPorProfissional(id) Response
+}
+
+class RelatorioController {
+    +exportar(filtros) Response
+    +visualizarMapa(filtros) Response
+}
+
+CONTROLLER -- MoradiaController
+CONTROLLER -- ChefeFamiliaController
+CONTROLLER -- MembroController
+CONTROLLER -- VulnerabilidadeController
+CONTROLLER -- FotoController
+CONTROLLER -- AnimalController
+CONTROLLER -- AvalRiscoController
+CONTROLLER -- InfConstrucaoController
+CONTROLLER -- ProfissionalController
+CONTROLLER -- HistoricoController
+CONTROLLER -- RelatorioController
+
+%% ═══════════════════════════════════════════
+%% SERVICE — REGRAS DE NEGÓCIO
+%% ═══════════════════════════════════════════
+
+class SERVICE {
+    <<Regras de Negócio>>
+}
+
+class MoradiaService {
+    +registrarMoradia(dados) Moradia
+    +atualizarSituacaoMoradia(id, dados) Moradia
+    +consultarAlteracoes(id) List
+    +inativarMoradia(id) void
+    +buscarPorFiltros(filtros) List
+}
+
+class PessoaService {
+    +atualizarComposicaoFamiliar(id, dados) void
+    +consultarResponsavelFamiliar(id) ChefeDeFamilia
+}
+
+class ChefeFamiliaService {
+    +definirResponsavel(id, dados) ChefeDeFamilia
+    +vincularMembro(idChefe, dados) Membro
+    +desvincularMembro(idChefe, idMembro) void
+}
+
+class ProfissionalService {
+    +cadastrarMoradia(dados) Moradia
+    +editarCadastro(id, dados) Moradia
+    +registrarAlteracao(dados) HistoricoAlteracao
+}
+
+class EnderecoService {
+    +validarLocalizacao(dados) Boolean
+    +atualizarEndereco(id, dados) Endereco
+}
+
+class FotoService {
+    +anexarFoto(idEndereco, dados) Foto
+    +removerFoto(id) void
+}
+
+class AvalRiscoService {
+    +registrarOcorrencia(id, dados) AvaliacaoRisco
+    +atualizarClassificacao(id, dados) AvaliacaoRisco
+}
+
+class InfConstrucaoService {
+    +atualizarCaracteristicas(id, dados) InformacoesConstrucao
+}
+
+class VulnerabilidadeService {
+    +registrarCondicao(idPessoa, dados) Vulnerabilidade
+    +atualizarCondicao(id, dados) Vulnerabilidade
+}
+
+class AnimalService {
+    +registrarAnimal(idMoradia, dados) Animal
+    +atualizarAnimal(id, dados) Animal
+    +removerAnimal(id) void
+}
+
+class HistoricoService {
+    +registrarAlteracao(dados) HistoricoAlteracao
+    +consultarHistorico(filtros) List
+}
+
+class RelatorioService {
+    +gerarRelatorio(filtros) Arquivo
+    +exportarCSV(filtros) Arquivo
+}
+
+SERVICE -- MoradiaService
+SERVICE -- PessoaService
+SERVICE -- ChefeFamiliaService
+SERVICE -- ProfissionalService
+SERVICE -- EnderecoService
+SERVICE -- FotoService
+SERVICE -- AvalRiscoService
+SERVICE -- InfConstrucaoService
+SERVICE -- VulnerabilidadeService
+SERVICE -- AnimalService
+SERVICE -- HistoricoService
+SERVICE -- RelatorioService
+
+%% ═══════════════════════════════════════════
+%% REPOSITORY — ACESSO A DADOS
+%% ═══════════════════════════════════════════
+
+class REPOSITORY {
+    <<Acesso a Dados>>
+}
+
+class MoradiaRepository {
+    <<interface>>
+    +findById(id) Moradia
+    +findAll() List
+    +findByStatus(status) List
+    +save(moradia) Moradia
+}
+
+class PessoaRepository {
+    <<interface>>
+    +findByMoradia(id) List
+    +save(pessoa) Pessoa
+}
+
+class ChefeFamiliaRepository {
+    <<interface>>
+    +findByMoradia(id) ChefeDeFamilia
+    +findByCpf(cpf) ChefeDeFamilia
+    +save(chefe) ChefeDeFamilia
+}
+
+class MembroRepository {
+    <<interface>>
+    +findByChefe(id) List
+    +save(membro) Membro
+    +delete(id) void
+}
+
+class ProfissionalRepository {
+    <<interface>>
+    +findById(id) Profissional
+    +findByCpf(cpf) Profissional
+    +save(prof) Profissional
+}
+
+class EnderecoRepository {
+    <<interface>>
+    +findByMoradia(id) Endereco
+    +save(endereco) Endereco
+}
+
+class FotoRepository {
+    <<interface>>
+    +findByEndereco(id) List
+    +save(foto) Foto
+    +delete(id) void
+}
+
+class AvalRiscoRepository {
+    <<interface>>
+    +findByMoradia(id) List
+    +save(aval) AvaliacaoRisco
+}
+
+class InfConstrucaoRepository {
+    <<interface>>
+    +findByMoradia(id) InformacoesConstrucao
+    +save(info) InformacoesConstrucao
+}
+
+class VulnerabilidadeRepository {
+    <<interface>>
+    +findByPessoa(id) Vulnerabilidade
+    +save(vuln) Vulnerabilidade
+}
+
+class AnimalRepository {
+    <<interface>>
+    +findByMoradia(id) List
+    +save(animal) Animal
+    +delete(id) void
+}
+
+class HistoricoRepository {
+    <<interface>>
+    +findByMoradia(id) List
+    +findByProfissional(id) List
+    +save(hist) HistoricoAlteracao
+}
+
+REPOSITORY -- MoradiaRepository
+REPOSITORY -- PessoaRepository
+REPOSITORY -- ChefeFamiliaRepository
+REPOSITORY -- MembroRepository
+REPOSITORY -- ProfissionalRepository
+REPOSITORY -- EnderecoRepository
+REPOSITORY -- FotoRepository
+REPOSITORY -- AvalRiscoRepository
+REPOSITORY -- InfConstrucaoRepository
+REPOSITORY -- VulnerabilidadeRepository
+REPOSITORY -- AnimalRepository
+REPOSITORY -- HistoricoRepository
+
+%% ═══════════════════════════════════════════
+%% MODEL — ENTIDADES DE DOMÍNIO
+%% ═══════════════════════════════════════════
+
+class MODEL {
+    <<Entidades de Domínio>>
+}
+
+class Pessoa {
+    <<abstract>>
+    +atualizarComposicaoFamiliar()
+    +consultarResponsavelFamiliar()
+}
+
+class ChefeDeFamilia {
+    +definirResponsavelFamiliar()
+    +vincularMembroFamiliar()
+    +desvincularMembroFamiliar()
+}
+
+class Membro
+
+class Moradia {
+    +registrarMoradia()
+    +atualizarSituacaoMoradia()
+    +consultarAlteracoes()
+}
+
+class Profissional {
+    +cadastrarMoradia()
+    +editarCadastro()
+    +registrarAlteracao()
+}
+
+class Endereco {
+    +validarLocalizacao()
+    +atualizarEnderecoMoradia()
+}
+
+class Foto
+
+class AvaliacaoRisco {
+    +registrarOcorrenciaRisco()
+    +atualizarClassificacaoRisco()
+}
+
+class InformacoesConstrucao {
+    +atualizarCaracteristicasConstrucao()
+}
+
+class Vulnerabilidade {
+    +registrarCondicaoVulnerabilidade()
+    +atualizarCondicaoVulnerabilidade()
+}
+
+class Animal {
+    +registrarAnimalMoradia()
+    +atualizarInformacoesAnimal()
+}
+
+class HistoricoAlteracao {
+    +registrarAlteracaoSistema()
+    +consultarHistoricoAlteracoes()
+}
+
+MODEL -- Moradia
+MODEL -- Pessoa
+MODEL -- ChefeDeFamilia
+MODEL -- Membro
+MODEL -- Profissional
+MODEL -- Endereco
+MODEL -- Foto
+MODEL -- AvaliacaoRisco
+MODEL -- InformacoesConstrucao
+MODEL -- Vulnerabilidade
+MODEL -- Animal
+MODEL -- HistoricoAlteracao
+%% ═══════════════════════════════════════════
+%% FLUXO ENTRE CAMADAS
+%% ═══════════════════════════════════════════
+
+CONTROLLER ..> SERVICE : delega
+SERVICE ..> REPOSITORY : persiste
+REPOSITORY ..> MODEL : mapeia
+
+%% ═══════ DOMÍNIO — Herança ═══════
+Pessoa <|-- ChefeDeFamilia
+Pessoa <|-- Membro
+
+%% ═══════ DOMÍNIO — Composição / Agregação ═══════
+Moradia "1" o-- "1..*" Pessoa : abriga
+Moradia "1" o-- "1" ChefeDeFamilia : contem
+Moradia "1" *-- "1" Endereco : utiliza
+Moradia "1" o-- "1..*" AvaliacaoRisco : recebe
+Moradia "1" *-- "1" InformacoesConstrucao : tem
+Moradia "1" *-- "0..*" HistoricoAlteracao : possui
+Moradia "1" o-- "0..*" Animal : acomoda
+ChefeDeFamilia "1" --> "0..*" Membro : representa
+Pessoa "1" *-- "0..*" Vulnerabilidade : apresenta
+Endereco "1" *-- "0..*" Foto : exibe
+Profissional "1" --> "0..*" Moradia : cadastra
+Profissional "1" --> "0..*" HistoricoAlteracao : realiza
+
+%% ═══════ CONTROLLER → SERVICE (detalhado) ═══════
+MoradiaController ..> MoradiaService
+MoradiaController ..> ProfissionalService
+ChefeFamiliaController ..> ChefeFamiliaService
+MembroController ..> ChefeFamiliaService
+VulnerabilidadeController ..> VulnerabilidadeService
+FotoController ..> FotoService
+AnimalController ..> AnimalService
+AvalRiscoController ..> AvalRiscoService
+InfConstrucaoController ..> InfConstrucaoService
+ProfissionalController ..> ProfissionalService
+HistoricoController ..> HistoricoService
+RelatorioController ..> RelatorioService
+RelatorioController ..> MoradiaService
+
+%% ═══════ SERVICE → REPOSITORY ═══════
+MoradiaService ..> MoradiaRepository
+MoradiaService ..> HistoricoRepository
+PessoaService ..> PessoaRepository
+ChefeFamiliaService ..> ChefeFamiliaRepository
+ChefeFamiliaService ..> MembroRepository
+ProfissionalService ..> ProfissionalRepository
+EnderecoService ..> EnderecoRepository
+FotoService ..> FotoRepository
+AvalRiscoService ..> AvalRiscoRepository
+InfConstrucaoService ..> InfConstrucaoRepository
+VulnerabilidadeService ..> VulnerabilidadeRepository
+AnimalService ..> AnimalRepository
+HistoricoService ..> HistoricoRepository
+RelatorioService ..> MoradiaRepository
+
+%% ═══════ REPOSITORY → MODEL ═══════
+MoradiaRepository ..> Moradia
+PessoaRepository ..> Pessoa
+ChefeFamiliaRepository ..> ChefeDeFamilia
+MembroRepository ..> Membro
+ProfissionalRepository ..> Profissional
+EnderecoRepository ..> Endereco
+FotoRepository ..> Foto
+AvalRiscoRepository ..> AvaliacaoRisco
+InfConstrucaoRepository ..> InformacoesConstrucao
+VulnerabilidadeRepository ..> Vulnerabilidade
+AnimalRepository ..> Animal
+HistoricoRepository ..> HistoricoAlteracao
+```
+
+<div align="center">
+<sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
+</div>
+&emsp;A leitura do diagrama flui da esquerda para a direita. As quatro classes centrais — `CONTROLLER`, `SERVICE`, `REPOSITORY` e `MODEL` — funcionam como títulos de cada camada, agrupando visualmente os componentes que pertencem a ela. As setas pontilhadas entre as classes-título mostram o fluxo geral `delega → persiste → mapeia`, enquanto as setas pontilhadas entre componentes individuais detalham cada dependência específica.
+
+&emsp;Na camada Model, os relacionamentos UML reproduzem fielmente a seção 3.2.3: herança de `Pessoa` para `ChefeDeFamilia` e `Membro`; composições de `Moradia` com `Endereco`, `InformacoesConstrucao` e `HistoricoAlteracao`; agregações com `Pessoa`, `AvaliacaoRisco` e `Animal`. Atributos completos e 13 enumerações na seção 3.2.3.
+
+---
+
+#### Rastreabilidade Camada × Requisito
+
+| Controller | Service | Repository | Model | CSU | RF | RN |
+|---|---|---|---|---|---|---|
+| `MoradiaController` | `MoradiaService` | `MoradiaRepository` | `Moradia` | CSU01, CSU04, CSU07, CSU11 | RF001, RF002, RF010, RF017, RF021 | RN01, RN03, RN08, RN09 |
+| `ChefeFamiliaController` | `ChefeFamiliaService` | `ChefeFamiliaRepository` | `ChefeDeFamilia` | CSU01, CSU07 | RF003, RF007, RF014 | RN04, RN05 |
+| `MembroController` | `ChefeFamiliaService` | `MembroRepository` | `Membro` | CSU01, CSU07 | RF003 | RN12 |
+| `VulnerabilidadeController` | `VulnerabilidadeService` | `VulnerabilidadeRepository` | `Vulnerabilidade` | CSU02 | RF004, RF005, RF009 | RN06, RN07, RN11 |
+| `FotoController` | `FotoService` | `FotoRepository` | `Foto` | CSU03 | RF013 | RN03 |
+| `AnimalController` | `AnimalService` | `AnimalRepository` | `Animal` | CSU05 | RF018 | RN16 |
+| `AvalRiscoController` | `AvalRiscoService` | `AvalRiscoRepository` | `AvaliacaoRisco` | CSU06 | RF005, RF016 | RN07 |
+| `InfConstrucaoController` | `InfConstrucaoService` | `InfConstrucaoRepository` | `InformacoesConstrucao` | CSU06 | RF016 | RN01, RN07 |
+| `ProfissionalController` | `ProfissionalService` | `ProfissionalRepository` | `Profissional` | CSU07 | RF008, RF017 | RN10 |
+| `HistoricoController` | `HistoricoService` | `HistoricoRepository` | `HistoricoAlteracao` | CSU07 | RF017, RF020 | RN08, RN09, RN17 |
+| `RelatorioController` | `RelatorioService` | `MoradiaRepository` | `Moradia`, `Vulnerabilidade` | CSU08, CSU09, CSU10 | RF006, RF011, RF012, RF019 | RN10, RN13, RN15 |
 
 
 ### 3.2.4. Diagrama de Sequência UML (sprint 3)
@@ -2049,25 +2506,186 @@ O conjunto dessas telas demonstra como o sistema atende simultaneamente às nece
 
 ## 3.4. Guia de estilos (sprint 3)
 
-*Descreva aqui orientações gerais para o leitor sobre como utilizar os componentes do guia de estilos de sua solução*
+Um guia de estilos é um documento que padroniza os elementos visuais de uma aplicação, como cores, tipografia, espaçamentos e componentes, funcionando como referência compartilhada entre designers, desenvolvedores e demais membros do time.
+
+Na prototipação, ele elimina retrabalho e ambiguidade. O designer parte de decisões já tomadas em vez de recriá-las a cada tela, mantendo a consistência visual ao longo de todo o projeto. O desenvolvedor, por sua vez, recebe especificações exatas com valores de cor, espaçamento e tipografia já definidos, sem precisar interpretar o design para implementá-lo.
+
+Em projetos que evoluem ao longo de sprints ou envolvem múltiplos designers, o guia também garante que pessoas diferentes produzam telas coerentes entre si, mesmo trabalhando de forma paralela. O resultado é um produto mais consistente, entregas mais ágeis e menos ciclos de revisão entre design e desenvolvimento.
+
 
 ### 3.4.1 Cores
 
-*Apresente aqui a paleta de cores, com seus códigos de aplicação e suas respectivas funções*
+A paleta do GeoRisco é dividida em quatro grupos: cores primárias, filtros de prioridade, filtros de grupos vulneráveis e cores de interface.
+As cores primárias definem a identidade visual institucional. O azul #004FA3 é usado em botões, links e estados de foco. O azul marinho #00336A aparece em hovers e estados ativos. O cinza escuro #2C3E50 é a cor principal de texto.
+Os filtros de prioridade comunicam o grau de risco de cada família. O vermelho #A92F2F sinaliza prioridade crítica (P1), o laranja #CB733F indica prioridade alta (P2) e o verde #109D47 marca prioridade baixa (P3). Essas cores aparecem como badges e tags com raio de canto de 20px.
+Os filtros de grupos vulneráveis identificam características específicas dos moradores. O rosa #CF3765 representa mobilidade reduzida, o roxo #663D98 identifica idosos e crianças, o rosa #C13C8C sinaliza gestantes e lactantes, o amarelo #D2B43C marca pessoas com deficiência (PCD) e o cinza #858283 é reservado para filtros de período e data.
+As cores de interface estruturam os elementos visuais da aplicação. O azul escuro #00336A é usado como fundo de popups, barras superiores e inferiores, cabeçalho de tabelas e fundo de botões com texto branco #FFFFFF sobre ele. O azul claro #EAF4F6 preenche inputs, selects e as linhas ímpares da tabela de resultado. O #C2CFDC aparece nas linhas pares da mesma tabela. O #F7F7F6 é o background geral da tela. O preto #000000 é usado no contorno do campo de busca.
+
+<p align="center"><em>Figura 11 - Paleta de cores</em></p>
+
+<p align="center">
+  <img src="assets/Paletacores.png" alt="Paleta de Cores guia de estilos">
+</p>
+
+<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
 
 ### 3.4.2 Tipografia
 
-*Apresente aqui a tipografia da solução, com famílias de fontes e suas respectivas funções*
+A tipografia padroniza a hierarquia visual dos textos da aplicação, definindo qual fonte, peso e tamanho usar em cada contexto. No GeoRisco, a fonte Inter é utilizada em todos os elementos, variando em peso e tamanho conforme a função do texto. Títulos principais usam Inter Bold em 32px, títulos de campos usam Inter Medium em 24px, textos de botões usam Inter SemiBold entre 20 e 24px e textos de corpo seguem Inter Regular em 14px. Essa hierarquia garante que o usuário identifique rapidamente o que é título, o que é campo e o que é ação, sem depender apenas da posição dos elementos na tela.
 
-### 3.4.3 Iconografia e imagens 
+<p align="center"><em>Figura 12 - Tipografia</em></p>
 
-*(esta subseção é opcional, caso não existam ícones e imagens, apague esta subseção)*
+<p align="center">
+  <img src="assets/Tipografia.png" alt="Paleta de Cores guia de estilos">
+</p>
 
-*posicione aqui imagens e textos contendo exemplos padronizados de ícones e imagens, com seus respectivos atributos de aplicação, utilizadas na solução*
+<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
 
-## 3.5 Protótipo de alta fidelidade (sprint 3)
+### 3.4.3 Iconografia
 
-*posicione aqui algumas imagens demonstrativas de seu protótipo de alta fidelidade e o link para acesso ao protótipo completo (mantenha o link sempre público para visualização)*
+Os ícones complementam os textos e ajudam o usuário a identificar ações e categorias de forma rápida, especialmente em contextos de uso em campo ou mobile. No GeoRisco, os ícones seguem o estilo outline com traço de 2px e tamanho de 18px, sempre na cor institucional #00336A. A consistência de estilo entre os ícones é essencial para que o sistema visual seja percebido como coeso e profissional, evitando que diferentes estilos de ícone criem ruído visual na interface.
+
+O calendário representa a seleção e filtragem por data ou período, usado nos filtros de busca para delimitar o intervalo de tempo das consultas realizadas pela gestora.
+
+Os filtros indicam o ajuste dos critérios de busca, acionados para exibir ou recolher as opções de filtragem por setor de risco, vulnerabilidade e prioridade.
+
+A seta para a esquerda representa a ação de voltar à tela anterior, permitindo que o agente ou gestor retorne sem perder os dados em edição.
+
+A lupa aciona a consulta de registros na barra de pesquisa, localizando famílias por nome, setor de risco ou nível de prioridade.
+
+A câmera representa o registro fotográfico da residência e do entorno, acionada no formulário de cadastro para abrir a câmera do dispositivo ou selecionar imagens da galeria, conforme RF013.
+
+O ícone de mais (`+`) representa ações de adição ou criação de novos itens no sistema. Ele é usado em botões e recursos relacionados a inserir informações, como adicionar um novo cadastro, incluir moradores, registrar fotos, animais ou outros dados complementares.
+
+<p align="center"><em>Figura 13 - Iconografia </em></p>
+
+<p align="center">
+  <img src="assets/Iconografia.png" alt="Iconografia guia de estilos">
+</p>
+
+<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
+
+### 3.4.4 Espaçamento:
+
+O espaçamento define as distâncias entre os elementos da tela, organizando a leitura e o fluxo de interação. No GeoRisco, esses valores foram medidos diretamente nas telas da aplicação, garantindo que o layout construído no Figma se comporte da mesma forma que o produto implementado.
+
+A barra superior guarda 7px até o nome, mantendo o texto próximo ao topo sem comprimir a leitura. Entre o label de um campo e o input correspondente a distância é de 4px, associando visualmente a etiqueta ao seu campo sem afastamento desnecessário. Entre blocos de campos distintos o espaço aumenta para 15px, criando uma separação clara entre seções sem romper a continuidade do formulário. O último bloco de campos guarda 26px até o fim da tela, assim como a tabela de resultados em relação ao botão de exportar, garantindo respiro visual antes da borda inferior. O padding lateral é de 18px em ambos os lados, delimitando a área de conteúdo e evitando que os elementos toquem as bordas da tela. Entre botões o espaço é de 20px, diferenciando as ações sem dispersá-las. O campo superior guarda 46px até o último botão, assim como o último botão até o fim da tela, criando uma zona de conforto consistente nas extremidades do fluxo de ação. Entre cards a distância é de apenas 5px, mantendo os itens da lista agrupados e facilitando a leitura sequencial.
+
+<p align="center"><em>Figura 14 - Espaçamento </em></p>
+
+<p align="center">
+  <img src="assets/Espaçamento.png" alt="Espaçamento guia de estilos">
+</p>
+
+<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
+
+### 3.4.5 Botões e recursos:
+
+Os botões são os principais elementos de ação da interface e seguem regras visuais definidas para garantir consistência e clareza. No GeoRisco, todos os botões utilizam a fonte Inter SemiBold entre 20 e 24px, raio de canto de 8px e altura de 44px. O botão primário tem fundo em #00336A com texto branco e borda branca de 0.7px, sendo usado para ações principais como salvar e cadastrar. O botão secundário tem fundo transparente com borda e texto em #00336A, indicando ações de apoio como filtrar. O botão destrutivo segue o mesmo padrão do primário, mas com fundo em #A92F2F, sinalizando ações irreversíveis como excluir. O botão ghost tem borda e texto em cinza, para ações neutras como cancelar. O botão desativado aparece em #EAF4F6 com opacidade reduzida a 60%, indicando que a ação não está disponível naquele momento.
+
+
+O **primário** tem fundo azul petróleo (`#00336A`), texto branco, raio de canto de 8px e altura de 40px. É usado para a ação principal da tela, como "Novo Cadastro".
+
+O **secundário** tem fundo transparente com borda e texto em azul petróleo. Indica ações de apoio que não são a principal, como "Filtrar resultados".
+
+O **destrutivo** tem fundo vermelho escuro (`#A92F2F`) e texto branco. É reservado para ações irreversíveis que exigem atenção do usuário, como "Excluir cadastro".
+
+O **ghost** tem fundo azul bem claro com borda cinza. É usado para ações neutras ou de saída, como "Cancelar", sem competir visualmente com os demais.
+
+O **desativado** tem fundo e texto em cinza com opacidade de 40%, sinalizando que aquela ação não está disponível no momento. Não responde a cliques.
+
+O **ativo** representa uma ação que está selecionada, aplicada ou em execução na interface. Esse estado indica ao usuário qual recurso está ativo naquele momento, como um filtro aplicado, uma etapa selecionada do cadastro ou uma opção marcada em um conjunto de ações.
+
+<p align="center"><em>Figura 15 - Botões e Recursos</em></p>
+
+<p align="center">
+  <img src="assets/Botões.png" alt="Botões guia de estilo">
+</p>
+
+<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
+
+### 3.4.6 Badges e prioridades:
+
+Os badges comunicam de forma imediata o grau de prioridade e as características dos moradores cadastrados. As tags de prioridade são definidas a partir das informações registradas sobre os usuários, como condição de mobilidade, presença de idosos, crianças, gestantes, lactantes, pessoas com deficiência e grau de risco da moradia. A prioridade alta indica cadastros que exigem atenção imediata da Defesa Civil, por reunirem maior vulnerabilidade ou risco operacional. A prioridade média representa situações que demandam acompanhamento, mas sem o mesmo nível de urgência da prioridade alta. A prioridade baixa identifica cadastros com menor criticidade, ainda relevantes para monitoramento e planejamento preventivo. Visualmente, os badges seguem uma escala semântica de cores: vermelho #A92F2F para prioridade alta, laranja #CB733F para prioridade média e verde #109D47 para prioridade baixa. Os badges de grupos vulneráveis identificam características específicas dos moradores: rosa #CF3765 para mobilidade reduzida, roxo #663D98 para idosos e crianças, rosa #C13C8C para gestantes e lactantes e amarelo #D2B43C para pessoas com deficiência. Todos os badges utilizam texto branco, fonte Inter SemiBold e raio de canto de 20px, garantindo legibilidade mesmo em telas de menor resolução ou uso em campo.
+
+<p align="center"><em>Figura 16 - Badges e prioridade</em></p>
+
+<p align="center">
+  <img src="assets/Badges.png" alt="Badges e prioridade guia de estilo">
+</p>
+
+<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
+
+
+### 3.4.7 Border Radius:
+
+O raio de canto define o nível de suavidade das bordas dos elementos e contribui para a identidade visual da aplicação. No GeoRisco, cards utilizam 8px de raio, conferindo um aspecto moderno sem perder a seriedade exigida por um sistema de órgão público. Os botões, tags de filtro e badges de grupo vulnerável utilizam 20px, tornando-os visualmente distintos dos botões e facilitando a identificação rápida na interface.
+
+
+<p align="center"><em>Figura 16 - Border Radius</em></p>
+
+<p align="center">
+  <img src="assets/BorderRadius.png" alt="Border Radius guia de estilo">
+</p>
+
+<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
+
+### 3.4.8 Logo:
+
+A logo do GeoRisco é composta por três elementos integrados: o contorno do município de Santo André, o nome da aplicação e um ícone de localização.
+
+O contorno do município é traçado em laranja e azul petróleo, delimitando geograficamente a área de atuação do sistema e reforçando o caráter territorial da aplicação. Esse elemento ancora visualmente a marca ao contexto da Defesa Civil de Santo André.
+
+O nome "GeoRisco" é dividido em duas linhas, "GEO" e "RISCO", em tipografia bold azul petróleo (`#00336A`). A última letra "O" de "RISCO" é substituída pelo ícone de pin de localização em laranja com um triângulo de alerta ao centro, unindo em um único símbolo os conceitos de georreferenciamento e risco.
+
+A logo existe em duas versões. A versão colorida, com o contorno do município e as cores completas, é destinada a fundos claros e contextos de maior destaque. A versão simplificada, em cinza claro, mantém apenas o texto e o ícone de localização, sendo usada em contextos de menor destaque ou espaços reduzidos.
+
+Em ambas as versões, o ícone de pin com o triângulo de alerta funciona como símbolo autônomo da aplicação, reconhecível mesmo sem o texto ao lado.
+
+As restrições de uso são: não redimensionar de forma desproporcional, não aplicar sobre fundos que comprometam a legibilidade, não separar os elementos entre si e não alterar as cores institucionais.
+
+<p align="center"><em>Figura 17 - Logo </em></p>
+
+<p align="center">
+  <img src="assets/Logo.png" alt="Logo guia de estilo">
+</p>
+
+<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
+
+### 3.4.9 Conclusão
+
+Este guia reúne as decisões visuais que orientam o desenvolvimento do GeoRisco: paleta de cores, tipografia, espaçamentos, componentes, iconografia e logo. Cada escolha responde a um contexto real de uso em campo, onde agentes da Defesa Civil operam sob pressão e com conectividade instável.
+Portanto, guia decisões importantes que facilitaram o acesso dos agentes de campo.
+
+<p align="center"><em>Figura 17 - Guia de Esilos</em></p>
+
+<p align="center">
+  <img src="assets/GuiaDeEstilos.jpg" alt="Guia de Estilos">
+</p>
+
+<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
+
+
+## 3.5 Protótipo de alta fidelidade 
+&ensp;Nessa seção são apresentadas algumas imagens demonstrativas do protótipo de alta fidelidade desenvolvido, utilizando o Figma para representar visualmente a interface final do sistema. O protótipo contempla telas com identidade visual definida, componentes interativos, navegação entre páginas e organização das funcionalidades principais da plataforma.
+&ensp;A seguir, estão algumas imagens demonstrativas do protótipo desenvolvido:
+
+
+<div align="center">
+<sub>Figura 8 - Protótipo Telas do perfil Gestor</sub>
+
+![Tela Gestor](/assets/protótipoGestor.png)
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+<div align="center">
+<sub>Figura 9 - Protótipo Telas do perfil Agente de Campo</sub>
+![Tela Agente](/assets/protótipoAgente.png)
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+Link para acesso ao protótipo completo no Figma:
+[Protótipo no Figma](https://www.figma.com/design/0AfIjKfGizglP6NoqU8X6N/prot%C3%B3tipo?node-id=0-1&t=QLLYgwGQQwc7zupv-1)
 
 ## 3.6. Modelagem do banco de dados 
 
@@ -2857,17 +3475,149 @@ CREATE INDEX IF NOT EXISTS idx_historico_entidade     ON historico_alteracao (en
 
 ### 3.6.4. Consultas SQL e lógica proposicional (sprint 2)
 
-*posicione aqui uma lista de consultas SQL compostas, realizadas pelo back-end da aplicação web, com sua respectiva lógica proposicional, descrita conforme template abaixo. Lembre-se que para usar LaTeX em markdown, basta você colocar as expressões entre $ ou $$*
+&nbsp; Os métodos de consulta em um banco de dados permitem buscar, filtrar, atualizar e remover informações de acordo com condições definidas. No contexto do GeoRisco Santo André, essas consultas são utilizadas para apoiar funcionalidades como busca de famílias em áreas de risco, identificação de perfis vulneráveis, atualização de prioridade de atendimento e limpeza de registros temporários do sistema.
 
-*Template de SQL + lógica proposicional*
-#1 | ---
+&nbsp; Para construir essas consultas, utiliza-se a lógica proposicional, área da matemática que trabalha com proposições que podem assumir apenas dois valores: verdadeiro ou falso. Em SQL, essas proposições aparecem principalmente na cláusula `WHERE`, sendo combinadas por operadores lógicos como `AND`, `OR`, `NOT`, `LIKE` e `IN`.
+
+&nbsp; Dentre os operadores lógicos utilizados nas consultas SQL do sistema, temos:
+
+<div align="center">
+<sub>Quadro 14: Operadores SQL e lógica proposicional</sub>
+
+| Operador SQL | Relação com lógica proposicional | Explicação |
+| ------------ | -------------------------------- | ---------- |
+| **AND** | Conjunção $\land$ | Retorna verdadeiro apenas quando todas as condições são verdadeiras. |
+| **OR** | Disjunção $\lor$ | Retorna verdadeiro quando pelo menos uma das condições é verdadeira. |
+| **NOT** | Negação $\neg$ | Inverte o valor lógico de uma condição. |
+| **LIKE** | Proposição de correspondência textual | Retorna verdadeiro quando um texto corresponde a um padrão definido. |
+| **IN** | Proposição de pertencimento | Retorna verdadeiro quando um valor pertence a um conjunto de opções. |
+
+<sup>Fonte: Material produzido pelos autores (2025).</sup>
+</div>
+
+&nbsp; Dentro do banco de dados do GeoRisco Santo André, foram utilizadas as seguintes consultas SQL:
+
+```SQL
+-- Consulta 1: Seleção de moradores em condição de prioridade
+SELECT
+    m.id,
+    m.nome,
+    m.gestante,
+    m.acamado
+FROM moradores m
+WHERE m.gestante = TRUE
+OR m.acamado = TRUE;
+
+-- Consulta 2: Seleção de relatórios solicitados por usuários autorizados
+SELECT
+    r.id,
+    r.data_geracao,
+    u.nome,
+    u.perfil
+FROM relatorios r
+JOIN usuarios u ON r.id_usuario = u.id
+WHERE (
+    u.perfil IN ('Gestor', 'Coordenador')
+    OR u.nome LIKE 'Ana%'
+)
+AND r.solicitacao_relatorio = TRUE;
+
+-- Consulta 3: Exclusão de fotos selecionadas de uma casa, desde que não sejam evidências oficiais
+DELETE FROM fotos_casas
+WHERE id_foto IN ($1, $2, $3)
+AND id_casa = $4
+AND solicitacao_exclusao = TRUE
+AND NOT (evidencia_vistoria = TRUE);
+
+-- Consulta 4: Atualização do cadastro de família para inativo quando há saída registrada e ausência de pendências
+UPDATE familias
+SET status_cadastro = 'inativo',
+    data_inativacao = NOW()
+WHERE status_cadastro = 'ativo'
+AND saiu_residencia = TRUE
+AND NOT (possui_pendencia_atendimento = TRUE);
+
+-- Consulta 5: Atualização do status de sincronização de cadastros pendentes ou com falha temporária
+UPDATE sincronizacoes_pendentes
+SET status_sincronizacao = 'sincronizado',
+    data_sincronizacao = NOW()
+WHERE internet_ativa = TRUE
+AND (
+    status_sincronizacao = 'pendente'
+    OR status_sincronizacao LIKE 'falha_temporaria%'
+)
+AND NOT (possui_erro_critico = TRUE);
+```
+
+<div align="center">
+<sub>Quadro 15: Tabela verdade 1</sub>
+
+#1 | Essa consulta seleciona moradores que possuem prioridade de atendimento por estarem em condição de vulnerabilidade. A condição será verdadeira quando o morador for gestante ou estiver acamado.
 --- | ---
-**Expressão SQL** | SELECT * FROM suppliers WHERE (state = 'California' AND supplier_id <> 900) OR (supplier_id = 100); 
-**Proposições lógicas** | $A$: O estado é 'California' (state = 'California') <br> $B$: O ID do fornecedor não é 900 (supplier_id ≠ 900) <br> $C$: O ID do fornecedor é 100 (supplier_id = 100)
-**Expressão lógica proposicional** | $(A \land B) \lor C$
-**Tabela Verdade** | <table> <thead> <tr> <th>$A$</th> <th>$B$</th> <th>$C$</th> <th>$(A \land B)$</th> <th>$(A \land B) \lor C$</th> </tr> </thead> <tbody> <tr> <td>F</td> <td>F</td> <td>F</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>V</td> <td>F</td> <td>V</td> </tr> <tr> <td>F</td> <td>V</td> <td>F</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>V</td> <td>F</td> <td>V</td> </tr> <tr> <td>V</td> <td>F</td> <td>F</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>F</td> <td>V</td> <td>F</td> <td>V</td> </tr> <tr> <td>V</td> <td>V</td> <td>F</td> <td>V</td> <td>V</td> </tr> <tr> <td>V</td> <td>V</td> <td>V</td> <td>V</td> <td>V</td> </tr> </tbody> </table>
+**Expressão SQL** | SELECT m.id, m.nome, m.gestante, m.acamado <br> FROM moradores m <br> WHERE m.gestante = TRUE <br> OR m.acamado = TRUE;
+**Proposições lógicas** | $A$: `m.gestante = TRUE`, ou seja, o morador é gestante <br> $B$: `m.acamado = TRUE`, ou seja, o morador está acamado
+**Conectivo lógico utilizado** | `OR`, representado por $\lor$, indicando que basta uma das condições ser verdadeira para que o morador seja retornado na consulta.
+**Expressão lógica proposicional** | $A \lor B$
+**Tabela Verdade** | <table> <thead> <tr> <th>$A$</th> <th>$B$</th> <th>$(A \lor B)$</th> </tr> </thead> <tbody> <tr> <td>V</td> <td>V</td> <td>V</td> </tr> <tr> <td>V</td> <td>F</td> <td>V</td> </tr> <tr> <td>F</td> <td>V</td> <td>V</td> </tr> <tr> <td>F</td> <td>F</td> <td>F</td> </tr> </tbody> </table>
 
-*Dica: edite a tabela verdade fora do markdown, para ter melhor controle*
+<sup>Fonte: Material produzido pelos autores (2025).</sup>
+</div>
+
+<div align="center">
+<sub>Quadro 16: Tabela verdade 2</sub>
+
+#2 | Essa consulta seleciona relatórios solicitados por usuários autorizados. O relatório será retornado quando existir uma solicitação de relatório e, além disso, o usuário tiver perfil pertencente ao conjunto permitido ou nome iniciado por “Ana”.
+--- | ---
+**Expressão SQL** | SELECT r.id, r.data_geracao, u.nome, u.perfil <br> FROM relatorios r <br> JOIN usuarios u ON r.id_usuario = u.id <br> WHERE (u.perfil IN ('Gestor', 'Coordenador') <br> OR u.nome LIKE 'Ana%') <br> AND r.solicitacao_relatorio = TRUE;
+**Proposições lógicas** | $A$: `u.perfil IN ('Gestor', 'Coordenador')`, ou seja, o perfil do usuário pertence ao conjunto de perfis autorizados <br> $B$: `u.nome LIKE 'Ana%'`, ou seja, o nome do usuário começa com “Ana” <br> $C$: `r.solicitacao_relatorio = TRUE`, ou seja, existe solicitação de relatório
+**Conectivos lógicos utilizados** | `IN` representa pertencimento a um conjunto; `LIKE` representa correspondência textual; `OR`, representado por $\lor$, indica alternativa entre perfil autorizado ou nome correspondente; `AND`, representado por $\land$, exige que também exista solicitação de relatório.
+**Expressão lógica proposicional** | $(A \lor B) \land C$
+**Tabela Verdade** | <table> <thead> <tr> <th>$A$</th> <th>$B$</th> <th>$C$</th> <th>$(A \lor B)$</th> <th>$((A \lor B) \land C)$</th> </tr> </thead> <tbody> <tr> <td>V</td> <td>V</td> <td>V</td> <td>V</td> <td>V</td> </tr> <tr> <td>V</td> <td>V</td> <td>F</td> <td>V</td> <td>F</td> </tr> <tr> <td>V</td> <td>F</td> <td>V</td> <td>V</td> <td>V</td> </tr> <tr> <td>V</td> <td>F</td> <td>F</td> <td>V</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>V</td> <td>V</td> <td>V</td> </tr> <tr> <td>F</td> <td>V</td> <td>F</td> <td>V</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>F</td> <td>F</td> <td>F</td> </tr> </tbody> </table>
+
+<sup>Fonte: Material produzido pelos autores (2025).</sup>
+</div>
+
+<div align="center">
+<sub>Quadro 17: Tabela verdade 3</sub>
+
+#3 | Essa consulta remove fotos selecionadas vinculadas a uma casa. A exclusão só ocorrerá quando a foto pertencer ao conjunto de identificadores informados, estiver associada à casa selecionada, houver solicitação de exclusão e a imagem não estiver marcada como evidência oficial de vistoria.
+--- | ---
+**Expressão SQL** | DELETE FROM fotos_casas <br> WHERE id_foto IN ($1, $2, $3) <br> AND id_casa = $4 <br> AND solicitacao_exclusao = TRUE <br> AND NOT (evidencia_vistoria = TRUE);
+**Proposições lógicas** | $A$: `id_foto IN ($1, $2, $3)`, ou seja, a foto pertence ao conjunto de fotos selecionadas <br> $B$: `id_casa = $4`, ou seja, a foto pertence à casa selecionada <br> $C$: `solicitacao_exclusao = TRUE`, ou seja, existe solicitação de exclusão da foto <br> $D$: `evidencia_vistoria = TRUE`, ou seja, a foto é uma evidência oficial de vistoria
+**Conectivos lógicos utilizados** | `IN` representa pertencimento a um conjunto; `AND`, representado por $\land$, exige que as condições sejam verdadeiras simultaneamente; `NOT`, representado por $\neg$, nega a condição de evidência oficial de vistoria.
+**Expressão lógica proposicional** | $A \land B \land C \land \neg D$
+**Tabela Verdade** | <table> <thead> <tr> <th>$A$</th> <th>$B$</th> <th>$C$</th> <th>$D$</th> <th>$\neg D$</th> <th>$(A \land B \land C \land \neg D)$</th> </tr> </thead> <tbody> <tr> <td>V</td> <td>V</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>V</td> <td>V</td> <td>F</td> <td>V</td> <td>V</td> </tr> <tr> <td>V</td> <td>V</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>V</td> <td>F</td> <td>F</td> <td>V</td> <td>F</td> </tr> <tr> <td>V</td> <td>F</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>F</td> <td>V</td> <td>F</td> <td>V</td> <td>F</td> </tr> <tr> <td>V</td> <td>F</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>F</td> <td>F</td> <td>F</td> <td>V</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>V</td> <td>F</td> <td>V</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>F</td> <td>F</td> <td>V</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>V</td> <td>F</td> <td>V</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>F</td> <td>F</td> <td>V</td> <td>F</td> </tr> </tbody> </table>
+
+<sup>Fonte: Material produzido pelos autores (2025).</sup>
+</div>
+
+<div align="center">
+<sub>Quadro 18: Tabela verdade 4</sub>
+
+#4 | Essa consulta atualiza o cadastro de uma família para inativo. A atualização só ocorrerá quando o cadastro estiver ativo, a família tiver saído da residência e não existir pendência de atendimento associada à família.
+--- | ---
+**Expressão SQL** | UPDATE familias <br> SET status_cadastro = 'inativo', data_inativacao = NOW() <br> WHERE status_cadastro = 'ativo' <br> AND saiu_residencia = TRUE <br> AND NOT (possui_pendencia_atendimento = TRUE);
+**Proposições lógicas** | $A$: `status_cadastro = 'ativo'`, ou seja, o cadastro da família está ativo <br> $B$: `saiu_residencia = TRUE`, ou seja, a família saiu da residência <br> $C$: `possui_pendencia_atendimento = TRUE`, ou seja, existe pendência de atendimento associada à família
+**Conectivos lógicos utilizados** | `AND`, representado por $\land$, exige que as condições principais sejam verdadeiras; `NOT`, representado por $\neg$, nega a existência de pendência de atendimento.
+**Expressão lógica proposicional** | $A \land B \land \neg C$
+**Tabela Verdade** | <table> <thead> <tr> <th>$A$</th> <th>$B$</th> <th>$C$</th> <th>$\neg C$</th> <th>$(A \land B \land \neg C)$</th> </tr> </thead> <tbody> <tr> <td>V</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>V</td> <td>F</td> <td>V</td> <td>V</td> </tr> <tr> <td>V</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>F</td> <td>F</td> <td>V</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>F</td> <td>V</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>F</td> <td>V</td> <td>F</td> </tr> </tbody> </table>
+
+<sup>Fonte: Material produzido pelos autores (2025).</sup>
+</div>
+
+<div align="center">
+<sub>Quadro 19: Tabela verdade 5</sub>
+
+#5 | Essa consulta atualiza o status de sincronização de cadastros quando a internet está ativa. O registro será marcado como sincronizado quando estiver pendente ou apresentar falha temporária de sincronização, desde que não exista erro crítico.
+--- | ---
+**Expressão SQL** | UPDATE sincronizacoes_pendentes <br> SET status_sincronizacao = 'sincronizado', data_sincronizacao = NOW() <br> WHERE internet_ativa = TRUE <br> AND (status_sincronizacao = 'pendente' <br> OR status_sincronizacao LIKE 'falha_temporaria%') <br> AND NOT (possui_erro_critico = TRUE);
+**Proposições lógicas** | $A$: `internet_ativa = TRUE`, ou seja, há conexão ativa com a internet <br> $B$: `status_sincronizacao = 'pendente'`, ou seja, o cadastro está pendente de sincronização <br> $C$: `status_sincronizacao LIKE 'falha_temporaria%'`, ou seja, o cadastro apresenta falha temporária de sincronização <br> $D$: `possui_erro_critico = TRUE`, ou seja, o cadastro possui erro crítico
+**Conectivos lógicos utilizados** | `AND`, representado por $\land$, exige que as condições principais sejam verdadeiras; `OR`, representado por $\lor$, permite sincronizar cadastros pendentes ou com falha temporária; `LIKE` representa correspondência textual; `NOT`, representado por $\neg$, nega a existência de erro crítico.
+**Expressão lógica proposicional** | $A \land (B \lor C) \land \neg D$
+**Tabela Verdade** | <table> <thead> <tr> <th>$A$</th> <th>$B$</th> <th>$C$</th> <th>$D$</th> <th>$(B \lor C)$</th> <th>$\neg D$</th> <th>$(A \land (B \lor C) \land \neg D)$</th> </tr> </thead> <tbody> <tr> <td>V</td> <td>V</td> <td>V</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>V</td> <td>V</td> <td>F</td> <td>V</td> <td>V</td> <td>V</td> </tr> <tr> <td>V</td> <td>V</td> <td>F</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>V</td> <td>F</td> <td>F</td> <td>V</td> <td>V</td> <td>V</td> </tr> <tr> <td>V</td> <td>F</td> <td>V</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>F</td> <td>V</td> <td>F</td> <td>V</td> <td>V</td> <td>V</td> </tr> <tr> <td>V</td> <td>F</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> <td>F</td> </tr> <tr> <td>V</td> <td>F</td> <td>F</td> <td>F</td> <td>F</td> <td>V</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>V</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>V</td> <td>F</td> <td>V</td> <td>V</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>F</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>F</td> <td>F</td> <td>V</td> <td>V</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>V</td> <td>V</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>V</td> <td>F</td> <td>V</td> <td>V</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>F</td> <td>F</td> <td>F</td> <td>V</td> <td>F</td> </tr> </tbody> </table>
+
+<sup>Fonte: Material produzido pelos autores (2025).</sup>
+</div>
 
 ## 3.7. WebAPI e endpoints (sprints 3 e 4)
 
