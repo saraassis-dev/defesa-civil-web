@@ -1629,17 +1629,17 @@ HistoricoRepository ..> HistoricoAlteracao
 
 | Controller | Service | Repository | Model | CSU | RF | RN |
 |---|---|---|---|---|---|---|
-| `MoradiaController` | `MoradiaService` | `MoradiaRepository` | `Moradia` | CSU01, CSU04, CSU07, CSU11 | RF001, RF002, RF010, RF017, RF021 | RN01, RN03, RN08, RN09 |
+| `FamilyController` | `FamilyService` | `FamilyRepository` | `Moradia` | CSU01, CSU04, CSU07, CSU08, CSU09, CSU11 | RF001, RF002, RF006, RF010, RF011, RF017, RF021 | RN01, RN03, RN08, RN09, RN10, RN15 |
 | `ChefeFamiliaController` | `ChefeFamiliaService` | `ChefeFamiliaRepository` | `ChefeDeFamilia` | CSU01, CSU07 | RF003, RF007, RF014 | RN04, RN05 |
 | `MembroController` | `ChefeFamiliaService` | `MembroRepository` | `Membro` | CSU01, CSU07 | RF003 | RN12 |
-| `VulnerabilidadeController` | `VulnerabilidadeService` | `VulnerabilidadeRepository` | `Vulnerabilidade` | CSU02 | RF004, RF005, RF009 | RN06, RN07, RN11 |
-| `FotoController` | `FotoService` | `FotoRepository` | `Foto` | CSU03 | RF013 | RN03 |
-| `AnimalController` | `AnimalService` | `AnimalRepository` | `Animal` | CSU05 | RF018 | RN16 |
-| `AvalRiscoController` | `AvalRiscoService` | `AvalRiscoRepository` | `AvaliacaoRisco` | CSU06 | RF005, RF016 | RN07 |
-| `InfConstrucaoController` | `InfConstrucaoService` | `InfConstrucaoRepository` | `InformacoesConstrucao` | CSU06 | RF016 | RN01, RN07 |
-| `ProfissionalController` | `ProfissionalService` | `ProfissionalRepository` | `Profissional` | CSU07 | RF008, RF017 | RN10 |
-| `HistoricoController` | `HistoricoService` | `HistoricoRepository` | `HistoricoAlteracao` | CSU07 | RF017, RF020 | RN08, RN09, RN17 |
-| `RelatorioController` | `RelatorioService` | `MoradiaRepository` | `Moradia`, `Vulnerabilidade` | CSU08, CSU09, CSU10 | RF006, RF011, RF012, RF019 | RN10, RN13, RN15 |
+| `FamilyController` | `FamilyService` | `FamilyRepository` | `Vulnerabilidade` | CSU02 | RF004, RF005, RF009 | RN06, RN07, RN11 |
+| `FamilyController` | `FamilyService` | `FamilyRepository` | `Foto` | CSU03 | RF013 | RN03 |
+| `FamilyController` | `FamilyService` | `FamilyRepository` | `Animal` | CSU05 | RF018 | RN16 |
+| `FamilyController` | `FamilyService` | `FamilyRepository` | `AvaliacaoRisco` | CSU06 | RF005, RF016 | RN07 |
+| `FamilyController` | `FamilyService` | `FamilyRepository` | `InformacoesConstrucao` | CSU06 | RF016 | RN01, RN07 |
+| `UsuarioController` | `UsuarioService` | `UsuarioRepository` | `Profissional` | CSU07, CSU10, CSU11 | RF008, RF017, RF019 | RN10 |
+| `FamilyController` | `FamilyService` | `FamilyRepository` | `HistoricoAlteracao` | CSU04, CSU07, CSU11 | RF017, RF020, RF021 | RN08, RN09, RN17 |
+| `RelatorioController` | `RelatorioService` | `RelatorioRepository` | `Moradia`, `Vulnerabilidade` | CSU10 | RF019 | RN10 |
 
 
 ### 3.2.4. Diagrama de Sequência UML (sprint 3)
@@ -1651,6 +1651,10 @@ HistoricoRepository ..> HistoricoAlteracao
 &emsp;O primeiro fluxo modelado corresponde ao CSU01 - Cadastro de Família em Área de Risco, associado ao endpoint POST /familias. Esse fluxo foi priorizado por representar uma das funcionalidades centrais do sistema GeoRisco, sendo responsável pelo registro das famílias atendidas pela Defesa Civil em campo.
 &emsp;A modelagem desse fluxo permite representar o funcionamento principal da arquitetura da aplicação, incluindo o envio das informações pelo Frontend, o processamento das regras de negócio na camada Service, a persistência dos dados no Banco de Dados e o retorno da operação ao usuário.
 &emsp;Além do fluxo principal, também foram considerados cenários alternativos importantes para o contexto operacional do projeto, como funcionamento offline e indisponibilidade do GPS, garantindo aderência às necessidades da Defesa Civil em situações de campo.
+
+##### Exceções previstas
+
+&emsp;Caso o payload do cadastro esteja incompleto, o Controller retorna `HTTP 400`. Se a localização for inserida manualmente sem justificativa, a validação aplica a RN14 e bloqueia o cadastro. Quando o agente está offline, o Frontend salva localmente e sincroniza posteriormente pelo endpoint `POST /familias/sincronizar`, que retorna um resumo assíncrono com cadastros aceitos e rejeitados.
 
 ```mermaid
 sequenceDiagram
@@ -1695,16 +1699,18 @@ sequenceDiagram
     end
 
     opt Conexão restabelecida - sincronização assíncrona
-        Frontend->>Controller: 12. Envia cadastro pendente<br/>POST /familias
-        Controller->>Service: 13. validarEProcessarCadastro(dados)<br/>mesmo fluxo da validação
-        Service->>Repository: 14. salvar(familia)
-        Repository->>DB: 15. INSERT/UPDATE
-
-        DB-->>Repository: 16. Retorno
-        Repository-->>Service: 17. Retorno
-        Service-->>Controller: 18. Retorno
-        Controller-->>Frontend: 19. Retorno<br/>sincronizado com sucesso
-        Frontend-->>Agente: 20. Sincronização concluída
+        Frontend->>Controller: 12. POST /familias/sincronizar<br/>cadastros pendentes
+        Controller->>Service: 13. syncOfflineFamilies(cadastros)
+        loop para cada cadastro
+            Service->>Service: 14. validarCadastroOffline()
+            Service->>Repository: 15. salvar(familia)
+            Repository->>DB: 16. INSERT/UPDATE
+            DB-->>Repository: 17. retorno persistencia
+            Repository-->>Service: 18. retorno assincrono item
+        end
+        Service-->>Controller: 19. resumoSincronizacao
+        Controller-->>Frontend: 20. HTTP 200 OK<br/>sucessos e falhas
+        Frontend-->>Agente: 21. Sincronização concluída
     end
 ```
 
@@ -1716,7 +1722,11 @@ sequenceDiagram
 
 &emsp;O CSU02 - Registrar Perfil de Vulnerabilidade dos Moradores é o caso de uso responsável por coletar e validar as informações sociais e de saúde dos moradores vinculados a uma família em área de risco. Esse fluxo é incluído obrigatoriamente no CSU01, pois os dados de vulnerabilidade alimentam o cálculo automático de prioridade de evacuação e permitem identificar perfis como idosos, crianças, gestantes, pessoas com deficiência, acamados e moradores com doenças crônicas.
 
-&emsp;O fluxo se inicia quando o Agente de Campo acessa a etapa de vulnerabilidades durante o cadastro da família e informa os dados de cada morador. O Frontend envia essas informações ao `FamilyController`, que delega a validação ao `FamilyService`. O Service aplica as regras de negócio RN06, RN07 e RN12, verificando se os campos obrigatórios foram preenchidos corretamente e se há necessidade de dados complementares, como o período gestacional. Em seguida, o Repository persiste os perfis de vulnerabilidade no banco de dados, vinculando-os ao cadastro principal. Após o registro, o Service recalcula a prioridade de evacuação da família e retorna o resultado ao Frontend para exibição ao agente.
+&emsp;O fluxo se inicia quando o Agente de Campo acessa a etapa de vulnerabilidades durante o cadastro da família e informa os dados de saúde e vulnerabilidade de um morador. O Frontend envia essas informações ao endpoint `POST /familias/{id}/saude`, implementado no `FamilyController`. O Controller valida o formato básico do payload por meio do DTO, delega a regra de negócio ao `FamilyService` e aguarda o retorno assíncrono da persistência. O Service verifica se a pessoa pertence à família, aplica as regras RN06, RN07 e RN11, persiste ou atualiza o perfil de vulnerabilidade no Repository e devolve a família atualizada com a prioridade recalculada.
+
+##### Exceções previstas
+
+&emsp;Caso o payload esteja incompleto ou inválido, o Controller retorna `HTTP 400`. Caso o morador informado não pertença à família, o Service retorna `HTTP 404`. Quando gestante ou lactante são marcadas sem o período correspondente, a validação bloqueia o salvamento conforme RN11.
 
 ```mermaid
 sequenceDiagram
@@ -1728,45 +1738,46 @@ sequenceDiagram
     participant Repository as FamilyRepository
     participant DB as Banco de dados
 
-    Agente->>Frontend: 1. Preencher perfil dos moradores
-    Frontend->>Controller: 2. POST /familias/{id}/vulnerabilidades - dados dos moradores
-    Controller->>Service: 3. registrarPerfilVulnerabilidade(idFamilia, dados)
+    Agente->>Frontend: 1. Preencher dados de saude e vulnerabilidade
+    Frontend->>Controller: 2. POST /familias/{id}/saude
+    Controller->>Controller: 3. validateHealthDto()
 
-    Service->>Service: 4. validarCamposObrigatorios() - RN06, RN07
-    Service->>Service: 5. identificarPerfisPrioritarios() - idosos, crianças, PCDs, gestantes e acamados
+    alt payload invalido
+        Controller-->>Frontend: 4a. HTTP 400 Bad Request
+        Frontend-->>Agente: 5a. Exibir campos pendentes
+    else payload valido
+        Controller->>Service: 4. registerResidentHealth(idFamilia, dto)
+        Service->>Repository: 5. findPersonInFamily(idFamilia, pessoaId)
+        Repository->>DB: 6. SELECT pessoa vinculada a familia
+        DB-->>Repository: 7. pessoaEncontrada
+        Repository-->>Service: 8. retorno assíncrono pessoaEncontrada
 
-    alt gestante sem período gestacional
-        Service-->>Controller: 6a. periodoGestacionalObrigatorio - RN12
-        Controller-->>Frontend: 7a. HTTP 422 - dados incompletos
-        Frontend-->>Agente: 8a. Solicita período gestacional
-    else dados válidos
-        Service->>Repository: 6. salvarVulnerabilidades(idFamilia, perfis)
-        Repository->>DB: 7. INSERT/UPDATE vulnerabilidades vinculadas à família
-        DB-->>Repository: 8. vulnerabilidadesRegistradas
-        Repository-->>Service: 9. perfisSalvos
+        alt pessoa nao encontrada
+            Service-->>Controller: 9a. HTTP 404 Pessoa nao encontrada
+            Controller-->>Frontend: 10a. HTTP 404 Not Found
+            Frontend-->>Agente: 11a. Exibir erro de vinculo
+        else pessoa encontrada
+            Service->>Service: 9. validarVulnerabilidadeInterna() - RN06 RN07 RN11
 
-        Service->>Service: 10. recalcularPrioridadeEvacuacao() - RN06, RN07
-        Service->>Repository: 11. atualizarPrioridadeFamilia(idFamilia, prioridade)
-        Repository->>DB: 12. UPDATE familia com prioridade de evacuação
-        DB-->>Repository: 13. prioridadeAtualizada
-        Repository-->>Service: 14. confirmacaoAtualizacao
-
-        Service-->>Controller: 15. perfilRegistrado(prioridade)
-        Controller-->>Frontend: 16. HTTP 201 Created - perfil e prioridade atualizada
-        Frontend-->>Agente: 17. Exibe confirmação do perfil de vulnerabilidade
-    end
-
-    opt sem vulnerabilidades identificadas
-        Agente->>Frontend: 18. Marcar ausência de vulnerabilidades
-        Frontend->>Controller: 19. POST /familias/{id}/vulnerabilidades - sem perfis prioritários
-        Controller->>Service: 20. registrarAusenciaVulnerabilidade(idFamilia)
-        Service->>Repository: 21. salvarAusenciaVulnerabilidade(idFamilia)
-        Repository->>DB: 22. UPDATE familia sem prioridade adicional
-        DB-->>Repository: 23. registroAtualizado
-        Repository-->>Service: 24. confirmacao
-        Service-->>Controller: 25. ausenciaRegistrada
-        Controller-->>Frontend: 26. HTTP 200 OK
-        Frontend-->>Agente: 27. Avança para próxima etapa do cadastro
+            alt gestante ou lactante sem periodo - RN11
+                Service-->>Controller: 10a. HTTP 400 dados incompletos
+                Controller-->>Frontend: 11a. HTTP 400 Bad Request
+                Frontend-->>Agente: 12a. Solicitar periodo obrigatorio
+            else dados de saude validos
+                Service->>Repository: 10. upsertVulnerability(pessoaId, dto)
+                Repository->>DB: 11. INSERT/UPDATE vulnerabilidade
+                DB-->>Repository: 12. vulnerabilidadeRegistrada
+                Repository-->>Service: 13. retorno assíncrono vulnerabilidade
+                Service->>Service: 14. recalcularPrioridadeEvacuacao()
+                Service->>Repository: 15. findFamilyAggregateById(idFamilia)
+                Repository->>DB: 16. SELECT agregado familiar atualizado
+                DB-->>Repository: 17. familiaAtualizada
+                Repository-->>Service: 18. retorno assíncrono familia
+                Service-->>Controller: 19. vulnerabilidade prioridade familia
+                Controller-->>Frontend: 20. HTTP 201 Created
+                Frontend-->>Agente: 21. Exibir confirmacao
+            end
+        end
     end
 ```
 
@@ -1782,11 +1793,15 @@ sequenceDiagram
 
 &emsp;O fluxo se inicia quando o Agente de Campo acessa a etapa de registro fotográfico durante o cadastro da família. O Frontend permite capturar fotos pela câmera do dispositivo ou selecionar imagens já disponíveis, associando cada arquivo ao cadastro em andamento. Em seguida, o sistema valida se ao menos uma foto foi anexada, prepara os metadados do registro, como identificação da família, data, origem e status de sincronização, e envia as imagens ao `FamilyController`. O Controller delega o processamento ao `FamilyService`, que aplica as regras de negócio relacionadas ao vínculo das fotos e ao funcionamento offline. O Repository persiste os arquivos e seus metadados no banco de dados, garantindo que as fotos fiquem associadas ao cadastro principal da residência.
 
-&emsp;Em campo, o fluxo também considera a possibilidade de ausência de conexão. Nessa situação, conforme RN03, o Frontend armazena localmente as fotos e os dados mínimos de vínculo, marcando o registro como pendente de sincronização. Quando a conexão é restabelecida, o sistema envia automaticamente os registros pendentes ao backend, que executa o mesmo processo de validação, persistência e confirmação. Dessa forma, o agente consegue concluir a coleta em áreas com instabilidade de internet sem perder as evidências fotográficas.
+&emsp;Em campo, o fluxo também considera a possibilidade de ausência de conexão. Nessa situação, conforme RN03, o Frontend armazena localmente as fotos junto ao cadastro completo e marca o registro como pendente. Quando a conexão é restabelecida, a sincronização ocorre pelo endpoint `POST /familias/sincronizar`, que recebe o lote de cadastros pendentes, processa cada item de forma assíncrona e retorna um resumo de sucessos e falhas. Para fotos anexadas a uma família já sincronizada, o endpoint utilizado é `POST /familias/{id}/fotos`.
 
 ##### Fluxo alternativo FE01 - nenhuma foto anexada
 
 &emsp;Caso o Agente tente avançar ou salvar o cadastro sem anexar nenhuma foto, o Frontend identifica a ausência do registro fotográfico e bloqueia a conclusão da etapa. O sistema exibe uma mensagem solicitando a captura ou seleção de ao menos uma imagem da residência, mantendo o cadastro em edição até que a pendência seja resolvida. Esse comportamento garante que o CSU03 cumpra sua função dentro do CSU01 e evita a criação de cadastros sem evidência visual obrigatória.
+
+##### Exceções previstas
+
+&emsp;Caso o payload da foto esteja sem `tipo` válido ou sem `url`, o Controller retorna `HTTP 400`. Caso o cadastro informado não possua endereço associado, o Service retorna `HTTP 404`. Na sincronização offline, falhas em um item não cancelam o lote inteiro: o backend retorna `HTTP 200` com o detalhamento de cadastros sincronizados e cadastros rejeitados.
 
 ```mermaid
 sequenceDiagram
@@ -1825,17 +1840,21 @@ sequenceDiagram
         Frontend-->>Agente: 7a. Informar sincronizacao pendente
     end
 
-    opt conexao restabelecida
-        Frontend->>Controller: 16. POST /familias/{id}/fotos pendentes
-        Controller->>Service: 17. anexarRegistroFotografico(idFamilia, fotos)
-        Service->>Repository: 18. salvarFotos(idFamilia, fotos)
-        Repository->>DB: 19. INSERT fotos pendentes
-        DB-->>Repository: 20. fotosRegistradas
-        Repository-->>Service: 21. confirmacaoPersistencia
-        Service-->>Controller: 22. sincronizacaoConcluida
-        Controller-->>Frontend: 23. HTTP 200 OK
-        Frontend->>Frontend: 24. atualizarStatusLocal()
-        Frontend-->>Agente: 25. Exibir fotos sincronizadas
+    opt conexao restabelecida - sincronizacao assíncrona
+        Frontend->>Controller: 16. POST /familias/sincronizar
+        Controller->>Controller: 17. validateSyncFamiliesDto()
+        Controller->>Service: 18. syncOfflineFamilies(cadastros)
+        loop para cada cadastro pendente
+            Service->>Service: 19. validarCadastroOffline()
+            Service->>Repository: 20. createFamilyAggregate(cadastro com fotos)
+            Repository->>DB: 21. INSERT agregado e fotos
+            DB-->>Repository: 22. cadastroSincronizado
+            Repository-->>Service: 23. retorno assíncrono item
+        end
+        Service-->>Controller: 24. resumoSincronizacao
+        Controller-->>Frontend: 25. HTTP 200 OK com sucessos e falhas
+        Frontend->>Frontend: 26. atualizarStatusLocal()
+        Frontend-->>Agente: 27. Exibir sincronizacao concluida
     end
 ```
 <div align="center">
@@ -1848,13 +1867,17 @@ sequenceDiagram
 
 &emsp;O CSU04 - Consultar Histórico de Família Cadastrada é o caso de uso responsável por permitir que o Agente de Campo, Analista ou Gestor consulte um cadastro já registrado no sistema e visualize seus dados completos. Esse fluxo é importante para a operação da Defesa Civil porque concentra as informações da família, dos moradores, da residência, das fotos, da localização, das vulnerabilidades e do histórico de alterações realizadas ao longo do tempo.
 
-&emsp;O fluxo se inicia quando o usuário informa um critério de busca, como nome do responsável familiar, endereço, setor de risco ou identificador do cadastro. O Frontend envia a solicitação ao `FamilyController`, que repassa a operação ao `FamilyService`. Antes de consultar os dados completos, o Service valida o perfil de acesso do usuário conforme RN10, garantindo que cada perfil visualize apenas as informações permitidas para sua função. Em seguida, o Repository consulta o banco de dados e retorna o cadastro encontrado com seus vínculos principais.
+&emsp;O fluxo se inicia quando o usuário informa um critério de busca, como nome do responsável familiar, bairro, setor de risco, vulnerabilidade ou prioridade. O Frontend envia a solicitação ao endpoint `GET /familias/busca`, que retorna uma lista resumida de cadastros compatíveis. Após o usuário selecionar um registro, o Frontend consulta `GET /familias/{id}` para carregar os dados completos e, em seguida, `GET /familias/{id}/historico` para exibir as alterações registradas. A consulta de histórico passa pela validação de perfil prevista na RN10 e a exibição preserva a rastreabilidade definida pela RN09.
 
-&emsp;Após localizar a família, o Service aplica a RN09 para recuperar e manter visível o histórico de alterações associado ao imóvel e ao cadastro, incluindo mudanças de dados, responsáveis pela edição, datas, horários e eventual inativação. O Frontend organiza as informações em uma tela de detalhe, exibindo os dados cadastrais completos e a linha do tempo de alterações, permitindo rastreabilidade e apoio à tomada de decisão.
+&emsp;Após localizar a família, o Service recupera o agregado familiar e solicita o histórico ao Repository. Os retornos das consultas são assíncronos: primeiro a lista filtrada, depois o detalhe completo e, por fim, a linha do tempo de alterações. O Frontend organiza essas respostas em uma tela de detalhe, exibindo dados cadastrais, moradores, vulnerabilidades, fotos, animais, situação da moradia e histórico.
 
 ##### Fluxo alternativo FA01 - ações a partir da consulta
 
-&emsp;A partir da visualização do histórico, o usuário com permissão adequada pode acionar ações estendidas. Caso selecione a opção de edição, o sistema direciona para o CSU07 - Editar Cadastro Existente, respeitando as permissões definidas pela RN10. Caso selecione a opção de inativação, o sistema direciona para o CSU10 - Inativar Cadastro, preservando os dados e o histórico conforme RN09. Se o perfil do usuário não possuir autorização para a ação escolhida, o Frontend bloqueia a opção ou o backend retorna acesso negado.
+&emsp;A partir da visualização do histórico, o usuário com permissão adequada pode acionar ações estendidas. Caso selecione a opção de edição, o sistema direciona para o CSU07 - Editar Cadastro Existente, respeitando as permissões definidas pela RN10. Caso selecione a opção de inativação, o sistema direciona para o CSU11 - Inativar Cadastro, preservando os dados e o histórico conforme RN09. Se o perfil do usuário não possuir autorização para a ação escolhida, o Frontend bloqueia a opção ou o backend retorna acesso negado.
+
+##### Exceções previstas
+
+&emsp;Caso a busca não encontre resultados, o endpoint retorna `HTTP 200` com lista vazia. Caso o identificador selecionado não exista, `GET /familias/{id}` ou `GET /familias/{id}/historico` retornam `HTTP 404`. Caso o perfil não tenha permissão para consultar histórico, o backend retorna `HTTP 403`.
 
 ```mermaid
 sequenceDiagram
@@ -1867,47 +1890,64 @@ sequenceDiagram
 
     Usuario->>Frontend: 1. Informar criterio de busca
     Frontend->>Controller: 2. GET /familias/busca
-    Controller->>Service: 3. consultarHistoricoFamilia(filtros, perfil)
-    Service->>Service: 4. validarPerfilAcesso()
+    Controller->>Service: 3. searchFamilies(filtros, perfil)
+    Service->>Repository: 4. searchFamilyAggregates(filtros)
+    Repository->>DB: 5. SELECT familias com filtros
+    DB-->>Repository: 6. listaFiltrada
+    Repository-->>Service: 7. retorno assíncrono lista
+    Service->>Service: 8. ordenarPorPrioridade()
+    Service-->>Controller: 9. resultadoBusca
+    Controller-->>Frontend: 10. HTTP 200 OK
 
-    alt acesso negado - RN10
-        Service-->>Controller: 5a. acessoNegado
-        Controller-->>Frontend: 6a. HTTP 403 Forbidden
-        Frontend-->>Usuario: 7a. Exibir restricao de acesso
-    else acesso permitido - RN10
-        Service->>Repository: 5. buscarFamiliaCompleta(filtros)
-        Repository->>DB: 6. SELECT familia e dados vinculados
-        DB-->>Repository: 7. dadosCadastro
-        Repository-->>Service: 8. cadastroEncontrado
+    alt lista vazia
+        Frontend-->>Usuario: 11a. Exibir ausencia de resultados
+    else usuario seleciona cadastro
+        Usuario->>Frontend: 11. Selecionar cadastro
+        Frontend->>Controller: 12. GET /familias/{id}
+        Controller->>Service: 13. getFamilyDetails(id)
+        Service->>Repository: 14. findFamilyAggregateById(id)
+        Repository->>DB: 15. SELECT agregado familiar
+        DB-->>Repository: 16. dadosCompletos
+        Repository-->>Service: 17. retorno assíncrono agregado
 
-        Service->>Repository: 9. buscarHistoricoAlteracoes(idFamilia)
-        Repository->>DB: 10. SELECT historico_alteracao
-        DB-->>Repository: 11. historicoAlteracoes
-        Repository-->>Service: 12. historicoEncontrado
+        alt cadastro nao encontrado
+            Service-->>Controller: 18a. HTTP 404 Familia nao encontrada
+            Controller-->>Frontend: 19a. HTTP 404 Not Found
+            Frontend-->>Usuario: 20a. Exibir cadastro inexistente
+        else cadastro encontrado
+            Service-->>Controller: 18. familia
+            Controller-->>Frontend: 19. HTTP 200 OK
 
-        Service->>Service: 13. aplicarExibicaoHistorico()
-        Service-->>Controller: 14. dadosCompletosComHistorico
-        Controller-->>Frontend: 15. HTTP 200 OK
-        Frontend->>Frontend: 16. renderizarDetalhesCadastro()
-        Frontend-->>Usuario: 17. Exibir dados completos e historico
+            Frontend->>Controller: 20. GET /familias/{id}/historico
+            Controller->>Service: 21. getFamilyHistory(id, perfil)
+            Service->>Service: 22. assertCanEdit() - RN10
+
+            alt acesso negado ao historico
+                Service-->>Controller: 23a. HTTP 403 Forbidden
+                Controller-->>Frontend: 24a. HTTP 403 Forbidden
+                Frontend-->>Usuario: 25a. Exibir restricao de acesso
+            else acesso permitido
+                Service->>Repository: 23. findHistoryByFamilyId(id)
+                Repository->>DB: 24. SELECT historico_alteracao
+                DB-->>Repository: 25. historicoAlteracoes
+                Repository-->>Service: 26. retorno assíncrono historico
+                Service->>Service: 27. prepararLinhaDoTempo() - RN09
+                Service-->>Controller: 28. historicoAlteracao
+                Controller-->>Frontend: 29. HTTP 200 OK
+                Frontend->>Frontend: 30. renderizarDetalhesEHistorico()
+                Frontend-->>Usuario: 31. Exibir dados completos e historico
+            end
+        end
     end
 
     opt FA01 - acionar edicao CSU07
-        Usuario->>Frontend: 18. Selecionar editar cadastro
-        Frontend->>Controller: 19. Solicitar acao CSU07
-        Controller->>Service: 20. validarPerfilAcesso()
-        Service-->>Controller: 21. permissaoEdicao
-        Controller-->>Frontend: 22. liberarTelaEdicao
-        Frontend-->>Usuario: 23. Abrir fluxo CSU07
+        Usuario->>Frontend: 32. Selecionar editar cadastro
+        Frontend-->>Usuario: 33. Abrir fluxo CSU07
     end
 
-    opt FA01 - acionar inativacao CSU10
-        Usuario->>Frontend: 24. Selecionar inativar cadastro
-        Frontend->>Controller: 25. Solicitar acao CSU11
-        Controller->>Service: 26. validarPerfilAcesso()
-        Service-->>Controller: 27. permissaoInativacao
-        Controller-->>Frontend: 28. liberarConfirmacaoInativacao
-        Frontend-->>Usuario: 29. Abrir fluxo CSU11
+    opt FA01 - acionar inativacao CSU11
+        Usuario->>Frontend: 34. Selecionar inativar cadastro
+        Frontend-->>Usuario: 35. Abrir fluxo CSU11
     end
 ```
 <div align="center">
@@ -1922,6 +1962,10 @@ sequenceDiagram
 &emsp;O fluxo principal se inicia quando o Agente de Campo acessa a etapa de animais no cadastro e informa a espécie, a quantidade e eventuais observações, como necessidade de transporte específico, animal de grande porte, animal agressivo ou condição especial de cuidado. O Frontend envia os dados ao `FamilyController`, que delega a validação ao `FamilyService`. A camada Service aplica a RN16, verificando se a espécie foi especificada antes de permitir a persistência do registro. Em seguida, o `FamilyRepository` grava os dados no banco de dados, vinculando os animais ao cadastro da família e à moradia correspondente.
 
 &emsp;Caso o Agente informe quantidade ou observações, mas não especifique a espécie do animal, o sistema bloqueia o salvamento e solicita o preenchimento do campo obrigatório. Dessa forma, o registro permanece incompleto até que a espécie seja indicada, garantindo que os dados tenham utilidade operacional para a logística de resgate.
+
+##### Exceções previstas
+
+&emsp;Caso o corpo da requisição não envie `animais` como array, o Controller retorna `HTTP 400`. Caso algum item não informe `especie`, o Service retorna `HTTP 400` conforme RN16. Caso o cadastro esteja inativo, o Service retorna `HTTP 403`, impedindo novos vínculos.
 
 ```mermaid
 sequenceDiagram
@@ -1941,7 +1985,7 @@ sequenceDiagram
 
     alt especie nao informada - RN16
         Service-->>Controller: 7a. especieObrigatoria
-        Controller-->>Frontend: 8a. HTTP 422 Unprocessable Entity
+        Controller-->>Frontend: 8a. HTTP 400 Bad Request
         Frontend-->>Agente: 9a. Solicitar preenchimento da especie
     else especie informada - RN16
         Service->>Service: 7. validarQuantidadeEObservacoes()
@@ -1953,6 +1997,12 @@ sequenceDiagram
         Controller-->>Frontend: 13. HTTP 201 Created
         Frontend-->>Agente: 14. Exibir confirmacao de registro
     end
+
+    opt cadastro inativo
+        Service-->>Controller: 15a. HTTP 403 cadastro inativo
+        Controller-->>Frontend: 16a. HTTP 403 Forbidden
+        Frontend-->>Agente: 17a. Informar bloqueio de animais
+    end
 ```
 <div align="center">
 <sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
@@ -1962,11 +2012,11 @@ sequenceDiagram
 
 O CSU06 - Registrar Caracterização do Imóvel e Sinais de Risco permite que o Agente de Campo registre informações estruturais do imóvel e classifique o grau de risco entre R1 e R4. O caso de uso está incluído no CSU01 (Cadastrar Família) e possui como pré-condição a execução do cadastro familiar. Como pós-condição, o sistema registra o grau de risco e integra essas informações ao cálculo de priorização operacional, conforme a RN07.
 
- O fluxo inicia quando o agente informa o tipo de construção, número de pavimentos, setor de risco e classificação do imóvel. O FrontEnd envia `POST /imoveis/caracterizacao` ao `ImovelController` com os dados preenchidos. O Controller delega a requisição ao `ImovelService` por meio de `validarCaracterizacao(dados)`, aplicando as RN01 e RN07. O Service consulta o `ImovelRepository` através de `consultarSetorRisco(setor)`, que executa `SELECT setor_risco` no banco de dados para validar o setor informado. Após a validação, o Service executa `calcularPrioridadeRisco()` para integrar o grau de risco ao cálculo de prioridade da família. Em seguida, chama `registrarCaracterizacao(dados)` no Repository, responsável pelo `INSERT caracterizacao_imovel`. Após a persistência dos dados, o banco retorna `caracterizacaoRegistrada`, o Service responde `riscoClassificado` ao Controller e o sistema retorna `HTTP 201 Created` ao FrontEnd, confirmando o registro da caracterização do imóvel.
+ O fluxo inicia quando o agente informa sinais observados no imóvel, setor ou área de risco, grau de risco e, opcionalmente, foto do sinal identificado. O FrontEnd envia `POST /imoveis/{id}/sinais-risco` ao `FamilyController`, endpoint implementado no backend para RF016. O Controller delega ao `FamilyService` por meio de `registerRiskSigns(id, dados)`. O Service atualiza a avaliação de risco no Repository e, quando houver foto, reutiliza internamente a rotina `addPhoto()` para salvar a imagem como `sinal_risco`. Os retornos de atualização da avaliação e de gravação da foto são assíncronos e, ao final, o Service devolve a família atualizada.
 
 ##### Fluxo alternativo setor não informado (FE01)
 
- Caso o setor de risco não seja informado, o `ImovelService` retorna `setorObrigatorio` ao Controller durante a validação dos dados. O Controller responde ao FrontEnd com `HTTP 400 Bad Request`, e o sistema destaca o campo obrigatório, bloqueando o avanço do fluxo até o preenchimento correto.
+ Caso o setor ou área de risco não seja informado, o Frontend bloqueia o avanço antes do envio ou o backend retorna `HTTP 400` quando o payload estiver inválido. Caso o identificador do imóvel/família não exista, o Service retorna `HTTP 404`. Se a foto opcional estiver sem `tipo` ou `url`, a validação do DTO de foto também retorna `HTTP 400`.
 
 ```mermaid
 sequenceDiagram
@@ -1975,15 +2025,15 @@ sequenceDiagram
     actor A as Agente de Campo
 
     participant FE as Frontend aplicacao web
-    participant IC as ImovelController
-    participant IS as ImovelService
-    participant IR as ImovelRepository
+    participant FC as FamilyController
+    participant FS as FamilyService
+    participant FR as FamilyRepository
     participant DB as Banco de Dados
 
     Note over A,DB: include CSU01 - Cadastro de familia em execucao
 
-    A->>FE: 1. informar tipo de construcao e numero de pavimentos
-    A->>FE: 2. selecionar setor e grau de risco R1-R4
+    A->>FE: 1. informar sinais de risco observados
+    A->>FE: 2. selecionar setor area e grau de risco R1-R4
 
     alt FE01 - setor nao preenchido
         A->>FE: tentar avancar sem preencher setor
@@ -1999,35 +2049,47 @@ sequenceDiagram
     end
 
     activate FE
-    FE->>IC: 3. POST /imoveis (tipo, pavimentos, setor, risco, fotos)
-    activate IC
+    FE->>FC: 3. POST /imoveis/{id}/sinais-risco
+    activate FC
 
-    IC->>IS: 4. validarEProcessarImovel() - RN01
-    activate IS
+    FC->>FS: 4. registerRiskSigns(id, dados)
+    activate FS
 
-    IS->>IS: validarSetor()
+    FS->>FS: validarPayloadSinaisRisco()
 
-    IS->>IS: calcularGrauRisco() - RN07
+    FS->>FS: integrarGrauRiscoNaPrioridade() - RN07
 
-    IS->>IR: 5. salvar(imovel)
-    activate IR
+    FS->>FR: 5. upsertRiskAssessment(id, avaliacaoRisco)
+    activate FR
 
-    IR->>DB: INSERT/UPDATE imovel e grau de risco
+    FR->>DB: INSERT/UPDATE avaliacao_risco
     activate DB
 
-    DB-->>IR: confirmacao persistencia
+    DB-->>FR: confirmacao persistencia
     deactivate DB
 
-    IR-->>IS: retorno (id_imovel)
-    deactivate IR
+    FR-->>FS: retorno assincrono avaliacao
+    deactivate FR
 
-    IS-->>IC: retorno (id_imovel)
-    deactivate IS
+    opt foto de sinal de risco enviada
+        FS->>FS: addPhoto(id, foto sinal_risco)
+        FS->>FR: insertPhoto(enderecoId, foto)
+        FR->>DB: INSERT foto sinal_risco
+        DB-->>FR: fotoRegistrada
+        FR-->>FS: retorno assincrono foto
+    end
 
-    IC-->>FE: 6. 201 Created (id_imovel, sucesso)
-    deactivate IC
+    FS->>FR: 6. findFamilyAggregateById(id)
+    FR->>DB: SELECT familia atualizada
+    DB-->>FR: familiaAtualizada
+    FR-->>FS: retorno assincrono familia
+    FS-->>FC: familiaAtualizada
+    deactivate FS
 
-    FE-->>A: 7. exibir confirmacao de cadastro
+    FC-->>FE: 7. HTTP 201 Created
+    deactivate FC
+
+    FE-->>A: 8. exibir confirmacao de sinais de risco
     deactivate FE
 
     Note over A,DB: Pos-condicoes: grau de risco registrado e integrado a prioridade
@@ -2047,6 +2109,10 @@ O CSU06 demonstra a integração entre avaliação estrutural do imóvel e prior
 ##### Fluxo alternativo cadastro inativo (FE01)
 
 &emsp;Caso o cadastro consultado esteja inativo, o `FamilyService` sinaliza `edicaoNaoPermitida` ao Controller, que responde ao FrontEnd com `HTTP 403` indicando edição bloqueada. O FrontEnd desabilita a opção de edição para o usuário, conforme FE01 do CSU07.
+
+##### Exceções previstas
+
+&emsp;Caso o usuário não possua permissão de edição, o Service retorna `HTTP 403`. Caso o cadastro não exista, retorna `HTTP 404`. Caso a alteração precise registrar histórico e não seja informado `idProfissional`, o Service retorna `HTTP 400`, pois a auditoria depende da identificação do responsável.
 
 <div align="center">
 <sub>Figura 07- Diagrama de sequência UML, fluxo 2- Defesa Civil</sub>
@@ -2073,35 +2139,35 @@ sequenceDiagram
     Note over Controller,Service: RN10 - Validar permissão de edição
 
 
-    Service->>Repository: 4. consultarStatusCadastro(id)
-    Repository->>DB: 5. SELECT status
-    DB-->>Repository: 6. statusCadastro
-    Repository-->>Service: 7. cadastroEncontrado
+    Service->>Service: 4. assertCanEdit() - RN10
+    Service->>Repository: 5. consultarStatusCadastro(id)
+    Repository->>DB: 6. SELECT status
+    DB-->>Repository: 7. statusCadastro
+    Repository-->>Service: 8. retorno assincrono status
 
 
     alt cadastro ativo
-        Service->>Service: 8. validarAlteracoes()
-        Service->>Repository: 9. atualizarFamilia(dados)
-        Repository->>DB: 10. UPDATE familia
-        DB-->>Repository: 11. confirmacaoAtualizacao
-        Repository-->>Service: 12. dadosAtualizados
+        Service->>Service: 9. validarAlteracoes()
+        Service->>Repository: 10. atualizarFamilia(dados)
+        Repository->>DB: 11. UPDATE familia
+        DB-->>Repository: 12. confirmacaoAtualizacao
+        Repository-->>Service: 13. retorno assincrono dadosAtualizados
 
 
-        Service->>Service: 13. registrarHistorico()
-        Service->>Repository: 14. INSERT historico_edicao
-        Repository-->>Service: 15. historicoRegistrado
+        Service->>Service: 14. montarHistoricoAlteracoes() - RN08 RN09
+        Service->>Repository: 15. INSERT historico_edicao
+        Repository-->>Service: 16. retorno assincrono historico
 
 
-        Service-->>Controller: 16. auditoriaConcluida
-        Controller-->>Frontend: 17. cadastroAtualizado
-        Frontend-->>Gestor: 18. HTTP 200 OK
+        Service-->>Controller: 17. cadastroAtualizado e historico
+        Controller-->>Frontend: 18. HTTP 200 OK
         Frontend-->>Gestor: 19. Exibir confirmação de atualização
 
 
     else cadastro inativo
-        Service-->>Controller: 8a. edicaoNaoPermitida
-        Controller-->>Frontend: 9a. HTTP 403 - edição bloqueada
-        Frontend-->>Gestor: 10a. Opção de edição desabilitada
+        Service-->>Controller: 9a. edicaoNaoPermitida
+        Controller-->>Frontend: 10a. HTTP 403 - edição bloqueada
+        Frontend-->>Gestor: 11a. Opção de edição desabilitada
     end
 ```
 
@@ -2127,11 +2193,15 @@ sequenceDiagram
 
 ##### Extensão opcional CSU10 (Gerar Relatório Consolidado)
 
-&emsp;O Gestor aciona a exportação. O FrontEnd dispara `GET /relatorios/exportar`, o Controller delega ao Service via `gerarRelatorio(filtros)`, que consulta o Repository com `SELECT dados`. O banco executa o `SELECT`, retorna os dados, o Repository devolve ao Service, que gera o arquivo CSV e repassa ao Controller. O FrontEnd recebe `HTTP 200 OK` com o arquivo e apresenta o download. O Gestor realiza o download do relatório.
+&emsp;O Gestor aciona a exportação. O FrontEnd dispara `GET /relatorios/exportar`, o `RelatorioController` delega ao `RelatorioService` via `generateReportCsv(filtros, perfil)`, que valida RN10 e consulta o `RelatorioRepository`. O banco retorna os dados, o Repository devolve ao Service de forma assíncrona, o Service gera o CSV e repassa ao Controller. O FrontEnd recebe `HTTP 200 OK` com o arquivo e apresenta o download.
 
 ##### Fluxo alternativo sem resultados (FA01)
 
 &emsp;O banco retorna lista vazia. O Service sinaliza `nenhumResultado()`, o Controller responde com `consultaVazia()` e devolve `HTTP 200` com lista vazia. O FrontEnd exibe ao Gestor a mensagem de ausência de resultado com sugestão de ampliar os critérios de busca.
+
+##### Exceções previstas
+
+&emsp;A busca operacional retorna `HTTP 200` mesmo sem resultados, com lista vazia. A extensão de relatório usa `GET /relatorios/exportar` e pode retornar `HTTP 403` caso o perfil não seja gestor ou analista, conforme RN10. A extensão de mapa mantém registros sem coordenadas como alertas, sem interromper a resposta.
 
 
 ```mermaid
@@ -2142,6 +2212,9 @@ sequenceDiagram
     participant Controller as FamilyController
     participant Service as FamilyService
     participant Repository as FamilyRepository
+    participant ReportController as RelatorioController
+    participant ReportService as RelatorioService
+    participant ReportRepository as RelatorioRepository
     participant DB as Banco de dados
 
     Gestor->>Frontend: 1. Selecionar filtros<br/>área, risco, vulnerabilidade, prioridade etc.
@@ -2159,18 +2232,20 @@ sequenceDiagram
     Frontend-->>Gestor: 12. Exibe mapa agrupado<br/>e resultados prioritários
 
     rect rgb(230, 245, 230)
-        Note over Gestor,DB: CSU09 - Gerar relatório consolidado
+        Note over Gestor,DB: CSU10 - Gerar relatorio consolidado
 
         Gestor->>Frontend: 13. Acionar exportação de relatório
-        Frontend->>Controller: 14. GET /relatorios/exportar
-        Controller->>Service: 15. gerarRelatorio(filtros)
-        Service->>Repository: 16. consultarDadosRelatorio(filtros)
-        Repository->>DB: 17. SELECT dados<br/>com filtros
-        DB-->>Repository: 18. dados
-        Repository-->>Service: 19. retornoDados
-        Service-->>Controller: 20. arquivo CSV
-        Controller-->>Frontend: 21. HTTP 200 OK
-        Frontend-->>Gestor: 22. Exibe download do relatório
+        Frontend->>ReportController: 14. GET /relatorios/exportar
+        ReportController->>ReportService: 15. generateReportCsv(filtros, perfil)
+        ReportService->>ReportService: 16. assertCanExport() - RN10
+        ReportService->>ReportRepository: 17. consultarDadosRelatorio(filtros)
+        ReportRepository->>DB: 18. SELECT dados com filtros
+        DB-->>ReportRepository: 19. dados
+        ReportRepository-->>ReportService: 20. retorno assincrono dados
+        ReportService->>ReportService: 21. gerarCsv()
+        ReportService-->>ReportController: 22. arquivo CSV
+        ReportController-->>Frontend: 23. HTTP 200 OK
+        Frontend-->>Gestor: 24. Exibe download do relatorio
     end
 
     alt sem resultados
@@ -2190,130 +2265,86 @@ sequenceDiagram
 
 #### 3.2.4.9 Fluxo 9 - Visualizar Dados Georreferenciados em Mapa
 
-O CSU09 - Gerar Relatório Consolidado permite que o Gestor da Defesa Civil exporte dados quantitativos consolidados com base em filtros previamente aplicados no sistema. O caso de uso inclui o CSU08 (Filtrar Famílias por Vulnerabilidade e Prioridade) e possui como pré-condição a existência de um filtro operacional ativo. Como pós-condição, o sistema gera e disponibiliza um arquivo para download no formato CSV .
+&emsp;O CSU09 - Visualizar Dados Georreferenciados em Mapa permite que o Gestor visualize os cadastros filtrados em um mapa operacional. O endpoint implementado para esse fluxo é `GET /familias/mapa`, exposto pelo `FamilyController`. O Service consulta os pontos georreferenciados, agrupa os dados por residência conforme RN15 e devolve também uma lista de alertas para cadastros sem coordenadas.
 
+##### Exceções previstas
 
- O fluxo inicia quando o gestor aciona a opção de exportação após visualizar os dados filtrados. O FrontEnd envia `POST /relatorios/exportar` ao `RelatorioController` com os dados filtrados e o formato selecionado. O Controller delega a requisição ao `RelatorioService` por meio da chamada `gerarRelatorio(dadosFiltrados)`, aplicando a RN10 relacionada à autorização da operação. O Service executa a auto-chamada `consolidarDados()` para estruturar as informações e, em seguida, executa `gerarArquivo()` para produzir o relatório no formato solicitado. Após a geração do arquivo, o Service retorna `url_arquivo` ao Controller, que responde ao FrontEnd com `HTTP 200 OK`. O usuário então visualiza a opção de download do relatório consolidado.
-
+&emsp;Cadastros sem coordenadas não impedem a renderização do mapa. Eles são retornados em `alertas.semCoordenadas` para revisão posterior. Caso nenhum ponto possua coordenada, o endpoint ainda retorna `HTTP 200`, com `totalPontos` igual a zero e a lista de alertas preenchida.
 
 ```mermaid
 sequenceDiagram
-    autonumber
+    actor Gestor as Gestor
+    participant Frontend as Frontend
+    participant Controller as FamilyController
+    participant Service as FamilyService
+    participant Repository as FamilyRepository
+    participant DB as Banco de dados
 
+    Gestor->>Frontend: 1. Acionar visualizacao em mapa
+    Frontend->>Controller: 2. GET /familias/mapa
+    Controller->>Service: 3. getGroupedMapPoints(filtros)
+    Service->>Repository: 4. findMapPoints(filtros)
+    Repository->>DB: 5. SELECT familias com coordenadas e filtros
+    DB-->>Repository: 6. registrosMapa
+    Repository-->>Service: 7. retorno assincrono registros
+    Service->>Service: 8. agruparMarcadoresPorResidencia() - RN15
+    Service->>Service: 9. separarAlertasSemCoordenadas()
+    Service-->>Controller: 10. pontos e alertas
+    Controller-->>Frontend: 11. HTTP 200 OK
 
-    actor G as Gestor da Defesa Civil
-
-
-    participant FE as Frontend Aplicacao Web
-    participant RC as RelatorioController
-    participant RS as RelatorioService
-    participant RR as RelatorioRepository
-    participant DB as Banco de Dados
-
-
-    Note over G,DB: Pre-condicao: dados ja filtrados via CSU08
-
-
-    G->>FE: visualizar dados filtrados
-
-
-    activate FE
-    FE->>RC: solicitar dados filtrados
-    activate RC
-
-
-    RC->>RS: buscarDadosFiltrados()
-    activate RS
-
-
-    RS->>RR: consultarFiltros()
-    activate RR
-
-
-    RR->>DB: SELECT dados filtrados
-    activate DB
-
-
-    DB-->>RR: retorno dos dados
-    deactivate DB
-
-
-    RR-->>RS: dados filtrados
-    deactivate RR
-
-
-    RS-->>RC: dados filtrados
-    deactivate RS
-
-
-    RC-->>FE: resposta com dados filtrados
-    deactivate RC
-
-
-    FE-->>G: exibir painel operacional
-    deactivate FE
-
-
-    G->>FE: 1. clicar em exportar relatorio
-
-
-    G->>FE: 2. selecionar formato CSV
-
-
-    activate FE
-    FE->>RC: 3. POST /relatorios/exportar (dadosFiltrados, formato)
-    activate RC
-
-
-    RC->>RS: 4. gerarRelatorio(dadosFiltrados)
-    activate RS
-
-
-    RS->>RS: consolidarDados()
-
-
-    RS->>RS: gerarArquivoCSV()
-
-
-    RS-->>RC: retorno(url_arquivo)
-    deactivate RS
-
-
-    RC-->>FE: 5. 200 OK (url_arquivo)
-    deactivate RC
-
-
-    FE-->>G: 6. exibir botao download
-    deactivate FE
-
-
-    G->>FE: 7. clicar em baixar arquivo
-
-
-    activate FE
-    FE-->>G: arquivo disponivel para download
-    deactivate FE
-
-
-    Note over G,DB: Pos-condicao: relatorio exportado com base nos dados ja filtrados
+    alt existem pontos com coordenadas
+        Frontend->>Frontend: 12. renderizarMapa(pontos)
+        Frontend-->>Gestor: 13. Exibir mapa e pontos agrupados
+    else nenhum ponto com coordenada
+        Frontend-->>Gestor: 12a. Exibir alertas sem coordenadas
+    end
 ```
 
 
-##### Fluxo alternativo formato inválido (FE01)
+#### 3.2.4.10 Fluxo 10 - Gerar Relatório Consolidado
+
+&emsp;O CSU10 - Gerar Relatório Consolidado permite que o Gestor ou Analista exporte dados quantitativos consolidados em CSV a partir dos filtros operacionais. O endpoint implementado é `GET /relatorios/exportar`, exposto pelo `RelatorioController`. O Service aplica a RN10 por meio da validação de perfil, consulta os dados filtrados no Repository e gera o conteúdo CSV de forma assíncrona antes de devolver o arquivo na resposta HTTP.
+
+##### Exceções previstas
+
+&emsp;Caso o perfil seja `agente_campo`, o Service retorna `HTTP 403`, pois a exportação é restrita a gestores e analistas. Como a implementação atual exporta CSV, não há seleção de formato no endpoint; filtros inválidos ou ausentes são tratados como filtros vazios, mantendo a resposta em CSV.
+
+```mermaid
+sequenceDiagram
+    actor Usuario as Gestor ou Analista
+    participant Frontend as Frontend
+    participant Controller as RelatorioController
+    participant Service as RelatorioService
+    participant Repository as RelatorioRepository
+    participant DB as Banco de dados
+
+    Usuario->>Frontend: 1. Acionar exportacao CSV
+    Frontend->>Controller: 2. GET /relatorios/exportar
+    Controller->>Service: 3. generateReportCsv(filtros, perfil)
+    Service->>Service: 4. assertCanExport() - RN10
+
+    alt perfil sem permissao
+        Service-->>Controller: 5a. HTTP 403 Forbidden
+        Controller-->>Frontend: 6a. HTTP 403 Forbidden
+        Frontend-->>Usuario: 7a. Exibir acesso negado
+    else perfil autorizado
+        Service->>Repository: 5. consultarDadosRelatorio(filtros)
+        Repository->>DB: 6. SELECT familias filtradas
+        DB-->>Repository: 7. dadosRelatorio
+        Repository-->>Service: 8. retorno assincrono dados
+        Service->>Service: 9. gerarArquivoCsv()
+        Service-->>Controller: 10. csv
+        Controller-->>Frontend: 11. HTTP 200 OK text/csv
+        Frontend-->>Usuario: 12. Disponibilizar download
+    end
+```
 
 
- Caso o formato selecionado não seja suportado, o `RelatorioService` retorna `formatoInvalido` ao Controller, que responde ao FrontEnd com `HTTP 400 Bad Request`. O FrontEnd exibe uma mensagem de erro e solicita a seleção de um formato válido.
+#### 3.2.4.11 Fluxo 11 - Inativar Cadastro
 
+ O CSU11 - Inativar Cadastro permite que o Gestor da Defesa Civil altere o status de um cadastro para inativo, preservando todo o histórico da família no sistema. O caso de uso estende o CSU04 (Consultar Cadastro) e possui como pré-condição a localização de um cadastro ativo. Como pós-condição, o cadastro torna-se oculto nas buscas padrão, permanecendo armazenado no banco de dados conforme a RN09.
 
- O CSU09 complementa o fluxo operacional do GeoRisco ao permitir a exportação estruturada dos dados filtrados para análise e apoio à tomada de decisão. O diagrama evidencia a arquitetura em camadas do sistema — Frontend → Controller → Service → Repository → Banco de Dados — com separação clara de responsabilidades e centralização das regras de negócio na camada de serviço.
-
-
-
-#### 3.2.4.10 Fluxo 10 - Inativar Cadastro
-
- O CSU10 - Inativar Cadastro permite que o Gestor da Defesa Civil altere o status de um cadastro para inativo, preservando todo o histórico da família no sistema. O caso de uso estende o CSU04 (Consultar Cadastro) e possui como pré-condição a localização de um cadastro ativo. Como pós-condição, o cadastro torna-se oculto nas buscas padrão, permanecendo armazenado no banco de dados conforme a RN09.
-
- O fluxo inicia quando o gestor aciona a opção de inativação na tela de consulta. O FrontEnd solicita confirmação da operação e, após a confirmação do usuário, envia PATCH /familias/{id}/inativar ao FamilyController. O Controller delega a requisição ao FamilyService através da chamada validarPermissaoEInativar(id), aplicando a RN10 relacionada ao controle de acesso. O Service consulta o FamilyRepository por meio de consultarStatusCadastro(id), que executa SELECT status no banco de dados para verificar se o cadastro está ativo. Após a validação, o Service executa validarInativacao() aplicando as RN08 e RN09. Em seguida, chama inativarCadastro(id) no Repository, responsável por executar o UPDATE familia SET status='INATIVO'. Após a atualização, o Service executa registrarHistoricoInativacao() para registrar auditoria da operação. O banco retorna a confirmação da persistência, o Service responde sucesso ao Controller e o sistema retorna HTTP 200 OK ao FrontEnd, exibindo a confirmação da inativação do cadastro.
+ O fluxo inicia quando o gestor aciona a opção de inativação na tela de consulta. O FrontEnd solicita confirmação da operação e, após a confirmação do usuário, envia `PUT /familias/{id}/inativar` ao `FamilyController`, endpoint implementado no backend. O Controller delega a requisição ao `FamilyService` por meio de `inactivateFamily(id, actor, motivo)`, aplicando a RN10 relacionada ao controle de acesso. O Service consulta o status do cadastro, valida se ainda está ativo, atualiza a moradia para `inativo` e registra o histórico da inativação. O retorno da atualização e do registro de histórico é assíncrono, e a resposta final devolve a família atualizada e o histórico gerado.
 
 
 
@@ -2337,59 +2368,55 @@ sequenceDiagram
 
     G->>FE: 3. confirmar inativacao
 
-    activate FE
-    FE->>FC: 4. PATCH /familias/{id}/inativar
-    activate FC
+    FE->>FC: 4. PUT /familias/{id}/inativar
 
-    FC->>FS: 5. validarPermissaoEInativar(id) - RN10
-    activate FS
+    FC->>FS: 5. inactivateFamily(id, actor, motivo) - RN10
 
     FS->>FR: 6. consultarStatusCadastro(id)
-    activate FR
 
     FR->>DB: SELECT status FROM familia
-    activate DB
 
     DB-->>FR: statusCadastro
-    deactivate DB
 
     FR-->>FS: cadastroAtivo
-    deactivate FR
 
-    FS->>FS: validarInativacao() - RN08 / RN09
+    alt perfil sem permissao
+        FS-->>FC: 7a. HTTP 403 Forbidden
+        FC-->>FE: 8a. HTTP 403 Forbidden
+        FE-->>G: 9a. Exibir acesso negado
+    else cadastro ja inativo
+        FS-->>FC: 7b. HTTP 409 Conflict
+        FC-->>FE: 8b. HTTP 409 Conflict
+        FE-->>G: 9b. Informar cadastro ja inativo
+    else cadastro ativo
+        FS->>FS: validarInativacao() - RN08 / RN09
 
-    FS->>FR: 7. inativarCadastro(id, data)
-    activate FR
+        FS->>FR: 7. updateMoradiaStatus(id, inativo)
 
-    FR->>DB: UPDATE familia SET status='INATIVO'
-    activate DB
+        FR->>DB: UPDATE moradia SET status='inativo'
 
-    DB-->>FR: confirmacaoAtualizacao
-    deactivate DB
+        DB-->>FR: confirmacaoAtualizacao
 
-    FR-->>FS: cadastroInativado
-    deactivate FR
+        FR-->>FS: retorno assincrono cadastroInativado
 
-    FS->>FR: 8. registrarHistoricoInativacao()
-    activate FR
+        FS->>FR: 8. insertHistory(inativacao)
 
-    FR->>DB: INSERT historico_inativacao
-    activate DB
+        FR->>DB: INSERT historico_alteracao
 
-    DB-->>FR: historicoRegistrado
-    deactivate DB
+        DB-->>FR: historicoRegistrado
 
-    FR-->>FS: auditoriaConcluida
-    deactivate FR
+        FR-->>FS: retorno assincrono auditoria
 
-    FS-->>FC: retorno(sucesso)
-    deactivate FS
+        FS->>FR: 9. findFamilyAggregateById(id)
+        FR->>DB: SELECT familia atualizada
+        DB-->>FR: familiaAtualizada
+        FR-->>FS: retorno assincrono familia
+        FS-->>FC: familia e historicoAlteracao
 
-    FC-->>FE: 9. HTTP 200 OK
-    deactivate FC
+        FC-->>FE: 10. HTTP 200 OK
 
-    FE-->>G: 10. exibir confirmacao de inativacao
-    deactivate FE
+        FE-->>G: 11. exibir confirmacao de inativacao
+    end
 
     Note over G,DB: Pos-condicoes: cadastro inativo e historico preservado
 
@@ -2398,7 +2425,7 @@ sequenceDiagram
 Fluxo alternativo cadastro já inativo (FE01)
 
  Caso o cadastro selecionado já esteja inativo, o FamilyService retorna cadastroInativo ao Controller durante a validação da operação. O Controller responde ao FrontEnd com HTTP 409 Conflict, e o sistema exibe uma mensagem informando que o cadastro já se encontra inativo.
- O CSU10 complementa o controle operacional do GeoRisco ao permitir a desativação lógica de cadastros sem perda de histórico, garantindo rastreabilidade e integridade das informações. O diagrama evidencia a arquitetura em camadas do sistema — Frontend → Controller → Service → Repository → Banco de Dados — com separação clara de responsabilidades e centralização das regras de negócio na camada de serviço.
+ O CSU11 complementa o controle operacional do GeoRisco ao permitir a desativação lógica de cadastros sem perda de histórico, garantindo rastreabilidade e integridade das informações. O diagrama evidencia a arquitetura em camadas do sistema — Frontend → Controller → Service → Repository → Banco de Dados — com separação clara de responsabilidades e centralização das regras de negócio na camada de serviço.
 
 
 ### 3.2.5. Diagrama de Atividades ou Estados (sprint 3)
