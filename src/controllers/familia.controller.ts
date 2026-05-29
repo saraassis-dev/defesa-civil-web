@@ -1,0 +1,211 @@
+import { Request, Response } from 'express';
+import {
+  toAnimalDto,
+  toCreateFamilyDto,
+  toFamilyFilters,
+  toHealthDto,
+  toPhotoDto,
+  toSyncFamiliesDto,
+  toUpdateFamilyDto,
+  validateCreateFamilyDto,
+  validateHealthDto,
+  validatePhotoDto,
+  validateSyncFamiliesDto
+} from '../dtos/familia.dto';
+import * as familyService from '../services/familia.service';
+import { Actor } from '../types/dominio.types';
+import { createHttpError, readJsonBody, sendJson } from '../utils/http.util';
+
+export async function createFamily(req: Request, res: Response): Promise<Response> {
+  const payload = await readJsonBody(req) as Record<string, any>;
+  const errors = validateCreateFamilyDto(payload);
+  if (errors.length) throw createHttpError(400, 'Dados invalidos para cadastro de familia', errors);
+
+  // Controller so valida entrada e entrega para o service; regra de negocio fica fora daqui.
+  const familia = await familyService.createFamilyAggregate(toCreateFamilyDto(payload), getActor(req));
+  return sendJson(res, 201, { mensagem: 'Familia cadastrada com sucesso', familia });
+}
+
+export async function syncFamilies(req: Request, res: Response): Promise<Response> {
+  const payload = await readJsonBody(req) as Record<string, any>;
+  const errors = validateSyncFamiliesDto(payload);
+  if (errors.length) throw createHttpError(400, 'Dados invalidos para sincronizacao', errors);
+
+  const resultados = [];
+  for (const [index, cadastro] of payload.cadastros.entries()) {
+    // Na sincronizacao offline uma falha nao deve derrubar o lote inteiro.
+    const cadastroErrors = validateCreateFamilyDto(cadastro);
+    if (cadastroErrors.length) {
+      resultados.push({ indice: index, sucesso: false, erros: cadastroErrors });
+      continue;
+    }
+  }
+
+  if (resultados.length) {
+    const validCadastros = payload.cadastros.filter((cadastro: unknown) => validateCreateFamilyDto(cadastro).length === 0);
+    const synced = await familyService.syncOfflineFamilies({ cadastros: validCadastros.map((item: Record<string, any>) => toCreateFamilyDto(item)) }, getActor(req));
+    return sendJson(res, 200, {
+      mensagem: 'Sincronizacao finalizada com falhas parciais',
+      resultado: {
+        totalRecebidos: payload.cadastros.length,
+        totalSucesso: synced.totalSucesso,
+        totalFalhas: resultados.length + synced.totalFalhas,
+        resultados: [...synced.resultados, ...resultados]
+      }
+    });
+  }
+
+  const resultado = await familyService.syncOfflineFamilies(toSyncFamiliesDto(payload), getActor(req));
+  return sendJson(res, 200, { mensagem: 'Sincronizacao finalizada', resultado });
+}
+
+export async function calculatePriority(req: Request, res: Response): Promise<Response> {
+  const payload = await readJsonBody(req) as Record<string, any>;
+  // Esse endpoint aceita um payload menor que o cadastro completo.
+  // Por isso montamos apenas o pedaco usado no calculo.
+  const dto = buildPriorityPayload(payload);
+  return sendJson(res, 200, familyService.calculatePriorityFromPayloadService(dto as any));
+}
+
+export async function listFamilies(req: Request, res: Response): Promise<Response> {
+  const result = await familyService.listFamilies(toFamilyFilters(req.query as Record<string, any>));
+  return sendJson(res, 200, result);
+}
+
+export async function getFamilyById(req: Request, res: Response): Promise<Response> {
+  const familia = await familyService.getFamilyDetails(req.params.id);
+  return sendJson(res, 200, { familia });
+}
+
+export async function searchFamilies(req: Request, res: Response): Promise<Response> {
+  const result = await familyService.searchFamilies(toFamilyFilters(req.query as Record<string, any>), getActor(req));
+  return sendJson(res, 200, result);
+}
+
+export async function getMapPoints(req: Request, res: Response): Promise<Response> {
+  const result = await familyService.getGroupedMapPoints(toFamilyFilters(req.query as Record<string, any>));
+  return sendJson(res, 200, result);
+}
+
+export async function registerHealth(req: Request, res: Response): Promise<Response> {
+  const payload = await readJsonBody(req) as Record<string, any>;
+  const errors = validateHealthDto(payload);
+  if (errors.length) throw createHttpError(400, 'Dados invalidos para registro de saude', errors);
+
+  const result = await familyService.registerResidentHealth(req.params.id, toHealthDto(payload), getActor(req));
+  return sendJson(res, 201, { mensagem: 'Vulnerabilidade registrada com sucesso', ...result });
+}
+
+export async function addFamilyPhoto(req: Request, res: Response): Promise<Response> {
+  const payload = await readJsonBody(req) as Record<string, any>;
+  const errors = validatePhotoDto(payload);
+  if (errors.length) throw createHttpError(400, 'Dados invalidos para foto', errors);
+
+  const foto = await familyService.addPhoto(req.params.id, toPhotoDto(payload), getActor(req));
+  return sendJson(res, 201, { mensagem: 'Foto cadastrada com sucesso', foto });
+}
+
+export async function removeFamilyPhoto(req: Request, res: Response): Promise<Response> {
+  const result = await familyService.removePhoto(req.params.id, req.params.fotoId, getActor(req));
+  return sendJson(res, 200, { mensagem: 'Foto removida do cadastro', ...result });
+}
+
+export async function getFamilyHistory(req: Request, res: Response): Promise<Response> {
+  const result = await familyService.getFamilyHistory(req.params.id, getActor(req));
+  return sendJson(res, 200, result);
+}
+
+export async function transferResidents(req: Request, res: Response): Promise<Response> {
+  const payload = await readJsonBody(req) as Record<string, any>;
+  const idMoradiaDestino = payload.idMoradiaDestino ?? payload.id_moradia_destino;
+  const idChefeDestino = payload.idChefeDestino ?? payload.id_chefe_destino;
+  if (!idMoradiaDestino && !idChefeDestino) {
+    throw createHttpError(400, 'Informe idMoradiaDestino ou idChefeDestino para transferir moradores');
+  }
+
+  const actor = getActor(req, payload);
+  const result = await familyService.transferResidents(req.params.id, {
+    idMoradiaDestino: idMoradiaDestino ? String(idMoradiaDestino) : undefined,
+    idChefeDestino: idChefeDestino ? String(idChefeDestino) : undefined,
+    idProfissional: actor.idProfissional,
+    motivoAlteracao: payload.motivoAlteracao ?? payload.motivo_alteracao
+  }, actor);
+
+  return sendJson(res, 200, { mensagem: 'Moradores transferidos com sucesso', ...result });
+}
+
+export async function updateResponsible(req: Request, res: Response): Promise<Response> {
+  const payload = await readJsonBody(req) as Record<string, any>;
+  const result = await familyService.updateResponsible(req.params.id, payload, getActor(req, payload));
+  return sendJson(res, 200, { mensagem: 'Responsavel atualizado com sucesso', ...result });
+}
+
+export async function updateResidence(req: Request, res: Response): Promise<Response> {
+  const payload = await readJsonBody(req) as Record<string, any>;
+  const result = await familyService.updateResidence(req.params.id, toUpdateFamilyDto(payload), getActor(req, payload));
+  return sendJson(res, 200, { mensagem: 'Residencia atualizada com sucesso', ...result });
+}
+
+export async function registerRiskSigns(req: Request, res: Response): Promise<Response> {
+  const payload = await readJsonBody(req) as Record<string, any>;
+  const familia = await familyService.registerRiskSigns(req.params.id, {
+    ...toUpdateFamilyDto(payload),
+    foto: payload.foto
+  }, getActor(req));
+  return sendJson(res, 201, { mensagem: 'Sinais de risco registrados com sucesso', familia });
+}
+
+export async function updateFamily(req: Request, res: Response): Promise<Response> {
+  const payload = await readJsonBody(req) as Record<string, any>;
+  const result = await familyService.updateFamilyAggregate(req.params.id, toUpdateFamilyDto(payload), getActor(req, payload));
+  return sendJson(res, 200, { mensagem: 'Cadastro atualizado com sucesso', ...result });
+}
+
+export async function addAnimals(req: Request, res: Response): Promise<Response> {
+  const payload = await readJsonBody(req) as Record<string, any>;
+  const animaisPayload = Array.isArray(payload) ? payload : payload.animais;
+  if (!Array.isArray(animaisPayload)) throw createHttpError(400, 'animais deve ser um array');
+
+  const animais = await familyService.addAnimals(req.params.id, animaisPayload.map(toAnimalDto), getActor(req));
+  return sendJson(res, 201, { mensagem: 'Animais cadastrados com sucesso', animais });
+}
+
+export async function listOutdatedFamilies(req: Request, res: Response): Promise<Response> {
+  const referenceDate = req.query.data_referencia ? new Date(String(req.query.data_referencia)) : new Date();
+  const result = await familyService.listOutdatedFamilies(referenceDate);
+  return sendJson(res, 200, result);
+}
+
+export async function inactivateFamily(req: Request, res: Response): Promise<Response> {
+  const payload = await readJsonBody(req) as Record<string, any>;
+  const actor = getActor(req);
+  actor.idProfissional = actor.idProfissional ?? Number(payload.idProfissional ?? payload.id_profissional);
+
+  const result = await familyService.inactivateFamily(req.params.id, actor, payload.motivoAlteracao ?? payload.motivo_alteracao);
+  return sendJson(res, 200, { mensagem: 'Cadastro inativado com sucesso', ...result });
+}
+
+function getActor(req: Request, payload: Record<string, any> = {}): Actor {
+  const actor = (req as Request & { actor?: Actor }).actor || { profile: 'agente_campo' as const };
+  return {
+    ...actor,
+    // Em prototipo, o id do profissional pode vir no header, query ou body.
+    idProfissional: actor.idProfissional ?? (payload.idProfissional ? Number(payload.idProfissional) : payload.id_profissional ? Number(payload.id_profissional) : undefined)
+  };
+}
+
+function buildPriorityPayload(payload: Record<string, any>) {
+  const membros = payload.membros ?? payload.moradores ?? [];
+
+  return {
+    construcao: {
+      grauRisco: payload.grauRisco ?? payload.grau_risco ?? payload.construcao?.grauRisco ?? payload.construcao?.grau_risco
+    },
+    responsavel: {
+      vulnerabilidade: payload.responsavel?.vulnerabilidade ?? payload.vulnerabilidade
+    },
+    membros: Array.isArray(membros) ? membros.map((membro) => ({
+      vulnerabilidade: membro.vulnerabilidade ?? membro
+    })) : []
+  };
+}

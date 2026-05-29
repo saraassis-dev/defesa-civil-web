@@ -2,14 +2,15 @@
   "name": "georisco-backend",
   "version": "1.0.0",
   "description": "WebAPI do GeoRisco Santo Andre para endpoints prioritarios do Art. 8.",
-  "main": "dist/src/server.js",
+  "main": "dist/server.js",
   "scripts": {
     "build": "tsc",
-    "start": "node dist/src/server.js",
+    "start": "node dist/server.js",
     "dev": "ts-node-dev --respawn --transpile-only src/server.ts",
-    "test": "node -r ts-node/register tests/familyRoutes.test.ts"
+    "test": "node -r ts-node/register --test tests/*.test.ts"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.106.2",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2"
