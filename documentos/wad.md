@@ -2297,7 +2297,32 @@ Fluxo alternativo cadastro já inativo (FE01)
 
 ### 3.2.7. Padrões de Projeto Aplicados (sprints 3 a 5)
 
-*Documente os design patterns utilizados (Repository, Strategy, Factory, DTO etc.) e quais princípios SOLID se aplicam. Justifique a adoção de cada padrão com base em uma necessidade real do projeto.*
+No desenvolvimento do backend do GeoRisco, foram adotados padrões de projeto com o objetivo de organizar a estrutura da aplicação, separar responsabilidades e facilitar a manutenção do código. A API foi construída em Node.js com TypeScript e Express, seguindo uma arquitetura em camadas composta por `routes`, `controllers`, `services`, `repositories`, `dtos`, `middlewares`, `config` e `database`.
+
+O principal padrão adotado foi a **Arquitetura em Camadas**, que separa o fluxo da aplicação de acordo com a responsabilidade de cada parte do sistema. As requisições entram pelas rotas, são encaminhadas aos controllers, processadas pelos services e, quando necessário, acessam o banco de dados por meio dos repositories. Essa organização foi necessária porque o GeoRisco possui regras de negócio relevantes, como cálculo de prioridade de evacuação, controle de permissões, sincronização offline, validação de cadastros familiares e registro de histórico de alterações.
+
+O **Controller Pattern** foi aplicado na camada de controllers, responsável por receber as requisições HTTP, validar entradas iniciais, chamar os serviços adequados e retornar respostas em JSON. Esse padrão evita que regras de negócio fiquem misturadas com detalhes de requisição e resposta. No contexto do GeoRisco, sua adoção se justifica pela necessidade de manter endpoints como cadastro de famílias, consulta de mapa, atualização de moradores e exportação de relatórios mais simples, organizados e fáceis de manter.
+
+A camada de serviços aplica o padrão **Service Layer**, concentrando as regras de negócio da aplicação. No projeto, essa camada é responsável por operações como validação de permissões por perfil, bloqueio de edição de cadastros inativos, cálculo da prioridade de evacuação, sincronização de cadastros offline e geração de histórico de alterações. A adoção desse padrão se justifica pela necessidade de centralizar regras operacionais da Defesa Civil em uma camada reutilizável e independente da interface HTTP e da persistência no banco.
+
+O **Repository Pattern** foi utilizado para isolar o acesso ao banco de dados Supabase/PostgreSQL. Os repositories concentram operações de leitura, escrita, atualização e busca em tabelas como moradia, endereço, pessoa, vulnerabilidade, fotos e animais. Esse padrão foi adotado porque o sistema possui um modelo relacional com várias entidades conectadas. Centralizar o acesso ao banco reduz o acoplamento, facilita manutenção e evita que consultas ou detalhes do Supabase fiquem espalhados pelos controllers e services.
+
+O padrão **DTO (Data Transfer Object)** foi aplicado para validar, normalizar e transformar os dados recebidos do frontend antes que eles sejam processados pelos services. No GeoRisco, esse padrão é importante porque os cadastros familiares possuem payloads complexos, envolvendo responsável, moradores, endereço, construção, vulnerabilidades, fotos e animais. Os DTOs garantem que essas informações cheguem ao backend em um formato padronizado, reduzindo erros de preenchimento e inconsistências entre frontend e backend.
+
+Também foi utilizado o padrão **Middleware**, comum em aplicações Express, para tratar responsabilidades transversais da API. No projeto, os middlewares são usados para identificação do perfil do usuário, tratamento padronizado de erros, captura de erros assíncronos e resposta para rotas inexistentes. Esse padrão foi necessário para evitar repetição de código e garantir comportamento consistente em todos os endpoints, especialmente em relação à autorização e ao tratamento de falhas.
+
+O projeto utiliza ainda **Factory Functions**, como funções responsáveis por criar a aplicação Express e os grupos de rotas. Essas funções centralizam a montagem da API, tornando a inicialização da aplicação mais organizada e previsível. A adoção desse padrão se justifica pela necessidade de agrupar rotas por domínio, como famílias, relatórios, usuários, território e saúde, sem deixar toda a configuração concentrada em um único arquivo.
+
+Outro padrão identificado é o **Singleton com inicialização tardia**, aplicado na configuração do client do Supabase. A conexão é criada apenas quando necessária e reutilizada nas chamadas seguintes. Essa abordagem evita múltiplas instâncias desnecessárias do client, reduz consumo de recursos e centraliza a configuração de acesso ao banco de dados.
+
+Por fim, há uso de **Data Mapper**, por meio de funções que convertem dados do banco para objetos utilizados pela aplicação e também transformam objetos do domínio em registros compatíveis com as tabelas. Esse padrão é necessário porque o banco segue uma estrutura relacional, enquanto a API trabalha com objetos de domínio, como família, responsável, membros, endereço, vulnerabilidade e prioridade de evacuação.
+
+Em relação aos princípios **SOLID**, o projeto aplica principalmente o **Single Responsibility Principle**, pois cada camada possui uma responsabilidade bem definida: controllers lidam com HTTP, services com regras de negócio, repositories com persistência, DTOs com validação e transformação de dados, e middlewares com comportamentos transversais.
+
+Também há aplicação do **Open/Closed Principle**, já que a estrutura em camadas permite adicionar novos endpoints, filtros ou regras sem alterar profundamente o funcionamento existente. Além disso, o projeto aplica parcialmente o **Dependency Inversion Principle**, pois os controllers dependem dos services e os services dependem dos repositories, evitando acesso direto dos controllers ao banco de dados.
+
+Dessa forma, os padrões adotados contribuem para um backend mais organizado, coeso e preparado para evolução. Essa estrutura atende às necessidades reais do GeoRisco, especialmente por se tratar de um sistema com cadastros complexos, regras de prioridade, controle de perfis, auditoria, sincronização offline e integração com Supabase/PostgreSQL.
+
 
 ## 3.3 Wireframes (sprint 2)
 
