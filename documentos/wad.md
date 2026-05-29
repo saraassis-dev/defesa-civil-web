@@ -3624,7 +3624,58 @@ AND NOT (possui_erro_critico = TRUE);
 
 ## 4.1. Primeira versão da aplicação web (sprint 3)
 
-*Descreva e ilustre aqui o desenvolvimento da primeira versão do sistema web. Utilize prints de tela para ilustrar. Indique obrigatoriamente: (a) o que foi implementado, (b) o que não foi concluído, (c) dificuldades técnicas enfrentadas e próximos passos.*
+### O que foi implementado
+
+No decorrer da Sprint 3, foram produzidos os seguintes artefatos e entregas técnicas:
+
+**Design e Prototipação:** Foi elaborado o guia de estilo (seção 3.4) da aplicação, estabelecendo as diretrizes visuais de identidade do sistema, incluindo paleta de cores, tipografia e componentes de interface. Em complemento, foi desenvolvido o protótipo de alta fidelidade (seção 3.5) no Figma, com foco no alinhamento entre os formulários das telas e as definições estruturais do backend.
+
+**Modelagem de Arquitetura e Sequências:** Foi produzido o diagrama de arquitetura (seção 3.2.1), documentando a estrutura de camadas do sistema, os componentes principais e as relações entre frontend, backend e banco de dados. Em complemento, realizou-se a modelagem de diagramas de sequência UML (seção 3.2.4) cobrindo dez fluxos de interação distintos do sistema, incluindo fluxos primários e alternativos, com revisão e alinhamento frente ao diagrama de casos de uso elaborado nas sprints anteriores. Foi desenvolvido também o diagrama de atividades ou estados (seção 3.2.5) para representação do comportamento dinâmico de processos-chave.
+
+**Rastreabilidade:** A Matriz de Rastreabilidade (RTM) foi elaborada e submetida a revisões iterativas, garantindo a consistência entre requisitos funcionais, regras de negócio, endpoints e telas da aplicação.
+
+**Desenvolvimento de Backend:** Foi realizada a criação de novos endpoints da API REST, bem como a revisão e refinamento dos endpoints previamente implementados. Foram configurados exemplos de requisição no Thunder Client para suporte à validação manual. Procedeu-se à execução de *builds* e testes automatizados com o objetivo de garantir a retrocompatibilidade e a integridade do sistema frente às novas implementações.
+
+### O que não foi concluído
+
+Todas as entregas planejadas para a Sprint 3 foram concluídas dentro do período estabelecido. Não há itens pendentes ou funcionalidades em aberto originados nesta sprint. Os trabalhos previstos para as próximas sprints (descritos adiante) constituem escopo natural dos planejamentos subsequentes, e não represam débitos técnicos desta entrega.
+
+### Dificuldades técnicas enfrentadas
+
+**Curva de aprendizado na arquitetura em camadas:** Identificou-se uma curva de aprendizado inicial na compreensão da separação de responsabilidades da arquitetura adotada no backend. A distinção entre as responsabilidades de cada camada — *Controllers* (recebimento e roteamento de requisições), *Routes* (definição de caminhos), *Services* (implementação das regras de negócio), *DTOs* (validação e transformação de dados), *Repositories* (acesso ao banco de dados) e *Utils* (funções auxiliares) — demandou esforço de nivelamento técnico antes que a produtividade de desenvolvimento atingisse ritmo sustentável. Tal dificuldade foi superada ao longo da sprint com a prática incremental e a revisão conjunta dos artefatos de código.
+
+**Desafios de arquitetura e integração:** A aplicação prática de conceitos teóricos revelou-se um ponto de fricção, especialmente no que diz respeito à modelagem de alocação de dados e às preocupações com o potencial de sobrecarga da API decorrente do volume de requisições. A necessidade de adaptar referências teóricas às tecnologias específicas do projeto, mantendo como critérios norteadores a escalabilidade e a performance, exigiu iterações de revisão arquitetural que foram endereçadas e resolvidas no decorrer da sprint.
+
+**Alinhamento entre artefatos de modelagem:** A conciliação entre os diagramas de sequência UML e o diagrama de casos de uso demandou sessões adicionais de revisão para garantir a coerência e rastreabilidade entre os dois níveis de abstração, sendo o alinhamento alcançado antes do encerramento da sprint.
+
+**Prototipação e backend:** O alinhamento entre as telas do protótipo de alta fidelidade e as estruturas de dados definidas no backend exigiu esforço de sincronização entre as frentes de design e engenharia, superado por meio de revisões conjuntas e padronização dos contratos de interface durante a própria sprint.
+
+### Feedback do Parceiro (Sprint Review 3 — Defesa Civil de Santo André)
+
+Na apresentação realizada à Defesa Civil de Santo André ao encerramento da Sprint 3, coletou-se feedback positivo quanto à qualidade e apropriação dos artefatos técnicos produzidos. A equipe validou que o protótipo e a arquitetura modelada refletem adequadamente o fluxo operacional de cadastro e busca de famílias em áreas de risco.
+
+No contexto dessa validação, a Defesa Civil solicitou ajustes e clarificações nas seguintes frentes, que serão incorporadas na Sprint 4:
+
+**Estrutura de dados de identificação de pessoas:** Confirmou-se a necessidade de diferenciar explicitamente os campos *apelido* e *nome social* como atributos distintos no modelo de Pessoa, permitindo que agentes de campo capturem formas alternativas de identificação usadas pela população. Simultaneamente, foi confirmado que o CPF é obrigatório para todos os membros da família, inclusive menores, para efeito de rastreamento e priorização em situações de evacuação.
+
+**Filtros de busca e consulta:** Os filtros de busca devem ser expandidos para incluir: (i) área de risco, (ii) chefe de família (por nome ou CPF), (iii) nome completo ou apelido, (iv) CPF e (v) endereço. Esses critérios devem ser combinados (filtros compostos) para permitir cruzamentos ágeis em contextos de emergência. As telas de resultado devem exibir, no mínimo: nome, data de nascimento e endereço da pessoa consultada.
+
+**Reavaliação do modelo de risco do imóvel:** Após discussão, foi decidido remover o campo *grau de risco do imóvel* (GrauRiscoCasa) do modelo, uma vez que o sistema já captura a classificação de área de risco (R1, R2, R3) em nível territorial, reduzindo redundância e simplificando a captura de dados em campo.
+
+**Automação e edição manual de vulnerabilidades:** O módulo de vulnerabilidade deverá suportar dois modos: (i) automação parcial, onde o sistema sugere vulnerabilidades com base em características estruturais da moradia e composição demográfica da família, e (ii) edição manual, permitindo que agentes de campo confirme, desconfirme ou complemente as sugestões de forma contextualizada à realidade observada.
+
+### Próximos passos
+
+A partir do feedback coletado com a Defesa Civil de Santo André durante a review, a equipe irá focar nos seguintes ajustes e consolidações:
+
+**Validação operacional dos fluxos:** O sistema será testado em ambiente integrado (frontend + backend + banco de dados) com os casos de uso reais da Defesa Civil, validando se os dez fluxos modelados refletem adequadamente o trabalho de campo e o atendimento de emergência. Essa validação pode gerar solicitações de refinamento na ordem de prioridades ou na estrutura dos formulários, que serão incorporadas iterativamente.
+
+**Segunda versão funcional:** Consolidação da aplicação com os módulos centrais (cadastro de famílias, filtros de busca, georreferenciamento) operacionais ponta a ponta, incorporando os ajustes solicitados pelo parceiro, conforme escopo acordado para a Sprint 4.
+
+**Atualização da documentação técnica:** As seções 3.1.3, 3.1.4, 3.2.1, 3.2.3, 3.6 e 3.7 do WAD serão revisadas para refletir as decisões arquiteturais finalizadas e incorporar qualquer ajuste decorrente dos feedbacks coletados.
+
+**Meta de funcionalidade:** Ao final da próxima sprint, o sistema deverá estar em condições de ser testado em campo ou em ambiente de simulação pela Defesa Civil, com fluxos principais executáveis, filtros operacionais e lógica de vulnerabilidade funcionando de forma integrada, com testes documentados que garantam a integridade das operações críticas.
+
 
 ## 4.2. Segunda versão da aplicação web (sprint 4)
 
