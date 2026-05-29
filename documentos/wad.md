@@ -2132,9 +2132,26 @@ Portanto, guia decisões importantes que facilitaram o acesso dos agentes de cam
 <p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
 
 
-## 3.5 Protótipo de alta fidelidade (sprint 3)
+## 3.5 Protótipo de alta fidelidade 
+&ensp;Nessa seção são apresentadas algumas imagens demonstrativas do protótipo de alta fidelidade desenvolvido, utilizando o Figma para representar visualmente a interface final do sistema. O protótipo contempla telas com identidade visual definida, componentes interativos, navegação entre páginas e organização das funcionalidades principais da plataforma.
+&ensp;A seguir, estão algumas imagens demonstrativas do protótipo desenvolvido:
 
-*posicione aqui algumas imagens demonstrativas de seu protótipo de alta fidelidade e o link para acesso ao protótipo completo (mantenha o link sempre público para visualização)*
+
+<div align="center">
+<sub>Figura 8 - Protótipo Telas do perfil Gestor</sub>
+
+![Tela Gestor](/assets/protótipoGestor.png)
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+<div align="center">
+<sub>Figura 9 - Protótipo Telas do perfil Agente de Campo</sub>
+![Tela Agente](/assets/protótipoAgente.png)
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+Link para acesso ao protótipo completo no Figma:
+[Protótipo no Figma](https://www.figma.com/design/0AfIjKfGizglP6NoqU8X6N/prot%C3%B3tipo?node-id=0-1&t=QLLYgwGQQwc7zupv-1)
 
 ## 3.6. Modelagem do banco de dados 
 
@@ -2146,14 +2163,14 @@ O Modelo Entidade-Relacionamento (MER) estabelece a arquitetura de persistência
 
 
 <div align="center">
-<sub>Figura 8 - Modelo de Entidade - Relacionamento (MER)</sub>
+<sub>Figura 10 - Modelo de Entidade - Relacionamento (MER)</sub>
 <img src="./assets/modeloEntidade.png"  width="700">
 
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
 <div align="center">
-<sub>Figura 9 - Modelo de Entidade - Relacionamento (MER)</sub>
+<sub>Figura 11 - Modelo de Entidade - Relacionamento (MER)</sub>
 <img src="./assets/mer1.png"  width="700">
 
 
