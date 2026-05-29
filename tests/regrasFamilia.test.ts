@@ -7,10 +7,13 @@ import {
   toHealthDto,
   toPhotoDto,
   toUpdateFamilyDto,
+  validateAnimalDto,
+  validateFamilyFilters,
   validateCreateFamilyDto,
   validateHealthDto,
   validatePhotoDto,
-  validateSyncFamiliesDto
+  validateSyncFamiliesDto,
+  validateUpdateFamilyDto
 } from '../src/dtos/familia.dto';
 import {
   calculatePriorityFromInputs,
@@ -134,9 +137,22 @@ test('[POST /familias][RF013] valida fotos no cadastro completo', () => {
   assert.ok(errors.includes('fotos[0]: url da foto e obrigatoria'));
 });
 
+test('[POST /familias][RF013] exige fotos como array', () => {
+  const errors = validateCreateFamilyDto(validFamily({ fotos: { tipo: 'fachada', url: 'x' } }));
+  assert.ok(errors.includes('fotos deve ser um array'));
+});
+
 test('[POST /familias][RF018/RN16] exige especie dos animais no cadastro completo', () => {
   const errors = validateCreateFamilyDto(validFamily({ animais: [{ quantidade: 2 }] }));
-  assert.ok(errors.includes('animais[0].especie e obrigatoria (RN16)'));
+  assert.ok(errors.includes('animais[0]: especie e obrigatoria (RN16)'));
+});
+
+test('[POST /familias/:id/animais][RF018/RN16] valida especie, porte e quantidade', () => {
+  const errors = validateAnimalDto({ especie: 'cavalo', porte: 'gigante', quantidade: 'muitos' });
+
+  assert.ok(errors.includes('especie invalida'));
+  assert.ok(errors.includes('porte invalido'));
+  assert.ok(errors.includes('quantidade deve ser um numero inteiro positivo'));
 });
 
 test('[POST /familias][DTO] normaliza payload camelCase para CreateFamilyDto', () => {
@@ -188,6 +204,83 @@ test('[POST /familias/prioridade][RF005/RN06] mobilidade reduzida gera prioridad
 
 test('[POST /familias/prioridade][RF005/RN06] acamado gera prioridade maxima', () => {
   assert.equal(calculatePriorityFromInputs([{ tipoMobilidade: 'acamado' }]), 'maxima');
+});
+
+test('[POST /familias][RF018/RN16] exige animais como array', () => {
+  const errors = validateCreateFamilyDto(validFamily({ animais: { especie: 'cao' } }));
+  assert.ok(errors.includes('animais deve ser um array'));
+});
+
+test('[GET /familias][filtros] valida paginacao, booleanos e enums', () => {
+  const errors = validateFamilyFilters({
+    pagina: 'abc',
+    limite: '0',
+    incluir_inativos: 'talvez',
+    grau_risco: 'R9',
+    tipo_mobilidade: 'cadeirante',
+    prioridade: 'urgente',
+    gestante: 'sim'
+  });
+
+  assert.ok(errors.includes('pagina deve ser um numero inteiro positivo'));
+  assert.ok(errors.includes('limite deve ser um numero inteiro positivo'));
+  assert.ok(errors.includes('incluir_inativos deve ser true ou false'));
+  assert.ok(errors.includes('grau_risco deve ser R1, R2, R3 ou R4'));
+  assert.ok(errors.includes('tipo_mobilidade invalido'));
+  assert.ok(errors.includes('prioridade deve ser baixa, media, alta ou maxima'));
+  assert.ok(errors.includes('gestante deve ser true ou false'));
+});
+
+test('[PUT /familias/:id][DTO] valida campos de atualizacao', () => {
+  const errors = validateUpdateFamilyDto({
+    construcao: { grauRisco: 'R9', tipoConstrucao: 'barro' },
+    responsavel: { sexo: 'x', vulnerabilidade: { tipoMobilidade: 'cadeirante' } },
+    membros: [{ parentesco: 'vizinho', situacaoOperacional: 'mudou' }]
+  });
+
+  assert.ok(errors.includes('construcao.grauRisco deve ser R1, R2, R3 ou R4 (RN07)'));
+  assert.ok(errors.includes('construcao.tipoConstrucao invalido'));
+  assert.ok(errors.includes('responsavel.sexo deve ser masculino, feminino ou nao_informado'));
+  assert.ok(errors.includes('responsavel.vulnerabilidade.tipoMobilidade invalido'));
+  assert.ok(errors.includes('membros[0].parentesco invalido'));
+  assert.ok(errors.includes('membros[0].situacaoOperacional invalida'));
+});
+
+test('[POST /familias/prioridade][RF005] muitas criancas pequenas geram prioridade maxima', () => {
+  const childBirthYear = new Date().getFullYear() - 7;
+  const crianca = {
+    dataNascimento: `${childBirthYear}-01-01`,
+    tipoMobilidade: 'normal' as const,
+    tipoDeficiencia: 'nenhuma'
+  };
+
+  assert.equal(calculatePriorityFromInputs([crianca, crianca, crianca, crianca], 'R1'), 'maxima');
+});
+
+test('[POST /familias/prioridade][RF005] idoso com baixa locomocao gera prioridade maxima', () => {
+  assert.equal(calculatePriorityFromInputs([{
+    dataNascimento: '1940-01-01',
+    tipoMobilidade: 'reduzida',
+    tipoDeficiencia: 'nenhuma'
+  }], 'R1'), 'maxima');
+});
+
+test('[POST /familias/prioridade][RF005] doenca que dificulta resgate aumenta pontuacao', () => {
+  const semCondicao = calculatePriorityScoreFromInputs([{ tipoMobilidade: 'normal', tipoDeficiencia: 'nenhuma' }], 'R2');
+  const comCondicao = calculatePriorityScoreFromInputs([{
+    tipoMobilidade: 'normal',
+    tipoDeficiencia: 'nenhuma',
+    necessitaMedicacao: true,
+    observacao: 'Doenca respiratoria dificulta deslocamento em evacuacao'
+  }], 'R2');
+
+  assert.ok(comCondicao > semCondicao);
+  assert.equal(calculatePriorityFromInputs([{
+    tipoMobilidade: 'normal',
+    tipoDeficiencia: 'nenhuma',
+    necessitaMedicacao: true,
+    observacao: 'Doenca respiratoria dificulta deslocamento em evacuacao'
+  }], 'R2'), 'media');
 });
 
 test('[POST /familias/prioridade][RF005/RN07] R4 sem mobilidade gera alta', () => {

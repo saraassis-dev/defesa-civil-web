@@ -1,5 +1,7 @@
 import {
   AnimalDto,
+  AnimalSize,
+  AnimalSpecies,
   ConstructionType,
   CreateFamilyDto,
   FamilyFilters,
@@ -53,6 +55,8 @@ const VALID_OPERATIONAL_SITUATIONS: OperationalSituation[] = [
   'transferido'
 ];
 const VALID_PHOTO_TYPES: PhotoType[] = ['fachada', 'entorno', 'interior', 'sinal_risco', 'outro'];
+const VALID_ANIMAL_SPECIES: AnimalSpecies[] = ['cao', 'gato', 'ave', 'roedor', 'reptil', 'outro'];
+const VALID_ANIMAL_SIZES: AnimalSize[] = ['pequeno', 'medio', 'grande', 'nao_aplicavel'];
 
 export function validateCreateFamilyDto(payload: unknown): string[] {
   const errors: string[] = [];
@@ -106,13 +110,23 @@ export function validateCreateFamilyDto(payload: unknown): string[] {
     validateVulnerability(membro.vulnerabilidade, `membros[${index}].vulnerabilidade`, errors);
   });
 
-  (body.fotos ?? []).forEach((foto: unknown, index: number) => {
-    validatePhotoDto(foto).forEach((error) => errors.push(`fotos[${index}]: ${error}`));
-  });
+  const fotos = body.fotos ?? [];
+  if (!Array.isArray(fotos)) {
+    errors.push('fotos deve ser um array');
+  } else {
+    fotos.forEach((foto: unknown, index: number) => {
+      validatePhotoDto(foto).forEach((error) => errors.push(`fotos[${index}]: ${error}`));
+    });
+  }
 
-  (body.animais ?? []).forEach((animal: Record<string, unknown>, index: number) => {
-    if (!animal?.especie) errors.push(`animais[${index}].especie e obrigatoria (RN16)`);
-  });
+  const animais = body.animais ?? [];
+  if (!Array.isArray(animais)) {
+    errors.push('animais deve ser um array');
+  } else {
+    animais.forEach((animal: Record<string, unknown>, index: number) => {
+      validateAnimalDto(animal).forEach((error) => errors.push(`animais[${index}]: ${error}`));
+    });
+  }
 
   return errors;
 }
@@ -225,6 +239,87 @@ export function validatePhotoDto(payload: unknown): string[] {
   return errors;
 }
 
+export function validateAnimalDto(payload: unknown): string[] {
+  const errors: string[] = [];
+  const body = payload as Record<string, any> | undefined;
+
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return ['animal deve ser um objeto JSON'];
+  if (!body.especie) {
+    errors.push('especie e obrigatoria (RN16)');
+  } else if (!VALID_ANIMAL_SPECIES.includes(body.especie)) {
+    errors.push('especie invalida');
+  }
+
+  if (body.porte !== undefined && body.porte !== null && !VALID_ANIMAL_SIZES.includes(body.porte)) {
+    errors.push('porte invalido');
+  }
+
+  if (body.quantidade !== undefined) {
+    const quantidade = Number(body.quantidade);
+    if (!Number.isInteger(quantidade) || quantidade <= 0) errors.push('quantidade deve ser um numero inteiro positivo');
+  }
+
+  return errors;
+}
+
+export function validateFamilyFilters(query: Record<string, any>): string[] {
+  const errors: string[] = [];
+
+  validatePositiveIntegerQuery(query.pagina, 'pagina', errors);
+  validatePositiveIntegerQuery(query.limite, 'limite', errors);
+  validateBooleanQuery(query.incluir_inativos ?? query.incluirInativos, 'incluir_inativos', errors);
+  validateBooleanQuery(query.gestante, 'gestante', errors);
+  validateBooleanQuery(query.lactante, 'lactante', errors);
+
+  const grauRisco = query.grau_risco ?? query.grauRisco;
+  if (grauRisco && !VALID_RISK_LEVELS.includes(grauRisco)) errors.push('grau_risco deve ser R1, R2, R3 ou R4');
+
+  const tipoMobilidade = query.tipo_mobilidade ?? query.tipoMobilidade;
+  if (tipoMobilidade && !VALID_MOBILITY_TYPES.includes(tipoMobilidade)) errors.push('tipo_mobilidade invalido');
+
+  if (query.prioridade && !['baixa', 'media', 'alta', 'maxima'].includes(query.prioridade)) {
+    errors.push('prioridade deve ser baixa, media, alta ou maxima');
+  }
+
+  return errors;
+}
+
+export function validateUpdateFamilyDto(payload: unknown): string[] {
+  const errors: string[] = [];
+  const body = payload as Record<string, any> | undefined;
+
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return ['Body deve ser um objeto JSON'];
+
+  validatePositiveIntegerBody(body.idProfissional ?? body.id_profissional, 'idProfissional', errors, false);
+  validateHousingPatch(body.moradia, 'moradia', errors);
+  validateAddressPatch(body.endereco, 'endereco', errors);
+  validateConstructionPatch(body.construcao, 'construcao', errors);
+  validateRiskAssessmentPatch(body.avaliacaoRisco ?? body.avaliacao_risco, 'avaliacaoRisco', errors);
+  validatePersonPatch(body.responsavel, 'responsavel', errors);
+
+  const membros = body.membros ?? body.moradores;
+  if (membros !== undefined) {
+    if (!Array.isArray(membros)) {
+      errors.push('membros deve ser um array');
+    } else {
+      membros.forEach((membro, index) => {
+        if (!membro || typeof membro !== 'object' || Array.isArray(membro)) {
+          errors.push(`membros[${index}] deve ser um objeto`);
+          return;
+        }
+        validatePersonPatch(membro, `membros[${index}]`, errors);
+        if (membro.parentesco && !VALID_KINSHIPS.includes(membro.parentesco)) errors.push(`membros[${index}].parentesco invalido`);
+        const situacaoOperacional = membro.situacaoOperacional ?? membro.situacao_operacional;
+        if (situacaoOperacional && !VALID_OPERATIONAL_SITUATIONS.includes(situacaoOperacional)) {
+          errors.push(`membros[${index}].situacaoOperacional invalida`);
+        }
+      });
+    }
+  }
+
+  return errors;
+}
+
 export function toPhotoDto(payload: Record<string, any>): PhotoDto {
   return {
     tipo: payload.tipo,
@@ -236,7 +331,7 @@ export function toAnimalDto(payload: Record<string, any>): AnimalDto {
   return {
     especie: payload.especie,
     porte: payload.porte ?? null,
-    quantidade: Number(payload.quantidade || 1),
+    quantidade: Number(payload.quantidade ?? 1),
     observacoes: payload.observacoes ?? null
   };
 }
@@ -301,6 +396,125 @@ function validateVulnerability(vulnerability: Record<string, any> | undefined, p
   const lactante = vulnerability.lactante === true;
   const periodoAmamentacao = vulnerability.periodoAmamentacao ?? vulnerability.periodo_amamentacao;
   if (lactante && !periodoAmamentacao) errors.push(`${path}.periodoAmamentacao e obrigatorio quando lactante=true (RN11)`);
+}
+
+function validateHousingPatch(value: unknown, path: string, errors: string[]) {
+  if (value === undefined) return;
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    errors.push(`${path} deve ser um objeto`);
+    return;
+  }
+
+  const housing = value as Record<string, any>;
+  if (housing.status && !['ativo', 'inativo'].includes(housing.status)) errors.push(`${path}.status invalido`);
+}
+
+function validateAddressPatch(value: unknown, path: string, errors: string[]) {
+  if (value === undefined) return;
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    errors.push(`${path} deve ser um objeto`);
+    return;
+  }
+
+  const address = value as Record<string, any>;
+  ['rua', 'numero', 'bairro', 'cidade', 'estado'].forEach((field) => {
+    if (address[field] !== undefined && !address[field]) errors.push(`${path}.${field} nao pode ser vazio`);
+  });
+
+  const coordenadas = address.coordenadas;
+  if (coordenadas !== undefined && coordenadas !== null) {
+    if (typeof coordenadas !== 'object' || Array.isArray(coordenadas)) {
+      errors.push(`${path}.coordenadas deve ser um objeto`);
+    } else {
+      if (typeof coordenadas.latitude !== 'number') errors.push(`${path}.coordenadas.latitude deve ser numero`);
+      if (typeof coordenadas.longitude !== 'number') errors.push(`${path}.coordenadas.longitude deve ser numero`);
+    }
+  }
+
+  const localizacaoManual = address.localizacaoManual ?? address.localizacao_manual;
+  const justificativa = address.justificativaLocalizacaoManual ?? address.justificativa_localizacao_manual;
+  if (localizacaoManual !== undefined && typeof localizacaoManual !== 'boolean') errors.push(`${path}.localizacaoManual deve ser booleano`);
+  if (localizacaoManual === true && !justificativa) {
+    errors.push(`${path}.justificativaLocalizacaoManual e obrigatoria quando localizacaoManual=true (RN14)`);
+  }
+}
+
+function validateConstructionPatch(value: unknown, path: string, errors: string[]) {
+  if (value === undefined) return;
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    errors.push(`${path} deve ser um objeto`);
+    return;
+  }
+
+  const construction = value as Record<string, any>;
+  const numeroPavimentos = construction.numeroPavimentos ?? construction.numero_pavimentos;
+  if (numeroPavimentos !== undefined && !numeroPavimentos) errors.push(`${path}.numeroPavimentos nao pode ser vazio`);
+
+  const tipoConstrucao = construction.tipoConstrucao ?? construction.tipo_construcao;
+  if (tipoConstrucao && !VALID_CONSTRUCTION_TYPES.includes(tipoConstrucao)) errors.push(`${path}.tipoConstrucao invalido`);
+
+  const usoImovel = construction.usoImovel ?? construction.uso_imovel;
+  if (usoImovel && !VALID_PROPERTY_USES.includes(usoImovel)) errors.push(`${path}.usoImovel invalido`);
+
+  const condicaoOcupacao = construction.condicaoOcupacao ?? construction.condicao_ocupacao;
+  if (condicaoOcupacao && !VALID_OCCUPANCY_CONDITIONS.includes(condicaoOcupacao)) errors.push(`${path}.condicaoOcupacao invalida`);
+
+  const grauRisco = construction.grauRisco ?? construction.grau_risco;
+  if (grauRisco && !VALID_RISK_LEVELS.includes(grauRisco)) errors.push(`${path}.grauRisco deve ser R1, R2, R3 ou R4 (RN07)`);
+}
+
+function validateRiskAssessmentPatch(value: unknown, path: string, errors: string[]) {
+  if (value === undefined) return;
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    errors.push(`${path} deve ser um objeto`);
+    return;
+  }
+
+  const riskAssessment = value as Record<string, any>;
+  const areaRisco = riskAssessment.areaRisco ?? riskAssessment.area_risco;
+  if (areaRisco !== undefined && !areaRisco) errors.push(`${path}.areaRisco nao pode ser vazio`);
+}
+
+function validatePersonPatch(value: unknown, path: string, errors: string[]) {
+  if (value === undefined) return;
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    errors.push(`${path} deve ser um objeto`);
+    return;
+  }
+
+  const person = value as Record<string, any>;
+  const nomeCompleto = person.nomeCompleto ?? person.nome_completo;
+  if (nomeCompleto !== undefined && !nomeCompleto) errors.push(`${path}.nomeCompleto nao pode ser vazio`);
+
+  const dataNascimento = person.dataNascimento ?? person.data_nascimento;
+  if (dataNascimento !== undefined && !dataNascimento) errors.push(`${path}.dataNascimento nao pode ser vazio`);
+
+  if (person.sexo !== undefined && !VALID_SEXES.includes(person.sexo)) {
+    errors.push(`${path}.sexo deve ser masculino, feminino ou nao_informado`);
+  }
+
+  validateVulnerability(person.vulnerabilidade, `${path}.vulnerabilidade`, errors);
+}
+
+function validatePositiveIntegerQuery(value: unknown, field: string, errors: string[]) {
+  if (value === undefined) return;
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed <= 0) errors.push(`${field} deve ser um numero inteiro positivo`);
+}
+
+function validatePositiveIntegerBody(value: unknown, field: string, errors: string[], required: boolean) {
+  if (value === undefined || value === null || value === '') {
+    if (required) errors.push(`${field} deve ser um numero inteiro positivo`);
+    return;
+  }
+
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed <= 0) errors.push(`${field} deve ser um numero inteiro positivo`);
+}
+
+function validateBooleanQuery(value: unknown, field: string, errors: string[]) {
+  if (value === undefined) return;
+  if (value !== 'true' && value !== 'false') errors.push(`${field} deve ser true ou false`);
 }
 
 function normalizePerson(person: Record<string, any>) {

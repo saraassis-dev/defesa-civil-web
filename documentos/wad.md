@@ -2851,9 +2851,52 @@ CREATE INDEX IF NOT EXISTS idx_historico_entidade     ON historico_alteracao (en
 
 ## 3.7. WebAPI e endpoints (sprints 3 e 4)
 
-*Utilize um link para outra página de documentação contendo a descrição completa de cada endpoint. Ou descreva aqui cada endpoint criado para seu sistema.* 
+&emsp;A documentacao navegavel da WebAPI foi implementada no proprio backend e pode ser acessada localmente pela rota `GET /docs`, tambem disponivel pelo alias `GET /documentacao-api`. A pagina HTML e gerada por `src/views/documentacao-api.view.ts`, servida pelo controller `src/controllers/visualizacao.controller.ts` e registrada em `src/routes/visualizacao.routes.ts`.
 
-*Cada endpoint deve conter endereço, método (GET, POST, PUT, PATCH, DELETE), header, body, formatos de response e os status codes possíveis (200, 201, 204, 400, 401, 403, 404, 409, 422, 500).*
+&emsp;Essa documentacao nao e uma interface de uso final do sistema. Ela e uma pagina tecnica para consulta da WebAPI, contendo, para cada endpoint implementado: endereco, metodo HTTP, headers relevantes, parametros de entrada, body, formato de resposta, status codes possiveis e vinculacao explicita ao RF correspondente. Endpoints tecnicos, como `/docs`, `/`, `/teste-supabase` e `/health`, aparecem com a indicacao "Endpoint de infraestrutura — sem RF de negocio associado.".
+
+&emsp;Modelo de autenticacao do prototipo: o backend ainda nao usa tokens. A identidade da requisicao e declarada pelos headers `x-user-profile` e `x-profissional-id`. O header `x-user-profile` aceita `agente_campo`, `analista` e `gestor`; quando ausente, o backend assume `agente_campo`. O header `x-profissional-id` recebe o numero do profissional e e usado em operacoes com historico e auditoria.
+
+Formato padrao de erro:
+
+```json
+{
+  "erro": "Mensagem descritiva do erro",
+  "detalhes": ["Exemplo de detalhe de validacao"]
+}
+```
+
+| Metodo | Endpoint | Headers relevantes | Parametros/body | Resposta/status | RF associado |
+|---|---|---|---|---|---|
+| GET | `/docs` | `Accept: text/html` | Sem body | `200` HTML da documentacao | Endpoint de infraestrutura — sem RF de negocio associado. |
+| GET | `/documentacao-api` | `Accept: text/html` | Sem body | `200` HTML da documentacao | Endpoint de infraestrutura — sem RF de negocio associado. |
+| GET | `/` | `Accept: text/html` | Sem body | `200` HTML da tela tecnica Supabase | Endpoint de infraestrutura — sem RF de negocio associado. |
+| GET | `/teste-supabase` | `Accept: text/html` | Sem body | `200` HTML da tela tecnica Supabase | Endpoint de infraestrutura — sem RF de negocio associado. |
+| GET | `/health` | `Accept: application/json` | Sem body | `200` status da API e configuracao Supabase | Endpoint de infraestrutura — sem RF de negocio associado. |
+| POST | `/familias` | `Content-Type: application/json`, `x-user-profile`, `x-profissional-id` | Body JSON com `idProfissional`, `moradia`, `endereco`, `construcao`, `avaliacaoRisco`, `responsavel`, `membros`, `fotos` e `animais` | `201` familia cadastrada; `400` validacao; `500` persistencia | RF001, RF003, RF004, RF007, RF013, RF018; RN01, RN04, RN06, RN07, RN12, RN14, RN16 |
+| POST | `/familias/sincronizar` | `Content-Type: application/json`, `x-user-profile`, `x-profissional-id` | Body JSON `{ "cadastros": [...] }` | `200` sincronizacao concluida; `400` lote invalido; `500` persistencia | RF002; RN02, RN03 |
+| POST | `/familias/prioridade` | `Content-Type: application/json`, `x-user-profile` | Body JSON com `grauRisco`, `responsavel` e/ou `moradores`/`membros` | `200` prioridade e pontuacao calculadas; `500` erro interno | RF005; RN06, RN07 |
+| GET | `/familias/mapa` | `Accept: application/json`, `x-user-profile` | Query opcional: `bairro`, `area_risco`, `setor_risco`, `grau_risco`, `prioridade`, `vulnerabilidade`, `tipo_mobilidade`, `gestante`, `lactante`, `incluir_inativos` | `200` pontos de mapa e alertas; `500` persistencia | RF006; RN15 |
+| GET | `/familias` | `Accept: application/json`, `x-user-profile` | Query opcional: `pagina`, `limite`, `incluir_inativos`, `nome`, `bairro`, `area_risco`, `setor_risco`, `grau_risco`, `vulnerabilidade`, `tipo_mobilidade`, `tipo_deficiencia`, `gestante`, `lactante`, `prioridade` | `200` listagem paginada; `500` persistencia | RF010 |
+| GET | `/familias/busca` | `Accept: application/json`, `x-user-profile` | Mesmos filtros de `GET /familias` | `200` registros ordenados por prioridade; `500` persistencia | RF011; RN10 |
+| GET | `/familias/desatualizadas` | `Accept: application/json`, `x-user-profile` | Query opcional: `data_referencia=YYYY-MM-DD`; se ausente, usa a data atual do servidor | `200` cadastros desatualizados; `500` persistencia | RF020; RN17 |
+| GET | `/familias/:id/historico` | `Accept: application/json`, `x-user-profile` | Path `id`; query: nenhum | `200` historico; `403` perfil sem permissao; `404` familia nao encontrada; `500` persistencia | RF017; RN09, RN10 |
+| GET | `/familias/:id` | `Accept: application/json`, `x-user-profile` | Path `id`; sem body | `200` agregado da familia; `404` familia nao encontrada; `500` persistencia | RF010 |
+| POST | `/familias/:id/saude` | `Content-Type: application/json`, `x-user-profile`, `x-profissional-id` | Path `id`; body JSON com `pessoaId`, mobilidade, deficiencia, gestante, lactante e medicacao | `201` vulnerabilidade registrada; `400` validacao; `404` pessoa/familia nao encontrada; `500` persistencia | RF004, RF009; RN06, RN11 |
+| POST | `/familias/:id/fotos` | `Content-Type: application/json`, `x-user-profile` | Path `id`; body JSON com `tipo` e `url` | `201` foto cadastrada; `400` validacao; `404` endereco/familia nao encontrado; `500` persistencia | RF013 |
+| DELETE | `/familias/:id/fotos/:fotoId` | `Accept: application/json`, `x-user-profile` | Path `id` e `fotoId`; query: nenhum; sem body | `200` foto removida; `403` perfil sem permissao; `404` familia/foto nao encontrada; `500` persistencia | RF013; RN10 |
+| POST | `/familias/:id/animais` | `Content-Type: application/json`, `x-user-profile` | Path `id`; body JSON `{ "animais": [...] }` | `201` animais cadastrados; `400` validacao; `403` cadastro inativo; `404` familia nao encontrada; `500` persistencia | RF018; RN16 |
+| PUT | `/familias/:id/responsavel` | `Content-Type: application/json`, `x-user-profile`, `x-profissional-id` | Path `id`; body JSON com dados do responsavel e `idProfissional` | `200` responsavel atualizado; `400` auditoria invalida; `403` perfil sem permissao; `404` familia/responsavel nao encontrado; `500` persistencia | RF014, RF017; RN05, RN10 |
+| PUT | `/familias/:id/residencia` | `Content-Type: application/json`, `x-user-profile`, `x-profissional-id` | Path `id`; body JSON com `endereco`, `construcao`, `avaliacaoRisco`, `idProfissional` e `motivoAlteracao` | `200` residencia atualizada; `400` auditoria invalida; `403` perfil sem permissao; `404` familia nao encontrada; `500` persistencia | RF015, RF016, RF017; RN10 |
+| POST | `/familias/:id/transferir-moradores` | `Content-Type: application/json`, `x-user-profile`, `x-profissional-id` | Path `id`; body JSON com `idMoradiaDestino` ou `idChefeDestino`, `idProfissional` e `motivoAlteracao` | `200` moradores transferidos; `400` destino invalido; `403` perfil sem permissao; `404` familia/destino nao encontrado; `500` persistencia | RF017; RN04, RN09, RN10 |
+| PUT | `/familias/:id/inativar` | `Content-Type: application/json`, `x-user-profile`, `x-profissional-id` | Path `id`; body JSON com `idProfissional` e `motivoAlteracao` | `200` cadastro inativado; `400` auditoria invalida; `403` perfil sem permissao; `404` familia nao encontrada; `409` familia ja inativa; `500` persistencia | RF021; RN08, RN09, RN10 |
+| PUT | `/familias/:id` | `Content-Type: application/json`, `x-user-profile`, `x-profissional-id` | Path `id`; body JSON parcial do agregado de familia | `200` cadastro atualizado; `400` auditoria invalida; `403` perfil sem permissao; `404` familia nao encontrada; `500` persistencia | RF017; RN09, RN10 |
+| POST | `/imoveis/:id/sinais-risco` | `Content-Type: application/json`, `x-user-profile` | Path `id`; body JSON com `avaliacaoRisco` e foto opcional | `201` sinais registrados; `404` familia/endereco nao encontrado; `500` persistencia | RF016 |
+| GET | `/relatorios/exportar` | `Accept: text/csv`, `x-user-profile: analista \| gestor` | Query opcional: filtros de familia, como `bairro`, `grau_risco`, `prioridade`, `gestante`, `lactante`, `incluir_inativos` | `200` CSV; `403` perfil sem permissao; `500` persistencia | RF019; RN10 |
+| GET | `/territorios/:id/resumo` | `Accept: application/json`, `x-user-profile` | Path `id`; sem body | `200` resumo territorial; `500` persistencia | RF012; RN13 |
+| GET | `/usuarios/permissoes` | `Accept: application/json`, `x-user-profile` opcional | Query opcional `perfil=agente_campo|analista|gestor`; header tem precedencia | `200` perfil e permissoes | RF008; RN10 |
+
+&emsp;Os exemplos completos de body com tipos de dados inline, formatos de resposta de sucesso e exemplos de resposta de erro estao disponiveis diretamente na pagina `http://localhost:3000/docs` quando o backend esta em execucao.
 
 ## 3.8. Autenticação, Autorização e Resiliência (sprint 5)
 

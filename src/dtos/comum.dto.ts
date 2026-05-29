@@ -1,8 +1,10 @@
 // Conversores pequenos usados por controllers para validar parametros comuns.
+import { createHttpError } from '../utils/http.util';
+
 export function requirePositiveId(value: unknown, field = 'id'): string {
   const parsed = Number(value);
   if (!Number.isInteger(parsed) || parsed <= 0) {
-    throw new Error(`${field} deve ser um identificador numerico positivo`);
+    throw createHttpError(400, `${field} deve ser um identificador numerico positivo`);
   }
 
   return String(parsed);
@@ -11,5 +13,9 @@ export function requirePositiveId(value: unknown, field = 'id'): string {
 export function parseOptionalDate(value: unknown): Date | undefined {
   if (!value) return undefined;
   const parsed = new Date(String(value));
-  return Number.isNaN(parsed.getTime()) ? undefined : parsed;
+  if (Number.isNaN(parsed.getTime())) {
+    throw createHttpError(400, 'data_referencia deve ser uma data valida');
+  }
+
+  return parsed;
 }
