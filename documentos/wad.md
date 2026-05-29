@@ -1505,6 +1505,7 @@ Profissional "1" --> "0..*" HistoricoAlteracao : realiza
 <div align="center">
 <sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
 </div>
+
 &emsp;A leitura do diagrama flui da esquerda para a direita. As quatro classes centrais — `CONTROLLER`, `SERVICE`, `REPOSITORY` e `MODEL` — funcionam como títulos de cada camada, agrupando visualmente os componentes que pertencem a ela. As setas pontilhadas entre as classes-título mostram o fluxo geral `delega → persiste → mapeia`, enquanto as setas pontilhadas entre componentes individuais detalham cada dependência específica.
 
 &emsp;Na camada Model, os relacionamentos UML reproduzem fielmente a seção 3.2.3: herança de `Pessoa` para `ChefeDeFamilia` e `Membro`; composições de `Moradia` com `Endereco`, `InformacoesConstrucao` e `HistoricoAlteracao`; agregações com `Pessoa`, `AvaliacaoRisco` e `Animal`. Atributos completos e 13 enumerações na seção 3.2.3.
@@ -2001,8 +2002,6 @@ O CSU06 demonstra a integração entre avaliação estrutural do imóvel e prior
 &emsp;Caso o usuário não possua permissão de edição, o Service retorna `HTTP 403`. Caso o cadastro não exista, retorna `HTTP 404`. Caso a alteração precise registrar histórico e não seja informado `idProfissional`, o Service retorna `HTTP 400`, pois a auditoria depende da identificação do responsável.
 
 <div align="center">
-<sub>Figura 07- Diagrama de sequência UML, fluxo 2- Defesa Civil</sub>
-<img src="./assets/DiagramaFluxo3.jpg">
 <sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
 </div>
 
