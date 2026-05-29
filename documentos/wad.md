@@ -1199,378 +1199,247 @@ Moradia "1" o-- "0..*" Animal : acomoda
 
 ```mermaid
 classDiagram
-direction LR
+direction TB
 
-%% ═══════════════════════════════════════════
-%% CONTROLLER — API REST
-%% ═══════════════════════════════════════════
-
-class CONTROLLER {
-    <<API REST>>
+%% ══════════════════════════════════
+%% CONTROLLER
+%% ══════════════════════════════════
+namespace Controller {
+    class MoradiaController {
+        +cadastrar(req) Response
+        +listar(req) Response
+        +atualizarStatus(id, req) Response
+        +inativar(id) Response
+    }
+    class ChefeFamiliaController {
+        +definir(idMoradia, req) Response
+        +atualizar(idMoradia, req) Response
+    }
+    class MembroController {
+        +vincular(idChefe, req) Response
+        +desvincular(idChefe, idMembro) Response
+    }
+    class VulnerabilidadeController {
+        +registrar(idPessoa, req) Response
+        +atualizar(idPessoa, req) Response
+    }
+    class FotoController {
+        +anexar(idEndereco, req) Response
+        +remover(id) Response
+    }
+    class AnimalController {
+        +registrar(idMoradia, req) Response
+        +atualizar(id, req) Response
+        +remover(id) Response
+    }
+    class AvalRiscoController {
+        +registrar(idMoradia, req) Response
+        +atualizar(id, req) Response
+    }
+    class InfConstrucaoController {
+        +registrar(idMoradia, req) Response
+        +atualizar(idMoradia, req) Response
+    }
+    class ProfissionalController {
+        +buscarPorId(id) Response
+        +atualizar(id, req) Response
+    }
+    class HistoricoController {
+        +listarPorMoradia(id) Response
+        +listarPorProfissional(id) Response
+    }
+    class RelatorioController {
+        +exportar(filtros) Response
+        +visualizarMapa(filtros) Response
+    }
 }
 
-class MoradiaController {
-    +cadastrar(req) Response
-    +listar(req) Response
-    +buscarPorId(id) Response
-    +atualizarStatus(id, req) Response
-    +inativar(id) Response
+%% ══════════════════════════════════
+%% SERVICE
+%% ══════════════════════════════════
+namespace Service {
+    class MoradiaService {
+        +registrarMoradia(dados) Moradia
+        +atualizarSituacao(id, dados) Moradia
+        +inativarMoradia(id) void
+        +buscarPorFiltros(filtros) List
+    }
+    class ChefeFamiliaService {
+        +definirResponsavel(id, dados) ChefeDeFamilia
+        +vincularMembro(idChefe, dados) Membro
+        +desvincularMembro(idChefe, idMembro) void
+    }
+    class PessoaService {
+        +atualizarComposicaoFamiliar(id, dados) void
+        +consultarResponsavel(id) ChefeDeFamilia
+    }
+    class ProfissionalService {
+        +cadastrarMoradia(dados) Moradia
+        +editarCadastro(id, dados) Moradia
+        +registrarAlteracao(dados) HistoricoAlteracao
+    }
+    class EnderecoService {
+        +validarLocalizacao(dados) Boolean
+        +atualizarEndereco(id, dados) Endereco
+    }
+    class FotoService {
+        +anexarFoto(idEndereco, dados) Foto
+        +removerFoto(id) void
+    }
+    class AvalRiscoService {
+        +registrarOcorrencia(id, dados) AvaliacaoRisco
+        +atualizarClassificacao(id, dados) AvaliacaoRisco
+    }
+    class InfConstrucaoService {
+        +atualizarCaracteristicas(id, dados) InformacoesConstrucao
+    }
+    class VulnerabilidadeService {
+        +registrarCondicao(idPessoa, dados) Vulnerabilidade
+        +atualizarCondicao(id, dados) Vulnerabilidade
+    }
+    class AnimalService {
+        +registrarAnimal(idMoradia, dados) Animal
+        +atualizarAnimal(id, dados) Animal
+        +removerAnimal(id) void
+    }
+    class HistoricoService {
+        +registrarAlteracao(dados) HistoricoAlteracao
+        +consultarHistorico(filtros) List
+    }
+    class RelatorioService {
+        +gerarRelatorio(filtros) Arquivo
+        +exportarCSV(filtros) Arquivo
+    }
 }
 
-class ChefeFamiliaController {
-    +definir(idMoradia, req) Response
-    +atualizar(idMoradia, req) Response
+%% ══════════════════════════════════
+%% REPOSITORY
+%% ══════════════════════════════════
+namespace Repository {
+    class MoradiaRepository {
+        <>
+        +findById(id) Moradia
+        +findAll() List
+        +findByStatus(status) List
+        +save(moradia) Moradia
+    }
+    class PessoaRepository {
+        <>
+        +findByMoradia(id) List
+        +save(pessoa) Pessoa
+    }
+    class ChefeFamiliaRepository {
+        <>
+        +findByMoradia(id) ChefeDeFamilia
+        +findByCpf(cpf) ChefeDeFamilia
+        +save(chefe) ChefeDeFamilia
+    }
+    class MembroRepository {
+        <>
+        +findByChefe(id) List
+        +save(membro) Membro
+        +delete(id) void
+    }
+    class ProfissionalRepository {
+        <>
+        +findById(id) Profissional
+        +findByCpf(cpf) Profissional
+        +save(prof) Profissional
+    }
+    class EnderecoRepository {
+        <>
+        +findByMoradia(id) Endereco
+        +save(endereco) Endereco
+    }
+    class FotoRepository {
+        <>
+        +findByEndereco(id) List
+        +save(foto) Foto
+        +delete(id) void
+    }
+    class AvalRiscoRepository {
+        <>
+        +findByMoradia(id) List
+        +save(aval) AvaliacaoRisco
+    }
+    class InfConstrucaoRepository {
+        <>
+        +findByMoradia(id) InformacoesConstrucao
+        +save(info) InformacoesConstrucao
+    }
+    class VulnerabilidadeRepository {
+        <>
+        +findByPessoa(id) Vulnerabilidade
+        +save(vuln) Vulnerabilidade
+    }
+    class AnimalRepository {
+        <>
+        +findByMoradia(id) List
+        +save(animal) Animal
+        +delete(id) void
+    }
+    class HistoricoRepository {
+        <>
+        +findByMoradia(id) List
+        +findByProfissional(id) List
+        +save(hist) HistoricoAlteracao
+    }
 }
 
-class MembroController {
-    +vincular(idChefe, req) Response
-    +desvincular(idChefe, idMembro) Response
+%% ══════════════════════════════════
+%% MODEL
+%% ══════════════════════════════════
+namespace Model {
+    class Pessoa {
+        <>
+        +atualizarComposicaoFamiliar()
+        +consultarResponsavelFamiliar()
+    }
+    class ChefeDeFamilia {
+        +definirResponsavelFamiliar()
+        +vincularMembroFamiliar()
+        +desvincularMembroFamiliar()
+    }
+    class Membro
+    class Moradia {
+        +registrarMoradia()
+        +atualizarSituacaoMoradia()
+        +consultarAlteracoes()
+    }
+    class Profissional {
+        +cadastrarMoradia()
+        +editarCadastro()
+        +registrarAlteracao()
+    }
+    class Endereco {
+        +validarLocalizacao()
+        +atualizarEnderecoMoradia()
+    }
+    class Foto
+    class AvaliacaoRisco {
+        +registrarOcorrenciaRisco()
+        +atualizarClassificacaoRisco()
+    }
+    class InformacoesConstrucao {
+        +atualizarCaracteristicasConstrucao()
+    }
+    class Vulnerabilidade {
+        +registrarCondicaoVulnerabilidade()
+        +atualizarCondicaoVulnerabilidade()
+    }
+    class Animal {
+        +registrarAnimalMoradia()
+        +atualizarInformacoesAnimal()
+    }
+    class HistoricoAlteracao {
+        +registrarAlteracaoSistema()
+        +consultarHistoricoAlteracoes()
+    }
 }
 
-class VulnerabilidadeController {
-    +registrar(idPessoa, req) Response
-    +atualizar(idPessoa, req) Response
-}
-
-class FotoController {
-    +anexar(idEndereco, req) Response
-    +remover(id) Response
-}
-
-class AnimalController {
-    +registrar(idMoradia, req) Response
-    +atualizar(id, req) Response
-    +remover(id) Response
-}
-
-class AvalRiscoController {
-    +registrar(idMoradia, req) Response
-    +atualizar(id, req) Response
-}
-
-class InfConstrucaoController {
-    +registrar(idMoradia, req) Response
-    +atualizar(idMoradia, req) Response
-}
-
-class ProfissionalController {
-    +buscarPorId(id) Response
-    +atualizar(id, req) Response
-}
-
-class HistoricoController {
-    +listarPorMoradia(id) Response
-    +listarPorProfissional(id) Response
-}
-
-class RelatorioController {
-    +exportar(filtros) Response
-    +visualizarMapa(filtros) Response
-}
-
-CONTROLLER -- MoradiaController
-CONTROLLER -- ChefeFamiliaController
-CONTROLLER -- MembroController
-CONTROLLER -- VulnerabilidadeController
-CONTROLLER -- FotoController
-CONTROLLER -- AnimalController
-CONTROLLER -- AvalRiscoController
-CONTROLLER -- InfConstrucaoController
-CONTROLLER -- ProfissionalController
-CONTROLLER -- HistoricoController
-CONTROLLER -- RelatorioController
-
-%% ═══════════════════════════════════════════
-%% SERVICE — REGRAS DE NEGÓCIO
-%% ═══════════════════════════════════════════
-
-class SERVICE {
-    <<Regras de Negócio>>
-}
-
-class MoradiaService {
-    +registrarMoradia(dados) Moradia
-    +atualizarSituacaoMoradia(id, dados) Moradia
-    +consultarAlteracoes(id) List
-    +inativarMoradia(id) void
-    +buscarPorFiltros(filtros) List
-}
-
-class PessoaService {
-    +atualizarComposicaoFamiliar(id, dados) void
-    +consultarResponsavelFamiliar(id) ChefeDeFamilia
-}
-
-class ChefeFamiliaService {
-    +definirResponsavel(id, dados) ChefeDeFamilia
-    +vincularMembro(idChefe, dados) Membro
-    +desvincularMembro(idChefe, idMembro) void
-}
-
-class ProfissionalService {
-    +cadastrarMoradia(dados) Moradia
-    +editarCadastro(id, dados) Moradia
-    +registrarAlteracao(dados) HistoricoAlteracao
-}
-
-class EnderecoService {
-    +validarLocalizacao(dados) Boolean
-    +atualizarEndereco(id, dados) Endereco
-}
-
-class FotoService {
-    +anexarFoto(idEndereco, dados) Foto
-    +removerFoto(id) void
-}
-
-class AvalRiscoService {
-    +registrarOcorrencia(id, dados) AvaliacaoRisco
-    +atualizarClassificacao(id, dados) AvaliacaoRisco
-}
-
-class InfConstrucaoService {
-    +atualizarCaracteristicas(id, dados) InformacoesConstrucao
-}
-
-class VulnerabilidadeService {
-    +registrarCondicao(idPessoa, dados) Vulnerabilidade
-    +atualizarCondicao(id, dados) Vulnerabilidade
-}
-
-class AnimalService {
-    +registrarAnimal(idMoradia, dados) Animal
-    +atualizarAnimal(id, dados) Animal
-    +removerAnimal(id) void
-}
-
-class HistoricoService {
-    +registrarAlteracao(dados) HistoricoAlteracao
-    +consultarHistorico(filtros) List
-}
-
-class RelatorioService {
-    +gerarRelatorio(filtros) Arquivo
-    +exportarCSV(filtros) Arquivo
-}
-
-SERVICE -- MoradiaService
-SERVICE -- PessoaService
-SERVICE -- ChefeFamiliaService
-SERVICE -- ProfissionalService
-SERVICE -- EnderecoService
-SERVICE -- FotoService
-SERVICE -- AvalRiscoService
-SERVICE -- InfConstrucaoService
-SERVICE -- VulnerabilidadeService
-SERVICE -- AnimalService
-SERVICE -- HistoricoService
-SERVICE -- RelatorioService
-
-%% ═══════════════════════════════════════════
-%% REPOSITORY — ACESSO A DADOS
-%% ═══════════════════════════════════════════
-
-class REPOSITORY {
-    <<Acesso a Dados>>
-}
-
-class MoradiaRepository {
-    <<interface>>
-    +findById(id) Moradia
-    +findAll() List
-    +findByStatus(status) List
-    +save(moradia) Moradia
-}
-
-class PessoaRepository {
-    <<interface>>
-    +findByMoradia(id) List
-    +save(pessoa) Pessoa
-}
-
-class ChefeFamiliaRepository {
-    <<interface>>
-    +findByMoradia(id) ChefeDeFamilia
-    +findByCpf(cpf) ChefeDeFamilia
-    +save(chefe) ChefeDeFamilia
-}
-
-class MembroRepository {
-    <<interface>>
-    +findByChefe(id) List
-    +save(membro) Membro
-    +delete(id) void
-}
-
-class ProfissionalRepository {
-    <<interface>>
-    +findById(id) Profissional
-    +findByCpf(cpf) Profissional
-    +save(prof) Profissional
-}
-
-class EnderecoRepository {
-    <<interface>>
-    +findByMoradia(id) Endereco
-    +save(endereco) Endereco
-}
-
-class FotoRepository {
-    <<interface>>
-    +findByEndereco(id) List
-    +save(foto) Foto
-    +delete(id) void
-}
-
-class AvalRiscoRepository {
-    <<interface>>
-    +findByMoradia(id) List
-    +save(aval) AvaliacaoRisco
-}
-
-class InfConstrucaoRepository {
-    <<interface>>
-    +findByMoradia(id) InformacoesConstrucao
-    +save(info) InformacoesConstrucao
-}
-
-class VulnerabilidadeRepository {
-    <<interface>>
-    +findByPessoa(id) Vulnerabilidade
-    +save(vuln) Vulnerabilidade
-}
-
-class AnimalRepository {
-    <<interface>>
-    +findByMoradia(id) List
-    +save(animal) Animal
-    +delete(id) void
-}
-
-class HistoricoRepository {
-    <<interface>>
-    +findByMoradia(id) List
-    +findByProfissional(id) List
-    +save(hist) HistoricoAlteracao
-}
-
-REPOSITORY -- MoradiaRepository
-REPOSITORY -- PessoaRepository
-REPOSITORY -- ChefeFamiliaRepository
-REPOSITORY -- MembroRepository
-REPOSITORY -- ProfissionalRepository
-REPOSITORY -- EnderecoRepository
-REPOSITORY -- FotoRepository
-REPOSITORY -- AvalRiscoRepository
-REPOSITORY -- InfConstrucaoRepository
-REPOSITORY -- VulnerabilidadeRepository
-REPOSITORY -- AnimalRepository
-REPOSITORY -- HistoricoRepository
-
-%% ═══════════════════════════════════════════
-%% MODEL — ENTIDADES DE DOMÍNIO
-%% ═══════════════════════════════════════════
-
-class MODEL {
-    <<Entidades de Domínio>>
-}
-
-class Pessoa {
-    <<abstract>>
-    +atualizarComposicaoFamiliar()
-    +consultarResponsavelFamiliar()
-}
-
-class ChefeDeFamilia {
-    +definirResponsavelFamiliar()
-    +vincularMembroFamiliar()
-    +desvincularMembroFamiliar()
-}
-
-class Membro
-
-class Moradia {
-    +registrarMoradia()
-    +atualizarSituacaoMoradia()
-    +consultarAlteracoes()
-}
-
-class Profissional {
-    +cadastrarMoradia()
-    +editarCadastro()
-    +registrarAlteracao()
-}
-
-class Endereco {
-    +validarLocalizacao()
-    +atualizarEnderecoMoradia()
-}
-
-class Foto
-
-class AvaliacaoRisco {
-    +registrarOcorrenciaRisco()
-    +atualizarClassificacaoRisco()
-}
-
-class InformacoesConstrucao {
-    +atualizarCaracteristicasConstrucao()
-}
-
-class Vulnerabilidade {
-    +registrarCondicaoVulnerabilidade()
-    +atualizarCondicaoVulnerabilidade()
-}
-
-class Animal {
-    +registrarAnimalMoradia()
-    +atualizarInformacoesAnimal()
-}
-
-class HistoricoAlteracao {
-    +registrarAlteracaoSistema()
-    +consultarHistoricoAlteracoes()
-}
-
-MODEL -- Moradia
-MODEL -- Pessoa
-MODEL -- ChefeDeFamilia
-MODEL -- Membro
-MODEL -- Profissional
-MODEL -- Endereco
-MODEL -- Foto
-MODEL -- AvaliacaoRisco
-MODEL -- InformacoesConstrucao
-MODEL -- Vulnerabilidade
-MODEL -- Animal
-MODEL -- HistoricoAlteracao
-%% ═══════════════════════════════════════════
+%% ══════════════════════════════════
 %% FLUXO ENTRE CAMADAS
-%% ═══════════════════════════════════════════
-
-CONTROLLER ..> SERVICE : delega
-SERVICE ..> REPOSITORY : persiste
-REPOSITORY ..> MODEL : mapeia
-
-%% ═══════ DOMÍNIO — Herança ═══════
-Pessoa <|-- ChefeDeFamilia
-Pessoa <|-- Membro
-
-%% ═══════ DOMÍNIO — Composição / Agregação ═══════
-Moradia "1" o-- "1..*" Pessoa : abriga
-Moradia "1" o-- "1" ChefeDeFamilia : contem
-Moradia "1" *-- "1" Endereco : utiliza
-Moradia "1" o-- "1..*" AvaliacaoRisco : recebe
-Moradia "1" *-- "1" InformacoesConstrucao : tem
-Moradia "1" *-- "0..*" HistoricoAlteracao : possui
-Moradia "1" o-- "0..*" Animal : acomoda
-ChefeDeFamilia "1" --> "0..*" Membro : representa
-Pessoa "1" *-- "0..*" Vulnerabilidade : apresenta
-Endereco "1" *-- "0..*" Foto : exibe
-Profissional "1" --> "0..*" Moradia : cadastra
-Profissional "1" --> "0..*" HistoricoAlteracao : realiza
-
-%% ═══════ CONTROLLER → SERVICE (detalhado) ═══════
+%% ══════════════════════════════════
 MoradiaController ..> MoradiaService
 MoradiaController ..> ProfissionalService
 ChefeFamiliaController ..> ChefeFamiliaService
@@ -1585,7 +1454,6 @@ HistoricoController ..> HistoricoService
 RelatorioController ..> RelatorioService
 RelatorioController ..> MoradiaService
 
-%% ═══════ SERVICE → REPOSITORY ═══════
 MoradiaService ..> MoradiaRepository
 MoradiaService ..> HistoricoRepository
 PessoaService ..> PessoaRepository
@@ -1601,7 +1469,6 @@ AnimalService ..> AnimalRepository
 HistoricoService ..> HistoricoRepository
 RelatorioService ..> MoradiaRepository
 
-%% ═══════ REPOSITORY → MODEL ═══════
 MoradiaRepository ..> Moradia
 PessoaRepository ..> Pessoa
 ChefeFamiliaRepository ..> ChefeDeFamilia
@@ -1614,6 +1481,25 @@ InfConstrucaoRepository ..> InformacoesConstrucao
 VulnerabilidadeRepository ..> Vulnerabilidade
 AnimalRepository ..> Animal
 HistoricoRepository ..> HistoricoAlteracao
+
+%% ══════════════════════════════════
+%% RELACIONAMENTOS DE DOMÍNIO
+%% ══════════════════════════════════
+Pessoa <|-- ChefeDeFamilia
+Pessoa <|-- Membro
+Moradia "1" o-- "1..*" Pessoa : abriga
+Moradia "1" o-- "1" ChefeDeFamilia : contem
+Moradia "1" *-- "1" Endereco : utiliza
+Moradia "1" o-- "1..*" AvaliacaoRisco : recebe
+Moradia "1" *-- "1" InformacoesConstrucao : tem
+Moradia "1" *-- "0..*" HistoricoAlteracao : possui
+Moradia "1" o-- "0..*" Animal : acomoda
+ChefeDeFamilia "1" --> "0..*" Membro : representa
+Pessoa "1" *-- "0..*" Vulnerabilidade : apresenta
+Endereco "1" *-- "0..*" Foto : exibe
+Profissional "1" --> "0..*" Moradia : cadastra
+Profissional "1" --> "0..*" HistoricoAlteracao : realiza
+
 ```
 
 <div align="center">
