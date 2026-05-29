@@ -2176,7 +2176,7 @@ sequenceDiagram
 ```
 
 
-#### 3.2.4.9 Fluxo 9 - Visualizar Dados Georreferenciados em Mapa
+#### 3.2.4.9 Fluxo 9 - Gerar Relatório Consolidado
 
 O CSU09 - Gerar Relatório Consolidado permite que o Gestor da Defesa Civil exporte dados quantitativos consolidados com base em filtros previamente aplicados no sistema. O caso de uso inclui o CSU08 (Filtrar Famílias por Vulnerabilidade e Prioridade) e possui como pré-condição a existência de um filtro operacional ativo. Como pós-condição, o sistema gera e disponibiliza um arquivo para download no formato CSV .
 
