@@ -1,3 +1,4 @@
+// Regras de faixa etaria usadas no resumo territorial.
 export function calculateAge(birthDate: string, referenceDate = new Date()): number {
   const born = new Date(`${birthDate}T00:00:00`);
   if (Number.isNaN(born.getTime())) return 0;
@@ -11,6 +12,7 @@ export function calculateAge(birthDate: string, referenceDate = new Date()): num
 }
 
 export function emptyAgeGroups(): Record<string, number> {
+  // Todas as faixas aparecem mesmo quando o total for zero.
   return {
     '0-5': 0,
     '6-11': 0,

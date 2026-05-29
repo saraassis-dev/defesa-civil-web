@@ -4,11 +4,13 @@ import { startTestServer, validFamily } from './helpers';
 
 const runDatabaseTests = process.env.RUN_SUPABASE_TESTS === 'true';
 
+// Testes abaixo batem no Supabase real; ficam opt-in para nao quebrar CI/local sem credenciais.
 function integrationTest(name: string, fn: () => Promise<void>) {
   test(name, { skip: runDatabaseTests ? false : 'Defina RUN_SUPABASE_TESTS=true para executar testes contra o Supabase real' }, fn);
 }
 
 async function postFamily(server: { baseUrl: string }, overrides: Record<string, any> = {}) {
+  // Cria uma familia real para reaproveitar em cenarios de consulta e alteracao.
   const response = await fetch(`${server.baseUrl}/familias`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

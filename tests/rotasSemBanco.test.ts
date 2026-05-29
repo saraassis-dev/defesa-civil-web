@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { requestJson, startTestServer, validFamily } from './helpers';
 
+// Testes HTTP que param em validacao/permissao e nao dependem do Supabase.
 test('[GET /health][infra] retorna status e configuracao do banco', async () => {
   const server = await startTestServer();
   const { response, body } = await requestJson(server, '/health');

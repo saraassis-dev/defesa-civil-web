@@ -1,6 +1,7 @@
 import { AddressInfo } from 'node:net';
 import { createApp } from '../src/app';
 
+// Fixture base usada para montar payloads validos e sobrescrever apenas o cenario do teste.
 export function validFamily(overrides: Record<string, any> = {}): Record<string, any> {
   return deepMerge({
     idProfissional: 1,
@@ -46,6 +47,7 @@ export function validFamily(overrides: Record<string, any> = {}): Record<string,
 }
 
 export async function startTestServer(): Promise<{ baseUrl: string; close: () => Promise<void> }> {
+  // Porta 0 evita conflito com servidor local enquanto os testes rodam em paralelo ao dev.
   const server = createApp().listen(0);
 
   return new Promise((resolve) => {
@@ -64,6 +66,7 @@ export async function requestJson(
   path: string,
   options: RequestInit = {}
 ) {
+  // Helper de requisicao para testes sem banco, sempre tentando interpretar JSON.
   const response = await fetch(`${server.baseUrl}${path}`, {
     ...options,
     headers: {

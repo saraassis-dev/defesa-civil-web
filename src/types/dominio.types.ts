@@ -12,6 +12,7 @@ export type PhotoType = 'fachada' | 'entorno' | 'interior' | 'sinal_risco' | 'ou
 export type AnimalSpecies = 'cao' | 'gato' | 'ave' | 'roedor' | 'reptil' | 'outro';
 export type AnimalSize = 'pequeno' | 'medio' | 'grande' | 'nao_aplicavel';
 
+// Contratos de dominio usados entre DTO, service e repository.
 export type Kinship =
   | 'conjuge'
   | 'filho'
@@ -35,6 +36,7 @@ export type OperationalSituation = 'presente' | 'evacuado' | 'desaparecido' | 'h
 export type LinkStatus = 'ativo' | 'inativo' | 'transferido' | 'historico';
 
 export interface Actor {
+  // Perfil vem do middleware de prototipo e guia as permissoes do service.
   profile: UserProfile;
   idProfissional?: number;
 }
@@ -136,6 +138,7 @@ export interface AnimalDto {
 }
 
 export interface CreateFamilyDto {
+  // Agregado completo necessario para iniciar cadastro conforme RN01.
   idProfissional: number;
   offlineId?: string;
   moradia: HousingDto;
@@ -149,6 +152,7 @@ export interface CreateFamilyDto {
 }
 
 export interface FamilyAggregate {
+  // Representacao consolidada que a API devolve ao front.
   id: string;
   idMoradia: string;
   idProfissional: string;
@@ -202,6 +206,7 @@ export interface TransferResidentsDto {
 }
 
 export interface FamilyFilters {
+  // Filtros compartilhados por listagem, busca, mapa e relatorio.
   pagina?: number;
   limite?: number;
   incluirInativos?: boolean;

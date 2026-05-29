@@ -3,6 +3,7 @@ import { calculateAgeGroups } from '../utils/idade.util';
 import { findTerritorySummary } from '../repositories/territorio.repository';
 
 export async function getTerritorySummary(territoryId: string): Promise<TerritorySummary> {
+  // O resumo deriva de familias existentes enquanto nao ha tabela territorial propria.
   const families = await findTerritorySummary(territoryId);
   const people = families.flatMap((family) => family.moradores);
   const vulnerabilities = people.map((person) => person.vulnerabilidade);

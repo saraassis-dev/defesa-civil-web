@@ -1,3 +1,4 @@
+// Conversores pequenos usados por controllers para validar parametros comuns.
 export function requirePositiveId(value: unknown, field = 'id'): string {
   const parsed = Number(value);
   if (!Number.isInteger(parsed) || parsed <= 0) {

@@ -1,5 +1,6 @@
 import { HistoryEntry } from '../types/dominio.types';
 
+// Compara duas versoes do agregado e produz registros para VINCULO_MORADIA_PESSOA.
 export function buildHistoryEntries(
   before: unknown,
   after: unknown,
@@ -35,6 +36,7 @@ export function buildHistoryEntries(
 }
 
 export function flattenObject(value: unknown, prefix = '', result: Record<string, unknown> = {}): Record<string, unknown> {
+  // Arrays permanecem inteiros para nao gerar diff fragil por indice.
   if (value === null || value === undefined || typeof value !== 'object') {
     if (prefix) result[prefix] = value;
     return result;

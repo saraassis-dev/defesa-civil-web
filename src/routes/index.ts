@@ -6,17 +6,21 @@ import { createTerritoryRouter } from './territorio.routes';
 import { createUserRouter } from './usuario.routes';
 import { createVisualizationRouter } from './visualizacao.routes';
 
+const routeModules = [
+  createVisualizationRouter,
+  createHealthRouter,
+  createFamilyRouter,
+  createReportRouter,
+  createTerritoryRouter,
+  createUserRouter
+];
+
 export function createApiRouter(): Router {
   const router = Router();
 
-  // Ordem geral por prioridade do artefato:
-  // infraestrutura, familias (RF001+), relatorios/territorios e usuarios.
-  router.use(createVisualizationRouter());
-  router.use(createHealthRouter());
-  router.use(createFamilyRouter());
-  router.use(createReportRouter());
-  router.use(createTerritoryRouter());
-  router.use(createUserRouter());
+  // Ordem unica de montagem da API.
+  // 1. telas/infra de suporte; 2. dominio de familias; 3. leituras gerenciais.
+  routeModules.forEach((createRouteModule) => router.use(createRouteModule()));
 
   return router;
 }

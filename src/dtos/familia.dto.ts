@@ -18,6 +18,7 @@ import {
 } from '../types/dominio.types';
 import { normalizeMobility, normalizeVulnerability } from '../utils/prioridade.util';
 
+// Listas de dominio aceitas pela API. Elas evitam valores livres chegando ao service.
 const VALID_RISK_LEVELS: RiskLevel[] = ['R1', 'R2', 'R3', 'R4'];
 const VALID_MOBILITY_TYPES: MobilityType[] = ['normal', 'reduzida', 'mobilidade_reduzida', 'acamado'];
 const VALID_SEXES: Sex[] = ['masculino', 'feminino', 'nao_informado'];
@@ -241,6 +242,7 @@ export function toAnimalDto(payload: Record<string, any>): AnimalDto {
 }
 
 export function toFamilyFilters(query: Record<string, any>): FamilyFilters {
+  // Query string chega como texto; aqui nasce o contrato tipado usado no service.
   return {
     pagina: query.pagina ? Number(query.pagina) : undefined,
     limite: query.limite ? Number(query.limite) : undefined,
@@ -273,6 +275,7 @@ export function toUpdateFamilyDto(payload: Record<string, any>): UpdateFamilyDto
 }
 
 function validatePerson(person: Record<string, any> | undefined, path: string, errors: string[]) {
+  // Pessoa tem campos minimos comuns a responsavel e membros.
   if (!person || typeof person !== 'object') {
     errors.push(`${path} e obrigatorio`);
     return;
@@ -285,6 +288,7 @@ function validatePerson(person: Record<string, any> | undefined, path: string, e
 }
 
 function validateVulnerability(vulnerability: Record<string, any> | undefined, path: string, errors: string[]) {
+  // Gestante e lactante precisam de periodo para apoiar priorizacao e atendimento.
   if (!vulnerability) return;
 
   const mobility = vulnerability.tipoMobilidade ?? vulnerability.tipo_mobilidade;

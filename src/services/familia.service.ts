@@ -15,6 +15,8 @@ import { createHttpError } from '../utils/http.util';
 import * as familyRepository from '../repositories/familia.repository';
 import { assertCanEdit, assertCanInactivate } from './usuario.service';
 
+// Orquestra regras de negocio do agregado de familia.
+// Controllers validam formato; repositories cuidam da persistencia.
 export async function createFamilyAggregate(dto: CreateFamilyDto, actor?: Actor) {
   // RN01/RN14 ficam aqui porque sao regra do fluxo, nao detalhe do banco.
   assertAddressStartsRegistration(dto);
@@ -23,6 +25,7 @@ export async function createFamilyAggregate(dto: CreateFamilyDto, actor?: Actor)
 }
 
 export async function syncOfflineFamilies(dto: { cadastros: CreateFamilyDto[] }, actor?: Actor) {
+  // Cada item do lote tem resultado proprio para preservar sincronizacao parcial.
   const resultados = [];
 
   for (const [indice, cadastro] of dto.cadastros.entries()) {
@@ -79,6 +82,7 @@ export async function getFamilyDetails(id: string) {
 }
 
 export async function searchFamilies(filters: FamilyFilters, actor?: Actor) {
+  // Busca operacional prioriza maior pontuacao para apoiar decisao em campo.
   const registros = await familyRepository.searchFamilyAggregates(filters);
   return {
     total: registros.length,
@@ -168,6 +172,7 @@ export async function getFamilyHistory(familyId: string, actor: Actor) {
 }
 
 export async function transferResidents(familyId: string, dto: TransferResidentsDto, actor: Actor) {
+  // Transferencia altera vinculo, por isso sempre exige usuario autorizado e historico.
   assertCanEdit(actor.profile);
   await assertFamilyCanBeEdited(familyId);
 

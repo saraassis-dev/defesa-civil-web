@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 
+// Erro HTTP padronizado para o middleware final transformar em JSON.
 export class HttpError extends Error {
   statusCode: number;
   details?: unknown;
@@ -12,6 +13,7 @@ export class HttpError extends Error {
 }
 
 export function sendJson(res: Response, statusCode: number, payload: unknown): Response {
+  // Mantem os controllers pequenos e consistentes.
   return res.status(statusCode).json(payload);
 }
 

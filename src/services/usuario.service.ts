@@ -1,6 +1,7 @@
 import { UserProfile } from '../types/dominio.types';
 import { createHttpError } from '../utils/http.util';
 
+// Matriz simples de permissoes do prototipo, alinhada aos perfis do Art. 8.
 const permissionsByProfile: Record<UserProfile, string[]> = {
   agente_campo: [
     'familias:criar',
@@ -47,6 +48,7 @@ const permissionsByProfile: Record<UserProfile, string[]> = {
 };
 
 export function getPermissions(profile: string = 'agente_campo') {
+  // Perfis desconhecidos caem para agente_campo para manter a API previsivel.
   const normalizedProfile = normalizeProfile(profile);
 
   return {

@@ -1,5 +1,6 @@
 import { CreateFamilyDto, FamilyAggregate, NormalizedMobilityType, Priority, RiskLevel, VulnerabilityDto } from '../types/dominio.types';
 
+// Normaliza vocabularios antigos e novos antes da regra de pontuacao.
 export function normalizeMobility(value?: string | null): NormalizedMobilityType {
   if (value === 'mobilidade_reduzida') return 'reduzida';
   if (value === 'reduzida' || value === 'acamado' || value === 'normal') return value;
@@ -21,6 +22,7 @@ export function normalizeVulnerability(value?: Partial<VulnerabilityDto> & { tip
 }
 
 export function calculatePriorityFromInputs(vulnerabilities: VulnerabilityDto[], grauRisco?: RiskLevel | string): Priority {
+  // Faixas calibradas para deixar mobilidade reduzida/acamado no topo da fila.
   const score = calculatePriorityScoreFromInputs(vulnerabilities, grauRisco);
   if (score >= 100) return 'maxima';
   if (score >= 70) return 'alta';

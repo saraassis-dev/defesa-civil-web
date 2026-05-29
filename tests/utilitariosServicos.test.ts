@@ -8,6 +8,7 @@ import { createHttpError } from '../src/utils/http.util';
 import { getDatabaseConfig } from '../src/config/banco.config';
 import { assertCanEdit, assertCanExport, assertCanInactivate, getPermissions } from '../src/services/usuario.service';
 
+// Migration e utilitarios puros entram nesta suite para proteger regras sem subir banco.
 const migrationSql = readFileSync('src/database/migration/migracao.sql', 'utf8');
 
 test('[utils idade][RN13] calcula idade antes do aniversario', () => {

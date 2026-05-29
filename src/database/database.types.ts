@@ -13,6 +13,8 @@ import {
   VulnerabilidadeModel
 } from './models';
 
+// Formato compativel com o client tipado do Supabase.
+// Row representa leitura, Insert representa criacao e Update usa Partial por padrao.
 type Tabela<Row, Insert = Partial<Row>, Update = Partial<Row>> = {
   Row: Row;
   Insert: Insert;
@@ -25,6 +27,7 @@ type Tabela<Row, Insert = Partial<Row>, Update = Partial<Row>> = {
   }>;
 };
 
+// Tipos de insercao removem campos gerados pelo banco, como ids e timestamps.
 type NovoUsuario = Omit<UsuarioModel, 'id' | 'criado_em'>;
 type NovoProfissional = Omit<ProfissionalModel, 'id' | 'criado_em'>;
 type NovaMoradia = Omit<MoradiaModel, 'id' | 'data_criacao' | 'data_atualizacao' | 'data_ultima_confirmacao'>;
@@ -40,6 +43,7 @@ type NovoVinculo = Omit<VinculoMoradiaPessoaModel, 'id' | 'data_alteracao' | 'da
 
 export type Database = {
   public: {
+    // Nomes em maiusculo seguem exatamente as tabelas definidas na migracao SQL.
     Tables: {
       USUARIOS: Tabela<UsuarioModel, NovoUsuario>;
       PROFISSIONAL: Tabela<ProfissionalModel, NovoProfissional>;

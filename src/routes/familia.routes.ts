@@ -5,6 +5,7 @@ import { asyncHandler } from '../middlewares/manipulador-assincrono.middleware';
 export function createFamilyRouter(): Router {
   const router = Router();
 
+  // Escrita inicial e sincronizacao.
   // RF001/RF003/RF004/RF005/RF007/RF014/RF015/RF016
   // Cadastro completo vem primeiro porque alimenta consultas, mapa e relatorios.
   router.post('/familias', asyncHandler(familyController.createFamily));
@@ -15,6 +16,7 @@ export function createFamilyRouter(): Router {
   // RF005 - calculo sem persistencia; util para o front validar prioridade antes de salvar.
   router.post('/familias/prioridade', asyncHandler(familyController.calculatePriority));
 
+  // Consultas estaticas ficam antes de /familias/:id para evitar colisao de rota.
   // RF006 - mapa georreferenciado. Rotas estaticas precisam vir antes de /familias/:id.
   router.get('/familias/mapa', asyncHandler(familyController.getMapPoints));
 
@@ -25,6 +27,7 @@ export function createFamilyRouter(): Router {
   // RF020 - painel de cadastros desatualizados.
   router.get('/familias/desatualizadas', asyncHandler(familyController.listOutdatedFamilies));
 
+  // Detalhe, historico e alteracoes sobre uma familia existente.
   // RF017/RF021 - historico operacional vindo de VINCULO_MORADIA_PESSOA.
   router.get('/familias/:id/historico', asyncHandler(familyController.getFamilyHistory));
 
@@ -34,6 +37,7 @@ export function createFamilyRouter(): Router {
   // RF004/RF009 - saude e vulnerabilidade do morador.
   router.post('/familias/:id/saude', asyncHandler(familyController.registerHealth));
 
+  // Recursos complementares vinculados a moradia.
   // RF013/RF018 - anexos e logistica de resgate.
   router.post('/familias/:id/fotos', asyncHandler(familyController.addFamilyPhoto));
   router.delete('/familias/:id/fotos/:fotoId', asyncHandler(familyController.removeFamilyPhoto));

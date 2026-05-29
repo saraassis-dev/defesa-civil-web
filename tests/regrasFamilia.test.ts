@@ -22,6 +22,7 @@ import {
 } from '../src/utils/prioridade.util';
 import { validFamily } from './helpers';
 
+// Suite de unidade: valida contrato dos DTOs e regra de prioridade sem acessar banco.
 test('[POST /familias][RF001/RN01] aceita payload completo de familia', () => {
   assert.deepEqual(validateCreateFamilyDto(validFamily()), []);
 });
