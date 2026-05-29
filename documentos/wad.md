@@ -1199,378 +1199,247 @@ Moradia "1" o-- "0..*" Animal : acomoda
 
 ```mermaid
 classDiagram
-direction LR
+direction TB
 
-%% ═══════════════════════════════════════════
-%% CONTROLLER — API REST
-%% ═══════════════════════════════════════════
-
-class CONTROLLER {
-    <<API REST>>
+%% ══════════════════════════════════
+%% CONTROLLER
+%% ══════════════════════════════════
+namespace Controller {
+    class MoradiaController {
+        +cadastrar(req) Response
+        +listar(req) Response
+        +atualizarStatus(id, req) Response
+        +inativar(id) Response
+    }
+    class ChefeFamiliaController {
+        +definir(idMoradia, req) Response
+        +atualizar(idMoradia, req) Response
+    }
+    class MembroController {
+        +vincular(idChefe, req) Response
+        +desvincular(idChefe, idMembro) Response
+    }
+    class VulnerabilidadeController {
+        +registrar(idPessoa, req) Response
+        +atualizar(idPessoa, req) Response
+    }
+    class FotoController {
+        +anexar(idEndereco, req) Response
+        +remover(id) Response
+    }
+    class AnimalController {
+        +registrar(idMoradia, req) Response
+        +atualizar(id, req) Response
+        +remover(id) Response
+    }
+    class AvalRiscoController {
+        +registrar(idMoradia, req) Response
+        +atualizar(id, req) Response
+    }
+    class InfConstrucaoController {
+        +registrar(idMoradia, req) Response
+        +atualizar(idMoradia, req) Response
+    }
+    class ProfissionalController {
+        +buscarPorId(id) Response
+        +atualizar(id, req) Response
+    }
+    class HistoricoController {
+        +listarPorMoradia(id) Response
+        +listarPorProfissional(id) Response
+    }
+    class RelatorioController {
+        +exportar(filtros) Response
+        +visualizarMapa(filtros) Response
+    }
 }
 
-class MoradiaController {
-    +cadastrar(req) Response
-    +listar(req) Response
-    +buscarPorId(id) Response
-    +atualizarStatus(id, req) Response
-    +inativar(id) Response
+%% ══════════════════════════════════
+%% SERVICE
+%% ══════════════════════════════════
+namespace Service {
+    class MoradiaService {
+        +registrarMoradia(dados) Moradia
+        +atualizarSituacao(id, dados) Moradia
+        +inativarMoradia(id) void
+        +buscarPorFiltros(filtros) List
+    }
+    class ChefeFamiliaService {
+        +definirResponsavel(id, dados) ChefeDeFamilia
+        +vincularMembro(idChefe, dados) Membro
+        +desvincularMembro(idChefe, idMembro) void
+    }
+    class PessoaService {
+        +atualizarComposicaoFamiliar(id, dados) void
+        +consultarResponsavel(id) ChefeDeFamilia
+    }
+    class ProfissionalService {
+        +cadastrarMoradia(dados) Moradia
+        +editarCadastro(id, dados) Moradia
+        +registrarAlteracao(dados) HistoricoAlteracao
+    }
+    class EnderecoService {
+        +validarLocalizacao(dados) Boolean
+        +atualizarEndereco(id, dados) Endereco
+    }
+    class FotoService {
+        +anexarFoto(idEndereco, dados) Foto
+        +removerFoto(id) void
+    }
+    class AvalRiscoService {
+        +registrarOcorrencia(id, dados) AvaliacaoRisco
+        +atualizarClassificacao(id, dados) AvaliacaoRisco
+    }
+    class InfConstrucaoService {
+        +atualizarCaracteristicas(id, dados) InformacoesConstrucao
+    }
+    class VulnerabilidadeService {
+        +registrarCondicao(idPessoa, dados) Vulnerabilidade
+        +atualizarCondicao(id, dados) Vulnerabilidade
+    }
+    class AnimalService {
+        +registrarAnimal(idMoradia, dados) Animal
+        +atualizarAnimal(id, dados) Animal
+        +removerAnimal(id) void
+    }
+    class HistoricoService {
+        +registrarAlteracao(dados) HistoricoAlteracao
+        +consultarHistorico(filtros) List
+    }
+    class RelatorioService {
+        +gerarRelatorio(filtros) Arquivo
+        +exportarCSV(filtros) Arquivo
+    }
 }
 
-class ChefeFamiliaController {
-    +definir(idMoradia, req) Response
-    +atualizar(idMoradia, req) Response
+%% ══════════════════════════════════
+%% REPOSITORY
+%% ══════════════════════════════════
+namespace Repository {
+    class MoradiaRepository {
+        <>
+        +findById(id) Moradia
+        +findAll() List
+        +findByStatus(status) List
+        +save(moradia) Moradia
+    }
+    class PessoaRepository {
+        <>
+        +findByMoradia(id) List
+        +save(pessoa) Pessoa
+    }
+    class ChefeFamiliaRepository {
+        <>
+        +findByMoradia(id) ChefeDeFamilia
+        +findByCpf(cpf) ChefeDeFamilia
+        +save(chefe) ChefeDeFamilia
+    }
+    class MembroRepository {
+        <>
+        +findByChefe(id) List
+        +save(membro) Membro
+        +delete(id) void
+    }
+    class ProfissionalRepository {
+        <>
+        +findById(id) Profissional
+        +findByCpf(cpf) Profissional
+        +save(prof) Profissional
+    }
+    class EnderecoRepository {
+        <>
+        +findByMoradia(id) Endereco
+        +save(endereco) Endereco
+    }
+    class FotoRepository {
+        <>
+        +findByEndereco(id) List
+        +save(foto) Foto
+        +delete(id) void
+    }
+    class AvalRiscoRepository {
+        <>
+        +findByMoradia(id) List
+        +save(aval) AvaliacaoRisco
+    }
+    class InfConstrucaoRepository {
+        <>
+        +findByMoradia(id) InformacoesConstrucao
+        +save(info) InformacoesConstrucao
+    }
+    class VulnerabilidadeRepository {
+        <>
+        +findByPessoa(id) Vulnerabilidade
+        +save(vuln) Vulnerabilidade
+    }
+    class AnimalRepository {
+        <>
+        +findByMoradia(id) List
+        +save(animal) Animal
+        +delete(id) void
+    }
+    class HistoricoRepository {
+        <>
+        +findByMoradia(id) List
+        +findByProfissional(id) List
+        +save(hist) HistoricoAlteracao
+    }
 }
 
-class MembroController {
-    +vincular(idChefe, req) Response
-    +desvincular(idChefe, idMembro) Response
+%% ══════════════════════════════════
+%% MODEL
+%% ══════════════════════════════════
+namespace Model {
+    class Pessoa {
+        <>
+        +atualizarComposicaoFamiliar()
+        +consultarResponsavelFamiliar()
+    }
+    class ChefeDeFamilia {
+        +definirResponsavelFamiliar()
+        +vincularMembroFamiliar()
+        +desvincularMembroFamiliar()
+    }
+    class Membro
+    class Moradia {
+        +registrarMoradia()
+        +atualizarSituacaoMoradia()
+        +consultarAlteracoes()
+    }
+    class Profissional {
+        +cadastrarMoradia()
+        +editarCadastro()
+        +registrarAlteracao()
+    }
+    class Endereco {
+        +validarLocalizacao()
+        +atualizarEnderecoMoradia()
+    }
+    class Foto
+    class AvaliacaoRisco {
+        +registrarOcorrenciaRisco()
+        +atualizarClassificacaoRisco()
+    }
+    class InformacoesConstrucao {
+        +atualizarCaracteristicasConstrucao()
+    }
+    class Vulnerabilidade {
+        +registrarCondicaoVulnerabilidade()
+        +atualizarCondicaoVulnerabilidade()
+    }
+    class Animal {
+        +registrarAnimalMoradia()
+        +atualizarInformacoesAnimal()
+    }
+    class HistoricoAlteracao {
+        +registrarAlteracaoSistema()
+        +consultarHistoricoAlteracoes()
+    }
 }
 
-class VulnerabilidadeController {
-    +registrar(idPessoa, req) Response
-    +atualizar(idPessoa, req) Response
-}
-
-class FotoController {
-    +anexar(idEndereco, req) Response
-    +remover(id) Response
-}
-
-class AnimalController {
-    +registrar(idMoradia, req) Response
-    +atualizar(id, req) Response
-    +remover(id) Response
-}
-
-class AvalRiscoController {
-    +registrar(idMoradia, req) Response
-    +atualizar(id, req) Response
-}
-
-class InfConstrucaoController {
-    +registrar(idMoradia, req) Response
-    +atualizar(idMoradia, req) Response
-}
-
-class ProfissionalController {
-    +buscarPorId(id) Response
-    +atualizar(id, req) Response
-}
-
-class HistoricoController {
-    +listarPorMoradia(id) Response
-    +listarPorProfissional(id) Response
-}
-
-class RelatorioController {
-    +exportar(filtros) Response
-    +visualizarMapa(filtros) Response
-}
-
-CONTROLLER -- MoradiaController
-CONTROLLER -- ChefeFamiliaController
-CONTROLLER -- MembroController
-CONTROLLER -- VulnerabilidadeController
-CONTROLLER -- FotoController
-CONTROLLER -- AnimalController
-CONTROLLER -- AvalRiscoController
-CONTROLLER -- InfConstrucaoController
-CONTROLLER -- ProfissionalController
-CONTROLLER -- HistoricoController
-CONTROLLER -- RelatorioController
-
-%% ═══════════════════════════════════════════
-%% SERVICE — REGRAS DE NEGÓCIO
-%% ═══════════════════════════════════════════
-
-class SERVICE {
-    <<Regras de Negócio>>
-}
-
-class MoradiaService {
-    +registrarMoradia(dados) Moradia
-    +atualizarSituacaoMoradia(id, dados) Moradia
-    +consultarAlteracoes(id) List
-    +inativarMoradia(id) void
-    +buscarPorFiltros(filtros) List
-}
-
-class PessoaService {
-    +atualizarComposicaoFamiliar(id, dados) void
-    +consultarResponsavelFamiliar(id) ChefeDeFamilia
-}
-
-class ChefeFamiliaService {
-    +definirResponsavel(id, dados) ChefeDeFamilia
-    +vincularMembro(idChefe, dados) Membro
-    +desvincularMembro(idChefe, idMembro) void
-}
-
-class ProfissionalService {
-    +cadastrarMoradia(dados) Moradia
-    +editarCadastro(id, dados) Moradia
-    +registrarAlteracao(dados) HistoricoAlteracao
-}
-
-class EnderecoService {
-    +validarLocalizacao(dados) Boolean
-    +atualizarEndereco(id, dados) Endereco
-}
-
-class FotoService {
-    +anexarFoto(idEndereco, dados) Foto
-    +removerFoto(id) void
-}
-
-class AvalRiscoService {
-    +registrarOcorrencia(id, dados) AvaliacaoRisco
-    +atualizarClassificacao(id, dados) AvaliacaoRisco
-}
-
-class InfConstrucaoService {
-    +atualizarCaracteristicas(id, dados) InformacoesConstrucao
-}
-
-class VulnerabilidadeService {
-    +registrarCondicao(idPessoa, dados) Vulnerabilidade
-    +atualizarCondicao(id, dados) Vulnerabilidade
-}
-
-class AnimalService {
-    +registrarAnimal(idMoradia, dados) Animal
-    +atualizarAnimal(id, dados) Animal
-    +removerAnimal(id) void
-}
-
-class HistoricoService {
-    +registrarAlteracao(dados) HistoricoAlteracao
-    +consultarHistorico(filtros) List
-}
-
-class RelatorioService {
-    +gerarRelatorio(filtros) Arquivo
-    +exportarCSV(filtros) Arquivo
-}
-
-SERVICE -- MoradiaService
-SERVICE -- PessoaService
-SERVICE -- ChefeFamiliaService
-SERVICE -- ProfissionalService
-SERVICE -- EnderecoService
-SERVICE -- FotoService
-SERVICE -- AvalRiscoService
-SERVICE -- InfConstrucaoService
-SERVICE -- VulnerabilidadeService
-SERVICE -- AnimalService
-SERVICE -- HistoricoService
-SERVICE -- RelatorioService
-
-%% ═══════════════════════════════════════════
-%% REPOSITORY — ACESSO A DADOS
-%% ═══════════════════════════════════════════
-
-class REPOSITORY {
-    <<Acesso a Dados>>
-}
-
-class MoradiaRepository {
-    <<interface>>
-    +findById(id) Moradia
-    +findAll() List
-    +findByStatus(status) List
-    +save(moradia) Moradia
-}
-
-class PessoaRepository {
-    <<interface>>
-    +findByMoradia(id) List
-    +save(pessoa) Pessoa
-}
-
-class ChefeFamiliaRepository {
-    <<interface>>
-    +findByMoradia(id) ChefeDeFamilia
-    +findByCpf(cpf) ChefeDeFamilia
-    +save(chefe) ChefeDeFamilia
-}
-
-class MembroRepository {
-    <<interface>>
-    +findByChefe(id) List
-    +save(membro) Membro
-    +delete(id) void
-}
-
-class ProfissionalRepository {
-    <<interface>>
-    +findById(id) Profissional
-    +findByCpf(cpf) Profissional
-    +save(prof) Profissional
-}
-
-class EnderecoRepository {
-    <<interface>>
-    +findByMoradia(id) Endereco
-    +save(endereco) Endereco
-}
-
-class FotoRepository {
-    <<interface>>
-    +findByEndereco(id) List
-    +save(foto) Foto
-    +delete(id) void
-}
-
-class AvalRiscoRepository {
-    <<interface>>
-    +findByMoradia(id) List
-    +save(aval) AvaliacaoRisco
-}
-
-class InfConstrucaoRepository {
-    <<interface>>
-    +findByMoradia(id) InformacoesConstrucao
-    +save(info) InformacoesConstrucao
-}
-
-class VulnerabilidadeRepository {
-    <<interface>>
-    +findByPessoa(id) Vulnerabilidade
-    +save(vuln) Vulnerabilidade
-}
-
-class AnimalRepository {
-    <<interface>>
-    +findByMoradia(id) List
-    +save(animal) Animal
-    +delete(id) void
-}
-
-class HistoricoRepository {
-    <<interface>>
-    +findByMoradia(id) List
-    +findByProfissional(id) List
-    +save(hist) HistoricoAlteracao
-}
-
-REPOSITORY -- MoradiaRepository
-REPOSITORY -- PessoaRepository
-REPOSITORY -- ChefeFamiliaRepository
-REPOSITORY -- MembroRepository
-REPOSITORY -- ProfissionalRepository
-REPOSITORY -- EnderecoRepository
-REPOSITORY -- FotoRepository
-REPOSITORY -- AvalRiscoRepository
-REPOSITORY -- InfConstrucaoRepository
-REPOSITORY -- VulnerabilidadeRepository
-REPOSITORY -- AnimalRepository
-REPOSITORY -- HistoricoRepository
-
-%% ═══════════════════════════════════════════
-%% MODEL — ENTIDADES DE DOMÍNIO
-%% ═══════════════════════════════════════════
-
-class MODEL {
-    <<Entidades de Domínio>>
-}
-
-class Pessoa {
-    <<abstract>>
-    +atualizarComposicaoFamiliar()
-    +consultarResponsavelFamiliar()
-}
-
-class ChefeDeFamilia {
-    +definirResponsavelFamiliar()
-    +vincularMembroFamiliar()
-    +desvincularMembroFamiliar()
-}
-
-class Membro
-
-class Moradia {
-    +registrarMoradia()
-    +atualizarSituacaoMoradia()
-    +consultarAlteracoes()
-}
-
-class Profissional {
-    +cadastrarMoradia()
-    +editarCadastro()
-    +registrarAlteracao()
-}
-
-class Endereco {
-    +validarLocalizacao()
-    +atualizarEnderecoMoradia()
-}
-
-class Foto
-
-class AvaliacaoRisco {
-    +registrarOcorrenciaRisco()
-    +atualizarClassificacaoRisco()
-}
-
-class InformacoesConstrucao {
-    +atualizarCaracteristicasConstrucao()
-}
-
-class Vulnerabilidade {
-    +registrarCondicaoVulnerabilidade()
-    +atualizarCondicaoVulnerabilidade()
-}
-
-class Animal {
-    +registrarAnimalMoradia()
-    +atualizarInformacoesAnimal()
-}
-
-class HistoricoAlteracao {
-    +registrarAlteracaoSistema()
-    +consultarHistoricoAlteracoes()
-}
-
-MODEL -- Moradia
-MODEL -- Pessoa
-MODEL -- ChefeDeFamilia
-MODEL -- Membro
-MODEL -- Profissional
-MODEL -- Endereco
-MODEL -- Foto
-MODEL -- AvaliacaoRisco
-MODEL -- InformacoesConstrucao
-MODEL -- Vulnerabilidade
-MODEL -- Animal
-MODEL -- HistoricoAlteracao
-%% ═══════════════════════════════════════════
+%% ══════════════════════════════════
 %% FLUXO ENTRE CAMADAS
-%% ═══════════════════════════════════════════
-
-CONTROLLER ..> SERVICE : delega
-SERVICE ..> REPOSITORY : persiste
-REPOSITORY ..> MODEL : mapeia
-
-%% ═══════ DOMÍNIO — Herança ═══════
-Pessoa <|-- ChefeDeFamilia
-Pessoa <|-- Membro
-
-%% ═══════ DOMÍNIO — Composição / Agregação ═══════
-Moradia "1" o-- "1..*" Pessoa : abriga
-Moradia "1" o-- "1" ChefeDeFamilia : contem
-Moradia "1" *-- "1" Endereco : utiliza
-Moradia "1" o-- "1..*" AvaliacaoRisco : recebe
-Moradia "1" *-- "1" InformacoesConstrucao : tem
-Moradia "1" *-- "0..*" HistoricoAlteracao : possui
-Moradia "1" o-- "0..*" Animal : acomoda
-ChefeDeFamilia "1" --> "0..*" Membro : representa
-Pessoa "1" *-- "0..*" Vulnerabilidade : apresenta
-Endereco "1" *-- "0..*" Foto : exibe
-Profissional "1" --> "0..*" Moradia : cadastra
-Profissional "1" --> "0..*" HistoricoAlteracao : realiza
-
-%% ═══════ CONTROLLER → SERVICE (detalhado) ═══════
+%% ══════════════════════════════════
 MoradiaController ..> MoradiaService
 MoradiaController ..> ProfissionalService
 ChefeFamiliaController ..> ChefeFamiliaService
@@ -1585,7 +1454,6 @@ HistoricoController ..> HistoricoService
 RelatorioController ..> RelatorioService
 RelatorioController ..> MoradiaService
 
-%% ═══════ SERVICE → REPOSITORY ═══════
 MoradiaService ..> MoradiaRepository
 MoradiaService ..> HistoricoRepository
 PessoaService ..> PessoaRepository
@@ -1601,7 +1469,6 @@ AnimalService ..> AnimalRepository
 HistoricoService ..> HistoricoRepository
 RelatorioService ..> MoradiaRepository
 
-%% ═══════ REPOSITORY → MODEL ═══════
 MoradiaRepository ..> Moradia
 PessoaRepository ..> Pessoa
 ChefeFamiliaRepository ..> ChefeDeFamilia
@@ -1614,6 +1481,25 @@ InfConstrucaoRepository ..> InformacoesConstrucao
 VulnerabilidadeRepository ..> Vulnerabilidade
 AnimalRepository ..> Animal
 HistoricoRepository ..> HistoricoAlteracao
+
+%% ══════════════════════════════════
+%% RELACIONAMENTOS DE DOMÍNIO
+%% ══════════════════════════════════
+Pessoa <|-- ChefeDeFamilia
+Pessoa <|-- Membro
+Moradia "1" o-- "1..*" Pessoa : abriga
+Moradia "1" o-- "1" ChefeDeFamilia : contem
+Moradia "1" *-- "1" Endereco : utiliza
+Moradia "1" o-- "1..*" AvaliacaoRisco : recebe
+Moradia "1" *-- "1" InformacoesConstrucao : tem
+Moradia "1" *-- "0..*" HistoricoAlteracao : possui
+Moradia "1" o-- "0..*" Animal : acomoda
+ChefeDeFamilia "1" --> "0..*" Membro : representa
+Pessoa "1" *-- "0..*" Vulnerabilidade : apresenta
+Endereco "1" *-- "0..*" Foto : exibe
+Profissional "1" --> "0..*" Moradia : cadastra
+Profissional "1" --> "0..*" HistoricoAlteracao : realiza
+
 ```
 
 <div align="center">
@@ -2263,7 +2149,7 @@ sequenceDiagram
 ```
 
 
-#### 3.2.4.9 Fluxo 9 - Visualizar Dados Georreferenciados em Mapa
+#### 3.2.4.9 Fluxo 9 - Gerar Relatório Consolidado
 
 &emsp;O CSU09 - Visualizar Dados Georreferenciados em Mapa permite que o Gestor visualize os cadastros filtrados em um mapa operacional. O endpoint implementado para esse fluxo é `GET /familias/mapa`, exposto pelo `FamilyController`. O Service consulta os pontos georreferenciados, agrupa os dados por residência conforme RN15 e devolve também uma lista de alertas para cadastros sem coordenadas.
 
@@ -2438,7 +2324,32 @@ Fluxo alternativo cadastro já inativo (FE01)
 
 ### 3.2.7. Padrões de Projeto Aplicados (sprints 3 a 5)
 
-*Documente os design patterns utilizados (Repository, Strategy, Factory, DTO etc.) e quais princípios SOLID se aplicam. Justifique a adoção de cada padrão com base em uma necessidade real do projeto.*
+No desenvolvimento do backend do GeoRisco, foram adotados padrões de projeto com o objetivo de organizar a estrutura da aplicação, separar responsabilidades e facilitar a manutenção do código. A API foi construída em Node.js com TypeScript e Express, seguindo uma arquitetura em camadas composta por `routes`, `controllers`, `services`, `repositories`, `dtos`, `middlewares`, `config` e `database`.
+
+O principal padrão adotado foi a **Arquitetura em Camadas**, que separa o fluxo da aplicação de acordo com a responsabilidade de cada parte do sistema. As requisições entram pelas rotas, são encaminhadas aos controllers, processadas pelos services e, quando necessário, acessam o banco de dados por meio dos repositories. Essa organização foi necessária porque o GeoRisco possui regras de negócio relevantes, como cálculo de prioridade de evacuação, controle de permissões, sincronização offline, validação de cadastros familiares e registro de histórico de alterações.
+
+O **Controller Pattern** foi aplicado na camada de controllers, responsável por receber as requisições HTTP, validar entradas iniciais, chamar os serviços adequados e retornar respostas em JSON. Esse padrão evita que regras de negócio fiquem misturadas com detalhes de requisição e resposta. No contexto do GeoRisco, sua adoção se justifica pela necessidade de manter endpoints como cadastro de famílias, consulta de mapa, atualização de moradores e exportação de relatórios mais simples, organizados e fáceis de manter.
+
+A camada de serviços aplica o padrão **Service Layer**, concentrando as regras de negócio da aplicação. No projeto, essa camada é responsável por operações como validação de permissões por perfil, bloqueio de edição de cadastros inativos, cálculo da prioridade de evacuação, sincronização de cadastros offline e geração de histórico de alterações. A adoção desse padrão se justifica pela necessidade de centralizar regras operacionais da Defesa Civil em uma camada reutilizável e independente da interface HTTP e da persistência no banco.
+
+O **Repository Pattern** foi utilizado para isolar o acesso ao banco de dados Supabase/PostgreSQL. Os repositories concentram operações de leitura, escrita, atualização e busca em tabelas como moradia, endereço, pessoa, vulnerabilidade, fotos e animais. Esse padrão foi adotado porque o sistema possui um modelo relacional com várias entidades conectadas. Centralizar o acesso ao banco reduz o acoplamento, facilita manutenção e evita que consultas ou detalhes do Supabase fiquem espalhados pelos controllers e services.
+
+O padrão **DTO (Data Transfer Object)** foi aplicado para validar, normalizar e transformar os dados recebidos do frontend antes que eles sejam processados pelos services. No GeoRisco, esse padrão é importante porque os cadastros familiares possuem payloads complexos, envolvendo responsável, moradores, endereço, construção, vulnerabilidades, fotos e animais. Os DTOs garantem que essas informações cheguem ao backend em um formato padronizado, reduzindo erros de preenchimento e inconsistências entre frontend e backend.
+
+Também foi utilizado o padrão **Middleware**, comum em aplicações Express, para tratar responsabilidades transversais da API. No projeto, os middlewares são usados para identificação do perfil do usuário, tratamento padronizado de erros, captura de erros assíncronos e resposta para rotas inexistentes. Esse padrão foi necessário para evitar repetição de código e garantir comportamento consistente em todos os endpoints, especialmente em relação à autorização e ao tratamento de falhas.
+
+O projeto utiliza ainda **Factory Functions**, como funções responsáveis por criar a aplicação Express e os grupos de rotas. Essas funções centralizam a montagem da API, tornando a inicialização da aplicação mais organizada e previsível. A adoção desse padrão se justifica pela necessidade de agrupar rotas por domínio, como famílias, relatórios, usuários, território e saúde, sem deixar toda a configuração concentrada em um único arquivo.
+
+Outro padrão identificado é o **Singleton com inicialização tardia**, aplicado na configuração do client do Supabase. A conexão é criada apenas quando necessária e reutilizada nas chamadas seguintes. Essa abordagem evita múltiplas instâncias desnecessárias do client, reduz consumo de recursos e centraliza a configuração de acesso ao banco de dados.
+
+Por fim, há uso de **Data Mapper**, por meio de funções que convertem dados do banco para objetos utilizados pela aplicação e também transformam objetos do domínio em registros compatíveis com as tabelas. Esse padrão é necessário porque o banco segue uma estrutura relacional, enquanto a API trabalha com objetos de domínio, como família, responsável, membros, endereço, vulnerabilidade e prioridade de evacuação.
+
+Em relação aos princípios **SOLID**, o projeto aplica principalmente o **Single Responsibility Principle**, pois cada camada possui uma responsabilidade bem definida: controllers lidam com HTTP, services com regras de negócio, repositories com persistência, DTOs com validação e transformação de dados, e middlewares com comportamentos transversais.
+
+Também há aplicação do **Open/Closed Principle**, já que a estrutura em camadas permite adicionar novos endpoints, filtros ou regras sem alterar profundamente o funcionamento existente. Além disso, o projeto aplica parcialmente o **Dependency Inversion Principle**, pois os controllers dependem dos services e os services dependem dos repositories, evitando acesso direto dos controllers ao banco de dados.
+
+Dessa forma, os padrões adotados contribuem para um backend mais organizado, coeso e preparado para evolução. Essa estrutura atende às necessidades reais do GeoRisco, especialmente por se tratar de um sistema com cadastros complexos, regras de prioridade, controle de perfis, auditoria, sincronização offline e integração com Supabase/PostgreSQL.
+
 
 ## 3.3 Wireframes (sprint 2)
 
@@ -2732,13 +2643,13 @@ Portanto, guia decisões importantes que facilitaram o acesso dos agentes de cam
 <div align="center">
 <sub>Figura 8 - Protótipo Telas do perfil Gestor</sub>
 
-![Tela Gestor](/assets/protótipoGestor.png)
+![Tela Gestor](./assets/telaDoGestor.png)
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
 <div align="center">
 <sub>Figura 9 - Protótipo Telas do perfil Agente de Campo</sub>
-![Tela Agente](/assets/protótipoAgente.png)
+![Tela Agente](./assets/telaAgente.png)
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
@@ -3740,7 +3651,58 @@ AND NOT (possui_erro_critico = TRUE);
 
 ## 4.1. Primeira versão da aplicação web (sprint 3)
 
-*Descreva e ilustre aqui o desenvolvimento da primeira versão do sistema web. Utilize prints de tela para ilustrar. Indique obrigatoriamente: (a) o que foi implementado, (b) o que não foi concluído, (c) dificuldades técnicas enfrentadas e próximos passos.*
+### O que foi implementado
+
+No decorrer da Sprint 3, foram produzidos os seguintes artefatos e entregas técnicas:
+
+**Design e Prototipação:** Foi elaborado o guia de estilo (seção 3.4) da aplicação, estabelecendo as diretrizes visuais de identidade do sistema, incluindo paleta de cores, tipografia e componentes de interface. Em complemento, foi desenvolvido o protótipo de alta fidelidade (seção 3.5) no Figma, com foco no alinhamento entre os formulários das telas e as definições estruturais do backend.
+
+**Modelagem de Arquitetura e Sequências:** Foi produzido o diagrama de arquitetura (seção 3.2.1), documentando a estrutura de camadas do sistema, os componentes principais e as relações entre frontend, backend e banco de dados. Em complemento, realizou-se a modelagem de diagramas de sequência UML (seção 3.2.4) cobrindo dez fluxos de interação distintos do sistema, incluindo fluxos primários e alternativos, com revisão e alinhamento frente ao diagrama de casos de uso elaborado nas sprints anteriores. Foi desenvolvido também o diagrama de atividades ou estados (seção 3.2.5) para representação do comportamento dinâmico de processos-chave.
+
+**Rastreabilidade:** A Matriz de Rastreabilidade (RTM) foi elaborada e submetida a revisões iterativas, garantindo a consistência entre requisitos funcionais, regras de negócio, endpoints e telas da aplicação.
+
+**Desenvolvimento de Backend:** Foi realizada a criação de novos endpoints da API REST, bem como a revisão e refinamento dos endpoints previamente implementados. Foram configurados exemplos de requisição no Thunder Client para suporte à validação manual. Procedeu-se à execução de *builds* e testes automatizados com o objetivo de garantir a retrocompatibilidade e a integridade do sistema frente às novas implementações.
+
+### O que não foi concluído
+
+Todas as entregas planejadas para a Sprint 3 foram concluídas dentro do período estabelecido. Não há itens pendentes ou funcionalidades em aberto originados nesta sprint. Os trabalhos previstos para as próximas sprints (descritos adiante) constituem escopo natural dos planejamentos subsequentes, e não represam débitos técnicos desta entrega.
+
+### Dificuldades técnicas enfrentadas
+
+**Curva de aprendizado na arquitetura em camadas:** Identificou-se uma curva de aprendizado inicial na compreensão da separação de responsabilidades da arquitetura adotada no backend. A distinção entre as responsabilidades de cada camada — *Controllers* (recebimento e roteamento de requisições), *Routes* (definição de caminhos), *Services* (implementação das regras de negócio), *DTOs* (validação e transformação de dados), *Repositories* (acesso ao banco de dados) e *Utils* (funções auxiliares) — demandou esforço de nivelamento técnico antes que a produtividade de desenvolvimento atingisse ritmo sustentável. Tal dificuldade foi superada ao longo da sprint com a prática incremental e a revisão conjunta dos artefatos de código.
+
+**Desafios de arquitetura e integração:** A aplicação prática de conceitos teóricos revelou-se um ponto de fricção, especialmente no que diz respeito à modelagem de alocação de dados e às preocupações com o potencial de sobrecarga da API decorrente do volume de requisições. A necessidade de adaptar referências teóricas às tecnologias específicas do projeto, mantendo como critérios norteadores a escalabilidade e a performance, exigiu iterações de revisão arquitetural que foram endereçadas e resolvidas no decorrer da sprint.
+
+**Alinhamento entre artefatos de modelagem:** A conciliação entre os diagramas de sequência UML e o diagrama de casos de uso demandou sessões adicionais de revisão para garantir a coerência e rastreabilidade entre os dois níveis de abstração, sendo o alinhamento alcançado antes do encerramento da sprint.
+
+**Prototipação e backend:** O alinhamento entre as telas do protótipo de alta fidelidade e as estruturas de dados definidas no backend exigiu esforço de sincronização entre as frentes de design e engenharia, superado por meio de revisões conjuntas e padronização dos contratos de interface durante a própria sprint.
+
+### Feedback do Parceiro (Sprint Review 3 — Defesa Civil de Santo André)
+
+Na apresentação realizada à Defesa Civil de Santo André ao encerramento da Sprint 3, coletou-se feedback positivo quanto à qualidade e apropriação dos artefatos técnicos produzidos. A equipe validou que o protótipo e a arquitetura modelada refletem adequadamente o fluxo operacional de cadastro e busca de famílias em áreas de risco.
+
+No contexto dessa validação, a Defesa Civil solicitou ajustes e clarificações nas seguintes frentes, que serão incorporadas na Sprint 4:
+
+**Estrutura de dados de identificação de pessoas:** Confirmou-se a necessidade de diferenciar explicitamente os campos *apelido* e *nome social* como atributos distintos no modelo de Pessoa, permitindo que agentes de campo capturem formas alternativas de identificação usadas pela população. Simultaneamente, foi confirmado que o CPF é obrigatório para todos os membros da família, inclusive menores, para efeito de rastreamento e priorização em situações de evacuação.
+
+**Filtros de busca e consulta:** Os filtros de busca devem ser expandidos para incluir: (i) área de risco, (ii) chefe de família (por nome ou CPF), (iii) nome completo ou apelido, (iv) CPF e (v) endereço. Esses critérios devem ser combinados (filtros compostos) para permitir cruzamentos ágeis em contextos de emergência. As telas de resultado devem exibir, no mínimo: nome, data de nascimento e endereço da pessoa consultada.
+
+**Reavaliação do modelo de risco do imóvel:** Após discussão, foi decidido remover o campo *grau de risco do imóvel* (GrauRiscoCasa) do modelo, uma vez que o sistema já captura a classificação de área de risco (R1, R2, R3) em nível territorial, reduzindo redundância e simplificando a captura de dados em campo.
+
+**Automação e edição manual de vulnerabilidades:** O módulo de vulnerabilidade deverá suportar dois modos: (i) automação parcial, onde o sistema sugere vulnerabilidades com base em características estruturais da moradia e composição demográfica da família, e (ii) edição manual, permitindo que agentes de campo confirme, desconfirme ou complemente as sugestões de forma contextualizada à realidade observada.
+
+### Próximos passos
+
+A partir do feedback coletado com a Defesa Civil de Santo André durante a review, a equipe irá focar nos seguintes ajustes e consolidações:
+
+**Validação operacional dos fluxos:** O sistema será testado em ambiente integrado (frontend + backend + banco de dados) com os casos de uso reais da Defesa Civil, validando se os dez fluxos modelados refletem adequadamente o trabalho de campo e o atendimento de emergência. Essa validação pode gerar solicitações de refinamento na ordem de prioridades ou na estrutura dos formulários, que serão incorporadas iterativamente.
+
+**Segunda versão funcional:** Consolidação da aplicação com os módulos centrais (cadastro de famílias, filtros de busca, georreferenciamento) operacionais ponta a ponta, incorporando os ajustes solicitados pelo parceiro, conforme escopo acordado para a Sprint 4.
+
+**Atualização da documentação técnica:** As seções 3.1.3, 3.1.4, 3.2.1, 3.2.3, 3.6 e 3.7 do WAD serão revisadas para refletir as decisões arquiteturais finalizadas e incorporar qualquer ajuste decorrente dos feedbacks coletados.
+
+**Meta de funcionalidade:** Ao final da próxima sprint, o sistema deverá estar em condições de ser testado em campo ou em ambiente de simulação pela Defesa Civil, com fluxos principais executáveis, filtros operacionais e lógica de vulnerabilidade funcionando de forma integrada, com testes documentados que garantam a integridade das operações críticas.
+
 
 ## 4.2. Segunda versão da aplicação web (sprint 4)
 
