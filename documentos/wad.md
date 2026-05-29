@@ -2693,13 +2693,13 @@ Portanto, guia decisões importantes que facilitaram o acesso dos agentes de cam
 <div align="center">
 <sub>Figura 8 - Protótipo Telas do perfil Gestor</sub>
 
-![Tela Gestor](/assets/protótipoGestor.png)
+![Tela Gestor](./assets/telaDoGestor.png)
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
 <div align="center">
 <sub>Figura 9 - Protótipo Telas do perfil Agente de Campo</sub>
-![Tela Agente](/assets/protótipoAgente.png)
+![Tela Agente](./assets/telaAgente.png)
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
