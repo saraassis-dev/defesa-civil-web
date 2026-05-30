@@ -1,3 +1,4 @@
+// Tela manual de teste mantida no codigo, mas sem rota ativa por decisao do projeto.
 export function renderPainelSupabase(): string {
   return `<!doctype html>
 <html lang="pt-BR">

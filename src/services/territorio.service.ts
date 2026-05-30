@@ -2,6 +2,7 @@ import { TerritorySummary } from '../types/dominio.types';
 import { calculateAgeGroups } from '../utils/idade.util';
 import { findTerritorySummary } from '../repositories/territorio.repository';
 
+// Monta indicadores consolidados de um territorio a partir das familias filtradas.
 export async function getTerritorySummary(territoryId: string): Promise<TerritorySummary> {
   // O resumo deriva de familias existentes enquanto nao ha tabela territorial propria.
   const families = await findTerritorySummary(territoryId);
@@ -28,4 +29,5 @@ export async function getTerritorySummary(territoryId: string): Promise<Territor
   };
 }
 
+// Reexporta a funcao para testes e consumidores que ja importavam pelo service.
 export { calculateAgeGroups };

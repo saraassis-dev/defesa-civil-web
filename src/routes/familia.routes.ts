@@ -2,6 +2,8 @@ import { Router } from 'express';
 import * as familyController from '../controllers/familia.controller';
 import { asyncHandler } from '../middlewares/manipulador-assincrono.middleware';
 
+// Define todos os endpoints do agregado "familia".
+// Nesta API, familia e a visao de negocio; no banco, a entidade raiz costuma ser MORADIA.
 export function createFamilyRouter(): Router {
   const router = Router();
 

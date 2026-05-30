@@ -1,6 +1,7 @@
 import { FamilyFilters, ReportRow } from '../types/dominio.types';
 import { searchFamilyAggregates } from './familia.repository';
 
+// Converte familias completas em linhas achatadas, prontas para virar CSV.
 export async function findReportRows(filters: FamilyFilters = {}): Promise<ReportRow[]> {
   const families = await searchFamilyAggregates(filters);
 

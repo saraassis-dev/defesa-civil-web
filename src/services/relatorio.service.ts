@@ -3,6 +3,7 @@ import { toCsv } from '../utils/csv.util';
 import { findReportRows } from '../repositories/relatorio.repository';
 import { assertCanExport } from './usuario.service';
 
+// Gera o CSV de relatorio usando os filtros da API e a permissao do usuario logado.
 export async function generateReportCsv(filters: FamilyFilters, actor: Actor): Promise<string> {
   // Exportacao e leitura gerencial; permissao fica no service para proteger qualquer controller.
   assertCanExport(actor.profile);
@@ -19,4 +20,5 @@ export async function generateReportCsv(filters: FamilyFilters, actor: Actor): P
   ]);
 }
 
+// Reexporta a regra de permissao para manter compatibilidade com testes/imports antigos.
 export { assertCanExport };

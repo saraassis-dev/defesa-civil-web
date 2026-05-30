@@ -6,6 +6,7 @@ const photoTypes = ['fachada', 'entorno', 'interior', 'sinal_risco', 'outro'];
 const animalSpecies = ['cao', 'gato', 'ave', 'roedor', 'reptil', 'outro'];
 const animalSizes = ['pequeno', 'medio', 'grande', 'nao_aplicavel'];
 
+// Parametros compartilhados por listagem, busca, mapa e relatorios de familias.
 const familyFilterParameters = [
   query('pagina', 'integer', 'Numero da pagina. Valor minimo: 1.', undefined, 1),
   query('limite', 'integer', 'Quantidade de itens por pagina. Valor minimo: 1; o service limita o maximo a 100.', undefined, 1),
@@ -29,6 +30,7 @@ const familyFilterParameters = [
   query('prioridade', 'string', 'Prioridade de evacuacao.', priorities)
 ];
 
+// Documento OpenAPI servido em /docs/swagger.json e consumido pela tela Swagger em /docs.
 export const openApiDocument = {
   openapi: '3.0.3',
   info: {
@@ -794,6 +796,7 @@ export const openApiDocument = {
 } as const;
 
 function op(tag: string, summary: string, description: string, extra: Record<string, unknown>, responses: Record<number, unknown>) {
+  // Helper para manter tags, resumo, descricao e respostas com o mesmo formato em todas as rotas.
   return {
     tags: [tag],
     summary,
@@ -805,6 +808,7 @@ function op(tag: string, summary: string, description: string, extra: Record<str
 }
 
 function object(properties: Record<string, unknown>, required?: string[]) {
+  // Cria schema de objeto de forma compacta para reduzir repeticao no documento.
   return {
     type: 'object',
     properties,
@@ -813,12 +817,14 @@ function object(properties: Record<string, unknown>, required?: string[]) {
 }
 
 function allOf(ref: string, schema: Record<string, unknown>) {
+  // Combina um schema base com campos adicionais, usado em respostas derivadas.
   return {
     allOf: [{ $ref: ref }, schema]
   };
 }
 
 function path(name: string, description: string) {
+  // Define parametro de caminho reutilizavel.
   return {
     name,
     in: 'path',
@@ -829,6 +835,7 @@ function path(name: string, description: string) {
 }
 
 function positiveIntegerPath(name: string, description: string) {
+  // Variante para ids numericos positivos usados nas rotas principais.
   return {
     name,
     in: 'path',
@@ -839,6 +846,7 @@ function positiveIntegerPath(name: string, description: string) {
 }
 
 function query(name: string, type: string, description: string, values?: string[], minimum?: number, format?: string) {
+  // Define parametros de query com suporte opcional a enum, minimo e formato.
   return {
     name,
     in: 'query',
@@ -854,6 +862,7 @@ function query(name: string, type: string, description: string, values?: string[
 }
 
 function body(schemaRef: string) {
+  // Monta requestBody JSON apontando para um schema em components.schemas.
   return {
     required: true,
     content: {
@@ -865,6 +874,7 @@ function body(schemaRef: string) {
 }
 
 function json(description: string, schema: Record<string, unknown>) {
+  // Resposta JSON padronizada para os endpoints da API.
   return {
     description,
     content: {
@@ -876,6 +886,7 @@ function json(description: string, schema: Record<string, unknown>) {
 }
 
 function html(description: string) {
+  // Resposta HTML usada pela interface do Swagger.
   return {
     description,
     content: {
@@ -887,6 +898,7 @@ function html(description: string) {
 }
 
 function error(statusCode: number, description: string) {
+  // Resposta de erro comum, sempre apontando para ErrorResponse.
   return {
     description,
     content: {
@@ -900,10 +912,12 @@ function error(statusCode: number, description: string) {
 }
 
 function refResponse(name: string) {
+  // Atalho para respostas reutilizaveis em components.responses.
   return { $ref: `#/components/responses/${name}` };
 }
 
 function messageWith(name: string, ref: string, message: string) {
+  // Schema composto por mensagem textual e o objeto principal da operacao.
   return object({
     mensagem: { type: 'string', example: message },
     [name]: { $ref: ref }
@@ -911,6 +925,7 @@ function messageWith(name: string, ref: string, message: string) {
 }
 
 function messageWithHistory(message: string) {
+  // Schema comum para updates que devolvem familia e historico de alteracao.
   return object({
     mensagem: { type: 'string', example: message },
     familia: { $ref: '#/components/schemas/FamilyAggregate' },

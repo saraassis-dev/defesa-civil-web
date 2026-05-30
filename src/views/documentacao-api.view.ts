@@ -1,3 +1,4 @@
+// Renderiza a pagina Swagger UI. Ela fica centralizada em /docs.
 export function renderApiDocs(): string {
   return `<!doctype html>
 <html lang="pt-BR">
