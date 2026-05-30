@@ -1,6 +1,8 @@
 import {
   Actor,
   AnimalDto,
+  AnimalSize,
+  AnimalSpecies,
   CreateFamilyDto,
   FamilyFilters,
   HealthDto,
@@ -15,6 +17,9 @@ import { createHttpError } from '../utils/http.util';
 import * as familyRepository from '../repositories/familia.repository';
 import { assertCanEdit, assertCanInactivate } from './usuario.service';
 
+const VALID_ANIMAL_SPECIES: AnimalSpecies[] = ['cao', 'gato', 'ave', 'roedor', 'reptil', 'outro'];
+const VALID_ANIMAL_SIZES: AnimalSize[] = ['pequeno', 'medio', 'grande', 'nao_aplicavel'];
+
 // Orquestra regras de negocio do agregado de familia.
 // Controllers validam formato; repositories cuidam da persistencia.
 export async function createFamilyAggregate(dto: CreateFamilyDto, actor?: Actor) {
@@ -25,6 +30,7 @@ export async function createFamilyAggregate(dto: CreateFamilyDto, actor?: Actor)
 }
 
 export async function syncOfflineFamilies(dto: { cadastros: CreateFamilyDto[] }, actor?: Actor) {
+  // Recebe cadastros feitos offline e tenta salvar um por um, sem derrubar o lote inteiro.
   // Cada item do lote tem resultado proprio para preservar sincronizacao parcial.
   const resultados = [];
 
@@ -54,6 +60,7 @@ export async function syncOfflineFamilies(dto: { cadastros: CreateFamilyDto[] },
 }
 
 export function calculatePriorityFromPayloadService(payload: Partial<CreateFamilyDto>) {
+  // Calcula a prioridade antes de salvar, util para o aplicativo mostrar uma pre-classificacao.
   return {
     prioridadeEvacuacao: calculatePriorityFromPayload(payload),
     pontuacaoPrioridade: calculatePriorityScoreFromPayload(payload)
@@ -76,6 +83,7 @@ export async function listFamilies(filters: FamilyFilters = {}) {
 }
 
 export async function getFamilyDetails(id: string) {
+  // Centraliza o 404 para todas as rotas que precisam carregar uma familia completa.
   const family = await familyRepository.findFamilyAggregateById(id);
   if (!family) throw createHttpError(404, 'Familia nao encontrada');
   return family;
@@ -129,6 +137,7 @@ export async function getGroupedMapPoints(filters: FamilyFilters = {}) {
 }
 
 export async function registerResidentHealth(familyId: string, dto: HealthDto, actor?: Actor) {
+  // Atualiza dados de vulnerabilidade de uma pessoa que ja pertence a familia informada.
   const person = await familyRepository.findPersonInFamily(familyId, dto.pessoaId);
   if (!person) throw createHttpError(404, 'Pessoa nao encontrada na familia informada');
 
@@ -143,12 +152,14 @@ export async function registerResidentHealth(familyId: string, dto: HealthDto, a
 }
 
 export async function addPhoto(familyId: string, dto: PhotoDto, actor?: Actor) {
+  // Fotos sao vinculadas ao endereco, por isso o endereco da moradia e carregado primeiro.
   const endereco = await familyRepository.findEnderecoByMoradiaId(familyId);
   if (!endereco) throw createHttpError(404, 'Endereco da familia nao encontrado');
   return familyRepository.insertPhoto(endereco.id, dto);
 }
 
 export async function removePhoto(familyId: string, photoId: string, actor: Actor) {
+  // Remocao altera cadastro e respeita as mesmas regras de edicao da familia.
   assertCanEdit(actor.profile);
   await assertFamilyCanBeEdited(familyId);
 
@@ -165,6 +176,7 @@ export async function removePhoto(familyId: string, photoId: string, actor: Acto
 }
 
 export async function getFamilyHistory(familyId: string, actor: Actor) {
+  // Historico e informacao sensivel de auditoria, liberada apenas para quem pode editar.
   assertCanEdit(actor.profile);
   await assertFamilyExists(familyId);
   const historicoAlteracao = await familyRepository.findHistoryByFamilyId(familyId);
@@ -208,6 +220,7 @@ export async function transferResidents(familyId: string, dto: TransferResidents
 }
 
 export async function updateResponsible(familyId: string, dto: UpdateFamilyDto['responsavel'], actor: Actor) {
+  // Atualiza pessoa, dados especificos de chefe e vulnerabilidade em um unico fluxo.
   assertCanEdit(actor.profile);
   await assertFamilyCanBeEdited(familyId);
 
@@ -225,6 +238,7 @@ export async function updateResponsible(familyId: string, dto: UpdateFamilyDto['
 }
 
 export async function updateResidence(familyId: string, dto: UpdateFamilyDto, actor: Actor) {
+  // Atualiza blocos fisicos da moradia e registra diferencas para auditoria.
   assertCanEdit(actor.profile);
   await assertFamilyCanBeEdited(familyId);
 
@@ -239,12 +253,14 @@ export async function updateResidence(familyId: string, dto: UpdateFamilyDto, ac
 }
 
 export async function registerRiskSigns(moradiaId: string, dto: UpdateFamilyDto & { foto?: PhotoDto }, actor?: Actor) {
+  // Sinais de risco podem atualizar a avaliacao e anexar uma foto classificada como sinal_risco.
   await familyRepository.upsertRiskAssessment(moradiaId, dto.avaliacaoRisco || {});
   if (dto.foto) await addPhoto(moradiaId, { ...dto.foto, tipo: 'sinal_risco' }, actor);
   return getFamilyDetails(moradiaId);
 }
 
 export async function updateFamilyAggregate(familyId: string, dto: UpdateFamilyDto, actor: Actor) {
+  // Atualizacao geral usada quando a tela envia mais de um bloco do cadastro no mesmo request.
   assertCanEdit(actor.profile);
   await assertFamilyCanBeEdited(familyId);
 
@@ -256,9 +272,19 @@ export async function updateFamilyAggregate(familyId: string, dto: UpdateFamilyD
 }
 
 export async function addAnimals(familyId: string, animais: AnimalDto[], actor?: Actor) {
+  // Mesmo com validacao no controller, o service protege chamadas internas e testes diretos.
   if (!animais.length) throw createHttpError(400, 'animais deve conter ao menos um item');
   animais.forEach((animal, index) => {
     if (!animal.especie) throw createHttpError(400, `animais[${index}].especie e obrigatoria (RN16)`);
+    if (!VALID_ANIMAL_SPECIES.includes(animal.especie)) {
+      throw createHttpError(400, `animais[${index}].especie deve ser uma das seguintes: ${VALID_ANIMAL_SPECIES.join(', ')}`);
+    }
+    if (animal.porte && !VALID_ANIMAL_SIZES.includes(animal.porte)) {
+      throw createHttpError(400, `animais[${index}].porte deve ser um dos seguintes: ${VALID_ANIMAL_SIZES.join(', ')}`);
+    }
+    if (animal.quantidade !== undefined && (!Number.isInteger(animal.quantidade) || animal.quantidade < 1)) {
+      throw createHttpError(400, `animais[${index}].quantidade deve ser um inteiro positivo`);
+    }
   });
 
   const family = await getFamilyDetails(familyId);
@@ -268,6 +294,7 @@ export async function addAnimals(familyId: string, animais: AnimalDto[], actor?:
 }
 
 export async function listOutdatedFamilies(referenceDate = new Date()) {
+  // Considera desatualizado o cadastro sem alteracao registrada nos ultimos 12 meses.
   const cutoffDate = new Date(referenceDate);
   cutoffDate.setMonth(cutoffDate.getMonth() - 12);
 
@@ -276,6 +303,7 @@ export async function listOutdatedFamilies(referenceDate = new Date()) {
 }
 
 export async function inactivateFamily(familyId: string, actor: Actor, motivo = 'Inativacao de cadastro') {
+  // Inativar nao remove dados; apenas troca status e grava trilha de auditoria.
   assertCanInactivate(actor.profile);
   const family = await getFamilyDetails(familyId);
   if (family.moradia.status === 'inativo') throw createHttpError(409, 'Familia ja esta inativa');
@@ -297,21 +325,25 @@ export async function inactivateFamily(familyId: string, actor: Actor, motivo = 
 }
 
 async function assertFamilyCanBeEdited(familyId: string) {
+  // Bloqueia edicoes em cadastro inexistente ou ja inativado.
   const status = await familyRepository.findFamilyStatus(familyId);
   if (!status) throw createHttpError(404, 'Familia nao encontrada');
   if (status === 'inativo') throw createHttpError(403, 'Cadastro inativo nao pode ser editado');
 }
 
 async function assertFamilyExists(familyId: string) {
+  // Usado por consultas protegidas que precisam distinguir 404 de lista vazia.
   const status = await familyRepository.findFamilyStatus(familyId);
   if (!status) throw createHttpError(404, 'Familia nao encontrada');
 }
 
 function assertAddressStartsRegistration(dto: CreateFamilyDto) {
+  // RN01: a abertura de cadastro precisa nascer com moradia e endereco.
   if (!dto.moradia || !dto.endereco) throw createHttpError(400, 'Cadastro so pode iniciar com moradia e endereco (RN01)');
 }
 
 function assertManualLocationIsJustified(dto: CreateFamilyDto) {
+  // RN14: se o GPS foi corrigido manualmente, o motivo precisa ficar registrado.
   if (dto.endereco.localizacaoManual && !dto.endereco.justificativaLocalizacaoManual) {
     throw createHttpError(400, 'Localizacao manual exige justificativa ou falha de GPS (RN14)');
   }

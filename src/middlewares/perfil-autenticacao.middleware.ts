@@ -3,6 +3,8 @@ import { Actor, UserProfile } from '../types/dominio.types';
 
 const profiles: UserProfile[] = ['agente_campo', 'analista', 'gestor'];
 
+// Middleware de autenticacao simplificada do prototipo.
+// Ele nao valida token; apenas transforma header/query em um "actor" usado pelas permissoes.
 export function authProfileMiddleware(req: Request, res: Response, next: NextFunction) {
   const rawProfile = req.header('x-user-profile') || req.query.perfil || 'agente_campo';
   const profile = normalizeProfile(String(rawProfile));
@@ -17,6 +19,7 @@ export function authProfileMiddleware(req: Request, res: Response, next: NextFun
   next();
 }
 
+// Aceita apelidos usados pelo front/testes e cai para agente_campo em caso desconhecido.
 export function normalizeProfile(profile: string): UserProfile {
   const normalized = profile === 'agente' ? 'agente_campo' : profile;
   if (profiles.includes(normalized as UserProfile)) return normalized as UserProfile;

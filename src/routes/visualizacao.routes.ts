@@ -1,12 +1,15 @@
 import { Router } from 'express';
-import { renderSupabasePanel } from '../controllers/visualizacao.controller';
+import { getOpenApiDocument, renderDocumentation } from '../controllers/visualizacao.controller';
+
+
+// Rotas de documentação. Tudo fica sob /docs para não poluir a raiz da API.
 
 export function createVisualizationRouter(): Router {
   const router = Router();
 
-  // Tela local de apoio para testar insercao no Supabase durante o prototipo.
-  router.get('/', renderSupabasePanel);
-  router.get('/teste-supabase', renderSupabasePanel);
+  // Documentação centralizada em /docs.
+  router.get('/docs', renderDocumentation);
+  router.get('/docs/swagger.json', getOpenApiDocument);
 
   return router;
 }

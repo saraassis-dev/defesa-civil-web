@@ -1,5 +1,7 @@
 import {
   AnimalDto,
+  AnimalSize,
+  AnimalSpecies,
   ConstructionType,
   CreateFamilyDto,
   FamilyFilters,
@@ -53,7 +55,11 @@ const VALID_OPERATIONAL_SITUATIONS: OperationalSituation[] = [
   'transferido'
 ];
 const VALID_PHOTO_TYPES: PhotoType[] = ['fachada', 'entorno', 'interior', 'sinal_risco', 'outro'];
+const VALID_ANIMAL_SPECIES: AnimalSpecies[] = ['cao', 'gato', 'ave', 'roedor', 'reptil', 'outro'];
+const VALID_ANIMAL_SIZES: AnimalSize[] = ['pequeno', 'medio', 'grande', 'nao_aplicavel'];
 
+// Valida o payload completo usado para criar uma familia.
+// A ideia e barrar cedo tudo que deixaria o agregado incompleto ou fora do dominio.
 export function validateCreateFamilyDto(payload: unknown): string[] {
   const errors: string[] = [];
   const body = payload as Record<string, any> | undefined;
@@ -106,17 +112,29 @@ export function validateCreateFamilyDto(payload: unknown): string[] {
     validateVulnerability(membro.vulnerabilidade, `membros[${index}].vulnerabilidade`, errors);
   });
 
-  (body.fotos ?? []).forEach((foto: unknown, index: number) => {
-    validatePhotoDto(foto).forEach((error) => errors.push(`fotos[${index}]: ${error}`));
-  });
+  const fotos = body.fotos ?? [];
+  if (!Array.isArray(fotos)) {
+    errors.push('fotos deve ser um array');
+  } else {
+    fotos.forEach((foto: unknown, index: number) => {
+      validatePhotoDto(foto).forEach((error) => errors.push(`fotos[${index}]: ${error}`));
+    });
+  }
 
-  (body.animais ?? []).forEach((animal: Record<string, unknown>, index: number) => {
-    if (!animal?.especie) errors.push(`animais[${index}].especie e obrigatoria (RN16)`);
-  });
+  const animais = body.animais ?? [];
+  if (!Array.isArray(animais)) {
+    errors.push('animais deve ser um array');
+  } else {
+    animais.forEach((animal: Record<string, unknown>, index: number) => {
+      validateAnimalDto(animal).forEach((error) => errors.push(`animais[${index}]: ${error}`));
+    });
+  }
 
   return errors;
 }
 
+// Transforma o JSON aceito pela API no formato interno usado pelo service.
+// Tambem resolve aliases como moradores/membros e snake_case/camelCase.
 export function toCreateFamilyDto(payload: Record<string, any>): CreateFamilyDto {
   // O front pode mandar "moradores"; no service mantemos "membros" como nome de contrato da API.
   const membros = payload.membros ?? payload.moradores ?? [];
@@ -183,6 +201,7 @@ export function toCreateFamilyDto(payload: Record<string, any>): CreateFamilyDto
   };
 }
 
+// Confere se o lote de sincronizacao offline tem a estrutura minima.
 export function validateSyncFamiliesDto(payload: unknown): string[] {
   const body = payload as Record<string, unknown> | undefined;
   if (!body || !Array.isArray(body.cadastros)) return ['cadastros deve ser um array'];
@@ -190,12 +209,14 @@ export function validateSyncFamiliesDto(payload: unknown): string[] {
   return [];
 }
 
+// Converte cada item do lote offline para o DTO de cadastro comum.
 export function toSyncFamiliesDto(payload: Record<string, any>): SyncFamiliesDto {
   return {
     cadastros: payload.cadastros.map((item: Record<string, any>) => toCreateFamilyDto(item))
   };
 }
 
+// Valida o registro de vulnerabilidade/saude de uma pessoa da familia.
 export function validateHealthDto(payload: unknown): string[] {
   const errors: string[] = [];
   const body = payload as Record<string, any> | undefined;
@@ -207,6 +228,7 @@ export function validateHealthDto(payload: unknown): string[] {
   return errors;
 }
 
+// Normaliza aliases do payload de saude antes de chamar o service.
 export function toHealthDto(payload: Record<string, any>): HealthDto {
   return {
     pessoaId: String(payload.pessoaId ?? payload.pessoa_id ?? payload.moradorId),
@@ -214,6 +236,7 @@ export function toHealthDto(payload: Record<string, any>): HealthDto {
   };
 }
 
+// Valida foto enviada separadamente ou dentro do cadastro completo.
 export function validatePhotoDto(payload: unknown): string[] {
   const errors: string[] = [];
   const body = payload as Record<string, any> | undefined;
@@ -225,6 +248,91 @@ export function validatePhotoDto(payload: unknown): string[] {
   return errors;
 }
 
+// Valida animal enviado em cadastro ou endpoint proprio.
+export function validateAnimalDto(payload: unknown): string[] {
+  const errors: string[] = [];
+  const body = payload as Record<string, any> | undefined;
+
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return ['animal deve ser um objeto JSON'];
+  if (!body.especie) {
+    errors.push('especie e obrigatoria (RN16)');
+  } else if (!VALID_ANIMAL_SPECIES.includes(body.especie)) {
+    errors.push('especie invalida');
+  }
+
+  if (body.porte !== undefined && body.porte !== null && !VALID_ANIMAL_SIZES.includes(body.porte)) {
+    errors.push('porte invalido');
+  }
+
+  if (body.quantidade !== undefined) {
+    const quantidade = Number(body.quantidade);
+    if (!Number.isInteger(quantidade) || quantidade <= 0) errors.push('quantidade deve ser um numero inteiro positivo');
+  }
+
+  return errors;
+}
+
+// Valida filtros de consulta para evitar valores silenciosamente ignorados.
+export function validateFamilyFilters(query: Record<string, any>): string[] {
+  const errors: string[] = [];
+
+  validatePositiveIntegerQuery(query.pagina, 'pagina', errors);
+  validatePositiveIntegerQuery(query.limite, 'limite', errors);
+  validateBooleanQuery(query.incluir_inativos ?? query.incluirInativos, 'incluir_inativos', errors);
+  validateBooleanQuery(query.gestante, 'gestante', errors);
+  validateBooleanQuery(query.lactante, 'lactante', errors);
+
+  const grauRisco = query.grau_risco ?? query.grauRisco;
+  if (grauRisco && !VALID_RISK_LEVELS.includes(grauRisco)) errors.push('grau_risco deve ser R1, R2, R3 ou R4');
+
+  const tipoMobilidade = query.tipo_mobilidade ?? query.tipoMobilidade;
+  if (tipoMobilidade && !VALID_MOBILITY_TYPES.includes(tipoMobilidade)) errors.push('tipo_mobilidade invalido');
+
+  if (query.prioridade && !['baixa', 'media', 'alta', 'maxima'].includes(query.prioridade)) {
+    errors.push('prioridade deve ser baixa, media, alta ou maxima');
+  }
+
+  return errors;
+}
+
+// Valida atualizacoes parciais. Diferente do cadastro, aqui nenhum bloco e obrigatorio.
+export function validateUpdateFamilyDto(payload: unknown): string[] {
+  const errors: string[] = [];
+  const body = payload as Record<string, any> | undefined;
+
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return ['Body deve ser um objeto JSON'];
+
+  validatePositiveIntegerBody(body.idProfissional ?? body.id_profissional, 'idProfissional', errors, false);
+  validateHousingPatch(body.moradia, 'moradia', errors);
+  validateAddressPatch(body.endereco, 'endereco', errors);
+  validateConstructionPatch(body.construcao, 'construcao', errors);
+  validateRiskAssessmentPatch(body.avaliacaoRisco ?? body.avaliacao_risco, 'avaliacaoRisco', errors);
+  validatePersonPatch(body.responsavel, 'responsavel', errors);
+
+  const membros = body.membros ?? body.moradores;
+  if (membros !== undefined) {
+    if (!Array.isArray(membros)) {
+      errors.push('membros deve ser um array');
+    } else {
+      membros.forEach((membro, index) => {
+        if (!membro || typeof membro !== 'object' || Array.isArray(membro)) {
+          errors.push(`membros[${index}] deve ser um objeto`);
+          return;
+        }
+        validatePersonPatch(membro, `membros[${index}]`, errors);
+        if (membro.parentesco && !VALID_KINSHIPS.includes(membro.parentesco)) errors.push(`membros[${index}].parentesco invalido`);
+        const situacaoOperacional = membro.situacaoOperacional ?? membro.situacao_operacional;
+        if (situacaoOperacional && !VALID_OPERATIONAL_SITUATIONS.includes(situacaoOperacional)) {
+          errors.push(`membros[${index}].situacaoOperacional invalida`);
+        }
+      });
+    }
+  }
+
+  return errors;
+}
+
+// Converte o payload de foto para o formato interno.
 export function toPhotoDto(payload: Record<string, any>): PhotoDto {
   return {
     tipo: payload.tipo,
@@ -232,15 +340,17 @@ export function toPhotoDto(payload: Record<string, any>): PhotoDto {
   };
 }
 
+// Converte animal para o formato interno e aplica quantidade padrao 1.
 export function toAnimalDto(payload: Record<string, any>): AnimalDto {
   return {
     especie: payload.especie,
     porte: payload.porte ?? null,
-    quantidade: Number(payload.quantidade || 1),
+    quantidade: Number(payload.quantidade ?? 1),
     observacoes: payload.observacoes ?? null
   };
 }
 
+// Converte query string em filtros tipados usados por repository/service.
 export function toFamilyFilters(query: Record<string, any>): FamilyFilters {
   // Query string chega como texto; aqui nasce o contrato tipado usado no service.
   return {
@@ -261,6 +371,7 @@ export function toFamilyFilters(query: Record<string, any>): FamilyFilters {
   };
 }
 
+// Converte body de atualizacao para o DTO parcial usado pelos services.
 export function toUpdateFamilyDto(payload: Record<string, any>): UpdateFamilyDto {
   return {
     idProfissional: payload.idProfissional ? Number(payload.idProfissional) : payload.id_profissional ? Number(payload.id_profissional) : undefined,
@@ -274,6 +385,7 @@ export function toUpdateFamilyDto(payload: Record<string, any>): UpdateFamilyDto
   };
 }
 
+// Regras minimas de pessoa para cadastro inicial.
 function validatePerson(person: Record<string, any> | undefined, path: string, errors: string[]) {
   // Pessoa tem campos minimos comuns a responsavel e membros.
   if (!person || typeof person !== 'object') {
@@ -287,6 +399,7 @@ function validatePerson(person: Record<string, any> | undefined, path: string, e
   if (!VALID_SEXES.includes(sexo)) errors.push(`${path}.sexo deve ser masculino, feminino ou nao_informado`);
 }
 
+// Regras de vulnerabilidade comuns a cadastro, saude e atualizacao.
 function validateVulnerability(vulnerability: Record<string, any> | undefined, path: string, errors: string[]) {
   // Gestante e lactante precisam de periodo para apoiar priorizacao e atendimento.
   if (!vulnerability) return;
@@ -303,6 +416,134 @@ function validateVulnerability(vulnerability: Record<string, any> | undefined, p
   if (lactante && !periodoAmamentacao) errors.push(`${path}.periodoAmamentacao e obrigatorio quando lactante=true (RN11)`);
 }
 
+// Valida somente os campos de moradia que podem aparecer em uma atualizacao parcial.
+function validateHousingPatch(value: unknown, path: string, errors: string[]) {
+  if (value === undefined) return;
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    errors.push(`${path} deve ser um objeto`);
+    return;
+  }
+
+  const housing = value as Record<string, any>;
+  if (housing.status && !['ativo', 'inativo'].includes(housing.status)) errors.push(`${path}.status invalido`);
+}
+
+// Valida endereco parcial, incluindo coordenadas e regra de justificativa para localizacao manual.
+function validateAddressPatch(value: unknown, path: string, errors: string[]) {
+  if (value === undefined) return;
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    errors.push(`${path} deve ser um objeto`);
+    return;
+  }
+
+  const address = value as Record<string, any>;
+  ['rua', 'numero', 'bairro', 'cidade', 'estado'].forEach((field) => {
+    if (address[field] !== undefined && !address[field]) errors.push(`${path}.${field} nao pode ser vazio`);
+  });
+
+  const coordenadas = address.coordenadas;
+  if (coordenadas !== undefined && coordenadas !== null) {
+    if (typeof coordenadas !== 'object' || Array.isArray(coordenadas)) {
+      errors.push(`${path}.coordenadas deve ser um objeto`);
+    } else {
+      if (typeof coordenadas.latitude !== 'number') errors.push(`${path}.coordenadas.latitude deve ser numero`);
+      if (typeof coordenadas.longitude !== 'number') errors.push(`${path}.coordenadas.longitude deve ser numero`);
+    }
+  }
+
+  const localizacaoManual = address.localizacaoManual ?? address.localizacao_manual;
+  const justificativa = address.justificativaLocalizacaoManual ?? address.justificativa_localizacao_manual;
+  if (localizacaoManual !== undefined && typeof localizacaoManual !== 'boolean') errors.push(`${path}.localizacaoManual deve ser booleano`);
+  if (localizacaoManual === true && !justificativa) {
+    errors.push(`${path}.justificativaLocalizacaoManual e obrigatoria quando localizacaoManual=true (RN14)`);
+  }
+}
+
+// Valida campos construtivos sem exigir todos os campos do cadastro inicial.
+function validateConstructionPatch(value: unknown, path: string, errors: string[]) {
+  if (value === undefined) return;
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    errors.push(`${path} deve ser um objeto`);
+    return;
+  }
+
+  const construction = value as Record<string, any>;
+  const numeroPavimentos = construction.numeroPavimentos ?? construction.numero_pavimentos;
+  if (numeroPavimentos !== undefined && !numeroPavimentos) errors.push(`${path}.numeroPavimentos nao pode ser vazio`);
+
+  const tipoConstrucao = construction.tipoConstrucao ?? construction.tipo_construcao;
+  if (tipoConstrucao && !VALID_CONSTRUCTION_TYPES.includes(tipoConstrucao)) errors.push(`${path}.tipoConstrucao invalido`);
+
+  const usoImovel = construction.usoImovel ?? construction.uso_imovel;
+  if (usoImovel && !VALID_PROPERTY_USES.includes(usoImovel)) errors.push(`${path}.usoImovel invalido`);
+
+  const condicaoOcupacao = construction.condicaoOcupacao ?? construction.condicao_ocupacao;
+  if (condicaoOcupacao && !VALID_OCCUPANCY_CONDITIONS.includes(condicaoOcupacao)) errors.push(`${path}.condicaoOcupacao invalida`);
+
+  const grauRisco = construction.grauRisco ?? construction.grau_risco;
+  if (grauRisco && !VALID_RISK_LEVELS.includes(grauRisco)) errors.push(`${path}.grauRisco deve ser R1, R2, R3 ou R4 (RN07)`);
+}
+
+// Valida a avaliacao de risco parcial usada em updates e sinais de risco.
+function validateRiskAssessmentPatch(value: unknown, path: string, errors: string[]) {
+  if (value === undefined) return;
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    errors.push(`${path} deve ser um objeto`);
+    return;
+  }
+
+  const riskAssessment = value as Record<string, any>;
+  const areaRisco = riskAssessment.areaRisco ?? riskAssessment.area_risco;
+  if (areaRisco !== undefined && !areaRisco) errors.push(`${path}.areaRisco nao pode ser vazio`);
+}
+
+// Valida pessoa em atualizacao parcial: campos ausentes sao permitidos, valores invalidos nao.
+function validatePersonPatch(value: unknown, path: string, errors: string[]) {
+  if (value === undefined) return;
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    errors.push(`${path} deve ser um objeto`);
+    return;
+  }
+
+  const person = value as Record<string, any>;
+  const nomeCompleto = person.nomeCompleto ?? person.nome_completo;
+  if (nomeCompleto !== undefined && !nomeCompleto) errors.push(`${path}.nomeCompleto nao pode ser vazio`);
+
+  const dataNascimento = person.dataNascimento ?? person.data_nascimento;
+  if (dataNascimento !== undefined && !dataNascimento) errors.push(`${path}.dataNascimento nao pode ser vazio`);
+
+  if (person.sexo !== undefined && !VALID_SEXES.includes(person.sexo)) {
+    errors.push(`${path}.sexo deve ser masculino, feminino ou nao_informado`);
+  }
+
+  validateVulnerability(person.vulnerabilidade, `${path}.vulnerabilidade`, errors);
+}
+
+// Ajuda para validar numeros positivos vindos como string na query.
+function validatePositiveIntegerQuery(value: unknown, field: string, errors: string[]) {
+  if (value === undefined) return;
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed <= 0) errors.push(`${field} deve ser um numero inteiro positivo`);
+}
+
+// Ajuda para validar ids numericos no body quando eles forem enviados.
+function validatePositiveIntegerBody(value: unknown, field: string, errors: string[], required: boolean) {
+  if (value === undefined || value === null || value === '') {
+    if (required) errors.push(`${field} deve ser um numero inteiro positivo`);
+    return;
+  }
+
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed <= 0) errors.push(`${field} deve ser um numero inteiro positivo`);
+}
+
+// Ajuda para booleanos de query, que chegam como texto em HTTP.
+function validateBooleanQuery(value: unknown, field: string, errors: string[]) {
+  if (value === undefined) return;
+  if (value !== 'true' && value !== 'false') errors.push(`${field} deve ser true ou false`);
+}
+
+// Normaliza os campos basicos de pessoa para nomes usados internamente.
 function normalizePerson(person: Record<string, any>) {
   return {
     id: person?.id ? String(person.id) : undefined,
@@ -315,6 +556,7 @@ function normalizePerson(person: Record<string, any>) {
   };
 }
 
+// Normaliza vulnerabilidade e aplica os defaults de mobilidade usados na prioridade.
 function normalizeIncomingVulnerability(value?: Record<string, any>) {
   // Mantem compatibilidade com camelCase e snake_case nos payloads do front.
   return normalizeVulnerability({
@@ -330,6 +572,7 @@ function normalizeIncomingVulnerability(value?: Record<string, any>) {
   });
 }
 
+// Pequeno helper para garantir inteiros positivos, usado em validacoes de cadastro.
 function isPositiveInteger(value: unknown): boolean {
   const parsed = Number(value);
   return Number.isInteger(parsed) && parsed > 0;

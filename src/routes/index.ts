@@ -15,6 +15,8 @@ const routeModules = [
   createUserRouter
 ];
 
+// Junta todos os arquivos de rota em um unico Router usado pelo app.ts.
+// A ordem importa quando existem caminhos parecidos, como /familias/mapa e /familias/:id.
 export function createApiRouter(): Router {
   const router = Router();
 

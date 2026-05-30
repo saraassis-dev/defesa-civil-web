@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response } from 'express';
 import { HttpError, sendJson } from '../utils/http.util';
 
+// Resposta padrao quando nenhuma rota cadastrada atende a URL chamada.
 export function notFoundHandler(req: Request, res: Response) {
   return sendJson(res, 404, {
     erro: 'Rota nao encontrada',
@@ -9,6 +10,8 @@ export function notFoundHandler(req: Request, res: Response) {
   });
 }
 
+// Ultima barreira de erro da API.
+// Controllers/services lancam HttpError; erros inesperados caem como 500.
 export function errorHandler(error: HttpError, req: Request, res: Response, next: NextFunction) {
   if (res.headersSent) return next(error);
 

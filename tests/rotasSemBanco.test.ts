@@ -31,15 +31,61 @@ test('[GET /health][infra] informa configuracao do pooler', async () => {
   await server.close();
 });
 
-test('[GET /teste-supabase][view] entrega tela simples de teste do Supabase', async () => {
+test('[GET /][view] nao liga pagina tecnica na raiz', async () => {
   const server = await startTestServer();
-  const response = await fetch(`${server.baseUrl}/teste-supabase`);
+  const { response, body } = await requestJson(server, '/');
+
+  assert.equal(response.status, 404);
+  assert.equal(body.erro, 'Rota nao encontrada');
+  assert.equal(body.rota, '/');
+  await server.close();
+});
+
+test('[GET /teste-supabase][view] nao liga pagina tecnica de teste', async () => {
+  const server = await startTestServer();
+  const { response, body } = await requestJson(server, '/teste-supabase');
+
+  assert.equal(response.status, 404);
+  assert.equal(body.erro, 'Rota nao encontrada');
+  assert.equal(body.rota, '/teste-supabase');
+  await server.close();
+});
+
+test('[GET /docs][view] entrega Swagger UI da WebAPI', async () => {
+  const server = await startTestServer();
+  const response = await fetch(`${server.baseUrl}/docs`);
   const body = await response.text();
 
   assert.equal(response.status, 200);
   assert.ok(response.headers.get('content-type')?.includes('text/html'));
-  assert.ok(body.includes('GeoRisco - teste de insercao no Supabase'));
-  assert.ok(body.includes('/familias'));
+  assert.ok(body.includes('GeoRisco - Swagger'));
+  assert.ok(body.includes('SwaggerUIBundle'));
+  assert.ok(body.includes('/docs/swagger.json'));
+  await server.close();
+});
+
+test('[GET /docs/swagger.json][view] entrega contrato OpenAPI das rotas', async () => {
+  const server = await startTestServer();
+  const { response, body } = await requestJson(server, '/docs/swagger.json');
+
+  assert.equal(response.status, 200);
+  assert.equal(body.openapi, '3.0.3');
+  assert.equal(body.paths['/familias/sincronizar'].post.summary, 'Sincronizar cadastros offline');
+  assert.ok(body.paths['/familias/{id}/saude'].post.responses['201']);
+  assert.ok(body.paths['/familias'].get.responses['400']);
+  assert.ok(body.paths['/familias/desatualizadas'].get.responses['400']);
+  assert.ok(body.paths['/relatorios/exportar'].get.responses['400']);
+  assert.ok(body.paths['/imoveis/{id}/sinais-risco'].post.responses['400']);
+  assert.ok(body.components.schemas.CreateFamilyRequest);
+  assert.ok(body.components.schemas.UpdateFamilyRequest.properties.endereco.$ref.endsWith('/AddressPatch'));
+  assert.ok(body.components.schemas.CreateFamilyRequest.properties.moradores);
+  assert.ok(body.components.schemas.CreateFamilyRequest.properties.id_profissional);
+  assert.ok(body.components.schemas.HealthRequest.allOf[1].properties.moradorId);
+  assert.ok(body.components.schemas.UpdateFamilyRequest.properties.avaliacao_risco);
+  assert.ok(body.components.schemas.Animal.properties.especie.enum.includes('cao'));
+  assert.equal(body.components.schemas.Animal.properties.quantidade.minimum, 1);
+  assert.equal(body.components.parameters.FamilyId.schema.type, 'integer');
+  assert.equal(body.components.parameters.FamilyId.schema.minimum, 1);
   await server.close();
 });
 
@@ -80,6 +126,26 @@ test('[POST /familias][RN14] retorna 400 para localizacao manual sem justificati
 
   assert.equal(response.status, 400);
   assert.ok(body.detalhes.some((item: string) => item.includes('RN14')));
+  await server.close();
+});
+
+test('[POST /familias][RF013] retorna 400 quando fotos nao e array', async () => {
+  const server = await startTestServer();
+  const payload = validFamily({ fotos: { tipo: 'fachada', url: 'x' } });
+  const { response, body } = await requestJson(server, '/familias', { method: 'POST', body: JSON.stringify(payload) });
+
+  assert.equal(response.status, 400);
+  assert.ok(body.detalhes.includes('fotos deve ser um array'));
+  await server.close();
+});
+
+test('[POST /familias][RF018] retorna 400 quando animais nao e array', async () => {
+  const server = await startTestServer();
+  const payload = validFamily({ animais: { especie: 'cao' } });
+  const { response, body } = await requestJson(server, '/familias', { method: 'POST', body: JSON.stringify(payload) });
+
+  assert.equal(response.status, 400);
+  assert.ok(body.detalhes.includes('animais deve ser um array'));
   await server.close();
 });
 
@@ -145,6 +211,15 @@ test('[POST /familias/:id/saude][RF004/RF009] retorna 400 sem pessoaId', async (
   await server.close();
 });
 
+test('[POST /familias/:id/saude] retorna 400 para id invalido antes do banco', async () => {
+  const server = await startTestServer();
+  const { response, body } = await requestJson(server, '/familias/abc/saude', { method: 'POST', body: JSON.stringify({ pessoaId: '1', tipoMobilidade: 'normal' }) });
+
+  assert.equal(response.status, 400);
+  assert.equal(body.erro, 'id deve ser um identificador numerico positivo');
+  await server.close();
+});
+
 test('[POST /familias/:id/saude][RN11] retorna 400 para gestante sem periodo', async () => {
   const server = await startTestServer();
   const { response, body } = await requestJson(server, '/familias/1/saude', { method: 'POST', body: JSON.stringify({ pessoaId: '1', gestante: true }) });
@@ -178,6 +253,57 @@ test('[POST /familias/:id/animais][RF018/RN16] retorna 400 quando body nao e arr
 
   assert.equal(response.status, 400);
   assert.equal(body.erro, 'animais deve ser um array');
+  await server.close();
+});
+
+test('[POST /familias/:id/animais][RF018/RN16] retorna 400 para animal invalido', async () => {
+  const server = await startTestServer();
+  const { response, body } = await requestJson(server, '/familias/1/animais', {
+    method: 'POST',
+    body: JSON.stringify({ animais: [{ especie: 'cavalo', porte: 'gigante', quantidade: 'muitos' }] })
+  });
+
+  assert.equal(response.status, 400);
+  assert.equal(body.erro, 'Dados invalidos para animais');
+  assert.ok(body.detalhes.includes('animais[0]: especie invalida'));
+  assert.ok(body.detalhes.includes('animais[0]: porte invalido'));
+  assert.ok(body.detalhes.includes('animais[0]: quantidade deve ser um numero inteiro positivo'));
+  await server.close();
+});
+
+test('[GET /familias][RF010] retorna 400 para filtros invalidos', async () => {
+  const server = await startTestServer();
+  const { response, body } = await requestJson(server, '/familias?pagina=abc&grau_risco=R9&gestante=sim');
+
+  assert.equal(response.status, 400);
+  assert.equal(body.erro, 'Filtros invalidos');
+  assert.ok(body.detalhes.includes('pagina deve ser um numero inteiro positivo'));
+  assert.ok(body.detalhes.includes('grau_risco deve ser R1, R2, R3 ou R4'));
+  assert.ok(body.detalhes.includes('gestante deve ser true ou false'));
+  await server.close();
+});
+
+test('[GET /familias/desatualizadas][RF020] retorna 400 para data invalida', async () => {
+  const server = await startTestServer();
+  const { response, body } = await requestJson(server, '/familias/desatualizadas?data_referencia=abc');
+
+  assert.equal(response.status, 400);
+  assert.equal(body.erro, 'data_referencia deve ser uma data valida');
+  await server.close();
+});
+
+test('[PUT /familias/:id][RF017] retorna 400 para payload de atualizacao invalido', async () => {
+  const server = await startTestServer();
+  const { response, body } = await requestJson(server, '/familias/1', {
+    method: 'PUT',
+    headers: { 'x-user-profile': 'agente_campo' },
+    body: JSON.stringify({ construcao: { grauRisco: 'R9' }, responsavel: { sexo: 'x' } })
+  });
+
+  assert.equal(response.status, 400);
+  assert.equal(body.erro, 'Dados invalidos para atualizacao do cadastro');
+  assert.ok(body.detalhes.includes('construcao.grauRisco deve ser R1, R2, R3 ou R4 (RN07)'));
+  assert.ok(body.detalhes.includes('responsavel.sexo deve ser masculino, feminino ou nao_informado'));
   await server.close();
 });
 

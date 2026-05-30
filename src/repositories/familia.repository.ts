@@ -25,6 +25,7 @@ type SupabaseError = {
   hint?: string | null;
 };
 
+// Nomes reais das tabelas no Supabase. O repository isola esse detalhe do resto da API.
 const TABLES = {
   profissional: 'PROFISSIONAL',
   moradia: 'MORADIA',
@@ -39,6 +40,7 @@ const TABLES = {
   vinculo: 'VINCULO_MORADIA_PESSOA'
 };
 
+// Persiste o cadastro completo: moradia, endereco, construcao, risco, pessoas, fotos e animais.
 export async function createFamilyAggregate(dto: CreateFamilyDto): Promise<FamilyAggregate> {
   const client: any = getSupabaseClient();
 
@@ -77,6 +79,7 @@ export async function createFamilyAggregate(dto: CreateFamilyDto): Promise<Famil
   return created;
 }
 
+// Localiza cadastro sincronizado previamente pelo identificador gerado no modo offline.
 export async function findByOfflineId(offlineId: string): Promise<FamilyAggregate | null> {
   const client: any = getSupabaseClient();
   const { data, error } = await client
@@ -93,6 +96,7 @@ export async function findByOfflineId(offlineId: string): Promise<FamilyAggregat
   return data ? hydrateFamily(data) : null;
 }
 
+// Carrega uma familia pelo id da moradia e devolve o agregado usado pela API.
 export async function findFamilyAggregateById(id: string): Promise<FamilyAggregate | null> {
   const client: any = getSupabaseClient();
   const { data, error } = await client
@@ -105,6 +109,7 @@ export async function findFamilyAggregateById(id: string): Promise<FamilyAggrega
   return data ? hydrateFamily(data) : null;
 }
 
+// Lista familias em formato agregado e aplica filtros operacionais.
 export async function findFamilies(filters: FamilyFilters = {}): Promise<FamilyAggregate[]> {
   const client: any = getSupabaseClient();
   const { data, error } = await client
@@ -120,19 +125,23 @@ export async function findFamilies(filters: FamilyFilters = {}): Promise<FamilyA
   return applyFamilyFilters(hydrated, filters);
 }
 
+// Alias semantico para buscas; hoje reaproveita a mesma leitura da listagem.
 export async function searchFamilyAggregates(filters: FamilyFilters = {}): Promise<FamilyAggregate[]> {
   return findFamilies(filters);
 }
 
+// Alias semantico para o mapa; retorna familias com dados suficientes para gerar pontos.
 export async function findMapPoints(filters: FamilyFilters = {}): Promise<FamilyAggregate[]> {
   return findFamilies(filters);
 }
 
+// Confirma se uma pessoa pertence a moradia antes de atualizar dados de saude.
 export async function findPersonInFamily(moradiaId: string, pessoaId: string): Promise<Row | null> {
   const client: any = getSupabaseClient();
   return selectMaybeSingle(client, TABLES.pessoa, { id: pessoaId, id_moradia: moradiaId }, 'buscar pessoa na moradia');
 }
 
+// Cria ou atualiza a vulnerabilidade de uma pessoa, sempre normalizando valores padrao.
 export async function upsertVulnerability(pessoaId: string | number, dto: Partial<HealthDto | VulnerabilityDto>): Promise<VulnerabilityDto> {
   const client: any = getSupabaseClient();
   const { data, error } = await client
@@ -145,11 +154,13 @@ export async function upsertVulnerability(pessoaId: string | number, dto: Partia
   return normalizeVulnerabilityRow(data);
 }
 
+// Busca o endereco porque fotos sao ligadas a ENDERECO, nao diretamente a MORADIA.
 export async function findEnderecoByMoradiaId(moradiaId: string): Promise<Row | null> {
   const client: any = getSupabaseClient();
   return selectMaybeSingle(client, TABLES.endereco, { id_moradia: moradiaId }, 'buscar endereco da moradia');
 }
 
+// Insere metadados de foto e retorna o formato exposto pela API.
 export async function insertPhoto(idEndereco: string | number, dto: PhotoDto): Promise<PhotoDto & { id: string }> {
   const client: any = getSupabaseClient();
   const row = await insertSingle(client, TABLES.foto, {
@@ -161,17 +172,20 @@ export async function insertPhoto(idEndereco: string | number, dto: PhotoDto): P
   return { id: String(row.id), tipo: row.tipo, url: row.url };
 }
 
+// Consulta apenas o status para regras rapidas de edicao/inativacao.
 export async function findFamilyStatus(moradiaId: string): Promise<FamilyStatus | null> {
   const client: any = getSupabaseClient();
   const row = await selectMaybeSingle(client, TABLES.moradia, { id: moradiaId }, 'buscar status da moradia');
   return row?.status ?? null;
 }
 
+// Retorna o registro de chefe de familia associado a uma moradia.
 export async function findChiefByMoradiaId(moradiaId: string): Promise<Row | null> {
   const client: any = getSupabaseClient();
   return selectMaybeSingle(client, TABLES.chefe, { id_moradia: moradiaId }, 'buscar chefe da familia');
 }
 
+// Atualiza campos gerais de uma pessoa, incluindo membros e responsavel.
 export async function updatePessoa(pessoaId: string, dto: Partial<ResponsibleDto | MemberDto>): Promise<void> {
   const client: any = getSupabaseClient();
   await updateRows(client, TABLES.pessoa, { id: pessoaId }, cleanRow({
@@ -186,11 +200,13 @@ export async function updatePessoa(pessoaId: string, dto: Partial<ResponsibleDto
   }), 'atualizar pessoa');
 }
 
+// Atualiza campos especificos do chefe de familia.
 export async function updateChefe(chefeId: string, dto: Partial<ResponsibleDto>): Promise<void> {
   const client: any = getSupabaseClient();
   await updateRows(client, TABLES.chefe, { id: chefeId }, cleanRow(toResponsiblePatchRow(dto)), 'atualizar chefe de familia');
 }
 
+// Atualiza o endereco da moradia, convertendo coordenadas para o formato aceito pelo banco.
 export async function updateEndereco(moradiaId: string, dto: Partial<AddressDto>): Promise<void> {
   const client: any = getSupabaseClient();
   await updateRows(client, TABLES.endereco, { id_moradia: moradiaId }, cleanRow({
@@ -206,6 +222,7 @@ export async function updateEndereco(moradiaId: string, dto: Partial<AddressDto>
   }), 'atualizar endereco');
 }
 
+// Atualiza caracteristicas construtivas usadas tambem no calculo de prioridade.
 export async function updateConstrucao(moradiaId: string, dto: Partial<CreateFamilyDto['construcao']>): Promise<void> {
   const client: any = getSupabaseClient();
   await updateRows(client, TABLES.construcao, { id_moradia: moradiaId }, cleanRow({
@@ -218,10 +235,12 @@ export async function updateConstrucao(moradiaId: string, dto: Partial<CreateFam
   }), 'atualizar informacoes de construcao');
 }
 
+// Mantem uma entrada clara para atualizar avaliacao de risco via service.
 export async function updateAvaliacaoRisco(moradiaId: string, dto: Partial<CreateFamilyDto['avaliacaoRisco']>): Promise<void> {
   await upsertRiskAssessment(moradiaId, dto);
 }
 
+// Cria avaliacao de risco se ela ainda nao existir; caso exista, atualiza os campos enviados.
 export async function upsertRiskAssessment(moradiaId: string, dto: Partial<CreateFamilyDto['avaliacaoRisco']>): Promise<void> {
   const client: any = getSupabaseClient();
   const existing = await selectMaybeSingle(client, TABLES.avaliacaoRisco, { id_moradia: moradiaId }, 'buscar avaliacao de risco');
@@ -240,6 +259,7 @@ export async function upsertRiskAssessment(moradiaId: string, dto: Partial<Creat
   await insertSingle(client, TABLES.avaliacaoRisco, values, 'criar avaliacao de risco');
 }
 
+// Atualiza o agregado de familia distribuindo cada bloco para sua tabela correspondente.
 export async function updateFamilyAggregate(moradiaId: string, dto: UpdateFamilyDto): Promise<FamilyAggregate> {
   const client: any = getSupabaseClient();
 
@@ -274,6 +294,7 @@ export async function updateFamilyAggregate(moradiaId: string, dto: UpdateFamily
   return aggregate;
 }
 
+// Insere animais vinculados a moradia ja validada pelas camadas superiores.
 export async function insertAnimals(moradiaId: string | number, animais: AnimalDto[]): Promise<Array<AnimalDto & { id: string }>> {
   const client: any = getSupabaseClient();
   const rows = animais.map((animal) => ({
@@ -300,6 +321,7 @@ export async function insertAnimals(moradiaId: string | number, animais: AnimalD
   }));
 }
 
+// Retorna cadastros sem atualizacao recente para apoiar revisao em campo.
 export async function findOutdatedFamilies(cutoffDate: Date): Promise<FamilyAggregate[]> {
   const families = await findFamilies({ incluirInativos: true });
   return families.filter((family) => {
@@ -313,11 +335,13 @@ export async function findOutdatedFamilies(cutoffDate: Date): Promise<FamilyAggr
   });
 }
 
+// Altera apenas o status da moradia, usado no fluxo de inativacao.
 export async function updateMoradiaStatus(moradiaId: string, status: FamilyStatus): Promise<void> {
   const client: any = getSupabaseClient();
   await updateRows(client, TABLES.moradia, { id: moradiaId }, { status }, 'atualizar status da moradia');
 }
 
+// Grava um item de historico/auditoria no vinculo operacional.
 export async function insertHistory(entry: HistoryEntry): Promise<HistoryEntry> {
   const client: any = getSupabaseClient();
   const { data, error } = await client
@@ -330,6 +354,7 @@ export async function insertHistory(entry: HistoryEntry): Promise<HistoryEntry> 
   return normalizeHistoryRow(data);
 }
 
+// Salva varios historicos em sequencia para preservar erro individual do Supabase.
 export async function insertHistoryMany(entries: HistoryEntry[]): Promise<HistoryEntry[]> {
   const saved: HistoryEntry[] = [];
   for (const entry of entries) {
@@ -338,6 +363,7 @@ export async function insertHistoryMany(entries: HistoryEntry[]): Promise<Histor
   return saved;
 }
 
+// Lista historico da familia ordenado do mais recente para o mais antigo.
 export async function findHistoryByFamilyId(moradiaId: string): Promise<HistoryEntry[]> {
   const client: any = getSupabaseClient();
   const rows = await selectMany(client, TABLES.vinculo, { id_moradia: moradiaId }, 'buscar historico de vinculos');
@@ -346,6 +372,7 @@ export async function findHistoryByFamilyId(moradiaId: string): Promise<HistoryE
     .sort((a, b) => String(b.dataAlteracao).localeCompare(String(a.dataAlteracao)));
 }
 
+// Remove foto somente quando ela pertence ao endereco da moradia informada.
 export async function deletePhotoByFamilyId(moradiaId: string, fotoId: string): Promise<void> {
   const client: any = getSupabaseClient();
   const endereco = await findEnderecoByMoradiaId(moradiaId);
@@ -363,6 +390,7 @@ export async function deletePhotoByFamilyId(moradiaId: string, fotoId: string): 
   if (error) throw toRepositoryError('remover foto', error);
 }
 
+// Move moradores da origem para outra moradia, mantendo o chefe original na casa de origem.
 export async function transferResidentsByChief(moradiaOrigemId: string, dto: TransferResidentsDto): Promise<{ origem: string; destino: string; transferidos: number }> {
   const client: any = getSupabaseClient();
   const moradiaDestinoId = await resolveDestinationHousing(dto);
@@ -396,6 +424,7 @@ async function insertPersonLink(
   idProfissional?: string | number | null,
   motivoAlteracao = 'Vinculo de pessoa com moradia'
 ): Promise<void> {
+  // Registra quando a pessoa passou a pertencer a uma moradia.
   const client: any = getSupabaseClient();
   await insertSingle(client, TABLES.vinculo, {
     id_moradia: moradiaId,
@@ -412,6 +441,7 @@ async function insertPersonLink(
 }
 
 async function finishActiveLinks(pessoaId: string, moradiaId: string): Promise<void> {
+  // Fecha vinculos antigos antes de abrir o novo vinculo na transferencia.
   const client: any = getSupabaseClient();
   const { error } = await client
     .from(TABLES.vinculo)
@@ -427,6 +457,7 @@ async function finishActiveLinks(pessoaId: string, moradiaId: string): Promise<v
 }
 
 async function resolveDestinationHousing(dto: TransferResidentsDto): Promise<string> {
+  // A transferencia aceita destino por moradia ou pelo chefe da familia destino.
   if (dto.idMoradiaDestino) return String(dto.idMoradiaDestino);
 
   if (dto.idChefeDestino) {
@@ -440,12 +471,14 @@ async function resolveDestinationHousing(dto: TransferResidentsDto): Promise<str
 }
 
 async function assertProfessionalExists(idProfissional: number): Promise<void> {
+  // Garante que historico e cadastro apontem para um profissional existente.
   const client: any = getSupabaseClient();
   const row = await selectMaybeSingle(client, TABLES.profissional, { id: idProfissional }, 'buscar profissional');
   if (!row) throw new Error(`Profissional ${idProfissional} nao encontrado`);
 }
 
 async function insertMoradiaWithOptionalOfflineId(dto: CreateFamilyDto): Promise<Row> {
+  // Cria a raiz do agregado e tenta guardar metadados de sincronizacao offline.
   const client: any = getSupabaseClient();
   const base = {
     id_profissional: dto.idProfissional,
@@ -470,6 +503,7 @@ async function insertMoradiaWithOptionalOfflineId(dto: CreateFamilyDto): Promise
 }
 
 async function hydrateFamily(moradia: Row): Promise<FamilyAggregate> {
+  // Reconstrui uma resposta unica a partir das tabelas normalizadas do Supabase.
   const client: any = getSupabaseClient();
   const idMoradia = moradia.id;
   // Leitura em paralelo das tabelas 1:1 e 1:N ligadas a MORADIA.
@@ -566,6 +600,7 @@ function applyFamilyFilters(families: FamilyAggregate[], filters: FamilyFilters)
 }
 
 async function insertSingle(client: any, table: string, values: Row, action: string): Promise<Row> {
+  // Helper para inserts que precisam devolver a linha criada.
   const { data, error } = await client
     .from(table)
     .insert(values)
@@ -577,6 +612,7 @@ async function insertSingle(client: any, table: string, values: Row, action: str
 }
 
 async function updateRows(client: any, table: string, match: Row, values: Row, action: string): Promise<void> {
+  // Atualiza apenas campos definidos para evitar sobrescrever dados com undefined.
   const cleaned = cleanRow(values);
   if (Object.keys(cleaned).length === 0) return;
 
@@ -590,6 +626,7 @@ async function updateRows(client: any, table: string, match: Row, values: Row, a
 }
 
 async function selectMaybeSingle(client: any, table: string, match: Row, action: string): Promise<Row | null> {
+  // Busca uma linha opcional; null significa "nao encontrado".
   let query = client.from(table).select('*');
   Object.entries(match).forEach(([column, value]) => {
     query = query.eq(column, value);
@@ -601,6 +638,7 @@ async function selectMaybeSingle(client: any, table: string, match: Row, action:
 }
 
 async function selectMany(client: any, table: string, match: Row, action: string): Promise<Row[]> {
+  // Busca varias linhas por igualdade simples em uma ou mais colunas.
   let query = client.from(table).select('*');
   Object.entries(match).forEach(([column, value]) => {
     query = query.eq(column, value);
@@ -612,6 +650,7 @@ async function selectMany(client: any, table: string, match: Row, action: string
 }
 
 async function selectIn(client: any, table: string, column: string, values: Array<string | number>, action: string): Promise<Row[]> {
+  // Busca linhas cujo campo esteja em uma lista de ids.
   const { data, error } = await client
     .from(table)
     .select('*')
@@ -622,6 +661,7 @@ async function selectIn(client: any, table: string, column: string, values: Arra
 }
 
 function toAddressRow(dto: AddressDto, idMoradia: string | number): Row {
+  // Traduz nomes camelCase da API para snake_case do banco.
   return {
     id_moradia: idMoradia,
     rua: dto.rua,
@@ -730,6 +770,7 @@ function toHistoryRow(entry: HistoryEntry): Row {
 }
 
 function mapResponsible(person: Row, chefe: Row | null, vulnerability?: VulnerabilityDto): ResponsibleDto & { id: string; vulnerabilidade: VulnerabilityDto } {
+  // Junta dados de PESSOA, CHEFE_FAMILIA e VULNERABILIDADE em um responsavel.
   return {
     ...mapPersonBase(person),
     nomeSocial: chefe?.nome_social ?? null,
@@ -750,6 +791,7 @@ function mapResponsible(person: Row, chefe: Row | null, vulnerability?: Vulnerab
 }
 
 function mapMember(person: Row, vulnerability?: VulnerabilityDto): MemberDto & { id: string; vulnerabilidade: VulnerabilityDto } {
+  // Junta dados de PESSOA e VULNERABILIDADE em um morador comum.
   return {
     ...mapPersonBase(person),
     parentesco: person.parentesco || 'nao_parente',
@@ -771,6 +813,7 @@ function mapPersonBase(person: Row) {
 }
 
 function normalizeAddressRow(row: Row | null): AddressDto {
+  // Garante resposta completa mesmo quando algum dado antigo ainda estiver ausente.
   return {
     rua: row?.rua || '',
     numero: row?.numero || '',
@@ -854,11 +897,13 @@ function normalizeHistoryRow(row: Row): HistoryEntry {
 }
 
 function formatPoint(coordinates?: AddressDto['coordenadas']): string | null {
+  // Supabase/Postgres recebe ponto como "(longitude,latitude)".
   if (!coordinates) return null;
   return `(${coordinates.longitude},${coordinates.latitude})`;
 }
 
 function parsePoint(value: unknown): AddressDto['coordenadas'] {
+  // Aceita tanto objeto ja parseado quanto string retornada pelo banco.
   if (!value) return null;
   if (typeof value === 'object' && 'latitude' in value && 'longitude' in value) {
     return value as AddressDto['coordenadas'];
@@ -870,20 +915,24 @@ function parsePoint(value: unknown): AddressDto['coordenadas'] {
 }
 
 function cleanRow(row: Row): Row {
+  // Remove undefined para updates parciais nao apagarem dados sem querer.
   return Object.fromEntries(Object.entries(row).filter(([, value]) => value !== undefined));
 }
 
 function normalizeSearch(value: unknown): string {
+  // Normaliza texto para comparacoes simples sem diferenca de caixa/espacos.
   return String(value ?? '').trim().toLowerCase();
 }
 
 function stringifyHistoryValue(value: unknown): string | null {
+  // Historico guarda valores como texto para funcionar com campos de formatos diferentes.
   if (value === null || value === undefined) return null;
   if (typeof value === 'string') return value;
   return JSON.stringify(value);
 }
 
 function toRepositoryError(action: string, error: SupabaseError): Error {
+  // Padroniza mensagens do Supabase com a acao de negocio que estava em andamento.
   const details = [error.message, error.details, error.hint, error.code].filter(Boolean).join(' | ');
   return new Error(`Erro ao ${action} no Supabase: ${details}`);
 }

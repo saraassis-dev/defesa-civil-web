@@ -862,326 +862,577 @@ A modelagem utiliza conceitos da UML como associação, agregação, composiçã
 O objetivo dessa modelagem é estruturar o domínio do sistema de forma clara e consistente, garantindo alinhamento com os requisitos funcionais e servindo como base tanto para a implementação quanto para a criação do banco de dados. Ou seja, ele evita confusões futuras e facilita o desenvolvimento do sistema.
 
 
+
+
+
+
 ```mermaid
+
 classDiagram
+
 direction TB
 
+
+
 class Sexo {
+
   <<enumeration>>
-  FEMININO
-  MASCULINO
-  OUTRO
+
+  masculino
+
+  feminino
+
+  nao_informado
+
 }
 
-class Escolaridade {
-  <<enumeration>>
-  FUNDAMENTAL_1_INCOMPLETO
-  FUNDAMENTAL_1_COMPLETO
-  FUNDAMENTAL_2_INCOMPLETO
-  FUNDAMENTAL_2_COMPLETO
-  ENSINO_MEDIO_INCOMPLETO
-  ENSINO_MEDIO_COMPLETO
-  ENSINO_SUPERIOR_INCOMPLETO
-  ENSINO_SUPERIOR_COMPLETO
-}
+
 
 class StatusVida {
+
   <<enumeration>>
-  MORTO
-  VIVO
-  DESAPARECIDO
+
+  ativo
+
+  falecido
+
+
+
+  desaparecido
+
 }
+
+
+
+class SituacaoOperacional {
+
+  <<enumeration>>
+
+  presente
+
+  evacuado
+
+  desaparecido
+
+  hospitalizado
+
+  falecido
+
+  transferido
+
+}
+
+
 
 class TipoFoto {
-  <<enumeration>>
-  FACHADA
-  ENTORNO
-  OUTRO
-}
 
-class AreaRisco {
   <<enumeration>>
-  R1
-  R2
-  R3
+
+  fachada
+
+  entorno
+
+  interior
+
+  sinal_risco
+
+  outro
+
 }
+ 
+
+
 
 class TipoConstrucao {
+
   <<enumeration>>
-  ALVENARIA
-  MADEIRA
-  MISTO
+
+  alvenaria
+
+  madeira
+
+  misto
+
+  metalica
+
+  outro
+
 }
+
+
 
 class UsoImovel {
+
   <<enumeration>>
-  RESIDENCIAL
-  COMERCIAL
-  MISTO
+
+  residencial
+
+  comercial
+
+  misto
+
+  abandonado
+
 }
+
+
 
 class CondicaoOcupacao {
+
   <<enumeration>>
-  ALUGADO
-  CEDIDO
-  PROPRIO
-  IRREGULAR
+
+  proprio
+
+  alugado
+
+  cedido
+
+  irregular
+
+  invasao
+
 }
 
-class GrauRiscoCasa {
-  <<enumeration>>
-  R1
-  R2
-  R3
-  R4
-}
 
-class CorRaca {
-  <<enumeration>>
-  BRANCO
-  AMARELO
-  PARDO
-  PRETO
-  VERMELHO
-}
-
-class EstadoCivil {
-  <<enumeration>>
-  SOLTEIRO
-  CASADO
-  VIUVO
-  DIVORCIADO
-}
 
 class TipoMobilidade {
+
   <<enumeration>>
-  ACAMADO
-  MOBILIDADE_REDUZIDA
-  SEM_RESTRICAO
+
+  normal
+
+  reduzida
+
+  acamado
+
 }
 
-class TipoPCD {
+
+
+class TipoDeficiencia {
+
   <<enumeration>>
-  FISICA
-  AUDITIVA
-  VISUAL
-  INTELECTUAL
-}
 
-class Pessoa {
-  <<abstract>>
+  motora
 
-  -id : Integer
-  -nome_completo : String
-  -data_nascimento : Date
-  -sexo : Sexo
-  -renda : Decimal
-  -escolaridade : Escolaridade
-  -status_vida : StatusVida
+  visual
 
-  +atualizarComposicaoFamiliar() : void
-  +consultarResponsavelFamiliar() : void
-}
+  auditiva
 
-class Foto {
+  intelectual
 
-  -id : Integer
-  -url : String
-  -tipo : TipoFoto
-}
+  multipla
 
-class Moradia {
-
-  -id : Integer
-  -status : Boolean
-  -destino_evacuacao : String
-  -meio_recebimento_alerta : String
-  -data_criacao : Date
-  -data_atualizacao : Date
-
-  +registrarMoradia() : void
-  +atualizarSituacaoMoradia() : void
-  +consultarAlteracoes() : void
-}
-
-class AvaliacaoRisco {
-
-  -id : Integer
-  -area_risco : AreaRisco
-  -historico_ocorrencia : String
-  -observacoes : String
-
-  +registrarOcorrenciaRisco() : void
-  +atualizarClassificacaoRisco() : void
-}
-
-class InformacoesConstrucao {
-
-  -id : Integer
-  -numero_pavimentos : Integer
-  -tipo_construcao : TipoConstrucao
-  -uso_imovel : UsoImovel
-  -condicao_ocupacao : CondicaoOcupacao
-  -tempo_construcao : Integer
-  -grau_risco_casa : GrauRiscoCasa
-
-  +atualizarCaracteristicasConstrucao() : void
-}
-
-class Endereco {
-
-  -id : Integer
-  -cep : String
-  -numero_casa : String
-  -rua : String
-  -bairro : String
-  -cidade : String
-  -estado : String
-  -complemento : String
-  -referencia : String
-  -coordenadas : String
-
- +validarLocalizacao() : void
- +atualizarEnderecoMoradia() : void
+  nenhuma
 
 }
 
-class ChefeDeFamilia {
 
-  -id : Integer
-  -nome_social : String
-  -cpf : String
-  -rg : String
-  -telefone : String
-  -email : String
-  -nis : String
-  -cor_raca : CorRaca
-  -estado_civil : EstadoCivil
-  -nome_pai : String
-  -nome_mae : String
-  -profissao : String
-  -telefone_emergencia : String
-  -tempo_residencia : Integer
-  -possui_veiculo : Boolean
 
-  +definirResponsavelFamiliar() : void
-  +vincularMembroFamiliar() : void
-  +desvincularMembroFamiliar() : void
+class EspecieAnimal {
+
+  <<enumeration>>
+
+  cao
+
+  gato
+
+  ave
+
+  roedor
+
+  reptil
+
+  outro
+
 }
 
-class Membro {
 
-  -id : Integer
-  -parentesco : String
-  -situacao_ocupacional : String
+
+class PorteAnimal {
+
+  <<enumeration>>
+
+  pequeno
+
+  medio
+
+  grande
+
+  nao_aplicavel
+
 }
 
-class Vulnerabilidade {
 
-  -id : Integer
-  -tipo_mobilidade : TipoMobilidade
-  -necessita_medicacao : Boolean
-  -medicacao : String
-  -observacoes : String
-  -gestante : Boolean
-  -lactante : Boolean
-  -tempo_gestacao : Date
-  -tempo_lactacao: Date
 
-  -tipos_deficiencia : List~TipoPCD~
+class PrioridadeEvacuacao {
 
-  +registrarCondicaoVulnerabilidade() : void
-  +atualizarCondicaoVulnerabilidade() : void
+  <<enumeration>>
+
+  baixa
+
+  media
+
+  alta
+
+  maxima
+
 }
 
-class HistoricoAlteracao {
 
-  -id : Integer
-  -entidade_alterada : String
-  -campo_alterado : String
-  -valor_anterior : String
-  -valor_novo : String
-  -motivo_alteracao : String
-  -data_alteracao : Date
 
-  +registrarMoradiaSistema() : void
-  +atualizarCadastroMoradia() : void
-  +registrarAlteracaoSistema() : void
-  +atualizarDadosProfissionais() : void
-  +consultarHistoricoAlteracoes() : void
+class PerfilUsuario {
+
+  <<enumeration>>
+
+  agente_campo
+
+  analista
+
+  gestor
+
 }
+
+
+
+class StatusVinculo {
+
+  <<enumeration>>
+
+  ativo
+
+  inativo
+
+  transferido
+
+  historico
+
+}
+
+
 
 class Profissional {
 
-  -id : Integer
-  -nome_completo : String
-  -cpf : String
-  -cargo : String
+  +id : BigInt
 
-  +cadastrarMoradia() : void
-  +editarCadastro() : void
-  +registrarAlteracao() : void
-  +atualizarDados() : void
-  +consultarHistorico() : void
+  +cpf : String
+
+  +nomeCompleto : String
+
+  +cargo : PerfilUsuario
+
+  +criadoEm : Timestamp
+
+  +cadastrarMoradia() void
+
+  +editarCadastro() void
+
+  +registrarAlteracao() void
+
+  +consultarHistorico() void
+
 }
+
+
+
+class Moradia {
+
+  +id : BigInt
+
+  +status : String
+
+  +destinoEvacuacao : String
+
+  +meioRecebimentoAlerta : String
+
+  +dataCriacao : Timestamp
+
+  +dataAtualizacao : Timestamp
+
+  +dataUltimaConfirmacao : Timestamp
+
+  +offlineId : String
+
+  +sincronizadoEm : Timestamp
+
+  +registrarMoradia() void
+
+  +atualizarSituacao() void
+
+  +inativar() void
+
+}
+
+
+
+class Endereco {
+
+  +id : BigInt
+
+  +rua : String
+
+  +numero : String
+
+  +bairro : String
+
+  +complemento : String
+
+  +cidade : String
+
+  +cep : String
+
+  +referencia : String
+
+  +coordenadas : Point
+
+  +estado : String
+
+  +validarLocalizacao() void
+
+  +atualizarEndereco() void
+
+}
+
+
+
+class InformacoesConstrucao {
+
+  +id : BigInt
+
+  +numeroPavimentos : String
+
+  +tipoConstrucao : TipoConstrucao
+
+  +usoImovel : UsoImovel
+
+  +condicaoOcupacao : CondicaoOcupacao
+
+  +tempoResidencia : String
+ 
+
+  +atualizarCaracteristicas() void
+
+}
+
+
+
+class AvaliacaoRisco {
+
+  +id : BigInt
+
+  +observacoes : String
+
+  +historicoOcorrencias : String
+
+  +areaRisco : String
+
+  +registrarOcorrencia() void
+
+  +atualizarClassificacao() void
+
+}
+
+
+
+class Pessoa {
+
+  +id : BigInt
+
+  +nomeCompleto : String
+
+  +dataNascimento : Date
+
+  +sexo : Sexo
+
+  +renda : Decimal
+
+  +escolaridade : String
+
+  +statusVida : StatusVida
+
+  +parentesco : String
+
+  +situacaoOperacional : SituacaoOperacional
+
+  +criadoEm : Timestamp
+
+}
+
+
+
+class ChefeDeFamilia {
+
+  +id : BigInt
+
+  +nomeSocial : String
+
+  +cpf : String
+
+  +rg : String
+
+  +telefone : String
+
+  +email : String
+
+  +nis : String
+
+  +corRaca : String
+
+  +estadoCivil : String
+
+  +nomePai : String
+
+  +nomeMae : String
+
+  +profissao : String
+
+  +tempoResidencia : String
+
+  +telefoneEmergencia : String
+
+  +definirResponsavel() void
+
+}
+
+
+
+class Vulnerabilidade {
+
+  +id : BigInt
+
+  +tipoMobilidade : TipoMobilidade
+
+  +tipoDeficiencia : TipoDeficiencia
+
+  +observacao : String
+
+  +necessitaMedicacao : Boolean
+
+  +medicacao : String
+
+  +gestante : Boolean
+
+  +periodoGestacao : String
+
+  +lactante : Boolean
+
+  +periodoAmamentacao : String
+
+  +calcularPrioridade() PrioridadeEvacuacao
+
+  +registrarCondicao() void
+
+}
+
+
+
+class VinculoMoradiaPessoa {
+
+  +id : BigInt
+
+  +entidadeAlterada : String
+
+  +campoAlterado : String
+
+  +valorAnterior : String
+
+  +valorNovo : String
+
+  +motivoAlteracao : String
+
+  +dataAlteracao : Timestamp
+
+  +statusVinculo : StatusVinculo
+
+  +dataInicio : Timestamp
+
+  +dataFim : Timestamp
+
+  +registrarVinculo() void
+
+  +registrarHistorico() void
+
+  +transferirMorador() void
+
+}
+
+
+
+class Foto {
+
+  +id : BigInt
+
+  +tipo : TipoFoto
+
+  +url : String
+
+}
+
+
 
 class Animal {
 
-  -id : Integer
-  -porte : String
-  -especie : String
-  -quantidade : Integer
-  -observacoes : String
+  +id : BigInt
 
-  +registrarAnimalMoradia() : void
-  +atualizarInformacoesAnimal() : void
+  +especie : EspecieAnimal
+
+  +porte : PorteAnimal
+
+  +quantidade : Integer
+
+  +observacoes : String
+
+  +registrarAnimal() void
+
 }
 
-Pessoa <|-- ChefeDeFamilia
-Pessoa <|-- Membro
 
-Moradia "1" o-- "1..*" Pessoa : abriga
 
-Moradia "1" o-- "1" ChefeDeFamilia : contem
+Pessoa <|-- ChefeDeFamilia : extends
 
-ChefeDeFamilia "1" --> "0..*" Membro : representa
 
-Pessoa "1" *-- "0..*" Vulnerabilidade : apresenta
-
-Moradia "1" *-- "1" Endereco : utiliza
-
-Endereco "1" *-- "0..*" Foto : exibe
-
-Moradia "1" o-- "1..*" AvaliacaoRisco : recebe
-
-Moradia "1" *-- "1" InformacoesConstrucao : tem
-
-Moradia "1" *-- "0..*" HistoricoAlteracao : possui
-
-Profissional "1" --> "0..*" HistoricoAlteracao : realiza
 
 Profissional "1" --> "0..*" Moradia : cadastra
 
+Moradia "1" *-- "1" Endereco : possui
+
+Moradia "1" *-- "1" InformacoesConstrucao : descreve
+
+Moradia "1" *-- "1" AvaliacaoRisco : avalia
+
+Moradia "1" o-- "1..*" Pessoa : abriga
+
+Moradia "1" *-- "1" ChefeDeFamilia : tem responsavel
+
 Moradia "1" o-- "0..*" Animal : acomoda
 
+Endereco "1" *-- "0..*" Foto : exibe
 
+
+
+Pessoa "1" *-- "0..1" Vulnerabilidade : apresenta
+
+Pessoa "1" --> "0..*" VinculoMoradiaPessoa : registra historico
+
+Moradia "1" --> "0..*" VinculoMoradiaPessoa : possui log
+
+Profissional "1" --> "0..*" VinculoMoradiaPessoa : realiza
 
 ```
 
-
 ## Decisões de Modelagem
 
-&ensp;A herança entre Pessoa, Membro e ChefeDeFamília foi aplicada para representar características comuns entre os indivíduos, como nome, data de nascimento, sexo, renda e escolaridade. Esses dados ficam centralizados na classe Pessoa, o que evita repetição de informações e facilita a organização. A partir dela, Membro e ChefeDeFamília são especializações, sendo que o Chefe de Família possui algumas informações adicionais por representar formalmente a unidade familiar no sistema.
+&emsp;A classe Pessoa centraliza os atributos compartilhados por todos os indivíduos cadastrados com nome completo, data de nascimento, sexo, renda, escolaridade e status de vida. ChefeDeFamilia estende Pessoa por herança, acrescentando os campos exclusivos do responsável formal pela unidade familiar: CPF, RG, contatos, estado civil e filiação. Os demais moradores são representados pela própria Pessoa, que passou a carregar os atributos parentesco e situacaoOperacional diretamente, eliminando a necessidade de uma entidade Membro separada. Essa decisão reduz a quantidade de tabelas e simplifica as consultas de composição familiar sem perda semântica.
 
-&ensp;A herança entre Pessoa, Membro e ChefeDeFamília foi aplicada para representar características comuns entre os indivíduos, como nome, data de nascimento, sexo, renda e escolaridade. Esses dados ficam centralizados na classe Pessoa, o que evita repetição de informações e facilita a organização. A partir dela, Membro e ChefeDeFamília são especializações, sendo que o Chefe de Família possui algumas informações adicionais por representar formalmente a unidade familiar no sistema.
+&emsp;Moradia funciona como agregado raiz do sistema. Todas as informações estruturais e contextuais de um domicílio pendem dela: Endereco, InformacoesConstrucao, AvaliacaoRisco, pessoas, animais e fotos são entidades próprias vinculadas por chave estrangeira. A separação em entidades distintas foi escolhida porque cada grupo de atributos tem ciclo de vida e frequência de atualização diferentes,o endereço muda raramente, enquanto a avaliação de risco pode ser revisada a cada vistoria.
 
-&ensp;A Moradia é a entidade central do sistema, já que tudo gira em torno dela. Cada moradia possui informações como endereço, fotos, dados da construção e histórico de alterações. Essas informações foram separadas em entidades próprias para manter o sistema mais organizado, em vez de concentrar tudo em um único lugar. Por exemplo, as fotos são tratadas separadamente porque uma mesma casa pode ter várias imagens diferentes.
+&emsp;Vulnerabilidade foi modelada com relação 1:1 em relação a Pessoa e usa operação de upsert no repositório. A decisão reflete o fato de que o perfil de vulnerabilidade de um morador é atualizado continuamente ao longo do tempo, e não acumulado como registros separados. Os campos gestante e periodoGestacao, por exemplo, são verificados em conjunto por constraint no banco, garantindo consistência sem depender da camada de aplicação.
 
-&ensp;As vulnerabilidades foram modeladas como uma entidade independente e associadas diretamente à Pessoa. Isso acontece porque qualquer pessoa pode ter uma ou mais condições ao mesmo tempo, como problemas de saúde ou situações de risco social. Dessa forma, o sistema consegue representar melhor a realidade sem limitações artificiais.
+&emsp;Animal foi associado diretamente a Moradia, e não a Pessoa, porque o vínculo operacional relevante para a Defesa Civil é com o domicílio. Durante uma evacuação, o que determina a logística de resgate animal é a localização do imóvel, não quem é o responsável declarado. Isso também garante que a troca de chefe de família não afete o registro dos animais.
 
-&ensp;Já a entidade Animal foi associada diretamente à Moradia, e não à pessoa, porque os animais pertencem à casa e não necessariamente ao responsável familiar. Isso também garante que, mesmo que o chefe da família seja alterado, os animais continuam vinculados ao local correto.
+&emsp;VinculoMoradiaPessoa acumula duas responsabilidades intencionais: registra o vínculo ativo entre morador e moradia e também funciona como log de auditoria para todas as alterações no cadastro. Cada operação de edição, transferência ou inativação gera um ou mais registros nessa tabela com os campos entidadeAlterada, campoAlterado, valorAnterior e valorNovo. Essa decisão consolida em uma única tabela o rastreamento de histórico exigido pelas regras de negócio RN08 e RN09, evitando a manutenção de uma tabela de histórico separada.
 
-&ensp;Em resumo, o diagrama foi construído com base nos requisitos funcionais e nos casos de uso do sistema da Defesa Civil. Ele representa as principais entidades e suas relações de forma estruturada, considerando regras reais do sistema. As multiplicidades indicam situações como uma moradia ter várias vulnerabilidades, vários animais e diversos registros de histórico ao longo do tempo, refletindo o funcionamento real do sistema.
+&emsp;As multiplicidades do diagrama refletem restrições reais do domínio: uma moradia tem exatamente um endereço, uma construção e uma avaliação de risco (1:1 com UNIQUE FK no banco), mas pode ter múltiplos moradores, fotos e animais. O campo offlineId em Moradia suporta a sincronização de cadastros feitos sem conexão, garantindo idempotência quando o mesmo registro chega mais de uma vez após a reconexão do agente de campo.
 
 ### 3.2.3.1 Diagrama de Classes Arquitetural
 
@@ -3593,9 +3844,50 @@ AND NOT (possui_erro_critico = TRUE);
 
 ## 3.7. WebAPI e endpoints (sprints 3 e 4)
 
-*Utilize um link para outra página de documentação contendo a descrição completa de cada endpoint. Ou descreva aqui cada endpoint criado para seu sistema.* 
+&emsp;A documentação navegável da WebAPI foi implementada no próprio backend e pode ser acessada localmente pela rota `GET /docs`. A página HTML é gerada por `src/views/documentacao-api.view.ts`, servida pelo controller `src/controllers/visualizacao.controller.ts` e registrada em `src/routes/visualizacao.routes.ts`.
 
-*Cada endpoint deve conter endereço, método (GET, POST, PUT, PATCH, DELETE), header, body, formatos de response e os status codes possíveis (200, 201, 204, 400, 401, 403, 404, 409, 422, 500).*
+&emsp;Essa documentação não é uma interface de uso final do sistema. Ela é uma página técnica para consulta da WebAPI, contendo, para cada endpoint implementado: endereço, método HTTP, headers relevantes, parâmetros de entrada, body, formato de resposta, status codes possíveis e vinculação explícita ao RF correspondente. Endpoints técnicos, como `/docs`, `/docs/swagger.json` e `/health`, aparecem com a indicação "Endpoint de infraestrutura - sem RF de negócio associado.".
+
+&emsp;Modelo de autenticação do protótipo: o backend ainda não usa tokens. A identidade da requisição é declarada pelos headers `x-user-profile` e `x-profissional-id`. O header `x-user-profile` aceita `agente_campo`, `analista` e `gestor`; quando ausente, o backend assume `agente_campo`. O header `x-profissional-id` recebe o número do profissional e é usado em operações com histórico e auditoria.
+
+Formato padrão de erro:
+
+```json
+{
+  "erro": "Mensagem descritiva do erro",
+  "detalhes": ["Exemplo de detalhe de validação"]
+}
+```
+
+| Método | Endpoint | Headers relevantes | Parâmetros/body | Resposta/status | RF associado |
+|---|---|---|---|---|---|
+| GET | `/docs` | `Accept: text/html` | Sem body | `200` HTML da documentação | Endpoint de infraestrutura - sem RF de negócio associado. |
+| GET | `/docs/swagger.json` | `Accept: application/json` | Sem body | `200` documento OpenAPI usado pela Swagger UI | Endpoint de infraestrutura - sem RF de negócio associado. |
+| GET | `/health` | `Accept: application/json` | Sem body | `200` status da API e configuração Supabase | Endpoint de infraestrutura - sem RF de negócio associado. |
+| POST | `/familias` | `Content-Type: application/json`, `x-user-profile`, `x-profissional-id` | Body JSON com `idProfissional`, `moradia`, `endereco`, `construcao`, `avaliacaoRisco`, `responsavel`, `membros`, `fotos` e `animais` | `201` família cadastrada; `400` validação; `500` persistência | RF001, RF003, RF004, RF005, RF007, RF013, RF014, RF015, RF016, RF018; RN01, RN04, RN06, RN07, RN12, RN14, RN16 |
+| POST | `/familias/sincronizar` | `Content-Type: application/json`, `x-user-profile`, `x-profissional-id` | Body JSON `{ "cadastros": [...] }` | `200` sincronização concluída ou concluída com falhas parciais; `400` lote inválido; `500` persistência | RF002; RN02, RN03 |
+| POST | `/familias/prioridade` | `Content-Type: application/json`, `x-user-profile` | Body JSON com `grauRisco`, `responsavel` e/ou `moradores`/`membros` | `200` prioridade e pontuação calculadas; `500` erro interno | RF005; RN06, RN07 |
+| GET | `/familias/mapa` | `Accept: application/json`, `x-user-profile` | Query opcional: `bairro`, `area_risco`, `setor_risco`, `grau_risco`, `prioridade`, `vulnerabilidade`, `tipo_mobilidade`, `gestante`, `lactante`, `incluir_inativos` | `200` pontos de mapa e alertas; `400` filtros inválidos; `500` persistência | RF006; RN15 |
+| GET | `/familias` | `Accept: application/json`, `x-user-profile` | Query opcional: `pagina`, `limite`, `incluir_inativos`, `nome`, `bairro`, `area_risco`, `setor_risco`, `grau_risco`, `vulnerabilidade`, `tipo_mobilidade`, `tipo_deficiencia`, `gestante`, `lactante`, `prioridade` | `200` listagem paginada; `400` filtros inválidos; `500` persistência | RF010 |
+| GET | `/familias/busca` | `Accept: application/json`, `x-user-profile` | Mesmos filtros de `GET /familias` | `200` registros ordenados por prioridade; `400` filtros inválidos; `500` persistência | RF011; RN10 |
+| GET | `/familias/desatualizadas` | `Accept: application/json`, `x-user-profile` | Query opcional: `data_referencia=YYYY-MM-DD`; se ausente, usa a data atual do servidor | `200` cadastros desatualizados; `400` data de referência inválida; `500` persistência | RF020; RN17 |
+| GET | `/familias/:id/historico` | `Accept: application/json`, `x-user-profile` | Path `id`; query: nenhum | `200` histórico; `400` id inválido; `403` perfil sem permissão; `404` família não encontrada; `500` persistência | RF017; RN09, RN10 |
+| GET | `/familias/:id` | `Accept: application/json`, `x-user-profile` | Path `id`; sem body | `200` agregado da família; `400` id inválido; `404` família não encontrada; `500` persistência | RF010 |
+| POST | `/familias/:id/saude` | `Content-Type: application/json`, `x-user-profile`, `x-profissional-id` | Path `id`; body JSON com `pessoaId`, mobilidade, deficiência, gestante, lactante e medicação | `201` vulnerabilidade registrada; `400` id ou validação inválidos; `404` pessoa/família não encontrada; `500` persistência | RF004, RF009; RN06, RN11 |
+| POST | `/familias/:id/fotos` | `Content-Type: application/json`, `x-user-profile` | Path `id`; body JSON com `tipo` e `url` | `201` foto cadastrada; `400` id ou validação inválidos; `404` endereço/família não encontrado; `500` persistência | RF013 |
+| DELETE | `/familias/:id/fotos/:fotoId` | `Accept: application/json`, `x-user-profile` | Path `id` e `fotoId`; query: nenhum; sem body | `200` foto removida; `400` id ou fotoId inválidos; `403` perfil sem permissão; `404` família/foto não encontrada; `500` persistência | RF013; RN10 |
+| POST | `/familias/:id/animais` | `Content-Type: application/json`, `x-user-profile` | Path `id`; body JSON `{ "animais": [...] }` ou array direto `[...]` | `201` animais cadastrados; `400` id ou validação inválidos; `403` cadastro inativo; `404` família não encontrada; `500` persistência | RF018; RN16 |
+| PUT | `/familias/:id/responsavel` | `Content-Type: application/json`, `x-user-profile`, `x-profissional-id` | Path `id`; body JSON com dados do responsável e `idProfissional` | `200` responsável atualizado; `400` id, payload ou auditoria inválidos; `403` perfil sem permissão; `404` família/responsável não encontrado; `500` persistência | RF014, RF017; RN05, RN10 |
+| PUT | `/familias/:id/residencia` | `Content-Type: application/json`, `x-user-profile`, `x-profissional-id` | Path `id`; body JSON com `endereco`, `construcao`, `avaliacaoRisco`, `idProfissional` e `motivoAlteracao` | `200` residência atualizada; `400` id, payload ou auditoria inválidos; `403` perfil sem permissão; `404` família não encontrada; `500` persistência | RF015, RF016, RF017; RN10 |
+| POST | `/familias/:id/transferir-moradores` | `Content-Type: application/json`, `x-user-profile`, `x-profissional-id` | Path `id`; body JSON com `idMoradiaDestino` ou `idChefeDestino`, `idProfissional` e `motivoAlteracao` | `200` moradores transferidos; `400` id, destino ou payload inválidos; `403` perfil sem permissão; `404` família/destino não encontrado; `500` persistência | RF017; RN04, RN09, RN10 |
+| PUT | `/familias/:id/inativar` | `Content-Type: application/json`, `x-user-profile`, `x-profissional-id` | Path `id`; body JSON com `idProfissional` e `motivoAlteracao` | `200` cadastro inativado; `400` id ou auditoria inválidos; `403` perfil sem permissão; `404` família não encontrada; `409` família já inativa; `500` persistência | RF021; RN08, RN09, RN10 |
+| PUT | `/familias/:id` | `Content-Type: application/json`, `x-user-profile`, `x-profissional-id` | Path `id`; body JSON parcial do agregado de família | `200` cadastro atualizado; `400` id, payload ou auditoria inválidos; `403` perfil sem permissão; `404` família não encontrada; `500` persistência | RF017; RN09, RN10 |
+| POST | `/imoveis/:id/sinais-risco` | `Content-Type: application/json`, `x-user-profile` | Path `id`; body JSON com `avaliacaoRisco` e foto opcional | `201` sinais registrados; `400` id ou payload inválidos; `404` família/endereço não encontrado; `500` persistência | RF016 |
+| GET | `/relatorios/exportar` | `Accept: text/csv`, `x-user-profile: analista \| gestor` | Query opcional: filtros de família, como `bairro`, `grau_risco`, `prioridade`, `gestante`, `lactante`, `incluir_inativos` | `200` CSV; `400` filtros inválidos; `403` perfil sem permissão; `500` persistência | RF019; RN10 |
+| GET | `/territorios/:id/resumo` | `Accept: application/json`, `x-user-profile` | Path `id`; sem body | `200` resumo territorial; `500` persistência | RF012; RN13 |
+| GET | `/usuarios/permissoes` | `Accept: application/json`, `x-user-profile` opcional | Query opcional `perfil=agente_campo|analista|gestor`; a query tem precedência sobre o header nessa rota | `200` perfil e permissões | RF008; RN10 |
+
+&emsp;Os exemplos completos de body com tipos de dados inline, formatos de resposta de sucesso e exemplos de resposta de erro estão disponíveis diretamente na página `http://localhost:3000/docs` quando o backend está em execução.
 
 ## 3.8. Autenticação, Autorização e Resiliência (sprint 5)
 
