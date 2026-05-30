@@ -4,6 +4,8 @@ import { authProfileMiddleware } from './middlewares/perfil-autenticacao.middlew
 import { errorHandler, notFoundHandler } from './middlewares/erro.middleware';
 import { createApiRouter } from './routes';
 
+// Monta a aplicacao Express inteira.
+// Aqui ficam apenas configuracoes globais; regras de negocio ficam em controllers/services.
 export function createApp() {
   const app = express();
 

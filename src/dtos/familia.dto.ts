@@ -58,6 +58,8 @@ const VALID_PHOTO_TYPES: PhotoType[] = ['fachada', 'entorno', 'interior', 'sinal
 const VALID_ANIMAL_SPECIES: AnimalSpecies[] = ['cao', 'gato', 'ave', 'roedor', 'reptil', 'outro'];
 const VALID_ANIMAL_SIZES: AnimalSize[] = ['pequeno', 'medio', 'grande', 'nao_aplicavel'];
 
+// Valida o payload completo usado para criar uma familia.
+// A ideia e barrar cedo tudo que deixaria o agregado incompleto ou fora do dominio.
 export function validateCreateFamilyDto(payload: unknown): string[] {
   const errors: string[] = [];
   const body = payload as Record<string, any> | undefined;
@@ -131,6 +133,8 @@ export function validateCreateFamilyDto(payload: unknown): string[] {
   return errors;
 }
 
+// Transforma o JSON aceito pela API no formato interno usado pelo service.
+// Tambem resolve aliases como moradores/membros e snake_case/camelCase.
 export function toCreateFamilyDto(payload: Record<string, any>): CreateFamilyDto {
   // O front pode mandar "moradores"; no service mantemos "membros" como nome de contrato da API.
   const membros = payload.membros ?? payload.moradores ?? [];
@@ -197,6 +201,7 @@ export function toCreateFamilyDto(payload: Record<string, any>): CreateFamilyDto
   };
 }
 
+// Confere se o lote de sincronizacao offline tem a estrutura minima.
 export function validateSyncFamiliesDto(payload: unknown): string[] {
   const body = payload as Record<string, unknown> | undefined;
   if (!body || !Array.isArray(body.cadastros)) return ['cadastros deve ser um array'];
@@ -204,12 +209,14 @@ export function validateSyncFamiliesDto(payload: unknown): string[] {
   return [];
 }
 
+// Converte cada item do lote offline para o DTO de cadastro comum.
 export function toSyncFamiliesDto(payload: Record<string, any>): SyncFamiliesDto {
   return {
     cadastros: payload.cadastros.map((item: Record<string, any>) => toCreateFamilyDto(item))
   };
 }
 
+// Valida o registro de vulnerabilidade/saude de uma pessoa da familia.
 export function validateHealthDto(payload: unknown): string[] {
   const errors: string[] = [];
   const body = payload as Record<string, any> | undefined;
@@ -221,6 +228,7 @@ export function validateHealthDto(payload: unknown): string[] {
   return errors;
 }
 
+// Normaliza aliases do payload de saude antes de chamar o service.
 export function toHealthDto(payload: Record<string, any>): HealthDto {
   return {
     pessoaId: String(payload.pessoaId ?? payload.pessoa_id ?? payload.moradorId),
@@ -228,6 +236,7 @@ export function toHealthDto(payload: Record<string, any>): HealthDto {
   };
 }
 
+// Valida foto enviada separadamente ou dentro do cadastro completo.
 export function validatePhotoDto(payload: unknown): string[] {
   const errors: string[] = [];
   const body = payload as Record<string, any> | undefined;
@@ -239,6 +248,7 @@ export function validatePhotoDto(payload: unknown): string[] {
   return errors;
 }
 
+// Valida animal enviado em cadastro ou endpoint proprio.
 export function validateAnimalDto(payload: unknown): string[] {
   const errors: string[] = [];
   const body = payload as Record<string, any> | undefined;
@@ -262,6 +272,7 @@ export function validateAnimalDto(payload: unknown): string[] {
   return errors;
 }
 
+// Valida filtros de consulta para evitar valores silenciosamente ignorados.
 export function validateFamilyFilters(query: Record<string, any>): string[] {
   const errors: string[] = [];
 
@@ -284,6 +295,7 @@ export function validateFamilyFilters(query: Record<string, any>): string[] {
   return errors;
 }
 
+// Valida atualizacoes parciais. Diferente do cadastro, aqui nenhum bloco e obrigatorio.
 export function validateUpdateFamilyDto(payload: unknown): string[] {
   const errors: string[] = [];
   const body = payload as Record<string, any> | undefined;
@@ -320,6 +332,7 @@ export function validateUpdateFamilyDto(payload: unknown): string[] {
   return errors;
 }
 
+// Converte o payload de foto para o formato interno.
 export function toPhotoDto(payload: Record<string, any>): PhotoDto {
   return {
     tipo: payload.tipo,
@@ -327,6 +340,7 @@ export function toPhotoDto(payload: Record<string, any>): PhotoDto {
   };
 }
 
+// Converte animal para o formato interno e aplica quantidade padrao 1.
 export function toAnimalDto(payload: Record<string, any>): AnimalDto {
   return {
     especie: payload.especie,
@@ -336,6 +350,7 @@ export function toAnimalDto(payload: Record<string, any>): AnimalDto {
   };
 }
 
+// Converte query string em filtros tipados usados por repository/service.
 export function toFamilyFilters(query: Record<string, any>): FamilyFilters {
   // Query string chega como texto; aqui nasce o contrato tipado usado no service.
   return {
@@ -356,6 +371,7 @@ export function toFamilyFilters(query: Record<string, any>): FamilyFilters {
   };
 }
 
+// Converte body de atualizacao para o DTO parcial usado pelos services.
 export function toUpdateFamilyDto(payload: Record<string, any>): UpdateFamilyDto {
   return {
     idProfissional: payload.idProfissional ? Number(payload.idProfissional) : payload.id_profissional ? Number(payload.id_profissional) : undefined,
@@ -369,6 +385,7 @@ export function toUpdateFamilyDto(payload: Record<string, any>): UpdateFamilyDto
   };
 }
 
+// Regras minimas de pessoa para cadastro inicial.
 function validatePerson(person: Record<string, any> | undefined, path: string, errors: string[]) {
   // Pessoa tem campos minimos comuns a responsavel e membros.
   if (!person || typeof person !== 'object') {
@@ -382,6 +399,7 @@ function validatePerson(person: Record<string, any> | undefined, path: string, e
   if (!VALID_SEXES.includes(sexo)) errors.push(`${path}.sexo deve ser masculino, feminino ou nao_informado`);
 }
 
+// Regras de vulnerabilidade comuns a cadastro, saude e atualizacao.
 function validateVulnerability(vulnerability: Record<string, any> | undefined, path: string, errors: string[]) {
   // Gestante e lactante precisam de periodo para apoiar priorizacao e atendimento.
   if (!vulnerability) return;
@@ -398,6 +416,7 @@ function validateVulnerability(vulnerability: Record<string, any> | undefined, p
   if (lactante && !periodoAmamentacao) errors.push(`${path}.periodoAmamentacao e obrigatorio quando lactante=true (RN11)`);
 }
 
+// Valida somente os campos de moradia que podem aparecer em uma atualizacao parcial.
 function validateHousingPatch(value: unknown, path: string, errors: string[]) {
   if (value === undefined) return;
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -409,6 +428,7 @@ function validateHousingPatch(value: unknown, path: string, errors: string[]) {
   if (housing.status && !['ativo', 'inativo'].includes(housing.status)) errors.push(`${path}.status invalido`);
 }
 
+// Valida endereco parcial, incluindo coordenadas e regra de justificativa para localizacao manual.
 function validateAddressPatch(value: unknown, path: string, errors: string[]) {
   if (value === undefined) return;
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -439,6 +459,7 @@ function validateAddressPatch(value: unknown, path: string, errors: string[]) {
   }
 }
 
+// Valida campos construtivos sem exigir todos os campos do cadastro inicial.
 function validateConstructionPatch(value: unknown, path: string, errors: string[]) {
   if (value === undefined) return;
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -463,6 +484,7 @@ function validateConstructionPatch(value: unknown, path: string, errors: string[
   if (grauRisco && !VALID_RISK_LEVELS.includes(grauRisco)) errors.push(`${path}.grauRisco deve ser R1, R2, R3 ou R4 (RN07)`);
 }
 
+// Valida a avaliacao de risco parcial usada em updates e sinais de risco.
 function validateRiskAssessmentPatch(value: unknown, path: string, errors: string[]) {
   if (value === undefined) return;
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -475,6 +497,7 @@ function validateRiskAssessmentPatch(value: unknown, path: string, errors: strin
   if (areaRisco !== undefined && !areaRisco) errors.push(`${path}.areaRisco nao pode ser vazio`);
 }
 
+// Valida pessoa em atualizacao parcial: campos ausentes sao permitidos, valores invalidos nao.
 function validatePersonPatch(value: unknown, path: string, errors: string[]) {
   if (value === undefined) return;
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -496,12 +519,14 @@ function validatePersonPatch(value: unknown, path: string, errors: string[]) {
   validateVulnerability(person.vulnerabilidade, `${path}.vulnerabilidade`, errors);
 }
 
+// Ajuda para validar numeros positivos vindos como string na query.
 function validatePositiveIntegerQuery(value: unknown, field: string, errors: string[]) {
   if (value === undefined) return;
   const parsed = Number(value);
   if (!Number.isInteger(parsed) || parsed <= 0) errors.push(`${field} deve ser um numero inteiro positivo`);
 }
 
+// Ajuda para validar ids numericos no body quando eles forem enviados.
 function validatePositiveIntegerBody(value: unknown, field: string, errors: string[], required: boolean) {
   if (value === undefined || value === null || value === '') {
     if (required) errors.push(`${field} deve ser um numero inteiro positivo`);
@@ -512,11 +537,13 @@ function validatePositiveIntegerBody(value: unknown, field: string, errors: stri
   if (!Number.isInteger(parsed) || parsed <= 0) errors.push(`${field} deve ser um numero inteiro positivo`);
 }
 
+// Ajuda para booleanos de query, que chegam como texto em HTTP.
 function validateBooleanQuery(value: unknown, field: string, errors: string[]) {
   if (value === undefined) return;
   if (value !== 'true' && value !== 'false') errors.push(`${field} deve ser true ou false`);
 }
 
+// Normaliza os campos basicos de pessoa para nomes usados internamente.
 function normalizePerson(person: Record<string, any>) {
   return {
     id: person?.id ? String(person.id) : undefined,
@@ -529,6 +556,7 @@ function normalizePerson(person: Record<string, any>) {
   };
 }
 
+// Normaliza vulnerabilidade e aplica os defaults de mobilidade usados na prioridade.
 function normalizeIncomingVulnerability(value?: Record<string, any>) {
   // Mantem compatibilidade com camelCase e snake_case nos payloads do front.
   return normalizeVulnerability({
@@ -544,6 +572,7 @@ function normalizeIncomingVulnerability(value?: Record<string, any>) {
   });
 }
 
+// Pequeno helper para garantir inteiros positivos, usado em validacoes de cadastro.
 function isPositiveInteger(value: unknown): boolean {
   const parsed = Number(value);
   return Number.isInteger(parsed) && parsed > 0;
