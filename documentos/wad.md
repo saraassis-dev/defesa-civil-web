@@ -3911,6 +3911,7 @@ Formato padrão de erro:
 
 &ensp;A Matriz de Rastreabilidade (RTM) consolida a conexão entre as necessidades dos usuários e os componentes técnicos desenvolvidos, garantindo a cobertura total do sistema em todas as suas etapas. Ela estabelece um fluxo lógico que vincula os requisitos funcionais e as regras de negócio aos seus respectivos endpoints, interfaces e planos de validação. Ao assegurar que cada funcionalidade possua uma comprovação técnica e evidência de teste correspondente, esta matriz atua como uma ferramenta de controle de qualidade que previne lacunas no desenvolvimento e garante que o software atenda rigorosamente aos critérios de segurança e eficiência exigidos na gestão de áreas de risco.
 
+<<<<<<< HEAD
 &ensp;Nesta sprint, a coluna de fluxo funcional representa o fluxo de uso ou de API relacionado ao requisito. Ela não substitui as evidências visuais das seções 4 e 5, que ainda precisam receber prints, relatórios de validação e resultados de testes de usabilidade.
 
 | Persona | RF | RN | Endpoint | Fluxo funcional relacionado | Teste | Evidência | Status |
@@ -3936,6 +3937,33 @@ Formato padrão de erro:
 | Nayara Macedo | RF019 | RN10 | `GET /relatorios/exportar` | Relatórios e exportação CSV | Testes de CSV e permissão | Serialização CSV e bloqueio para perfil não autorizado são testados; exportação com dados reais depende de Supabase. | Implementado |
 | Nayara Macedo | RF020 | RN17 | `GET /familias/desatualizadas` | Alertas de atualização cadastral | Integração Supabase condicional | Endpoint existe para listar cadastros desatualizados; precisa de base real para evidência completa. | Implementado |
 | Nayara Macedo | RF021 | RN08, RN09, RN10 | `PUT /familias/{id}/inativar` | Inativação de cadastro | Rota sem banco e permissão | Bloqueio por perfil é testado; inativação persistida depende de Supabase configurado. | Implementado |
+=======
+&ensp;Nesta sprint, a coluna de fluxo funcional representa o fluxo de uso ou de API relacionado ao requisito. Ela não substitui as evidências visuais das seções 4 e 5, que ainda precisam receber prints, relatórios de validação e resultados de testes de usabilidade.
+
+| Persona | RF | RN | Endpoint | Fluxo funcional relacionado | Teste | Evidência | Status |
+|---------|----|----|----------|------------------------------|-------|-----------|--------|
+| Jorge Faria | RF001 | RN01, RN14 | `POST /familias` | Cadastro familiar | DTO e rota sem banco; integração Supabase condicional | Valida payload obrigatório, endereço, moradia e localização manual; teste real de criação exige `RUN_SUPABASE_TESTS=true`. | Implementado |
+| Jorge Faria | RF002 | RN02, RN03 | `POST /familias/sincronizar` | Sincronização offline | DTO e rota sem banco; integração Supabase condicional | Valida formato do lote e falhas por payload inválido; persistência real depende de teste com Supabase habilitado. | Implementado |
+| Jorge Faria | RF003 | RN04, RN12 | `POST /familias` | Cadastro de moradores da residência | DTO de cadastro familiar | Payload contempla responsável, membros e parentesco em relação ao chefe da família. | Implementado |
+| Nayara Macedo | RF004 | RN06 | `POST /familias`; `POST /familias/{id}/saude` | Registro de saúde e vulnerabilidades | DTO, regra de prioridade e rota sem banco | Valida mobilidade reduzida/acamado e recalcula prioridade; persistência real depende de Supabase. | Implementado |
+| Nayara Macedo | RF005 | RN06, RN07 | `POST /familias/prioridade`; `POST /familias`; `POST /familias/{id}/saude` | Priorização de evacuação | Testes unitários de cálculo e rota sem banco | Valida prioridade por mobilidade e grau de risco R1-R4; rota específica permite simulação antes de salvar. | Implementado |
+| Nayara Macedo | RF006 | RN15 | `GET /familias/mapa` | Mapa georreferenciado | Integração Supabase condicional | Endpoint existe e retorna pontos georreferenciados quando há base configurada; teste real fica condicionado a `RUN_SUPABASE_TESTS=true`. | Implementado |
+| Jorge Faria | RF007 | — | `POST /familias` | Cadastro familiar | DTO de cadastro | CPF é campo opcional no responsável e não impede o cadastro quando ausente. | Implementado |
+| Nayara Macedo | RF008 | RN10 | `GET /usuarios/permissoes` | Permissões de acesso | Testes de serviço e rota | Permissões simuladas retornam perfis de agente, analista e gestor. | Implementado |
+| Jorge Faria | RF009 | RN11 | `POST /familias/{id}/saude` | Registro de gestante/lactante | DTO e rota sem banco | Valida `400` quando gestante/lactante não informa período correspondente. | Implementado |
+| Nayara Macedo | RF010 | — | `GET /familias`; `GET /familias/{id}` | Listagem e detalhe de cadastros | Normalização de filtros; integração Supabase condicional | Paginação e consulta por id existem; retorno com dados reais depende de Supabase configurado. | Implementado |
+| Nayara Macedo | RF011 | — | `GET /familias/busca` | Busca e filtros | Normalização de filtros | Filtros por nome, setor de risco, vulnerabilidade e prioridade são aceitos e combináveis. | Implementado |
+| Nayara Macedo | RF012 | RN13 | `GET /territorios/{id}/resumo`; `GET /familias/busca` | Consulta por território/setor | Service de território e filtros | Resumo territorial deriva das famílias cadastradas; busca apoia filtros por setor. | Implementado |
+| Jorge Faria | RF013 | — | `POST /familias/{id}/fotos`; `DELETE /familias/{id}/fotos/{fotoId}` | Registro de fotos | DTO e rota sem banco | Valida tipo/URL obrigatórios e bloqueio por perfil para remoção. | Implementado |
+| Jorge Faria | RF014 | RN05 | `POST /familias`; `PUT /familias/{id}/responsavel` | Dados do responsável | DTO e rota de permissão | Nome social/apelido pode ser cadastrado e atualizado pela rota específica de responsável. | Implementado |
+| Jorge Faria | RF015 | — | `POST /familias`; `PUT /familias/{id}/residencia` | Dados da residência | DTO e rota de permissão | Tempo de residência pode ser cadastrado e atualizado pela rota específica de residência. | Implementado |
+| Jorge Faria | RF016 | RN07 | `POST /imoveis/{id}/sinais-risco`; `POST /familias`; `PUT /familias/{id}/residencia` | Sinais de risco do imóvel | DTO, validação de risco e rota específica | Valida grau de risco R1-R4 e possui endpoint para sinais observados no imóvel. | Implementado |
+| Nayara Macedo | RF017 | RN08, RN09, RN10 | `PUT /familias/{id}`; `GET /familias/{id}/historico`; `POST /familias/{id}/transferir-moradores` | Edição, transferência e auditoria | Testes de auditoria, permissão e rota sem banco | Bloqueios por perfil e geração de histórico são exercitados sem banco; persistência real depende de Supabase. | Implementado |
+| Jorge Faria | RF018 | RN16 | `POST /familias/{id}/animais` | Cadastro de animais | DTO e rota sem banco | Valida array de animais e espécie obrigatória. | Implementado |
+| Nayara Macedo | RF019 | RN10 | `GET /relatorios/exportar` | Relatórios e exportação CSV | Testes de CSV e permissão | Serialização CSV e bloqueio para perfil não autorizado são testados; exportação com dados reais depende de Supabase. | Implementado |
+| Nayara Macedo | RF020 | RN17 | `GET /familias/desatualizadas` | Alertas de atualização cadastral | Integração Supabase condicional | Endpoint existe para listar cadastros desatualizados; precisa de base real para evidência completa. | Implementado |
+| Nayara Macedo | RF021 | RN08, RN09, RN10 | `PUT /familias/{id}/inativar` | Inativação de cadastro | Rota sem banco e permissão | Bloqueio por perfil é testado; inativação persistida depende de Supabase configurado. | Implementado |
+>>>>>>> 01751f584e271288217ad9cf3078cfd27b468576
 
 # <a name="c4"></a>4. Desenvolvimento da Aplicação Web
 
