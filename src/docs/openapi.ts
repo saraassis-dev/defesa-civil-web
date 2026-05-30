@@ -6,7 +6,9 @@ const photoTypes = ['fachada', 'entorno', 'interior', 'sinal_risco', 'outro'];
 const animalSpecies = ['cao', 'gato', 'ave', 'roedor', 'reptil', 'outro'];
 const animalSizes = ['pequeno', 'medio', 'grande', 'nao_aplicavel'];
 
+
 // Parâmetros compartilhados por listagem, busca, mapa e relatórios de famílias.
+
 const familyFilterParameters = [
   query('pagina', 'integer', 'Número da página. Valor mínimo: 1.', undefined, 1),
   query('limite', 'integer', 'Quantidade de itens por página. Valor mínimo: 1; o service limita o máximo a 100.', undefined, 1),
@@ -796,7 +798,10 @@ export const openApiDocument = {
 } as const;
 
 function op(tag: string, summary: string, description: string, extra: Record<string, unknown>, responses: Record<number, unknown>) {
+
   // Helper para manter tags, resumo, descrição e respostas com o mesmo formato em todas as rotas.
+
+ 
   return {
     tags: [tag],
     summary,
@@ -835,7 +840,9 @@ function path(name: string, description: string) {
 }
 
 function positiveIntegerPath(name: string, description: string) {
+
   // Variante para IDs numéricos positivos usados nas rotas principais.
+
   return {
     name,
     in: 'path',
@@ -846,7 +853,9 @@ function positiveIntegerPath(name: string, description: string) {
 }
 
 function query(name: string, type: string, description: string, values?: string[], minimum?: number, format?: string) {
+
   // Define parâmetros de query com suporte opcional a enum, mínimo e formato.
+
   return {
     name,
     in: 'query',
@@ -925,7 +934,9 @@ function messageWith(name: string, ref: string, message: string) {
 }
 
 function messageWithHistory(message: string) {
+
   // Schema comum para updates que devolvem família e histórico de alteração.
+
   return object({
     mensagem: { type: 'string', example: message },
     familia: { $ref: '#/components/schemas/FamilyAggregate' },
