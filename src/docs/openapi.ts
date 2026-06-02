@@ -33,11 +33,34 @@ const familyFilterParameters = [
   query('idoso', 'boolean', 'Quando true, retorna familias com pelo menos uma pessoa maior de 60 anos. Quando false, retorna familias sem idosos.'),
   query('chefe_familia', 'string', 'Trecho do nome do chefe de familia/responsavel. Tambem aceito como chefeFamilia.'),
   query('chefeFamilia', 'string', 'Alias camelCase de chefe_familia.'),
+  query('data_alteracao', 'string', 'Data da alteracao do cadastro no formato YYYY-MM-DD. Tambem aceito como dataAlteracao.', undefined, undefined, 'date'),
+  query('dataAlteracao', 'string', 'Alias camelCase de data_alteracao.', undefined, undefined, 'date'),
+  query('status', 'string', 'Status do cadastro. Sem este filtro, exporta ativos e inativos.', ['ativo', 'inativo']),
   query('prioridade', 'string', 'Prioridade de evacuação.', priorities)
 ];
 
-// Relatorios aceitam os filtros de familias, exceto paginacao: exportacao sempre traz todos.
-const reportFilterParameters = familyFilterParameters.filter((parameter) => parameter.name !== 'pagina' && parameter.name !== 'limite');
+// Relatorios aceitam apenas o recorte de filtros gerenciais definido para a exportacao CSV.
+const removedReportFilters = new Set([
+  'pagina',
+  'limite',
+  'nome',
+  'area_risco',
+  'areaRisco',
+  'setor_risco',
+  'setorRisco',
+  'grau_risco',
+  'grauRisco',
+  'tipo_mobilidade',
+  'tipoMobilidade',
+  'tipo_deficiencia',
+  'tipoDeficiencia',
+  'gestante',
+  'lactante',
+  'incluir_inativos',
+  'incluirInativos',
+  'prioridade'
+]);
+const reportFilterParameters = familyFilterParameters.filter((parameter) => !removedReportFilters.has(parameter.name));
 
 // Documento OpenAPI servido em /docs/swagger.json e consumido pela tela Swagger em /docs.
 export const openApiDocument = {

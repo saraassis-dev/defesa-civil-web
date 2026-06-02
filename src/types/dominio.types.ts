@@ -223,6 +223,8 @@ export interface FamilyFilters {
   crianca?: boolean;
   idoso?: boolean;
   chefeFamilia?: string;
+  dataAlteracao?: string;
+  status?: FamilyStatus;
   prioridade?: Priority;
 }
 

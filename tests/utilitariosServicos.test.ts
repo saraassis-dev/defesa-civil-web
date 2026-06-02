@@ -86,6 +86,8 @@ test('[GET /relatorios/exportar][RF019] filtros ignoram paginacao', () => {
     crianca: 'true',
     idoso: 'false',
     chefe_familia: 'Maria',
+    data_alteracao: '2026-06-02',
+    status: 'ativo',
     prioridade: 'alta',
     incluir_inativos: 'true',
     pagina: 'abc',
@@ -93,24 +95,19 @@ test('[GET /relatorios/exportar][RF019] filtros ignoram paginacao', () => {
   });
 
   assert.deepEqual(filters, {
-    nome: 'Maria',
     bairro: 'Centro',
-    areaRisco: 'Area 1',
-    setorRisco: 'Setor 1',
-    grauRisco: 'R4',
     vulnerabilidade: 'visual',
-    tipoMobilidade: 'acamado',
-    tipoDeficiencia: 'motora',
-    gestante: true,
-    lactante: false,
     crianca: true,
     idoso: false,
     chefeFamilia: 'Maria',
-    incluirInativos: true,
-    prioridade: 'alta',
+    dataAlteracao: '2026-06-02',
+    status: 'ativo',
+    incluirInativos: true
   });
   assert.deepEqual(validateReportFilters({ pagina: 'abc', limite: '0' }), []);
+  assert.deepEqual(validateReportFilters({ area_risco: 'x', setor_risco: 'y', grau_risco: 'R9', tipo_mobilidade: 'x', gestante: 'sim', prioridade: 'urgente' }), []);
   assert.deepEqual(validateReportFilters({ crianca: 'sim', idoso: 'nao' }), ['crianca deve ser true ou false', 'idoso deve ser true ou false']);
+  assert.deepEqual(validateReportFilters({ data_alteracao: 'data-invalida', status: 'arquivado' }), ['data_alteracao deve ser uma data valida', 'status deve ser ativo ou inativo']);
 });
 
 test('[utils auditoria][RN09] achata objeto simples', () => {
