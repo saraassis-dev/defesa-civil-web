@@ -72,15 +72,45 @@ test('[utils csv][RF019] monta cabecalho e linhas', () => {
 });
 
 test('[GET /relatorios/exportar][RF019] filtros ignoram paginacao', () => {
-  const filters = toReportFilters({ bairro: 'Centro', grau_risco: 'R4', prioridade: 'alta', tipo_mobilidade: 'acamado', pagina: 'abc', limite: '1' });
+  const filters = toReportFilters({
+    nome: 'Maria',
+    bairro: 'Centro',
+    area_risco: 'Area 1',
+    setor_risco: 'Setor 1',
+    grau_risco: 'R4',
+    vulnerabilidade: 'visual',
+    tipo_mobilidade: 'acamado',
+    tipo_deficiencia: 'motora',
+    gestante: 'true',
+    lactante: 'false',
+    crianca: 'true',
+    idoso: 'false',
+    chefe_familia: 'Maria',
+    prioridade: 'alta',
+    incluir_inativos: 'true',
+    pagina: 'abc',
+    limite: '1'
+  });
 
   assert.deepEqual(filters, {
+    nome: 'Maria',
     bairro: 'Centro',
+    areaRisco: 'Area 1',
+    setorRisco: 'Setor 1',
     grauRisco: 'R4',
+    vulnerabilidade: 'visual',
+    tipoMobilidade: 'acamado',
+    tipoDeficiencia: 'motora',
+    gestante: true,
+    lactante: false,
+    crianca: true,
+    idoso: false,
+    chefeFamilia: 'Maria',
+    incluirInativos: true,
     prioridade: 'alta',
-    tipoMobilidade: 'acamado'
   });
   assert.deepEqual(validateReportFilters({ pagina: 'abc', limite: '0' }), []);
+  assert.deepEqual(validateReportFilters({ crianca: 'sim', idoso: 'nao' }), ['crianca deve ser true ou false', 'idoso deve ser true ou false']);
 });
 
 test('[utils auditoria][RN09] achata objeto simples', () => {

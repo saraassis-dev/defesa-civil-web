@@ -16,6 +16,7 @@ import {
   VulnerabilityDto
 } from '../types/dominio.types';
 import { calculatePriorityFromInputs, calculatePriorityScoreFromInputs, normalizeVulnerability } from '../utils/prioridade.util';
+import { calculateAge } from '../utils/idade.util';
 
 type Row = Record<string, any>;
 type SupabaseError = {
@@ -576,6 +577,7 @@ function applyFamilyFilters(families: FamilyAggregate[], filters: FamilyFilters)
   return families.filter((family) => {
     if (!filters.incluirInativos && family.moradia.status === 'inativo') return false;
     if (filters.nome && !family.moradores.some((person) => normalizeSearch(person.nomeCompleto).includes(normalizeSearch(filters.nome)))) return false;
+    if (filters.chefeFamilia && !normalizeSearch(family.responsavel.nomeCompleto).includes(normalizeSearch(filters.chefeFamilia))) return false;
     if (filters.bairro && normalizeSearch(family.endereco.bairro) !== normalizeSearch(filters.bairro)) return false;
     if (filters.areaRisco && normalizeSearch(family.avaliacaoRisco.areaRisco) !== normalizeSearch(filters.areaRisco)) return false;
     if (filters.setorRisco && normalizeSearch(family.avaliacaoRisco.areaRisco) !== normalizeSearch(filters.setorRisco)) return false;
@@ -594,9 +596,21 @@ function applyFamilyFilters(families: FamilyAggregate[], filters: FamilyFilters)
     if (filters.tipoDeficiencia && !vulnerabilities.some((item) => item.tipoDeficiencia === filters.tipoDeficiencia)) return false;
     if (filters.gestante !== undefined && !vulnerabilities.some((item) => Boolean(item.gestante) === filters.gestante)) return false;
     if (filters.lactante !== undefined && !vulnerabilities.some((item) => Boolean(item.lactante) === filters.lactante)) return false;
+    if (filters.crianca !== undefined && hasChildUnder12(family) !== filters.crianca) return false;
+    if (filters.idoso !== undefined && hasElderOver60(family) !== filters.idoso) return false;
 
     return true;
   });
+}
+
+function hasChildUnder12(family: FamilyAggregate): boolean {
+  // O banco nao guarda faixa etaria; ela e calculada pela data de nascimento.
+  return family.moradores.some((person) => calculateAge(person.dataNascimento) < 12);
+}
+
+function hasElderOver60(family: FamilyAggregate): boolean {
+  // Regra solicitada para relatorios: idoso e quem tem mais de 60 anos.
+  return family.moradores.some((person) => calculateAge(person.dataNascimento) > 60);
 }
 
 async function insertSingle(client: any, table: string, values: Row, action: string): Promise<Row> {

@@ -281,6 +281,8 @@ export function validateFamilyFilters(query: Record<string, any>): string[] {
   validateBooleanQuery(query.incluir_inativos ?? query.incluirInativos, 'incluir_inativos', errors);
   validateBooleanQuery(query.gestante, 'gestante', errors);
   validateBooleanQuery(query.lactante, 'lactante', errors);
+  validateBooleanQuery(query.crianca, 'crianca', errors);
+  validateBooleanQuery(query.idoso, 'idoso', errors);
 
   const grauRisco = query.grau_risco ?? query.grauRisco;
   if (grauRisco && !VALID_RISK_LEVELS.includes(grauRisco)) errors.push('grau_risco deve ser R1, R2, R3 ou R4');
@@ -367,6 +369,9 @@ export function toFamilyFilters(query: Record<string, any>): FamilyFilters {
     tipoDeficiencia: query.tipo_deficiencia ?? query.tipoDeficiencia,
     gestante: query.gestante === undefined ? undefined : query.gestante === 'true',
     lactante: query.lactante === undefined ? undefined : query.lactante === 'true',
+    crianca: query.crianca === undefined ? undefined : query.crianca === 'true',
+    idoso: query.idoso === undefined ? undefined : query.idoso === 'true',
+    chefeFamilia: query.chefe_familia ?? query.chefeFamilia,
     prioridade: query.prioridade
   };
 }

@@ -1,35 +1,19 @@
-import { FamilyFilters, MobilityType, Priority, RiskLevel } from '../types/dominio.types';
+import { FamilyFilters } from '../types/dominio.types';
+import { toFamilyFilters, validateFamilyFilters } from './familia.dto';
 
 // Relatorios usam exatamente os mesmos filtros das consultas de familia.
 // Este arquivo existe para manter o contrato de relatorio separado do dominio de familia.
 export function toReportFilters(query: Record<string, any>): FamilyFilters {
-  // Relatorio reutiliza os filtros operacionais, mas nunca carrega paginacao.
-  return {
-    bairro: query.bairro,
-    grauRisco: query.grau_risco ?? query.grauRisco,
-    prioridade: query.prioridade,
-    tipoMobilidade: query.tipo_mobilidade ?? query.tipoMobilidade
-  };
+  // Relatorio reutiliza todos os filtros operacionais de familias, mas nunca carrega paginacao.
+  return stripPagination(toFamilyFilters(query));
 }
 
 export function validateReportFilters(query: Record<string, any>): string[] {
-  // RN10/RF019: exportacao aceita apenas filtros operacionais; paginacao e ignorada.
-  const errors: string[] = [];
-  const grauRisco = query.grau_risco ?? query.grauRisco;
-  const prioridade = query.prioridade;
-  const tipoMobilidade = query.tipo_mobilidade ?? query.tipoMobilidade;
+  // RN10/RF019: pagina e limite podem vir do front, mas nao interferem na exportacao.
+  return validateFamilyFilters(stripPagination(query));
+}
 
-  if (grauRisco && !(['R1', 'R2', 'R3', 'R4'] as RiskLevel[]).includes(grauRisco)) {
-    errors.push('grau_risco deve ser R1, R2, R3 ou R4');
-  }
-
-  if (prioridade && !(['baixa', 'media', 'alta', 'maxima'] as Priority[]).includes(prioridade)) {
-    errors.push('prioridade deve ser baixa, media, alta ou maxima');
-  }
-
-  if (tipoMobilidade && !(['normal', 'reduzida', 'acamado'] as MobilityType[]).includes(tipoMobilidade)) {
-    errors.push('tipo_mobilidade deve ser normal, reduzida ou acamado');
-  }
-
-  return errors;
+function stripPagination<T extends Record<string, any>>(value: T): Omit<T, 'pagina' | 'limite'> {
+  const { pagina, limite, ...filters } = value;
+  return filters;
 }

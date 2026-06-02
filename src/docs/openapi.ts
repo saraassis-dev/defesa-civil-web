@@ -29,8 +29,15 @@ const familyFilterParameters = [
   query('tipoDeficiencia', 'string', 'Alias camelCase de tipo_deficiencia.'),
   query('gestante', 'boolean', 'Filtra pessoas gestantes quando true ou false.'),
   query('lactante', 'boolean', 'Filtra pessoas lactantes quando true ou false.'),
+  query('crianca', 'boolean', 'Quando true, retorna familias com pelo menos uma pessoa menor de 12 anos. Quando false, retorna familias sem criancas.'),
+  query('idoso', 'boolean', 'Quando true, retorna familias com pelo menos uma pessoa maior de 60 anos. Quando false, retorna familias sem idosos.'),
+  query('chefe_familia', 'string', 'Trecho do nome do chefe de familia/responsavel. Tambem aceito como chefeFamilia.'),
+  query('chefeFamilia', 'string', 'Alias camelCase de chefe_familia.'),
   query('prioridade', 'string', 'Prioridade de evacuação.', priorities)
 ];
+
+// Relatorios aceitam os filtros de familias, exceto paginacao: exportacao sempre traz todos.
+const reportFilterParameters = familyFilterParameters.filter((parameter) => parameter.name !== 'pagina' && parameter.name !== 'limite');
 
 // Documento OpenAPI servido em /docs/swagger.json e consumido pela tela Swagger em /docs.
 export const openApiDocument = {
@@ -756,7 +763,7 @@ export const openApiDocument = {
       })
     },
     '/relatorios/exportar': {
-      get: op('Relatórios', 'Exportar relatório CSV', 'Gera arquivo CSV com famílias filtradas. Disponível para analista e gestor.', { parameters: familyFilterParameters }, {
+      get: op('Relatórios', 'Exportar relatório CSV', 'Gera arquivo CSV com famílias filtradas. Disponível para analista e gestor.', { parameters: reportFilterParameters }, {
         200: {
           description: 'CSV gerado.',
           content: {

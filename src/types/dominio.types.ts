@@ -220,6 +220,9 @@ export interface FamilyFilters {
   tipoDeficiencia?: string;
   gestante?: boolean;
   lactante?: boolean;
+  crianca?: boolean;
+  idoso?: boolean;
+  chefeFamilia?: string;
   prioridade?: Priority;
 }
 
