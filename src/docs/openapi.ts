@@ -761,13 +761,13 @@ export const openApiDocument = {
           description: 'CSV gerado.',
           content: {
             'text/csv': {
-              schema: { type: 'string', example: 'id,responsavel,bairro,areaRisco,grauRisco,prioridade,totalMoradores,status' }
+              schema: { type: 'string', example: '"ID";"Responsável";"Bairro";"Área de Risco";"Grau de Risco";"Prioridade";"Total de Moradores";"Status"' }
             }
           },
           headers: {
             'Content-Disposition': {
               schema: { type: 'string' },
-              description: 'attachment; filename="familias.csv"'
+              description: 'attachment; filename="relatorio-familias-2026.csv"'
             }
           }
         },

@@ -6,6 +6,7 @@ import { calculateAge, calculateAgeGroups, emptyAgeGroups, getAgeGroup } from '.
 import { csvValue, toCsv } from '../src/utils/csv.util';
 import { createHttpError } from '../src/utils/http.util';
 import { getDatabaseConfig } from '../src/config/banco.config';
+import { toReportFilters, validateReportFilters } from '../src/dtos/relatorio.dto';
 import { assertCanEdit, assertCanExport, assertCanInactivate, getPermissions } from '../src/services/usuario.service';
 
 // Migration e utilitarios puros entram nesta suite para proteger regras sem subir banco.
@@ -67,7 +68,19 @@ test('[utils csv][RF019] serializa nulo como vazio', () => {
 
 test('[utils csv][RF019] monta cabecalho e linhas', () => {
   const csv = toCsv([{ id: '1', nome: 'Maria' }], [{ key: 'id', header: 'id' }, { key: 'nome', header: 'nome' }]);
-  assert.equal(csv, 'id,nome\n"1","Maria"');
+  assert.equal(csv, '"id";"nome"\n"1";"Maria"');
+});
+
+test('[GET /relatorios/exportar][RF019] filtros ignoram paginacao', () => {
+  const filters = toReportFilters({ bairro: 'Centro', grau_risco: 'R4', prioridade: 'alta', tipo_mobilidade: 'acamado', pagina: 'abc', limite: '1' });
+
+  assert.deepEqual(filters, {
+    bairro: 'Centro',
+    grauRisco: 'R4',
+    prioridade: 'alta',
+    tipoMobilidade: 'acamado'
+  });
+  assert.deepEqual(validateReportFilters({ pagina: 'abc', limite: '0' }), []);
 });
 
 test('[utils auditoria][RN09] achata objeto simples', () => {
