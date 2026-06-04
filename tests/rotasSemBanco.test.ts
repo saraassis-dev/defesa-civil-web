@@ -149,16 +149,16 @@ test('[POST /familias][RF018] retorna 400 quando animais nao e array', async () 
   await server.close();
 });
 
-test('[POST /familias/sincronizar][RF002/RN03] retorna 400 quando cadastros nao e array', async () => {
+test('[POST /familias/sincronizar][RF002/sincronizacao offline][RN03] retorna 400 quando body nao tem cadastros como array', async () => {
   const server = await startTestServer();
-  const { response, body } = await requestJson(server, '/familias/sincronizar', { method: 'POST', body: JSON.stringify({ cadastros: 'offline' }) });
+  const { response, body } = await requestJson(server, '/familias/sincronizar', { method: 'POST', body: JSON.stringify({}) });
 
   assert.equal(response.status, 400);
   assert.ok(body.detalhes.includes('cadastros deve ser um array'));
   await server.close();
 });
 
-test('[POST /familias/sincronizar][RF002/RN03] retorna 400 para lote vazio', async () => {
+test('[POST /familias/sincronizar][RF002/sincronizacao offline][RN03] retorna 400 para lote vazio', async () => {
   const server = await startTestServer();
   const { response, body } = await requestJson(server, '/familias/sincronizar', { method: 'POST', body: JSON.stringify({ cadastros: [] }) });
 

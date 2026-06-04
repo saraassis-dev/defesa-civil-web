@@ -20,6 +20,21 @@ async function postFamily(server: { baseUrl: string }, overrides: Record<string,
   return response.json();
 }
 
+async function syncFamilies(server: { baseUrl: string }, cadastros: Record<string, any>[]) {
+  const response = await fetch(`${server.baseUrl}/familias/sincronizar`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ cadastros })
+  });
+  const body = await response.json();
+
+  return { response, body };
+}
+
+function uniqueOfflineId(suffix: string) {
+  return `rf002-${Date.now()}-${Math.random().toString(36).slice(2)}-${suffix}`;
+}
+
 integrationTest('POST /familias cria familia e aplica prioridade maxima para acamado', async () => {
   const server = await startTestServer();
 
@@ -35,35 +50,75 @@ integrationTest('POST /familias cria familia e aplica prioridade maxima para aca
   await server.close();
 });
 
-integrationTest('POST /familias/sincronizar sincroniza cadastros offline', async () => {
+integrationTest('[POST /familias/sincronizar][RF002/sincronizacao offline] aceita lote com um cadastro valido', async () => {
   const server = await startTestServer();
 
-  const response = await fetch(`${server.baseUrl}/familias/sincronizar`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ cadastros: [validFamily()] })
-  });
-  const body = await response.json();
+  const { response, body } = await syncFamilies(server, [validFamily()]);
+  const [resultado] = body.resultado.resultados;
 
   assert.equal(response.status, 200);
+  assert.equal(body.mensagem, 'Sincronizacao finalizada');
+  assert.equal(body.resultado.totalRecebidos, 1);
   assert.equal(body.resultado.totalSucesso, 1);
   assert.equal(body.resultado.totalFalhas, 0);
+  assert.equal(body.resultado.resultados.length, 1);
+  assert.equal(resultado.indice, 0);
+  assert.equal(resultado.sucesso, true);
+  assert.equal(resultado.reutilizado, false);
+  assert.ok(resultado.idMoradia);
+  assert.equal(resultado.prioridadeEvacuacao, 'maxima');
   await server.close();
 });
 
-integrationTest('POST /familias/sincronizar retorna falhas por registro invalido', async () => {
+integrationTest('[POST /familias/sincronizar][RF002/sincronizacao offline] aceita lote com sucesso parcial', async () => {
   const server = await startTestServer();
 
-  const response = await fetch(`${server.baseUrl}/familias/sincronizar`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ cadastros: [validFamily(), { idProfissional: 1 }] })
-  });
-  const body = await response.json();
+  const { response, body } = await syncFamilies(server, [validFamily(), { idProfissional: 1 }]);
+  const success = body.resultado.resultados.find((item: Record<string, any>) => item.sucesso === true);
+  const failure = body.resultado.resultados.find((item: Record<string, any>) => item.sucesso === false);
+
+  assert.equal(response.status, 200);
+  assert.equal(body.mensagem, 'Sincronizacao finalizada com falhas parciais');
+  assert.equal(body.resultado.totalRecebidos, 2);
+  assert.equal(body.resultado.totalSucesso, 1);
+  assert.equal(body.resultado.totalFalhas, 1);
+  assert.equal(body.resultado.resultados.length, 2);
+  assert.equal(success.indice, 0);
+  assert.ok(success.idMoradia);
+  assert.equal(failure.indice, 1);
+  assert.ok(failure.erros.includes('moradia e obrigatoria (RN01)'));
+  await server.close();
+});
+
+integrationTest('[POST /familias/sincronizar][RF002/sincronizacao offline] preserva offlineId no resultado individual', async () => {
+  const server = await startTestServer();
+  const offlineId = uniqueOfflineId('preserva');
+
+  const { response, body } = await syncFamilies(server, [validFamily({ offlineId })]);
+  const [resultado] = body.resultado.resultados;
 
   assert.equal(response.status, 200);
   assert.equal(body.resultado.totalSucesso, 1);
-  assert.equal(body.resultado.totalFalhas, 1);
+  assert.equal(resultado.sucesso, true);
+  assert.equal(resultado.offlineId, offlineId);
+  await server.close();
+});
+
+integrationTest('[POST /familias/sincronizar][RF002/sincronizacao offline] reutiliza cadastro com offlineId repetido sem duplicar', async () => {
+  const server = await startTestServer();
+  const offlineId = uniqueOfflineId('reenvio');
+
+  const first = await syncFamilies(server, [validFamily({ offlineId })]);
+  const second = await syncFamilies(server, [validFamily({ offlineId })]);
+  const firstResult = first.body.resultado.resultados[0];
+  const secondResult = second.body.resultado.resultados[0];
+
+  assert.equal(first.response.status, 200);
+  assert.equal(second.response.status, 200);
+  assert.equal(firstResult.sucesso, true);
+  assert.equal(secondResult.sucesso, true);
+  assert.equal(secondResult.reutilizado, true);
+  assert.equal(secondResult.idMoradia, firstResult.idMoradia);
   await server.close();
 });
 
