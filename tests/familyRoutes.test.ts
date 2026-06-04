@@ -64,16 +64,19 @@ integrationTest('[POST /familias/sincronizar][RF002/sincronizacao offline] aceit
   assert.equal(body.resultado.resultados.length, 1);
   assert.equal(resultado.indice, 0);
   assert.equal(resultado.sucesso, true);
+  assert.equal(resultado.status, 'sincronizado');
   assert.equal(resultado.reutilizado, false);
   assert.ok(resultado.idMoradia);
   assert.equal(resultado.prioridadeEvacuacao, 'maxima');
+  assert.deepEqual(resultado.erros, []);
   await server.close();
 });
 
 integrationTest('[POST /familias/sincronizar][RF002/sincronizacao offline] aceita lote com sucesso parcial', async () => {
   const server = await startTestServer();
+  const invalidOfflineId = uniqueOfflineId('invalido');
 
-  const { response, body } = await syncFamilies(server, [validFamily(), { idProfissional: 1 }]);
+  const { response, body } = await syncFamilies(server, [{ idProfissional: 1, offlineId: invalidOfflineId }, validFamily()]);
   const success = body.resultado.resultados.find((item: Record<string, any>) => item.sucesso === true);
   const failure = body.resultado.resultados.find((item: Record<string, any>) => item.sucesso === false);
 
@@ -83,9 +86,13 @@ integrationTest('[POST /familias/sincronizar][RF002/sincronizacao offline] aceit
   assert.equal(body.resultado.totalSucesso, 1);
   assert.equal(body.resultado.totalFalhas, 1);
   assert.equal(body.resultado.resultados.length, 2);
-  assert.equal(success.indice, 0);
+  assert.equal(success.indice, 1);
+  assert.equal(success.status, 'sincronizado');
   assert.ok(success.idMoradia);
-  assert.equal(failure.indice, 1);
+  assert.deepEqual(success.erros, []);
+  assert.equal(failure.indice, 0);
+  assert.equal(failure.offlineId, invalidOfflineId);
+  assert.equal(failure.status, 'erro');
   assert.ok(failure.erros.includes('moradia e obrigatoria (RN01)'));
   await server.close();
 });
@@ -100,7 +107,9 @@ integrationTest('[POST /familias/sincronizar][RF002/sincronizacao offline] prese
   assert.equal(response.status, 200);
   assert.equal(body.resultado.totalSucesso, 1);
   assert.equal(resultado.sucesso, true);
+  assert.equal(resultado.status, 'sincronizado');
   assert.equal(resultado.offlineId, offlineId);
+  assert.deepEqual(resultado.erros, []);
   await server.close();
 });
 
@@ -117,8 +126,12 @@ integrationTest('[POST /familias/sincronizar][RF002/sincronizacao offline] reuti
   assert.equal(second.response.status, 200);
   assert.equal(firstResult.sucesso, true);
   assert.equal(secondResult.sucesso, true);
+  assert.equal(firstResult.status, 'sincronizado');
+  assert.equal(secondResult.status, 'reutilizado');
+  assert.equal(secondResult.offlineId, offlineId);
   assert.equal(secondResult.reutilizado, true);
   assert.equal(secondResult.idMoradia, firstResult.idMoradia);
+  assert.deepEqual(secondResult.erros, []);
   await server.close();
 });
 

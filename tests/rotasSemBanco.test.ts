@@ -76,6 +76,10 @@ test('[GET /docs/swagger.json][view] entrega contrato OpenAPI das rotas', async 
   assert.ok(body.paths['/familias/desatualizadas'].get.responses['400']);
   assert.ok(body.paths['/relatorios/exportar'].get.responses['400']);
   assert.ok(body.paths['/imoveis/{id}/sinais-risco'].post.responses['400']);
+  const syncResultSchema = body.components.schemas.SyncResponse.properties.resultado.properties.resultados.items;
+  assert.deepEqual(syncResultSchema.properties.status.enum, ['sincronizado', 'reutilizado', 'erro']);
+  assert.equal(syncResultSchema.properties.offlineId.type, 'string');
+  assert.equal(syncResultSchema.properties.erros.type, 'array');
   assert.ok(body.components.schemas.CreateFamilyRequest);
   assert.ok(body.components.schemas.UpdateFamilyRequest.properties.endereco.$ref.endsWith('/AddressPatch'));
   assert.ok(body.components.schemas.CreateFamilyRequest.properties.moradores);
@@ -164,6 +168,26 @@ test('[POST /familias/sincronizar][RF002/sincronizacao offline][RN03] retorna 40
 
   assert.equal(response.status, 400);
   assert.ok(body.detalhes.includes('cadastros deve conter pelo menos um item'));
+  await server.close();
+});
+
+test('[POST /familias/sincronizar][RF002/sincronizacao offline] padroniza erro individual com offlineId sem acionar banco', async () => {
+  const server = await startTestServer();
+  const { response, body } = await requestJson(server, '/familias/sincronizar', {
+    method: 'POST',
+    body: JSON.stringify({ cadastros: [{ idProfissional: 1, offlineId: 'cadastro-local-invalido' }] })
+  });
+  const [resultado] = body.resultado.resultados;
+
+  assert.equal(response.status, 200);
+  assert.equal(body.resultado.totalRecebidos, 1);
+  assert.equal(body.resultado.totalSucesso, 0);
+  assert.equal(body.resultado.totalFalhas, 1);
+  assert.equal(resultado.indice, 0);
+  assert.equal(resultado.offlineId, 'cadastro-local-invalido');
+  assert.equal(resultado.sucesso, false);
+  assert.equal(resultado.status, 'erro');
+  assert.ok(resultado.erros.includes('moradia e obrigatoria (RN01)'));
   await server.close();
 });
 

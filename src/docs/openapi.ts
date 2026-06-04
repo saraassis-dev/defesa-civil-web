@@ -433,12 +433,14 @@ export const openApiDocument = {
             type: 'array',
             items: object({
               indice: { type: 'integer', example: 0 },
+              offlineId: { type: 'string', nullable: true, example: 'cadastro-local-123' },
               sucesso: { type: 'boolean', example: true },
+              status: { type: 'string', enum: ['sincronizado', 'reutilizado', 'erro'], example: 'sincronizado' },
               reutilizado: { type: 'boolean', example: false },
               idMoradia: { type: 'string', example: '1' },
               prioridadeEvacuacao: { type: 'string', enum: priorities, example: 'alta' },
-              erros: { type: 'array', items: { type: 'string' }, example: ['endereco.rua é obrigatório'] }
-            })
+              erros: { type: 'array', items: { type: 'string' }, example: [] }
+            }, ['indice', 'sucesso', 'status', 'erros'])
           }
         })
       }),

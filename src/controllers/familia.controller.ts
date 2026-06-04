@@ -17,7 +17,7 @@ import {
 } from '../dtos/familia.dto';
 import { parseOptionalDate, requirePositiveId } from '../dtos/comum.dto';
 import * as familyService from '../services/familia.service';
-import { Actor } from '../types/dominio.types';
+import { Actor, SyncFamilyResult } from '../types/dominio.types';
 import { createHttpError, readJsonBody, sendJson } from '../utils/http.util';
 
 // Cria uma familia completa, validando o agregado minimo antes de persistir.
@@ -37,26 +37,42 @@ export async function syncFamilies(req: Request, res: Response): Promise<Respons
   const errors = validateSyncFamiliesDto(payload);
   if (errors.length) throw createHttpError(400, 'Dados invalidos para sincronizacao', errors);
 
-  const resultados = [];
+  const resultados: SyncFamilyResult[] = [];
   for (const [index, cadastro] of payload.cadastros.entries()) {
     // Na sincronizacao offline uma falha nao deve derrubar o lote inteiro.
     const cadastroErrors = validateCreateFamilyDto(cadastro);
     if (cadastroErrors.length) {
-      resultados.push({ indice: index, sucesso: false, erros: cadastroErrors });
+      resultados.push({
+        indice: index,
+        offlineId: getRawOfflineId(cadastro),
+        sucesso: false,
+        status: 'erro',
+        erros: cadastroErrors
+      });
       continue;
     }
   }
 
   if (resultados.length) {
-    const validCadastros = payload.cadastros.filter((cadastro: unknown) => validateCreateFamilyDto(cadastro).length === 0);
-    const synced = await familyService.syncOfflineFamilies({ cadastros: validCadastros.map((item: Record<string, any>) => toCreateFamilyDto(item)) }, getActor(req));
+    const validEntries = payload.cadastros
+      .map((cadastro: Record<string, any>, index: number) => ({ cadastro, index }))
+      .filter(({ cadastro }: { cadastro: Record<string, any> }) => validateCreateFamilyDto(cadastro).length === 0);
+    const synced = await familyService.syncOfflineFamilies({
+      cadastros: validEntries.map(({ cadastro }: { cadastro: Record<string, any> }) => toCreateFamilyDto(cadastro))
+    }, getActor(req));
+    const syncedResults = synced.resultados.map((result) => ({
+      ...result,
+      indice: validEntries[result.indice]?.index ?? result.indice
+    }));
+    const mergedResults = [...syncedResults, ...resultados].sort((a, b) => a.indice - b.indice);
+
     return sendJson(res, 200, {
       mensagem: 'Sincronizacao finalizada com falhas parciais',
       resultado: {
         totalRecebidos: payload.cadastros.length,
         totalSucesso: synced.totalSucesso,
         totalFalhas: resultados.length + synced.totalFalhas,
-        resultados: [...synced.resultados, ...resultados]
+        resultados: mergedResults
       }
     });
   }
@@ -239,6 +255,12 @@ function getActor(req: Request, payload: Record<string, any> = {}): Actor {
     // Em prototipo, o id do profissional pode vir no header, query ou body.
     idProfissional: actor.idProfissional ?? (payload.idProfissional ? Number(payload.idProfissional) : payload.id_profissional ? Number(payload.id_profissional) : undefined)
   };
+}
+
+function getRawOfflineId(payload: unknown): string | undefined {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return undefined;
+  const body = payload as Record<string, any>;
+  return body.offlineId ?? body.offline_id;
 }
 
 // Extrai apenas os campos necessarios para calculo de prioridade.

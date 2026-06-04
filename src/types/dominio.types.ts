@@ -238,6 +238,26 @@ export interface SyncFamiliesDto {
   cadastros: CreateFamilyDto[];
 }
 
+export type SyncFamilyStatus = 'sincronizado' | 'reutilizado' | 'erro';
+
+export interface SyncFamilyResult {
+  indice: number;
+  offlineId?: string;
+  sucesso: boolean;
+  status: SyncFamilyStatus;
+  reutilizado?: boolean;
+  idMoradia?: string;
+  prioridadeEvacuacao?: Priority;
+  erros: string[];
+}
+
+export interface SyncFamiliesResult {
+  totalRecebidos: number;
+  totalSucesso: number;
+  totalFalhas: number;
+  resultados: SyncFamilyResult[];
+}
+
 export interface ReportRow {
   id: string;
   responsavel: string;

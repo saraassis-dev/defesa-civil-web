@@ -8,6 +8,8 @@ import {
   HealthDto,
   HistoryEntry,
   PhotoDto,
+  SyncFamiliesResult,
+  SyncFamilyResult,
   TransferResidentsDto,
   UpdateFamilyDto
 } from '../types/dominio.types';
@@ -29,24 +31,48 @@ export async function createFamilyAggregate(dto: CreateFamilyDto, actor?: Actor)
   return familyRepository.createFamilyAggregate(dto);
 }
 
-export async function syncOfflineFamilies(dto: { cadastros: CreateFamilyDto[] }, actor?: Actor) {
+export async function syncOfflineFamilies(dto: { cadastros: CreateFamilyDto[] }, actor?: Actor): Promise<SyncFamiliesResult> {
   // Recebe cadastros feitos offline e tenta salvar um por um, sem derrubar o lote inteiro.
   // Cada item do lote tem resultado proprio para preservar sincronizacao parcial.
-  const resultados = [];
+  const resultados: SyncFamilyResult[] = [];
 
   for (const [indice, cadastro] of dto.cadastros.entries()) {
     try {
       // Idempotencia simples: se o offlineId ja existe, devolve o cadastro salvo.
       const existing = cadastro.offlineId ? await familyRepository.findByOfflineId(cadastro.offlineId) : null;
       if (existing) {
-        resultados.push({ indice, sucesso: true, reutilizado: true, idMoradia: existing.idMoradia });
+        resultados.push({
+          indice,
+          offlineId: cadastro.offlineId,
+          sucesso: true,
+          status: 'reutilizado',
+          reutilizado: true,
+          idMoradia: existing.idMoradia,
+          prioridadeEvacuacao: existing.prioridadeEvacuacao,
+          erros: []
+        });
         continue;
       }
 
       const created = await createFamilyAggregate(cadastro, actor);
-      resultados.push({ indice, sucesso: true, reutilizado: false, idMoradia: created.idMoradia, prioridadeEvacuacao: created.prioridadeEvacuacao });
+      resultados.push({
+        indice,
+        offlineId: cadastro.offlineId,
+        sucesso: true,
+        status: 'sincronizado',
+        reutilizado: false,
+        idMoradia: created.idMoradia,
+        prioridadeEvacuacao: created.prioridadeEvacuacao,
+        erros: []
+      });
     } catch (error) {
-      resultados.push({ indice, sucesso: false, erros: [error instanceof Error ? error.message : String(error)] });
+      resultados.push({
+        indice,
+        offlineId: cadastro.offlineId,
+        sucesso: false,
+        status: 'erro',
+        erros: [error instanceof Error ? error.message : String(error)]
+      });
     }
   }
 
