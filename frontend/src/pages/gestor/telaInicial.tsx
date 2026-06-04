@@ -1,6 +1,6 @@
-import iconeLogo from "../assets/iconelogo.svg";
-import vetorLogo from "../assets/vetor.svg";
-import "../styles/telaInicial.css";
+import iconeLogo from "../../assets/iconeLogo.svg";
+import vetorLogo from "../../assets/vetor.svg";
+import "../../styles/telaInicial.css";
 
 type TelaInicialProps = {
   // Hoje apenas avanca para a lista; aqui entra a validacao do codigo de acesso quando houver endpoint.

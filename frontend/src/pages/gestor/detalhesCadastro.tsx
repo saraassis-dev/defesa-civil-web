@@ -1,6 +1,6 @@
-import iconeLogo from "../assets/iconelogobranco.svg";
-import setaIcone from "../assets/seta.svg";
-import "../styles/detalhesCadastro.css";
+import iconeLogo from "../../assets/iconeLogoBranco.svg";
+import setaIcone from "../../assets/seta.svg";
+import "../../styles/detalhesCadastro.css";
 
 type Prioridade = {
   nome: string;

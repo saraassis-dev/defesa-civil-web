@@ -1,7 +1,7 @@
 import { useState } from "react";
-import DetalhesCadastro from "./pages/DetalhesCadastro";
-import InformacoesUsuarios from "./pages/InformacoesUsuarios";
-import TelaInicial from "./pages/TelaInicial";
+import DetalhesCadastro from "./pages/gestor/detalhesCadastro";
+import InformacoesUsuarios from "./pages/gestor/informacoesUsuarios";
+import TelaInicial from "./pages/gestor/telaInicial";
 
 type Tela = "inicial" | "usuarios" | "detalhes";
 
