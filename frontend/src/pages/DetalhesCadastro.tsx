@@ -52,6 +52,7 @@ type Cadastro = {
   animais: string[];
 };
 
+// Mock do detalhe: substituir por GET /familias/:id usando o id selecionado na lista.
 const cadastroMock: Cadastro = {
   nomeCompleto: "Maria Silva Dos Santos",
   nomeSocial: "Dona Maria",
@@ -125,14 +126,17 @@ export default function DetalhesCadastro({ onVoltar }: DetalhesCadastroProps) {
   const cadastro = cadastroMock;
 
   function editarCadastro() {
+    // Integrar com PUT /familias/:id ou endpoints especificos de responsavel/residencia.
     console.log("Editar cadastro");
   }
 
   function arquivarCadastro() {
+    // Integrar com PUT /familias/:id/inativar para desativar o cadastro.
     console.log("Arquivar cadastro");
   }
 
   function exportarCadastro() {
+    // Integrar com a rota de relatorio/exportacao se o backend expuser download por familia.
     console.log("Exportar cadastro");
   }
 

@@ -3,6 +3,7 @@ import vetorLogo from "../assets/vetor.svg";
 import "../styles/telaInicial.css";
 
 type TelaInicialProps = {
+  // Hoje apenas avanca para a lista; aqui entra a validacao do codigo de acesso quando houver endpoint.
   onEntrar: () => void;
 };
 

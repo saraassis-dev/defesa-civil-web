@@ -6,6 +6,7 @@ import TelaInicial from "./pages/TelaInicial";
 type Tela = "inicial" | "usuarios" | "detalhes";
 
 export default function App() {
+  // Fluxo provisório sem roteador: ao conectar o backend, o ideal é trocar isso por rotas reais.
   const [tela, setTela] = useState<Tela>("inicial");
 
   if (tela === "usuarios") {

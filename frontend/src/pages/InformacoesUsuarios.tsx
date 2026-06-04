@@ -23,18 +23,13 @@ type Filtro = {
   tamanho?: "grande" | "normal";
 };
 
+// Mock da listagem: substituir por GET /familias ou GET /familias/busca quando conectar a API.
+// Inclua o id retornado pelo backend no tipo UsuarioResumo para abrir o detalhe correto.
 const usuarios: UsuarioResumo[] = [
   { nome: "Maria Silva", prioridade: "alta", membros: 3, regiao: "Sitio dos Vianas", status: "Ativo" },
-  { nome: "Joao Carlos", prioridade: "alta", membros: 2, regiao: "Parque Miami", status: "Ativo" },
-  { nome: "Larissa Oliveira", prioridade: "baixa", membros: 3, regiao: "Sitio dos Vianas", status: "Ativo" },
-  { nome: "Manuel Goncalves", prioridade: "media", membros: 4, regiao: "Cata Preta", status: "Ativo" },
-  { nome: "Jose Almeida", prioridade: "media", membros: 3, regiao: "Sitio dos Vianas", status: "Ativo" },
-  { nome: "Bruno Leon", prioridade: "baixa", membros: 1, regiao: "Jardim Alzira Franco", status: "Ativo" },
-  { nome: "Carlos Lucas", prioridade: "alta", membros: 1, regiao: "Sitio dos Vianas", status: "Desativado" },
-  { nome: "Ana Santos", prioridade: "media", membros: 2, regiao: "Sitio dos Vianas", status: "Desativado" },
-  { nome: "Paulo Roberto", prioridade: "baixa", membros: 2, regiao: "Vila Luzita", status: "Desativado" },
 ];
 
+// Filtros visuais do prototipo; quando houver suporte na API, mapear cada filtro para query params.
 const filtros: Filtro[] = [
   { nome: "Idosos", cor: "#109d47", tamanho: "grande" },
   { nome: "Tipo de construcao", cor: "#743814" },
@@ -91,6 +86,7 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
   const [filtroAberto, setFiltroAberto] = useState(false);
 
   function exportarUsuarios() {
+    // Integrar com a rota de relatorio/exportacao do backend quando o contrato estiver fechado.
     console.log("Exportar usuarios");
   }
 
