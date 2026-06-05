@@ -455,6 +455,62 @@ export const openApiDocument = {
           }
         })
       }),
+      SyncOperationsRequest: object({
+        operacoes: {
+          type: 'array',
+          minItems: 1,
+          items: object({
+            clientMutationId: { type: 'string', example: 'op-001' },
+            client_mutation_id: { type: 'string', example: 'op-001', description: 'Alias snake_case de clientMutationId.' },
+            tipo: {
+              type: 'string',
+              enum: [
+                'atualizar_residencia',
+                'atualizar_responsavel',
+                'atualizar_familia',
+                'registrar_saude',
+                'adicionar_animais',
+                'adicionar_foto',
+                'registrar_sinais_risco',
+                'transferir_moradores',
+                'inativar_familia'
+              ],
+              example: 'atualizar_residencia'
+            },
+            idMoradia: { type: 'string', example: '10' },
+            id_moradia: { type: 'string', example: '10', description: 'Alias snake_case de idMoradia.' },
+            baseVersion: { type: 'integer', minimum: 1, example: 3 },
+            base_version: { type: 'integer', minimum: 1, example: 3, description: 'Alias snake_case de baseVersion.' },
+            payload: { type: 'object', additionalProperties: true, example: { endereco: { rua: 'Rua Atualizada' } } }
+          }, ['tipo'])
+        }
+      }, ['operacoes']),
+      SyncOperationsResponse: object({
+        mensagem: { type: 'string', example: 'Sincronizacao de operacoes finalizada' },
+        resultado: object({
+          totalRecebidos: { type: 'integer', example: 2 },
+          totalSucesso: { type: 'integer', example: 1 },
+          totalFalhas: { type: 'integer', example: 1 },
+          totalConflitos: { type: 'integer', example: 0 },
+          resultados: {
+            type: 'array',
+            items: object({
+              indice: { type: 'integer', example: 0 },
+              clientMutationId: { type: 'string', nullable: true, example: 'op-001' },
+              tipo: { type: 'string', example: 'atualizar_residencia' },
+              sucesso: { type: 'boolean', example: true },
+              status: {
+                type: 'string',
+                enum: ['sincronizado', 'conflito', 'erro', 'revisao_manual', 'nao_suportado'],
+                example: 'sincronizado'
+              },
+              idMoradia: { type: 'string', example: '10' },
+              versaoServidor: { type: 'integer', nullable: true, example: 4 },
+              erros: { type: 'array', items: { type: 'string' }, example: [] }
+            }, ['indice', 'sucesso', 'status', 'erros'])
+          }
+        })
+      }),
       HealthRequest: allOf('#/components/schemas/Vulnerability', object({
         pessoaId: { type: 'string', example: '10' },
         pessoa_id: { type: 'string', example: '10', description: 'Alias snake_case de pessoaId.' },
@@ -537,6 +593,15 @@ export const openApiDocument = {
         requestBody: body('#/components/schemas/SyncRequest')
       }, {
         200: json('Sincronização concluída.', { $ref: '#/components/schemas/SyncResponse' }),
+        400: refResponse('BadRequest'),
+        500: refResponse('InternalError')
+      })
+    },
+    '/familias/sincronizar-operacoes': {
+      post: op('Famílias', 'Sincronizar fila de operacoes offline', 'Recebe fila de operacoes feitas offline, processa cada item individualmente e sinaliza conflitos por versao sem derrubar o lote.', {
+        requestBody: body('#/components/schemas/SyncOperationsRequest')
+      }, {
+        200: json('Sincronização de operações concluída.', { $ref: '#/components/schemas/SyncOperationsResponse' }),
         400: refResponse('BadRequest'),
         500: refResponse('InternalError')
       })

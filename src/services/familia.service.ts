@@ -7,20 +7,35 @@ import {
   FamilyFilters,
   HealthDto,
   HistoryEntry,
+  OfflineOperationDto,
   PhotoDto,
   SyncFamiliesResult,
   SyncFamilyResult,
+  SyncOperationResult,
+  SyncOperationsDto,
+  SyncOperationsResult,
   TransferResidentsDto,
   UpdateFamilyDto
 } from '../types/dominio.types';
 import { buildHistoryEntries } from '../utils/auditoria.util';
 import { calculatePriorityFromPayload, calculatePriorityScoreFromPayload } from '../utils/prioridade.util';
-import { createHttpError } from '../utils/http.util';
+import { createHttpError, HttpError } from '../utils/http.util';
 import * as familyRepository from '../repositories/familia.repository';
 import { assertCanEdit, assertCanInactivate } from './usuario.service';
+import { toAnimalDto, toHealthDto, toPhotoDto, toUpdateFamilyDto } from '../dtos/familia.dto';
 
 const VALID_ANIMAL_SPECIES: AnimalSpecies[] = ['cao', 'gato', 'ave', 'roedor', 'reptil', 'outro'];
 const VALID_ANIMAL_SIZES: AnimalSize[] = ['pequeno', 'medio', 'grande', 'nao_aplicavel'];
+const SUPPORTED_OFFLINE_OPERATIONS = [
+  'atualizar_residencia',
+  'atualizar_responsavel',
+  'atualizar_familia',
+  'registrar_saude',
+  'adicionar_animais',
+  'adicionar_foto',
+  'registrar_sinais_risco'
+];
+const CRITICAL_OFFLINE_OPERATIONS = ['transferir_moradores', 'inativar_familia'];
 
 // Orquestra regras de negocio do agregado de familia.
 // Controllers validam formato; repositories cuidam da persistencia.
@@ -83,6 +98,134 @@ export async function syncOfflineFamilies(dto: { cadastros: CreateFamilyDto[] },
     totalFalhas: resultados.length - totalSucesso,
     resultados
   };
+}
+
+export async function syncOfflineOperations(dto: SyncOperationsDto, actor: Actor): Promise<SyncOperationsResult> {
+  const resultados: SyncOperationResult[] = [];
+
+  for (const [indice, operacao] of dto.operacoes.entries()) {
+    resultados.push(await syncSingleOfflineOperation(indice, operacao, actor));
+  }
+
+  const totalSucesso = resultados.filter((item) => item.sucesso).length;
+  const totalConflitos = resultados.filter((item) => item.status === 'conflito').length;
+  return {
+    totalRecebidos: dto.operacoes.length,
+    totalSucesso,
+    totalFalhas: resultados.length - totalSucesso,
+    totalConflitos,
+    resultados
+  };
+}
+
+async function syncSingleOfflineOperation(indice: number, operacao: OfflineOperationDto, actor: Actor): Promise<SyncOperationResult> {
+  const base = {
+    indice,
+    clientMutationId: operacao.clientMutationId,
+    tipo: operacao.tipo,
+    idMoradia: operacao.idMoradia
+  };
+
+  if (!operacao.tipo) {
+    return { ...base, sucesso: false, status: 'erro', erros: ['tipo da operacao e obrigatorio'] };
+  }
+
+  if (CRITICAL_OFFLINE_OPERATIONS.includes(operacao.tipo)) {
+    return {
+      ...base,
+      sucesso: false,
+      status: 'revisao_manual',
+      erros: ['Operacao critica deve ser revisada antes de sincronizar']
+    };
+  }
+
+  if (isUnsupportedOperation(operacao.tipo)) {
+    return {
+      ...base,
+      sucesso: false,
+      status: 'nao_suportado',
+      erros: [`Tipo de operacao nao suportado: ${operacao.tipo}`]
+    };
+  }
+
+  try {
+    if (!operacao.idMoradia) throw createHttpError(400, 'idMoradia e obrigatorio para sincronizar operacao offline');
+    if (operacao.baseVersion !== undefined && (!Number.isInteger(operacao.baseVersion) || operacao.baseVersion <= 0)) {
+      throw createHttpError(400, 'baseVersion deve ser um numero inteiro positivo');
+    }
+
+    await assertNoVersionConflict(operacao.idMoradia, {
+      baseVersion: operacao.baseVersion,
+      clientMutationId: operacao.clientMutationId
+    });
+
+    const familia = await executeSupportedOfflineOperation(operacao, actor);
+    return {
+      ...base,
+      sucesso: true,
+      status: 'sincronizado',
+      versaoServidor: familia.versao,
+      erros: []
+    };
+  } catch (error) {
+    if (isVersionConflictError(error)) {
+      const details = (error as HttpError).details as { versaoServidor?: number } | undefined;
+      return {
+        ...base,
+        sucesso: false,
+        status: 'conflito',
+        versaoServidor: details?.versaoServidor,
+        erros: [error instanceof Error ? error.message : String(error)]
+      };
+    }
+
+    return {
+      ...base,
+      sucesso: false,
+      status: 'erro',
+      erros: [error instanceof Error ? error.message : String(error)]
+    };
+  }
+}
+
+async function executeSupportedOfflineOperation(operacao: OfflineOperationDto, actor: Actor) {
+  const payload = operacao.payload || {};
+  const metadataPayload = {
+    ...payload,
+    baseVersion: operacao.baseVersion,
+    clientMutationId: operacao.clientMutationId
+  };
+
+  switch (operacao.tipo) {
+    case 'atualizar_residencia':
+      return (await updateResidence(operacao.idMoradia as string, toUpdateFamilyDto(metadataPayload), actor)).familia;
+    case 'atualizar_responsavel':
+      return (await updateResponsible(operacao.idMoradia as string, toUpdateFamilyDto({
+        ...metadataPayload,
+        responsavel: payload.responsavel ?? payload
+      }), actor)).familia;
+    case 'atualizar_familia':
+      return (await updateFamilyAggregate(operacao.idMoradia as string, toUpdateFamilyDto(metadataPayload), actor)).familia;
+    case 'registrar_saude':
+      await registerResidentHealth(operacao.idMoradia as string, toHealthDto(payload), actor);
+      return touchAndReloadFamily(operacao.idMoradia as string, metadataPayload);
+    case 'adicionar_animais': {
+      const animaisPayload = Array.isArray(payload) ? payload : payload.animais;
+      if (!Array.isArray(animaisPayload)) throw createHttpError(400, 'animais deve ser um array');
+      await addAnimals(operacao.idMoradia as string, animaisPayload.map(toAnimalDto), actor);
+      return touchAndReloadFamily(operacao.idMoradia as string, metadataPayload);
+    }
+    case 'adicionar_foto':
+      await addPhoto(operacao.idMoradia as string, toPhotoDto(payload), actor);
+      return touchAndReloadFamily(operacao.idMoradia as string, metadataPayload);
+    case 'registrar_sinais_risco':
+      return registerRiskSigns(operacao.idMoradia as string, {
+        ...toUpdateFamilyDto(metadataPayload),
+        foto: payload.foto
+      }, actor);
+    default:
+      throw createHttpError(400, `Tipo de operacao nao suportado: ${operacao.tipo}`);
+  }
 }
 
 export function calculatePriorityFromPayloadService(payload: Partial<CreateFamilyDto>) {
@@ -376,6 +519,20 @@ async function assertNoVersionConflict(familyId: string, dto: UpdateFamilyDto) {
       dataAtualizacaoServidor: metadata.dataAtualizacao
     });
   }
+}
+
+function isVersionConflictError(error: unknown): boolean {
+  return error instanceof HttpError
+    && error.statusCode === 409
+    && typeof error.details === 'object'
+    && error.details !== null
+    && (error.details as { codigo?: string }).codigo === 'CONFLITO_VERSAO';
+}
+
+function isUnsupportedOperation(tipo: unknown): boolean {
+  return typeof tipo === 'string'
+    && !SUPPORTED_OFFLINE_OPERATIONS.includes(tipo)
+    && !CRITICAL_OFFLINE_OPERATIONS.includes(tipo);
 }
 
 async function touchAndReloadFamily(familyId: string, dto: UpdateFamilyDto) {

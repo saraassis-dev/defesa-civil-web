@@ -16,6 +16,7 @@ import {
   RiskLevel,
   Sex,
   SyncFamiliesDto,
+  SyncOperationsDto,
   UpdateFamilyDto
 } from '../types/dominio.types';
 import { normalizeMobility, normalizeVulnerability } from '../utils/prioridade.util';
@@ -213,6 +214,25 @@ export function validateSyncFamiliesDto(payload: unknown): string[] {
 export function toSyncFamiliesDto(payload: Record<string, any>): SyncFamiliesDto {
   return {
     cadastros: payload.cadastros.map((item: Record<string, any>) => toCreateFamilyDto(item))
+  };
+}
+
+export function validateSyncOperationsDto(payload: unknown): string[] {
+  const body = payload as Record<string, unknown> | undefined;
+  if (!body || !Array.isArray(body.operacoes)) return ['operacoes deve ser um array'];
+  if (body.operacoes.length === 0) return ['operacoes deve conter pelo menos um item'];
+  return [];
+}
+
+export function toSyncOperationsDto(payload: Record<string, any>): SyncOperationsDto {
+  return {
+    operacoes: payload.operacoes.map((operacao: Record<string, any>) => ({
+      clientMutationId: operacao?.clientMutationId ?? operacao?.client_mutation_id,
+      tipo: operacao?.tipo,
+      idMoradia: operacao?.idMoradia || operacao?.id_moradia ? String(operacao.idMoradia ?? operacao.id_moradia) : undefined,
+      baseVersion: operacao?.baseVersion ? Number(operacao.baseVersion) : operacao?.base_version ? Number(operacao.base_version) : undefined,
+      payload: operacao?.payload && typeof operacao.payload === 'object' && !Array.isArray(operacao.payload) ? operacao.payload : {}
+    }))
   };
 }
 

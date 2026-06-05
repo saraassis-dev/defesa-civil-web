@@ -31,6 +31,17 @@ async function syncFamilies(server: { baseUrl: string }, cadastros: Record<strin
   return { response, body };
 }
 
+async function syncOperations(server: { baseUrl: string }, operacoes: Record<string, any>[]) {
+  const response = await fetch(`${server.baseUrl}/familias/sincronizar-operacoes`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-profissional-id': '1' },
+    body: JSON.stringify({ operacoes })
+  });
+  const body = await response.json();
+
+  return { response, body };
+}
+
 function uniqueOfflineId(suffix: string) {
   return `rf002-${Date.now()}-${Math.random().toString(36).slice(2)}-${suffix}`;
 }
@@ -337,6 +348,80 @@ integrationTest('[PUT /familias/:id][offline conflitos] retorna 409 quando baseV
   assert.equal(body.detalhes.codigo, 'CONFLITO_VERSAO');
   assert.equal(body.detalhes.versaoCliente, baseVersion);
   assert.ok(body.detalhes.versaoServidor > baseVersion);
+  await server.close();
+});
+
+integrationTest('[POST /familias/sincronizar-operacoes][RF002/sincronizacao offline] sincroniza operacao atualizar_residencia', async () => {
+  const server = await startTestServer();
+  const created = await postFamily(server);
+
+  const { response, body } = await syncOperations(server, [{
+    clientMutationId: uniqueOfflineId('op-residencia'),
+    tipo: 'atualizar_residencia',
+    idMoradia: created.familia.id,
+    baseVersion: created.familia.versao,
+    payload: {
+      endereco: { rua: 'Rua Operacao Offline' },
+      motivoAlteracao: 'Correcao feita em campo'
+    }
+  }]);
+  const [resultado] = body.resultado.resultados;
+
+  assert.equal(response.status, 200);
+  assert.equal(body.mensagem, 'Sincronizacao de operacoes finalizada');
+  assert.equal(body.resultado.totalRecebidos, 1);
+  assert.equal(body.resultado.totalSucesso, 1);
+  assert.equal(body.resultado.totalFalhas, 0);
+  assert.equal(body.resultado.totalConflitos, 0);
+  assert.equal(resultado.sucesso, true);
+  assert.equal(resultado.status, 'sincronizado');
+  assert.equal(resultado.tipo, 'atualizar_residencia');
+  assert.equal(resultado.idMoradia, created.familia.id);
+  assert.ok(resultado.clientMutationId);
+  assert.ok(resultado.versaoServidor >= created.familia.versao);
+  assert.deepEqual(resultado.erros, []);
+  await server.close();
+});
+
+integrationTest('[POST /familias/sincronizar-operacoes][RF002/sincronizacao offline] retorna conflito quando baseVersion esta defasada', async () => {
+  const server = await startTestServer();
+  const created = await postFamily(server);
+  const baseVersion = created.familia.versao;
+
+  await syncOperations(server, [{
+    clientMutationId: uniqueOfflineId('op-primeira'),
+    tipo: 'atualizar_residencia',
+    idMoradia: created.familia.id,
+    baseVersion,
+    payload: {
+      endereco: { rua: 'Rua Primeira Operacao' },
+      motivoAlteracao: 'Primeira operacao offline'
+    }
+  }]);
+
+  const { response, body } = await syncOperations(server, [{
+    clientMutationId: uniqueOfflineId('op-conflito'),
+    tipo: 'atualizar_residencia',
+    idMoradia: created.familia.id,
+    baseVersion,
+    payload: {
+      endereco: { rua: 'Rua Operacao Defasada' },
+      motivoAlteracao: 'Operacao offline defasada'
+    }
+  }]);
+  const [resultado] = body.resultado.resultados;
+
+  assert.equal(response.status, 200);
+  assert.equal(body.resultado.totalRecebidos, 1);
+  assert.equal(body.resultado.totalSucesso, 0);
+  assert.equal(body.resultado.totalFalhas, 1);
+  assert.equal(body.resultado.totalConflitos, 1);
+  assert.equal(resultado.sucesso, false);
+  assert.equal(resultado.status, 'conflito');
+  assert.equal(resultado.tipo, 'atualizar_residencia');
+  assert.equal(resultado.idMoradia, created.familia.id);
+  assert.ok(resultado.versaoServidor > baseVersion);
+  assert.ok(resultado.erros.includes('Conflito de versao: cadastro foi alterado no servidor'));
   await server.close();
 });
 

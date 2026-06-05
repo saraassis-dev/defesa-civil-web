@@ -71,6 +71,7 @@ test('[GET /docs/swagger.json][view] entrega contrato OpenAPI das rotas', async 
   assert.equal(response.status, 200);
   assert.equal(body.openapi, '3.0.3');
   assert.equal(body.paths['/familias/sincronizar'].post.summary, 'Sincronizar cadastros offline');
+  assert.equal(body.paths['/familias/sincronizar-operacoes'].post.summary, 'Sincronizar fila de operacoes offline');
   assert.ok(body.paths['/familias/{id}/saude'].post.responses['201']);
   assert.ok(body.paths['/familias'].get.responses['400']);
   assert.ok(body.paths['/familias/desatualizadas'].get.responses['400']);
@@ -80,6 +81,11 @@ test('[GET /docs/swagger.json][view] entrega contrato OpenAPI das rotas', async 
   assert.deepEqual(syncResultSchema.properties.status.enum, ['sincronizado', 'reutilizado', 'erro']);
   assert.equal(syncResultSchema.properties.offlineId.type, 'string');
   assert.equal(syncResultSchema.properties.erros.type, 'array');
+  const syncOperationsResultSchema = body.components.schemas.SyncOperationsResponse.properties.resultado.properties.resultados.items;
+  assert.deepEqual(syncOperationsResultSchema.properties.status.enum, ['sincronizado', 'conflito', 'erro', 'revisao_manual', 'nao_suportado']);
+  assert.equal(body.components.schemas.SyncOperationsRequest.properties.operacoes.minItems, 1);
+  assert.equal(syncOperationsResultSchema.properties.clientMutationId.type, 'string');
+  assert.equal(body.components.schemas.SyncOperationsResponse.properties.resultado.properties.totalConflitos.type, 'integer');
   assert.ok(body.components.schemas.CreateFamilyRequest);
   assert.ok(body.components.schemas.UpdateFamilyRequest.properties.endereco.$ref.endsWith('/AddressPatch'));
   assert.ok(body.components.schemas.CreateFamilyRequest.properties.moradores);
@@ -198,6 +204,59 @@ test('[POST /familias/sincronizar][RF002/sincronizacao offline] padroniza erro i
   assert.equal(resultado.sucesso, false);
   assert.equal(resultado.status, 'erro');
   assert.ok(resultado.erros.includes('moradia e obrigatoria (RN01)'));
+  await server.close();
+});
+
+test('[POST /familias/sincronizar-operacoes][RF002/sincronizacao offline] retorna 400 quando body nao tem operacoes como array', async () => {
+  const server = await startTestServer();
+  const { response, body } = await requestJson(server, '/familias/sincronizar-operacoes', { method: 'POST', body: JSON.stringify({}) });
+
+  assert.equal(response.status, 400);
+  assert.equal(body.erro, 'Dados invalidos para sincronizacao de operacoes');
+  assert.ok(body.detalhes.includes('operacoes deve ser um array'));
+  await server.close();
+});
+
+test('[POST /familias/sincronizar-operacoes][RF002/sincronizacao offline] retorna 400 para lote vazio', async () => {
+  const server = await startTestServer();
+  const { response, body } = await requestJson(server, '/familias/sincronizar-operacoes', {
+    method: 'POST',
+    body: JSON.stringify({ operacoes: [] })
+  });
+
+  assert.equal(response.status, 400);
+  assert.ok(body.detalhes.includes('operacoes deve conter pelo menos um item'));
+  await server.close();
+});
+
+test('[POST /familias/sincronizar-operacoes][RF002/sincronizacao offline] preserva clientMutationId em operacao critica para revisao manual', async () => {
+  const server = await startTestServer();
+  const { response, body } = await requestJson(server, '/familias/sincronizar-operacoes', {
+    method: 'POST',
+    body: JSON.stringify({
+      operacoes: [{
+        clientMutationId: 'op-critica-001',
+        tipo: 'inativar_familia',
+        idMoradia: '10',
+        baseVersion: 3,
+        payload: { motivoAlteracao: 'Solicitado em campo' }
+      }]
+    })
+  });
+  const [resultado] = body.resultado.resultados;
+
+  assert.equal(response.status, 200);
+  assert.equal(body.mensagem, 'Sincronizacao de operacoes finalizada');
+  assert.equal(body.resultado.totalRecebidos, 1);
+  assert.equal(body.resultado.totalSucesso, 0);
+  assert.equal(body.resultado.totalFalhas, 1);
+  assert.equal(body.resultado.totalConflitos, 0);
+  assert.equal(resultado.indice, 0);
+  assert.equal(resultado.clientMutationId, 'op-critica-001');
+  assert.equal(resultado.tipo, 'inativar_familia');
+  assert.equal(resultado.sucesso, false);
+  assert.equal(resultado.status, 'revisao_manual');
+  assert.ok(resultado.erros.includes('Operacao critica deve ser revisada antes de sincronizar'));
   await server.close();
 });
 

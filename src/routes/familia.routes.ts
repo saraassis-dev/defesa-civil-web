@@ -14,6 +14,7 @@ export function createFamilyRouter(): Router {
 
   // RF002 - sincronizacao offline. Mantido logo apos o cadastro principal.
   router.post('/familias/sincronizar', asyncHandler(familyController.syncFamilies));
+  router.post('/familias/sincronizar-operacoes', asyncHandler(familyController.syncOperations));
 
   // RF005 - calculo sem persistencia; util para o front validar prioridade antes de salvar.
   router.post('/familias/prioridade', asyncHandler(familyController.calculatePriority));

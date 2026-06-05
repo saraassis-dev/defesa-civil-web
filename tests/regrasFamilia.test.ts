@@ -6,6 +6,7 @@ import {
   toFamilyFilters,
   toHealthDto,
   toPhotoDto,
+  toSyncOperationsDto,
   toUpdateFamilyDto,
   validateAnimalDto,
   validateFamilyFilters,
@@ -13,6 +14,7 @@ import {
   validateHealthDto,
   validatePhotoDto,
   validateSyncFamiliesDto,
+  validateSyncOperationsDto,
   validateUpdateFamilyDto
 } from '../src/dtos/familia.dto';
 import {
@@ -192,6 +194,32 @@ test('[POST /familias/sincronizar][RF002/RN03] exige ao menos um cadastro', () =
 
 test('[POST /familias/sincronizar][RF002/RN03] aceita lote de cadastros', () => {
   assert.deepEqual(validateSyncFamiliesDto({ cadastros: [validFamily()] }), []);
+});
+
+test('[POST /familias/sincronizar-operacoes][RF002/sincronizacao offline] exige operacoes como array', () => {
+  assert.deepEqual(validateSyncOperationsDto({ operacoes: 'x' }), ['operacoes deve ser um array']);
+});
+
+test('[POST /familias/sincronizar-operacoes][RF002/sincronizacao offline] exige ao menos uma operacao', () => {
+  assert.deepEqual(validateSyncOperationsDto({ operacoes: [] }), ['operacoes deve conter pelo menos um item']);
+});
+
+test('[POST /familias/sincronizar-operacoes][RF002/sincronizacao offline] normaliza aliases da fila offline', () => {
+  const dto = toSyncOperationsDto({
+    operacoes: [{
+      client_mutation_id: 'op-001',
+      tipo: 'atualizar_residencia',
+      id_moradia: 10,
+      base_version: '3',
+      payload: { endereco: { rua: 'Rua Atualizada' } }
+    }]
+  });
+
+  assert.equal(dto.operacoes[0].clientMutationId, 'op-001');
+  assert.equal(dto.operacoes[0].tipo, 'atualizar_residencia');
+  assert.equal(dto.operacoes[0].idMoradia, '10');
+  assert.equal(dto.operacoes[0].baseVersion, 3);
+  assert.deepEqual(dto.operacoes[0].payload, { endereco: { rua: 'Rua Atualizada' } });
 });
 
 test('[POST /familias/prioridade][RF005/RN06] normaliza mobilidade_reduzida para reduzida', () => {

@@ -6,6 +6,7 @@ import {
   toHealthDto,
   toPhotoDto,
   toSyncFamiliesDto,
+  toSyncOperationsDto,
   toUpdateFamilyDto,
   validateAnimalDto,
   validateFamilyFilters,
@@ -13,6 +14,7 @@ import {
   validateHealthDto,
   validatePhotoDto,
   validateSyncFamiliesDto,
+  validateSyncOperationsDto,
   validateUpdateFamilyDto
 } from '../dtos/familia.dto';
 import { parseOptionalDate, requirePositiveId } from '../dtos/comum.dto';
@@ -79,6 +81,15 @@ export async function syncFamilies(req: Request, res: Response): Promise<Respons
 
   const resultado = await familyService.syncOfflineFamilies(toSyncFamiliesDto(payload), getActor(req));
   return sendJson(res, 200, { mensagem: 'Sincronizacao finalizada', resultado });
+}
+
+export async function syncOperations(req: Request, res: Response): Promise<Response> {
+  const payload = await readJsonBody(req) as Record<string, any>;
+  const errors = validateSyncOperationsDto(payload);
+  if (errors.length) throw createHttpError(400, 'Dados invalidos para sincronizacao de operacoes', errors);
+
+  const resultado = await familyService.syncOfflineOperations(toSyncOperationsDto(payload), getActor(req, payload));
+  return sendJson(res, 200, { mensagem: 'Sincronizacao de operacoes finalizada', resultado });
 }
 
 // Calcula a prioridade de evacuacao sem salvar dados no banco.

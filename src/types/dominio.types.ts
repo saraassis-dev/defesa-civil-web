@@ -270,6 +270,50 @@ export interface SyncFamiliesResult {
   resultados: SyncFamilyResult[];
 }
 
+export type OfflineOperationType =
+  | 'atualizar_residencia'
+  | 'atualizar_responsavel'
+  | 'atualizar_familia'
+  | 'registrar_saude'
+  | 'adicionar_animais'
+  | 'adicionar_foto'
+  | 'registrar_sinais_risco'
+  | 'transferir_moradores'
+  | 'inativar_familia';
+
+export type SyncOperationStatus = 'sincronizado' | 'conflito' | 'erro' | 'revisao_manual' | 'nao_suportado';
+
+export interface OfflineOperationDto {
+  clientMutationId?: string;
+  tipo?: OfflineOperationType | string;
+  idMoradia?: string;
+  baseVersion?: number;
+  payload: Record<string, any>;
+}
+
+export interface SyncOperationsDto {
+  operacoes: OfflineOperationDto[];
+}
+
+export interface SyncOperationResult {
+  indice: number;
+  clientMutationId?: string;
+  tipo?: string;
+  sucesso: boolean;
+  status: SyncOperationStatus;
+  idMoradia?: string;
+  versaoServidor?: number;
+  erros: string[];
+}
+
+export interface SyncOperationsResult {
+  totalRecebidos: number;
+  totalSucesso: number;
+  totalFalhas: number;
+  totalConflitos: number;
+  resultados: SyncOperationResult[];
+}
+
 export interface ReportRow {
   id: string;
   responsavel: string;
