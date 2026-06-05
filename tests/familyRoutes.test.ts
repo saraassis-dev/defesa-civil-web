@@ -354,9 +354,10 @@ integrationTest('[PUT /familias/:id][offline conflitos] retorna 409 quando baseV
 integrationTest('[POST /familias/sincronizar-operacoes][RF002/sincronizacao offline] sincroniza operacao atualizar_residencia', async () => {
   const server = await startTestServer();
   const created = await postFamily(server);
+  const clientMutationId = uniqueOfflineId('op-residencia');
 
   const { response, body } = await syncOperations(server, [{
-    clientMutationId: uniqueOfflineId('op-residencia'),
+    clientMutationId,
     tipo: 'atualizar_residencia',
     idMoradia: created.familia.id,
     baseVersion: created.familia.versao,
@@ -373,11 +374,12 @@ integrationTest('[POST /familias/sincronizar-operacoes][RF002/sincronizacao offl
   assert.equal(body.resultado.totalSucesso, 1);
   assert.equal(body.resultado.totalFalhas, 0);
   assert.equal(body.resultado.totalConflitos, 0);
+  assert.equal(resultado.indice, 0);
+  assert.equal(resultado.clientMutationId, clientMutationId);
   assert.equal(resultado.sucesso, true);
   assert.equal(resultado.status, 'sincronizado');
   assert.equal(resultado.tipo, 'atualizar_residencia');
   assert.equal(resultado.idMoradia, created.familia.id);
-  assert.ok(resultado.clientMutationId);
   assert.ok(resultado.versaoServidor >= created.familia.versao);
   assert.deepEqual(resultado.erros, []);
   await server.close();
@@ -398,9 +400,10 @@ integrationTest('[POST /familias/sincronizar-operacoes][RF002/sincronizacao offl
       motivoAlteracao: 'Primeira operacao offline'
     }
   }]);
+  const conflictMutationId = uniqueOfflineId('op-conflito');
 
   const { response, body } = await syncOperations(server, [{
-    clientMutationId: uniqueOfflineId('op-conflito'),
+    clientMutationId: conflictMutationId,
     tipo: 'atualizar_residencia',
     idMoradia: created.familia.id,
     baseVersion,
@@ -416,6 +419,8 @@ integrationTest('[POST /familias/sincronizar-operacoes][RF002/sincronizacao offl
   assert.equal(body.resultado.totalSucesso, 0);
   assert.equal(body.resultado.totalFalhas, 1);
   assert.equal(body.resultado.totalConflitos, 1);
+  assert.equal(resultado.indice, 0);
+  assert.equal(resultado.clientMutationId, conflictMutationId);
   assert.equal(resultado.sucesso, false);
   assert.equal(resultado.status, 'conflito');
   assert.equal(resultado.tipo, 'atualizar_residencia');

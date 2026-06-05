@@ -217,6 +217,19 @@ test('[POST /familias/sincronizar-operacoes][RF002/sincronizacao offline] retorn
   await server.close();
 });
 
+test('[POST /familias/sincronizar-operacoes][RF002/sincronizacao offline] retorna 400 quando operacoes nao e array', async () => {
+  const server = await startTestServer();
+  const { response, body } = await requestJson(server, '/familias/sincronizar-operacoes', {
+    method: 'POST',
+    body: JSON.stringify({ operacoes: 'op-001' })
+  });
+
+  assert.equal(response.status, 400);
+  assert.equal(body.erro, 'Dados invalidos para sincronizacao de operacoes');
+  assert.ok(body.detalhes.includes('operacoes deve ser um array'));
+  await server.close();
+});
+
 test('[POST /familias/sincronizar-operacoes][RF002/sincronizacao offline] retorna 400 para lote vazio', async () => {
   const server = await startTestServer();
   const { response, body } = await requestJson(server, '/familias/sincronizar-operacoes', {
@@ -257,6 +270,50 @@ test('[POST /familias/sincronizar-operacoes][RF002/sincronizacao offline] preser
   assert.equal(resultado.sucesso, false);
   assert.equal(resultado.status, 'revisao_manual');
   assert.ok(resultado.erros.includes('Operacao critica deve ser revisada antes de sincronizar'));
+  await server.close();
+});
+
+test('[POST /familias/sincronizar-operacoes][RF002/sincronizacao offline] falha operacao desconhecida sem derrubar o lote', async () => {
+  const server = await startTestServer();
+  const { response, body } = await requestJson(server, '/familias/sincronizar-operacoes', {
+    method: 'POST',
+    body: JSON.stringify({
+      operacoes: [
+        {
+          clientMutationId: 'op-desconhecida-001',
+          tipo: 'operacao_inexistente',
+          idMoradia: '10',
+          baseVersion: 3,
+          payload: { qualquerCampo: true }
+        },
+        {
+          clientMutationId: 'op-critica-002',
+          tipo: 'inativar_familia',
+          idMoradia: '10',
+          baseVersion: 3,
+          payload: { motivoAlteracao: 'Solicitado em campo' }
+        }
+      ]
+    })
+  });
+  const [desconhecida, critica] = body.resultado.resultados;
+
+  assert.equal(response.status, 200);
+  assert.equal(body.resultado.totalRecebidos, 2);
+  assert.equal(body.resultado.totalSucesso, 0);
+  assert.equal(body.resultado.totalFalhas, 2);
+  assert.equal(body.resultado.totalConflitos, 0);
+  assert.equal(desconhecida.indice, 0);
+  assert.equal(desconhecida.clientMutationId, 'op-desconhecida-001');
+  assert.equal(desconhecida.tipo, 'operacao_inexistente');
+  assert.equal(desconhecida.sucesso, false);
+  assert.equal(desconhecida.status, 'nao_suportado');
+  assert.ok(desconhecida.erros.includes('Tipo de operacao nao suportado: operacao_inexistente'));
+  assert.equal(critica.indice, 1);
+  assert.equal(critica.clientMutationId, 'op-critica-002');
+  assert.equal(critica.tipo, 'inativar_familia');
+  assert.equal(critica.sucesso, false);
+  assert.equal(critica.status, 'revisao_manual');
   await server.close();
 });
 
