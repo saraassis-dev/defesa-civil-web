@@ -176,6 +176,9 @@ export interface FamilyAggregate {
   totalMoradores: number;
   criadoEm: string;
   sincronizadoEm?: string | null;
+  versao?: number;
+  dataAtualizacao?: string | null;
+  ultimaMutacaoCliente?: string | null;
 }
 
 export interface HealthDto extends VulnerabilityDto {

@@ -88,6 +88,9 @@ test('[GET /docs/swagger.json][view] entrega contrato OpenAPI das rotas', async 
   assert.ok(body.components.schemas.UpdateFamilyRequest.properties.avaliacao_risco);
   assert.ok(body.components.schemas.Animal.properties.especie.enum.includes('cao'));
   assert.equal(body.components.schemas.Animal.properties.quantidade.minimum, 1);
+  assert.equal(body.components.schemas.FamilyAggregate.properties.versao.minimum, 1);
+  assert.equal(body.components.schemas.FamilyAggregate.properties.dataAtualizacao.format, 'date-time');
+  assert.equal(body.components.schemas.FamilyAggregate.properties.ultimaMutacaoCliente.type, 'string');
   assert.equal(body.components.parameters.FamilyId.schema.type, 'integer');
   assert.equal(body.components.parameters.FamilyId.schema.minimum, 1);
   await server.close();

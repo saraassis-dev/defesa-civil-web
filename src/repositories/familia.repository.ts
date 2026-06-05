@@ -566,7 +566,10 @@ async function hydrateFamily(moradia: Row): Promise<FamilyAggregate> {
     pontuacaoPrioridade,
     totalMoradores: moradores.length,
     criadoEm: moradia.data_criacao,
-    sincronizadoEm: moradia.sincronizado_em ?? null
+    sincronizadoEm: moradia.sincronizado_em ?? null,
+    versao: moradia.versao ?? undefined,
+    dataAtualizacao: moradia.data_atualizacao ?? null,
+    ultimaMutacaoCliente: moradia.ultima_mutacao_cliente ?? null
   };
 }
 

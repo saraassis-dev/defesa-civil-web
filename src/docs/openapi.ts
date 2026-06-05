@@ -339,7 +339,10 @@ export const openApiDocument = {
         pontuacaoPrioridade: { type: 'integer', example: 80 },
         totalMoradores: { type: 'integer', example: 2 },
         criadoEm: { type: 'string', format: 'date-time' },
-        sincronizadoEm: { type: 'string', format: 'date-time', nullable: true }
+        sincronizadoEm: { type: 'string', format: 'date-time', nullable: true },
+        versao: { type: 'integer', minimum: 1, example: 1 },
+        dataAtualizacao: { type: 'string', format: 'date-time', nullable: true },
+        ultimaMutacaoCliente: { type: 'string', nullable: true, example: 'cadastro-local-123' }
       }),
       CreateFamilyRequest: object({
         idProfissional: { type: 'integer', example: 1 },
