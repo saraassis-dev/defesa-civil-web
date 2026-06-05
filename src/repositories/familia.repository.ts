@@ -16,6 +16,7 @@ import {
   VulnerabilityDto
 } from '../types/dominio.types';
 import { calculatePriorityFromInputs, calculatePriorityScoreFromInputs, normalizeVulnerability } from '../utils/prioridade.util';
+import { calculateAge } from '../utils/idade.util';
 
 type Row = Record<string, any>;
 type SupabaseError = {
@@ -575,7 +576,9 @@ function applyFamilyFilters(families: FamilyAggregate[], filters: FamilyFilters)
   // Para volume alto, isso pode virar view/materialized view no banco.
   return families.filter((family) => {
     if (!filters.incluirInativos && family.moradia.status === 'inativo') return false;
+    if (filters.status && family.moradia.status !== filters.status) return false;
     if (filters.nome && !family.moradores.some((person) => normalizeSearch(person.nomeCompleto).includes(normalizeSearch(filters.nome)))) return false;
+    if (filters.chefeFamilia && !normalizeSearch(family.responsavel.nomeCompleto).includes(normalizeSearch(filters.chefeFamilia))) return false;
     if (filters.bairro && normalizeSearch(family.endereco.bairro) !== normalizeSearch(filters.bairro)) return false;
     if (filters.areaRisco && normalizeSearch(family.avaliacaoRisco.areaRisco) !== normalizeSearch(filters.areaRisco)) return false;
     if (filters.setorRisco && normalizeSearch(family.avaliacaoRisco.areaRisco) !== normalizeSearch(filters.setorRisco)) return false;
@@ -594,9 +597,36 @@ function applyFamilyFilters(families: FamilyAggregate[], filters: FamilyFilters)
     if (filters.tipoDeficiencia && !vulnerabilities.some((item) => item.tipoDeficiencia === filters.tipoDeficiencia)) return false;
     if (filters.gestante !== undefined && !vulnerabilities.some((item) => Boolean(item.gestante) === filters.gestante)) return false;
     if (filters.lactante !== undefined && !vulnerabilities.some((item) => Boolean(item.lactante) === filters.lactante)) return false;
+    if (filters.crianca !== undefined && hasChildUnder12(family) !== filters.crianca) return false;
+    if (filters.idoso !== undefined && hasElderOver60(family) !== filters.idoso) return false;
+    if (filters.dataAlteracao && !wasChangedOn(family, filters.dataAlteracao)) return false;
 
     return true;
   });
+}
+
+function hasChildUnder12(family: FamilyAggregate): boolean {
+  // O banco nao guarda faixa etaria; ela e calculada pela data de nascimento.
+  return family.moradores.some((person) => calculateAge(person.dataNascimento) < 12);
+}
+
+function hasElderOver60(family: FamilyAggregate): boolean {
+  // Regra solicitada para relatorios: idoso e quem tem mais de 60 anos.
+  return family.moradores.some((person) => calculateAge(person.dataNascimento) > 60);
+}
+
+function wasChangedOn(family: FamilyAggregate, date: string): boolean {
+  // Cadastro inicial conta como primeira alteracao quando ainda nao existe historico.
+  const targetDate = toIsoDate(date);
+  const changeDates = family.historicoAlteracao.length
+    ? family.historicoAlteracao.map((entry) => entry.dataAlteracao)
+    : [family.criadoEm];
+
+  return changeDates.some((changeDate) => changeDate && toIsoDate(changeDate) === targetDate);
+}
+
+function toIsoDate(value: string): string {
+  return new Date(value).toISOString().slice(0, 10);
 }
 
 async function insertSingle(client: any, table: string, values: Row, action: string): Promise<Row> {

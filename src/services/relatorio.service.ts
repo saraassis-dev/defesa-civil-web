@@ -9,14 +9,14 @@ export async function generateReportCsv(filters: FamilyFilters, actor: Actor): P
   assertCanExport(actor.profile);
   const rows = await findReportRows(filters);
   return toCsv<ReportRow>(rows, [
-    { key: 'id', header: 'id' },
-    { key: 'responsavel', header: 'responsavel' },
-    { key: 'bairro', header: 'bairro' },
-    { key: 'areaRisco', header: 'area_risco' },
-    { key: 'grauRisco', header: 'grau_risco' },
-    { key: 'prioridade', header: 'prioridade' },
-    { key: 'totalMoradores', header: 'total_moradores' },
-    { key: 'status', header: 'status' }
+    { key: 'id', header: 'ID' },
+    { key: 'responsavel', header: 'Responsável' },
+    { key: 'bairro', header: 'Bairro' },
+    { key: 'areaRisco', header: 'Área de Risco' },
+    { key: 'grauRisco', header: 'Grau de Risco' },
+    { key: 'prioridade', header: 'Prioridade' },
+    { key: 'totalMoradores', header: 'Total de Moradores' },
+    { key: 'status', header: 'Status' }
   ]);
 }
 
