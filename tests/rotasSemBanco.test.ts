@@ -64,6 +64,26 @@ test('[GET /docs][view] entrega Swagger UI da WebAPI', async () => {
   await server.close();
 });
 
+test('[GET /teste-geolocalizacao][view] entrega tela de marcacoes sem chamadas ao backend', async () => {
+  const server = await startTestServer();
+  const response = await fetch(`${server.baseUrl}/teste-geolocalizacao`);
+  const body = await response.text();
+
+  assert.equal(response.status, 200);
+  assert.ok(response.headers.get('content-type')?.includes('text/html'));
+  assert.ok(body.includes('Capturar Localiza&ccedil;&atilde;o'));
+  assert.ok(body.includes('navigator.geolocation.getCurrentPosition'));
+  assert.ok(body.includes('MAX_MARKS = 3'));
+  assert.ok(body.includes('Plano cartesiano das marcacoes'));
+  assert.ok(body.includes('enableHighAccuracy: true'));
+  assert.ok(body.includes('PERMISSION_DENIED'));
+  assert.ok(body.includes('POSITION_UNAVAILABLE'));
+  assert.ok(body.includes('TIMEOUT'));
+  assert.equal(body.includes('watchPosition'), false);
+  assert.equal(body.includes('fetch('), false);
+  await server.close();
+});
+
 test('[GET /docs/swagger.json][view] entrega contrato OpenAPI das rotas', async () => {
   const server = await startTestServer();
   const { response, body } = await requestJson(server, '/docs/swagger.json');
