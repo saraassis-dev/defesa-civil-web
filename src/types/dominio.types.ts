@@ -181,6 +181,13 @@ export interface FamilyAggregate {
   ultimaMutacaoCliente?: string | null;
 }
 
+export interface FamilySyncMetadata {
+  idMoradia: string;
+  versao: number;
+  dataAtualizacao: string | null;
+  ultimaMutacaoCliente: string | null;
+}
+
 export interface HealthDto extends VulnerabilityDto {
   pessoaId: string;
 }
@@ -229,6 +236,8 @@ export interface FamilyFilters {
 export interface UpdateFamilyDto {
   idProfissional?: number;
   motivoAlteracao?: string;
+  baseVersion?: number;
+  clientMutationId?: string;
   moradia?: Partial<HousingDto>;
   endereco?: Partial<AddressDto>;
   construcao?: Partial<ConstructionDto>;

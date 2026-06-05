@@ -245,27 +245,30 @@ export async function transferResidents(familyId: string, dto: TransferResidents
   }
 }
 
-export async function updateResponsible(familyId: string, dto: UpdateFamilyDto['responsavel'], actor: Actor) {
+export async function updateResponsible(familyId: string, dto: UpdateFamilyDto, actor: Actor) {
   // Atualiza pessoa, dados especificos de chefe e vulnerabilidade em um unico fluxo.
   assertCanEdit(actor.profile);
+  await assertNoVersionConflict(familyId, dto);
   await assertFamilyCanBeEdited(familyId);
 
   const before = await getFamilyDetails(familyId);
   const chefe = await familyRepository.findChiefByMoradiaId(familyId);
   if (!chefe) throw createHttpError(404, 'Responsavel da familia nao encontrado');
+  const responsavel = dto.responsavel || {};
 
-  if (chefe.id_pessoa) await familyRepository.updatePessoa(String(chefe.id_pessoa), dto || {});
-  await familyRepository.updateChefe(String(chefe.id), dto || {});
-  if (chefe.id_pessoa && dto?.vulnerabilidade) await familyRepository.upsertVulnerability(chefe.id_pessoa, dto.vulnerabilidade);
+  if (chefe.id_pessoa) await familyRepository.updatePessoa(String(chefe.id_pessoa), responsavel);
+  await familyRepository.updateChefe(String(chefe.id), responsavel);
+  if (chefe.id_pessoa && responsavel.vulnerabilidade) await familyRepository.upsertVulnerability(chefe.id_pessoa, responsavel.vulnerabilidade);
 
   const after = await getFamilyDetails(familyId);
-  const history = await saveHistory(before, after, actor, 'Atualizacao do responsavel');
-  return { familia: after, historicoAlteracao: history };
+  const history = await saveHistory(before, after, actor, dto.motivoAlteracao || 'Atualizacao do responsavel');
+  return { familia: await touchAndReloadFamily(familyId, dto), historicoAlteracao: history };
 }
 
 export async function updateResidence(familyId: string, dto: UpdateFamilyDto, actor: Actor) {
   // Atualiza blocos fisicos da moradia e registra diferencas para auditoria.
   assertCanEdit(actor.profile);
+  await assertNoVersionConflict(familyId, dto);
   await assertFamilyCanBeEdited(familyId);
 
   const before = await getFamilyDetails(familyId);
@@ -275,26 +278,28 @@ export async function updateResidence(familyId: string, dto: UpdateFamilyDto, ac
 
   const after = await getFamilyDetails(familyId);
   const history = await saveHistory(before, after, actor, dto.motivoAlteracao || 'Atualizacao da residencia');
-  return { familia: after, historicoAlteracao: history };
+  return { familia: await touchAndReloadFamily(familyId, dto), historicoAlteracao: history };
 }
 
 export async function registerRiskSigns(moradiaId: string, dto: UpdateFamilyDto & { foto?: PhotoDto }, actor?: Actor) {
   // Sinais de risco podem atualizar a avaliacao e anexar uma foto classificada como sinal_risco.
+  await assertNoVersionConflict(moradiaId, dto);
   await familyRepository.upsertRiskAssessment(moradiaId, dto.avaliacaoRisco || {});
   if (dto.foto) await addPhoto(moradiaId, { ...dto.foto, tipo: 'sinal_risco' }, actor);
-  return getFamilyDetails(moradiaId);
+  return touchAndReloadFamily(moradiaId, dto);
 }
 
 export async function updateFamilyAggregate(familyId: string, dto: UpdateFamilyDto, actor: Actor) {
   // Atualizacao geral usada quando a tela envia mais de um bloco do cadastro no mesmo request.
   assertCanEdit(actor.profile);
+  await assertNoVersionConflict(familyId, dto);
   await assertFamilyCanBeEdited(familyId);
 
   const before = await getFamilyDetails(familyId);
   const updated = await familyRepository.updateFamilyAggregate(familyId, dto);
   const history = await saveHistory(before, updated, actor, dto.motivoAlteracao || 'Atualizacao de cadastro');
 
-  return { familia: updated, historicoAlteracao: history };
+  return { familia: await touchAndReloadFamily(familyId, dto), historicoAlteracao: history };
 }
 
 export async function addAnimals(familyId: string, animais: AnimalDto[], actor?: Actor) {
@@ -355,6 +360,27 @@ async function assertFamilyCanBeEdited(familyId: string) {
   const status = await familyRepository.findFamilyStatus(familyId);
   if (!status) throw createHttpError(404, 'Familia nao encontrada');
   if (status === 'inativo') throw createHttpError(403, 'Cadastro inativo nao pode ser editado');
+}
+
+async function assertNoVersionConflict(familyId: string, dto: UpdateFamilyDto) {
+  if (dto.baseVersion === undefined) return;
+
+  const metadata = await familyRepository.findFamilySyncMetadata(familyId);
+  if (!metadata) throw createHttpError(404, 'Familia nao encontrada');
+
+  if (dto.baseVersion < metadata.versao) {
+    throw createHttpError(409, 'Conflito de versao: cadastro foi alterado no servidor', {
+      codigo: 'CONFLITO_VERSAO',
+      versaoCliente: dto.baseVersion,
+      versaoServidor: metadata.versao,
+      dataAtualizacaoServidor: metadata.dataAtualizacao
+    });
+  }
+}
+
+async function touchAndReloadFamily(familyId: string, dto: UpdateFamilyDto) {
+  if (dto.clientMutationId) await familyRepository.touchMoradiaSyncMetadata(familyId, dto.clientMutationId);
+  return getFamilyDetails(familyId);
 }
 
 async function assertFamilyExists(familyId: string) {

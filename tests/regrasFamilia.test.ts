@@ -417,9 +417,23 @@ test('[GET /familias/busca][RF011/RF012] normaliza filtros operacionais', () => 
 });
 
 test('[PUT /familias/:id][RF017/RN09] normaliza payload de atualizacao', () => {
-  const dto = toUpdateFamilyDto({ id_profissional: '3', motivo_alteracao: 'correcao', avaliacao_risco: { areaRisco: 'A2' }, moradores: [{ id: '10' }] });
+  const dto = toUpdateFamilyDto({
+    id_profissional: '3',
+    motivo_alteracao: 'correcao',
+    base_version: '7',
+    client_mutation_id: 'mutacao-local-001',
+    avaliacao_risco: { areaRisco: 'A2' },
+    moradores: [{ id: '10' }]
+  });
   assert.equal(dto.idProfissional, 3);
   assert.equal(dto.motivoAlteracao, 'correcao');
+  assert.equal(dto.baseVersion, 7);
+  assert.equal(dto.clientMutationId, 'mutacao-local-001');
   assert.deepEqual(dto.avaliacaoRisco, { areaRisco: 'A2' });
   assert.deepEqual(dto.membros, [{ id: '10' }]);
+});
+
+test('[PUT /familias/:id][offline conflitos] valida baseVersion positivo quando informado', () => {
+  const errors = validateUpdateFamilyDto({ baseVersion: 0, clientMutationId: 'mutacao-local-001' });
+  assert.ok(errors.includes('baseVersion deve ser um numero inteiro positivo'));
 });

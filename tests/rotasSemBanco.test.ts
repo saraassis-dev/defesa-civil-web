@@ -84,6 +84,9 @@ test('[GET /docs/swagger.json][view] entrega contrato OpenAPI das rotas', async 
   assert.ok(body.components.schemas.UpdateFamilyRequest.properties.endereco.$ref.endsWith('/AddressPatch'));
   assert.ok(body.components.schemas.CreateFamilyRequest.properties.moradores);
   assert.ok(body.components.schemas.CreateFamilyRequest.properties.id_profissional);
+  assert.equal(body.components.schemas.UpdateFamilyRequest.properties.baseVersion.minimum, 1);
+  assert.equal(body.components.schemas.UpdateFamilyRequest.properties.clientMutationId.type, 'string');
+  assert.equal(body.components.schemas.ResponsiblePatch.properties.base_version.minimum, 1);
   assert.ok(body.components.schemas.HealthRequest.allOf[1].properties.moradorId);
   assert.ok(body.components.schemas.UpdateFamilyRequest.properties.avaliacao_risco);
   assert.ok(body.components.schemas.Animal.properties.especie.enum.includes('cao'));
@@ -93,6 +96,10 @@ test('[GET /docs/swagger.json][view] entrega contrato OpenAPI das rotas', async 
   assert.equal(body.components.schemas.FamilyAggregate.properties.ultimaMutacaoCliente.type, 'string');
   assert.equal(body.components.parameters.FamilyId.schema.type, 'integer');
   assert.equal(body.components.parameters.FamilyId.schema.minimum, 1);
+  assert.ok(body.paths['/familias/{id}'].put.responses['409']);
+  assert.ok(body.paths['/familias/{id}/responsavel'].put.responses['409']);
+  assert.ok(body.paths['/familias/{id}/residencia'].put.responses['409']);
+  assert.ok(body.paths['/imoveis/{id}/sinais-risco'].post.responses['409']);
   await server.close();
 });
 

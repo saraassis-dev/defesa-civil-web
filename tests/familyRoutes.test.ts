@@ -282,6 +282,64 @@ integrationTest('PUT /familias/:id atualiza cadastro e gera historico', async ()
   await server.close();
 });
 
+integrationTest('[PUT /familias/:id][offline conflitos] aceita edicao com baseVersion igual a versao atual', async () => {
+  const server = await startTestServer();
+  const created = await postFamily(server);
+
+  const response = await fetch(`${server.baseUrl}/familias/${created.familia.id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      idProfissional: 1,
+      baseVersion: created.familia.versao,
+      clientMutationId: uniqueOfflineId('mutacao-edicao'),
+      responsavel: { nomeCompleto: 'Maria Com Versao' }
+    })
+  });
+  const body = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(body.familia.responsavel.nomeCompleto, 'Maria Com Versao');
+  assert.equal(body.familia.ultimaMutacaoCliente.includes('mutacao-edicao'), true);
+  await server.close();
+});
+
+integrationTest('[PUT /familias/:id][offline conflitos] retorna 409 quando baseVersion esta defasada', async () => {
+  const server = await startTestServer();
+  const created = await postFamily(server);
+  const baseVersion = created.familia.versao;
+
+  await fetch(`${server.baseUrl}/familias/${created.familia.id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      idProfissional: 1,
+      baseVersion,
+      clientMutationId: uniqueOfflineId('mutacao-primeira'),
+      responsavel: { nomeCompleto: 'Maria Primeira Edicao' }
+    })
+  });
+
+  const response = await fetch(`${server.baseUrl}/familias/${created.familia.id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      idProfissional: 1,
+      baseVersion,
+      clientMutationId: uniqueOfflineId('mutacao-conflito'),
+      responsavel: { nomeCompleto: 'Maria Edicao Defasada' }
+    })
+  });
+  const body = await response.json();
+
+  assert.equal(response.status, 409);
+  assert.equal(body.erro, 'Conflito de versao: cadastro foi alterado no servidor');
+  assert.equal(body.detalhes.codigo, 'CONFLITO_VERSAO');
+  assert.equal(body.detalhes.versaoCliente, baseVersion);
+  assert.ok(body.detalhes.versaoServidor > baseVersion);
+  await server.close();
+});
+
 integrationTest('PUT /familias/:id/inativar inativa e impede edicao posterior', async () => {
   const server = await startTestServer();
   const created = await postFamily(server);

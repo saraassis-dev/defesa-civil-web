@@ -172,10 +172,17 @@ export async function transferResidents(req: Request, res: Response): Promise<Re
 // Atualiza apenas os dados do responsavel/chefe da familia.
 export async function updateResponsible(req: Request, res: Response): Promise<Response> {
   const payload = await readJsonBody(req) as Record<string, any>;
-  const errors = validateUpdateFamilyDto({ idProfissional: payload.idProfissional ?? payload.id_profissional, responsavel: payload });
+  const updatePayload = {
+    idProfissional: payload.idProfissional ?? payload.id_profissional,
+    baseVersion: payload.baseVersion ?? payload.base_version,
+    clientMutationId: payload.clientMutationId ?? payload.client_mutation_id,
+    motivoAlteracao: payload.motivoAlteracao ?? payload.motivo_alteracao,
+    responsavel: payload
+  };
+  const errors = validateUpdateFamilyDto(updatePayload);
   if (errors.length) throw createHttpError(400, 'Dados invalidos para atualizacao do responsavel', errors);
 
-  const result = await familyService.updateResponsible(requirePositiveId(req.params.id), payload, getActor(req, payload));
+  const result = await familyService.updateResponsible(requirePositiveId(req.params.id), toUpdateFamilyDto(updatePayload), getActor(req, payload));
   return sendJson(res, 200, { mensagem: 'Responsavel atualizado com sucesso', ...result });
 }
 

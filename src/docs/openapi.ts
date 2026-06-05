@@ -263,6 +263,10 @@ export const openApiDocument = {
       ResponsiblePatch: object({
         idProfissional: { type: 'integer', minimum: 1, example: 1 },
         id_profissional: { type: 'integer', minimum: 1, example: 1, description: 'Alias snake_case de idProfissional.' },
+        baseVersion: { type: 'integer', minimum: 1, example: 3 },
+        base_version: { type: 'integer', minimum: 1, example: 3, description: 'Alias snake_case de baseVersion.' },
+        clientMutationId: { type: 'string', example: 'mutacao-local-001' },
+        client_mutation_id: { type: 'string', example: 'mutacao-local-001', description: 'Alias snake_case de clientMutationId.' },
         nomeCompleto: { type: 'string', example: 'Maria Silva' },
         nome_completo: { type: 'string', example: 'Maria Silva', description: 'Alias snake_case de nomeCompleto.' },
         dataNascimento: { type: 'string', format: 'date', example: '1980-05-10' },
@@ -365,6 +369,10 @@ export const openApiDocument = {
         id_profissional: { type: 'integer', minimum: 1, example: 1, description: 'Alias snake_case de idProfissional.' },
         motivoAlteracao: { type: 'string', example: 'Atualização em campo' },
         motivo_alteracao: { type: 'string', example: 'Atualização em campo', description: 'Alias snake_case de motivoAlteracao.' },
+        baseVersion: { type: 'integer', minimum: 1, example: 3 },
+        base_version: { type: 'integer', minimum: 1, example: 3, description: 'Alias snake_case de baseVersion.' },
+        clientMutationId: { type: 'string', example: 'mutacao-local-001' },
+        client_mutation_id: { type: 'string', example: 'mutacao-local-001', description: 'Alias snake_case de clientMutationId.' },
         moradia: { $ref: '#/components/schemas/HousingPatch' },
         endereco: { $ref: '#/components/schemas/AddressPatch' },
         construcao: { $ref: '#/components/schemas/ConstructionPatch' },
@@ -599,6 +607,7 @@ export const openApiDocument = {
         400: refResponse('BadRequest'),
         403: refResponse('Forbidden'),
         404: refResponse('NotFound'),
+        409: refResponse('Conflict'),
         500: refResponse('InternalError')
       })
     },
@@ -680,6 +689,7 @@ export const openApiDocument = {
         400: refResponse('BadRequest'),
         403: refResponse('Forbidden'),
         404: refResponse('NotFound'),
+        409: refResponse('Conflict'),
         500: refResponse('InternalError')
       })
     },
@@ -692,6 +702,7 @@ export const openApiDocument = {
         400: refResponse('BadRequest'),
         403: refResponse('Forbidden'),
         404: refResponse('NotFound'),
+        409: refResponse('Conflict'),
         500: refResponse('InternalError')
       })
     },
@@ -744,6 +755,10 @@ export const openApiDocument = {
               schema: object({
                 idProfissional: { type: 'integer', example: 1 },
                 motivoAlteracao: { type: 'string', example: 'Vistoria em campo' },
+                baseVersion: { type: 'integer', minimum: 1, example: 3 },
+                base_version: { type: 'integer', minimum: 1, example: 3, description: 'Alias snake_case de baseVersion.' },
+                clientMutationId: { type: 'string', example: 'mutacao-local-001' },
+                client_mutation_id: { type: 'string', example: 'mutacao-local-001', description: 'Alias snake_case de clientMutationId.' },
                 avaliacaoRisco: { $ref: '#/components/schemas/RiskAssessmentPatch' },
                 foto: { $ref: '#/components/schemas/Photo' }
               })
@@ -757,6 +772,7 @@ export const openApiDocument = {
         })),
         400: refResponse('BadRequest'),
         404: refResponse('NotFound'),
+        409: refResponse('Conflict'),
         500: refResponse('InternalError')
       })
     },

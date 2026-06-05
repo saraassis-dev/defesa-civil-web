@@ -303,6 +303,7 @@ export function validateUpdateFamilyDto(payload: unknown): string[] {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return ['Body deve ser um objeto JSON'];
 
   validatePositiveIntegerBody(body.idProfissional ?? body.id_profissional, 'idProfissional', errors, false);
+  validatePositiveIntegerBody(body.baseVersion ?? body.base_version, 'baseVersion', errors, false);
   validateHousingPatch(body.moradia, 'moradia', errors);
   validateAddressPatch(body.endereco, 'endereco', errors);
   validateConstructionPatch(body.construcao, 'construcao', errors);
@@ -376,6 +377,8 @@ export function toUpdateFamilyDto(payload: Record<string, any>): UpdateFamilyDto
   return {
     idProfissional: payload.idProfissional ? Number(payload.idProfissional) : payload.id_profissional ? Number(payload.id_profissional) : undefined,
     motivoAlteracao: payload.motivoAlteracao ?? payload.motivo_alteracao,
+    baseVersion: payload.baseVersion ? Number(payload.baseVersion) : payload.base_version ? Number(payload.base_version) : undefined,
+    clientMutationId: payload.clientMutationId ?? payload.client_mutation_id,
     moradia: payload.moradia,
     endereco: payload.endereco,
     construcao: payload.construcao,
