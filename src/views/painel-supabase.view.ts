@@ -110,6 +110,14 @@ export function renderPainelSupabase(): string {
       background: #344054;
     }
 
+    button.danger {
+      background: var(--danger);
+    }
+
+    button.danger:hover {
+      background: #7a271a;
+    }
+
     button:hover {
       background: var(--primary-dark);
     }
@@ -229,6 +237,52 @@ export function renderPainelSupabase(): string {
         <button id="criarButton" type="button">Inserir no Supabase</button>
         <button class="secondary" id="listarButton" type="button">Listar ultimos</button>
       </div>
+
+      <h2 style="margin-top: 22px;">Editar cadastro</h2>
+      <div class="grid">
+        <div>
+          <label for="editIdMoradia">ID familia</label>
+          <input id="editIdMoradia" readonly>
+        </div>
+        <div>
+          <label for="editGrauRisco">Grau de risco</label>
+          <select id="editGrauRisco">
+            <option value="R4">R4</option>
+            <option value="R3">R3</option>
+            <option value="R2">R2</option>
+            <option value="R1">R1</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="editResponsavel">Responsavel</label>
+      <input id="editResponsavel">
+
+      <div class="grid">
+        <div>
+          <label for="editTelefone">Telefone</label>
+          <input id="editTelefone">
+        </div>
+        <div>
+          <label for="editBairro">Bairro</label>
+          <input id="editBairro">
+        </div>
+      </div>
+
+      <label for="editDestinoEvacuacao">Destino de evacuacao</label>
+      <input id="editDestinoEvacuacao">
+
+      <label for="editObservacoes">Observacoes de risco</label>
+      <input id="editObservacoes">
+
+      <label for="editMotivo">Motivo da alteracao</label>
+      <input id="editMotivo" placeholder="Ex.: Correcao de dados apos vistoria">
+
+      <div class="buttons">
+        <button id="salvarEdicaoButton" type="button">Salvar edicao</button>
+        <button class="secondary" id="historicoButton" type="button">Ver historico</button>
+        <button class="danger" id="cancelarEdicaoButton" type="button">Cancelar</button>
+      </div>
     </section>
 
     <section>
@@ -242,6 +296,7 @@ export function renderPainelSupabase(): string {
             <th>Bairro</th>
             <th>Prioridade</th>
             <th>Status</th>
+            <th>Acoes</th>
           </tr>
         </thead>
         <tbody id="familias"></tbody>
@@ -257,6 +312,7 @@ export function renderPainelSupabase(): string {
     const saidaEl = document.getElementById('saida');
     const familiasEl = document.getElementById('familias');
     const payloadEl = document.getElementById('payload');
+    let familiaEmEdicao = null;
 
     function setStatus(texto, tipo) {
       statusEl.textContent = texto;
@@ -286,6 +342,14 @@ export function renderPainelSupabase(): string {
 
     function showJson(value) {
       saidaEl.textContent = JSON.stringify(value, null, 2);
+    }
+
+    function getProfessionalId() {
+      const idProfissional = Number(document.getElementById('idProfissional').value);
+      if (!Number.isInteger(idProfissional) || idProfissional <= 0) {
+        throw new Error('Informe um ID profissional valido antes de salvar a edicao.');
+      }
+      return idProfissional;
     }
 
     function payloadBase() {
@@ -345,6 +409,7 @@ export function renderPainelSupabase(): string {
         headers: {
           'Content-Type': 'application/json',
           'x-user-profile': document.getElementById('perfil').value,
+          'x-profissional-id': String(getProfessionalId()),
           ...(options && options.headers ? options.headers : {})
         }
       });
@@ -358,6 +423,57 @@ export function renderPainelSupabase(): string {
       return body;
     }
 
+    function preencherFormularioEdicao(familia) {
+      familiaEmEdicao = familia;
+      document.getElementById('editIdMoradia').value = familia.idMoradia || '';
+      document.getElementById('editResponsavel').value = familia.responsavel?.nomeCompleto || '';
+      document.getElementById('editTelefone').value = familia.responsavel?.telefone || '';
+      document.getElementById('editBairro').value = familia.endereco?.bairro || '';
+      document.getElementById('editGrauRisco').value = familia.construcao?.grauRisco || 'R4';
+      document.getElementById('editDestinoEvacuacao').value = familia.moradia?.destinoEvacuacao || '';
+      document.getElementById('editObservacoes').value = familia.avaliacaoRisco?.observacoes || '';
+      document.getElementById('editMotivo').value = '';
+      setStatus('Cadastro carregado para edicao. Altere os campos necessarios.', '');
+    }
+
+    function changedText(currentValue, nextValue) {
+      const current = currentValue == null ? '' : String(currentValue);
+      return current === nextValue ? undefined : nextValue;
+    }
+
+    function addChangedField(payload, group, field, currentValue, nextValue) {
+      const changed = changedText(currentValue, nextValue);
+      if (changed === undefined) return;
+      payload[group] = payload[group] || {};
+      payload[group][field] = changed;
+    }
+
+    function buildUpdatePayload() {
+      if (!familiaEmEdicao) throw new Error('Selecione uma familia para editar.');
+
+      const motivoAlteracao = document.getElementById('editMotivo').value.trim();
+      if (!motivoAlteracao) throw new Error('Informe o motivo da alteracao para registrar a auditoria.');
+
+      const payload = {
+        // O backend usa idProfissional para vincular cada diferenca salva em VINCULO_MORADIA_PESSOA ao responsavel pela edicao.
+        idProfissional: getProfessionalId(),
+        // O motivo e enviado junto do PUT porque o service grava esse texto em cada item do historico de alteracoes.
+        motivoAlteracao
+      };
+
+      addChangedField(payload, 'responsavel', 'nomeCompleto', familiaEmEdicao.responsavel?.nomeCompleto, document.getElementById('editResponsavel').value.trim());
+      addChangedField(payload, 'responsavel', 'telefone', familiaEmEdicao.responsavel?.telefone, document.getElementById('editTelefone').value.trim());
+      addChangedField(payload, 'endereco', 'bairro', familiaEmEdicao.endereco?.bairro, document.getElementById('editBairro').value.trim());
+      addChangedField(payload, 'construcao', 'grauRisco', familiaEmEdicao.construcao?.grauRisco, document.getElementById('editGrauRisco').value);
+      addChangedField(payload, 'moradia', 'destinoEvacuacao', familiaEmEdicao.moradia?.destinoEvacuacao, document.getElementById('editDestinoEvacuacao').value.trim());
+      addChangedField(payload, 'avaliacaoRisco', 'observacoes', familiaEmEdicao.avaliacaoRisco?.observacoes, document.getElementById('editObservacoes').value.trim());
+
+      const hasEditedData = ['responsavel', 'endereco', 'construcao', 'moradia', 'avaliacaoRisco'].some((group) => payload[group]);
+      if (!hasEditedData) throw new Error('Nenhum dado foi alterado.');
+
+      return payload;
+    }
+
     function renderFamilies(registros) {
       familiasEl.innerHTML = '';
       registros.forEach((familia) => {
@@ -367,7 +483,8 @@ export function renderPainelSupabase(): string {
           '<td>' + familia.responsavel.nomeCompleto + '</td>' +
           '<td>' + familia.endereco.bairro + '</td>' +
           '<td>' + familia.prioridadeEvacuacao + ' (' + familia.pontuacaoPrioridade + ')</td>' +
-          '<td>' + familia.moradia.status + '</td>';
+          '<td>' + familia.moradia.status + '</td>' +
+          '<td><button type="button" data-edit-id="' + familia.idMoradia + '">Editar</button></td>';
         familiasEl.appendChild(row);
       });
     }
@@ -409,6 +526,62 @@ export function renderPainelSupabase(): string {
         showJson(explainError(error));
         setStatus('Falha ao listar cadastros.', 'erro');
       }
+    });
+
+    familiasEl.addEventListener('click', async (event) => {
+      const button = event.target.closest('[data-edit-id]');
+      if (!button) return;
+
+      try {
+        const id = button.getAttribute('data-edit-id');
+        setStatus('Carregando dados atuais da familia...', '');
+        const body = await request('/familias/' + encodeURIComponent(id));
+        preencherFormularioEdicao(body.familia);
+        showJson(body);
+      } catch (error) {
+        showJson(explainError(error));
+        setStatus('Falha ao carregar dados para edicao.', 'erro');
+      }
+    });
+
+    document.getElementById('salvarEdicaoButton').addEventListener('click', async () => {
+      try {
+        const payload = buildUpdatePayload();
+        setStatus('Salvando edicao e registrando historico...', '');
+        const body = await request('/familias/' + encodeURIComponent(familiaEmEdicao.idMoradia), {
+          method: 'PUT',
+          body: JSON.stringify(payload)
+        });
+        preencherFormularioEdicao(body.familia);
+        renderFamilies([body.familia]);
+        showJson({ payloadEnviado: payload, resposta: body });
+        setStatus('Cadastro atualizado. Historico gerado pelo fluxo existente da API.', 'ok');
+      } catch (error) {
+        showJson(explainError(error));
+        setStatus('Falha ao salvar edicao.', 'erro');
+      }
+    });
+
+    document.getElementById('historicoButton').addEventListener('click', async () => {
+      try {
+        if (!familiaEmEdicao) throw new Error('Selecione uma familia para consultar o historico.');
+        setStatus('Consultando historico da familia...', '');
+        const body = await request('/familias/' + encodeURIComponent(familiaEmEdicao.idMoradia) + '/historico');
+        showJson(body);
+        setStatus('Historico carregado pela rota existente.', 'ok');
+      } catch (error) {
+        showJson(explainError(error));
+        setStatus('Falha ao consultar historico.', 'erro');
+      }
+    });
+
+    document.getElementById('cancelarEdicaoButton').addEventListener('click', () => {
+      familiaEmEdicao = null;
+      ['editIdMoradia', 'editResponsavel', 'editTelefone', 'editBairro', 'editDestinoEvacuacao', 'editObservacoes', 'editMotivo'].forEach((id) => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('editGrauRisco').value = 'R4';
+      setStatus('Edicao cancelada.', '');
     });
 
     document.getElementById('healthButton').addEventListener('click', async () => {

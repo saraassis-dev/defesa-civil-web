@@ -3295,6 +3295,7 @@ A tabela vinculo_moradia_pessoa substitui e unifica as antigas tabelas membro e 
 | data\_fim | TIMESTAMP | CHECK (>= data\_inicio ou NULL) | Fim do vínculo. NULL = vínculo ativo. |
  
 <br>
+
 ### 3.6.3.2. Modelo Físico
  
 As migrations estão numeradas com prefixo sequencial (01 a 11) e devem ser executadas nesta ordem no Supabase SQL Editor ou via ferramenta de migração (ex: Flyway, Knex migrations). O arquivo completo migration.sql acompanha este documento.
@@ -3308,6 +3309,7 @@ As migrations estão numeradas com prefixo sequencial (01 a 11) e devem ser exec
 <img src="./assets/profissional.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 ```sql
 CREATE TABLE IF NOT EXISTS "PROFISSIONAL" (
     id            BIGSERIAL     PRIMARY KEY,
@@ -3332,6 +3334,7 @@ CREATE INDEX IF NOT EXISTS idx_profissional_cargo ON "PROFISSIONAL" (cargo);
 <img src="./assets/moradia.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 ```sql
 CREATE TABLE IF NOT EXISTS "MORADIA" (
     id                        BIGSERIAL    PRIMARY KEY,
@@ -3364,6 +3367,7 @@ CREATE INDEX IF NOT EXISTS idx_moradia_data_criacao  ON "MORADIA" (data_criacao)
 <img src="./assets/endereco.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 ```sql
 CREATE TABLE IF NOT EXISTS "ENDERECO" (
     id          BIGSERIAL    PRIMARY KEY,
@@ -3402,6 +3406,7 @@ CREATE INDEX IF NOT EXISTS idx_endereco_coords  ON "ENDERECO" USING GIST (coorde
 <img src="./assets/construcao.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 ```sql
 CREATE TABLE IF NOT EXISTS "INFORMACOES_CONSTRUCAO" (
     id                 BIGSERIAL    PRIMARY KEY,
@@ -3439,6 +3444,7 @@ CREATE INDEX IF NOT EXISTS idx_construcao_grau_risco ON "INFORMACOES_CONSTRUCAO"
 <img src="./assets/avaliacaorisco.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 ```sql
 CREATE TABLE IF NOT EXISTS "AVALIACAO_RISCO" (
     id                    BIGSERIAL    PRIMARY KEY,
@@ -3462,6 +3468,7 @@ CREATE INDEX IF NOT EXISTS idx_avaliacao_area_risco ON "AVALIACAO_RISCO" (area_r
 <img src="./assets/pessoa.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 ```sql
 CREATE TABLE IF NOT EXISTS "PESSOA" (
     id                   BIGSERIAL     PRIMARY KEY,
@@ -3516,6 +3523,7 @@ CREATE INDEX IF NOT EXISTS idx_pessoa_situacao_operacional  ON "PESSOA" (situaca
 <img src="./assets/chefeFamilia.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 ```sql
 CREATE TABLE IF NOT EXISTS "CHEFE_FAMILIA" (
     id                  BIGSERIAL    PRIMARY KEY,
@@ -3565,6 +3573,7 @@ CREATE INDEX IF NOT EXISTS idx_chefe_cpf     ON "CHEFE_FAMILIA" (cpf);
 <img src="./assets/vulnerabilidade.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 ```sql
 CREATE TABLE IF NOT EXISTS "VULNERABILIDADE" (
     id                   BIGSERIAL   PRIMARY KEY,
@@ -3615,6 +3624,7 @@ CREATE INDEX IF NOT EXISTS idx_vulnerabilidade_deficiencia ON "VULNERABILIDADE" 
 <img src="./assets/animal.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 ```sql
 CREATE TABLE IF NOT EXISTS "ANIMAL" (
     id          BIGSERIAL    PRIMARY KEY,
@@ -3645,6 +3655,7 @@ CREATE INDEX IF NOT EXISTS idx_animal_especie ON "ANIMAL" (especie);
 <img src="./assets/foto.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 ```sql
 CREATE TABLE IF NOT EXISTS "FOTO" (
     id          BIGSERIAL   PRIMARY KEY,
@@ -3671,6 +3682,7 @@ CREATE INDEX IF NOT EXISTS idx_foto_tipo     ON "FOTO" (tipo);
 <img src="./assets/moradiapessoa.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 ```sql
 CREATE TABLE IF NOT EXISTS "VINCULO_MORADIA_PESSOA" (
     id                BIGSERIAL    PRIMARY KEY,
