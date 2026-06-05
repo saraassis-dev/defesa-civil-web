@@ -315,6 +315,29 @@ integrationTest('[PUT /familias/:id][offline conflitos] aceita edicao com baseVe
   await server.close();
 });
 
+integrationTest('[PUT /familias/:id/residencia][offline conflitos] incrementa versao mesmo sem clientMutationId', async () => {
+  const server = await startTestServer();
+  const created = await postFamily(server);
+  const baseVersion = created.familia.versao;
+
+  const response = await fetch(`${server.baseUrl}/familias/${created.familia.id}/residencia`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      idProfissional: 1,
+      endereco: { rua: 'Rua Sem Mutacao Cliente' },
+      motivoAlteracao: 'Correcao online sem mutacao offline'
+    })
+  });
+  const body = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(body.familia.endereco.rua, 'Rua Sem Mutacao Cliente');
+  assert.ok(body.familia.versao > baseVersion);
+  assert.ok(body.familia.dataAtualizacao);
+  await server.close();
+});
+
 integrationTest('[PUT /familias/:id][offline conflitos] retorna 409 quando baseVersion esta defasada', async () => {
   const server = await startTestServer();
   const created = await postFamily(server);

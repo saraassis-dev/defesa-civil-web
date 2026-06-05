@@ -207,17 +207,16 @@ async function executeSupportedOfflineOperation(operacao: OfflineOperationDto, a
     case 'atualizar_familia':
       return (await updateFamilyAggregate(operacao.idMoradia as string, toUpdateFamilyDto(metadataPayload), actor)).familia;
     case 'registrar_saude':
-      await registerResidentHealth(operacao.idMoradia as string, toHealthDto(payload), actor);
-      return touchAndReloadFamily(operacao.idMoradia as string, metadataPayload);
+      return (await registerResidentHealth(operacao.idMoradia as string, toHealthDto(payload), actor, metadataPayload)).familia;
     case 'adicionar_animais': {
       const animaisPayload = Array.isArray(payload) ? payload : payload.animais;
       if (!Array.isArray(animaisPayload)) throw createHttpError(400, 'animais deve ser um array');
-      await addAnimals(operacao.idMoradia as string, animaisPayload.map(toAnimalDto), actor);
-      return touchAndReloadFamily(operacao.idMoradia as string, metadataPayload);
+      await addAnimals(operacao.idMoradia as string, animaisPayload.map(toAnimalDto), actor, metadataPayload);
+      return getFamilyDetails(operacao.idMoradia as string);
     }
     case 'adicionar_foto':
-      await addPhoto(operacao.idMoradia as string, toPhotoDto(payload), actor);
-      return touchAndReloadFamily(operacao.idMoradia as string, metadataPayload);
+      await addPhoto(operacao.idMoradia as string, toPhotoDto(payload), actor, metadataPayload);
+      return getFamilyDetails(operacao.idMoradia as string);
     case 'registrar_sinais_risco':
       return registerRiskSigns(operacao.idMoradia as string, {
         ...toUpdateFamilyDto(metadataPayload),
@@ -305,13 +304,13 @@ export async function getGroupedMapPoints(filters: FamilyFilters = {}) {
   return { totalPontos: pontos.length, pontos, alertas: { semCoordenadas } };
 }
 
-export async function registerResidentHealth(familyId: string, dto: HealthDto, actor?: Actor) {
+export async function registerResidentHealth(familyId: string, dto: HealthDto, actor?: Actor, metadata: UpdateFamilyDto = {}) {
   // Atualiza dados de vulnerabilidade de uma pessoa que ja pertence a familia informada.
   const person = await familyRepository.findPersonInFamily(familyId, dto.pessoaId);
   if (!person) throw createHttpError(404, 'Pessoa nao encontrada na familia informada');
 
   const vulnerabilidade = await familyRepository.upsertVulnerability(dto.pessoaId, dto);
-  const family = await getFamilyDetails(familyId);
+  const family = await touchAndReloadFamily(familyId, metadata);
 
   return {
     vulnerabilidade,
@@ -320,11 +319,13 @@ export async function registerResidentHealth(familyId: string, dto: HealthDto, a
   };
 }
 
-export async function addPhoto(familyId: string, dto: PhotoDto, actor?: Actor) {
+export async function addPhoto(familyId: string, dto: PhotoDto, actor?: Actor, metadata: UpdateFamilyDto | false = {}) {
   // Fotos sao vinculadas ao endereco, por isso o endereco da moradia e carregado primeiro.
   const endereco = await familyRepository.findEnderecoByMoradiaId(familyId);
   if (!endereco) throw createHttpError(404, 'Endereco da familia nao encontrado');
-  return familyRepository.insertPhoto(endereco.id, dto);
+  const foto = await familyRepository.insertPhoto(endereco.id, dto);
+  if (metadata !== false) await touchAndReloadFamily(familyId, metadata);
+  return foto;
 }
 
 export async function removePhoto(familyId: string, photoId: string, actor: Actor) {
@@ -341,6 +342,7 @@ export async function removePhoto(familyId: string, photoId: string, actor: Acto
     throw error;
   }
 
+  await touchAndReloadFamily(familyId);
   return { idFoto: photoId, removida: true };
 }
 
@@ -428,7 +430,7 @@ export async function registerRiskSigns(moradiaId: string, dto: UpdateFamilyDto 
   // Sinais de risco podem atualizar a avaliacao e anexar uma foto classificada como sinal_risco.
   await assertNoVersionConflict(moradiaId, dto);
   await familyRepository.upsertRiskAssessment(moradiaId, dto.avaliacaoRisco || {});
-  if (dto.foto) await addPhoto(moradiaId, { ...dto.foto, tipo: 'sinal_risco' }, actor);
+  if (dto.foto) await addPhoto(moradiaId, { ...dto.foto, tipo: 'sinal_risco' }, actor, false);
   return touchAndReloadFamily(moradiaId, dto);
 }
 
@@ -442,10 +444,10 @@ export async function updateFamilyAggregate(familyId: string, dto: UpdateFamilyD
   const updated = await familyRepository.updateFamilyAggregate(familyId, dto);
   const history = await saveHistory(before, updated, actor, dto.motivoAlteracao || 'Atualizacao de cadastro');
 
-  return { familia: await touchAndReloadFamily(familyId, dto), historicoAlteracao: history };
+  return { familia: await touchAndReloadFamily(familyId, dto, !dto.moradia), historicoAlteracao: history };
 }
 
-export async function addAnimals(familyId: string, animais: AnimalDto[], actor?: Actor) {
+export async function addAnimals(familyId: string, animais: AnimalDto[], actor?: Actor, metadata: UpdateFamilyDto | false = {}) {
   // Mesmo com validacao no controller, o service protege chamadas internas e testes diretos.
   if (!animais.length) throw createHttpError(400, 'animais deve conter ao menos um item');
   animais.forEach((animal, index) => {
@@ -464,7 +466,9 @@ export async function addAnimals(familyId: string, animais: AnimalDto[], actor?:
   const family = await getFamilyDetails(familyId);
   if (family.moradia.status === 'inativo') throw createHttpError(403, 'Cadastro inativo nao pode receber animais');
 
-  return familyRepository.insertAnimals(familyId, animais);
+  const inserted = await familyRepository.insertAnimals(familyId, animais);
+  if (metadata !== false) await touchAndReloadFamily(familyId, metadata);
+  return inserted;
 }
 
 export async function listOutdatedFamilies(referenceDate = new Date()) {
@@ -535,8 +539,8 @@ function isUnsupportedOperation(tipo: unknown): boolean {
     && !CRITICAL_OFFLINE_OPERATIONS.includes(tipo);
 }
 
-async function touchAndReloadFamily(familyId: string, dto: UpdateFamilyDto) {
-  if (dto.clientMutationId) await familyRepository.touchMoradiaSyncMetadata(familyId, dto.clientMutationId);
+async function touchAndReloadFamily(familyId: string, dto: UpdateFamilyDto = {}, shouldTouch = true) {
+  if (shouldTouch) await familyRepository.touchMoradiaSyncMetadata(familyId, dto.clientMutationId);
   return getFamilyDetails(familyId);
 }
 

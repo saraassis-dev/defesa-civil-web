@@ -199,9 +199,10 @@ export async function findFamilySyncMetadata(moradiaId: string): Promise<FamilyS
   };
 }
 
-export async function touchMoradiaSyncMetadata(moradiaId: string, clientMutationId: string): Promise<void> {
+export async function touchMoradiaSyncMetadata(moradiaId: string, clientMutationId?: string): Promise<void> {
   const client: any = getSupabaseClient();
   await updateRows(client, TABLES.moradia, { id: moradiaId }, {
+    data_ultima_confirmacao: new Date().toISOString(),
     ultima_mutacao_cliente: clientMutationId
   }, 'atualizar metadados de sincronizacao da moradia');
 }
