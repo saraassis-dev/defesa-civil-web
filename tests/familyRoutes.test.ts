@@ -20,6 +20,32 @@ async function postFamily(server: { baseUrl: string }, overrides: Record<string,
   return response.json();
 }
 
+async function syncFamilies(server: { baseUrl: string }, cadastros: Record<string, any>[]) {
+  const response = await fetch(`${server.baseUrl}/familias/sincronizar`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ cadastros })
+  });
+  const body = await response.json();
+
+  return { response, body };
+}
+
+async function syncOperations(server: { baseUrl: string }, operacoes: Record<string, any>[]) {
+  const response = await fetch(`${server.baseUrl}/familias/sincronizar-operacoes`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-profissional-id': '1' },
+    body: JSON.stringify({ operacoes })
+  });
+  const body = await response.json();
+
+  return { response, body };
+}
+
+function uniqueOfflineId(suffix: string) {
+  return `rf002-${Date.now()}-${Math.random().toString(36).slice(2)}-${suffix}`;
+}
+
 integrationTest('POST /familias cria familia e aplica prioridade maxima para acamado', async () => {
   const server = await startTestServer();
 
@@ -35,35 +61,88 @@ integrationTest('POST /familias cria familia e aplica prioridade maxima para aca
   await server.close();
 });
 
-integrationTest('POST /familias/sincronizar sincroniza cadastros offline', async () => {
+integrationTest('[POST /familias/sincronizar][RF002/sincronizacao offline] aceita lote com um cadastro valido', async () => {
   const server = await startTestServer();
 
-  const response = await fetch(`${server.baseUrl}/familias/sincronizar`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ cadastros: [validFamily()] })
-  });
-  const body = await response.json();
+  const { response, body } = await syncFamilies(server, [validFamily()]);
+  const [resultado] = body.resultado.resultados;
 
   assert.equal(response.status, 200);
+  assert.equal(body.mensagem, 'Sincronizacao finalizada');
+  assert.equal(body.resultado.totalRecebidos, 1);
   assert.equal(body.resultado.totalSucesso, 1);
   assert.equal(body.resultado.totalFalhas, 0);
+  assert.equal(body.resultado.resultados.length, 1);
+  assert.equal(resultado.indice, 0);
+  assert.equal(resultado.sucesso, true);
+  assert.equal(resultado.status, 'sincronizado');
+  assert.equal(resultado.reutilizado, false);
+  assert.ok(resultado.idMoradia);
+  assert.equal(resultado.prioridadeEvacuacao, 'maxima');
+  assert.deepEqual(resultado.erros, []);
   await server.close();
 });
 
-integrationTest('POST /familias/sincronizar retorna falhas por registro invalido', async () => {
+integrationTest('[POST /familias/sincronizar][RF002/sincronizacao offline] aceita lote com sucesso parcial', async () => {
   const server = await startTestServer();
+  const invalidOfflineId = uniqueOfflineId('invalido');
 
-  const response = await fetch(`${server.baseUrl}/familias/sincronizar`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ cadastros: [validFamily(), { idProfissional: 1 }] })
-  });
-  const body = await response.json();
+  const { response, body } = await syncFamilies(server, [{ idProfissional: 1, offlineId: invalidOfflineId }, validFamily()]);
+  const success = body.resultado.resultados.find((item: Record<string, any>) => item.sucesso === true);
+  const failure = body.resultado.resultados.find((item: Record<string, any>) => item.sucesso === false);
+
+  assert.equal(response.status, 200);
+  assert.equal(body.mensagem, 'Sincronizacao finalizada com falhas parciais');
+  assert.equal(body.resultado.totalRecebidos, 2);
+  assert.equal(body.resultado.totalSucesso, 1);
+  assert.equal(body.resultado.totalFalhas, 1);
+  assert.equal(body.resultado.resultados.length, 2);
+  assert.equal(success.indice, 1);
+  assert.equal(success.status, 'sincronizado');
+  assert.ok(success.idMoradia);
+  assert.deepEqual(success.erros, []);
+  assert.equal(failure.indice, 0);
+  assert.equal(failure.offlineId, invalidOfflineId);
+  assert.equal(failure.status, 'erro');
+  assert.ok(failure.erros.includes('moradia e obrigatoria (RN01)'));
+  await server.close();
+});
+
+integrationTest('[POST /familias/sincronizar][RF002/sincronizacao offline] preserva offlineId no resultado individual', async () => {
+  const server = await startTestServer();
+  const offlineId = uniqueOfflineId('preserva');
+
+  const { response, body } = await syncFamilies(server, [validFamily({ offlineId })]);
+  const [resultado] = body.resultado.resultados;
 
   assert.equal(response.status, 200);
   assert.equal(body.resultado.totalSucesso, 1);
-  assert.equal(body.resultado.totalFalhas, 1);
+  assert.equal(resultado.sucesso, true);
+  assert.equal(resultado.status, 'sincronizado');
+  assert.equal(resultado.offlineId, offlineId);
+  assert.deepEqual(resultado.erros, []);
+  await server.close();
+});
+
+integrationTest('[POST /familias/sincronizar][RF002/sincronizacao offline] reutiliza cadastro com offlineId repetido sem duplicar', async () => {
+  const server = await startTestServer();
+  const offlineId = uniqueOfflineId('reenvio');
+
+  const first = await syncFamilies(server, [validFamily({ offlineId })]);
+  const second = await syncFamilies(server, [validFamily({ offlineId })]);
+  const firstResult = first.body.resultado.resultados[0];
+  const secondResult = second.body.resultado.resultados[0];
+
+  assert.equal(first.response.status, 200);
+  assert.equal(second.response.status, 200);
+  assert.equal(firstResult.sucesso, true);
+  assert.equal(secondResult.sucesso, true);
+  assert.equal(firstResult.status, 'sincronizado');
+  assert.equal(secondResult.status, 'reutilizado');
+  assert.equal(secondResult.offlineId, offlineId);
+  assert.equal(secondResult.reutilizado, true);
+  assert.equal(secondResult.idMoradia, firstResult.idMoradia);
+  assert.deepEqual(secondResult.erros, []);
   await server.close();
 });
 
@@ -211,6 +290,166 @@ integrationTest('PUT /familias/:id atualiza cadastro e gera historico', async ()
   assert.equal(response.status, 200);
   assert.equal(body.familia.responsavel.nomeCompleto, 'Maria Silva Atualizada');
   assert.ok(body.historicoAlteracao.length >= 1);
+  await server.close();
+});
+
+integrationTest('[PUT /familias/:id][offline conflitos] aceita edicao com baseVersion igual a versao atual', async () => {
+  const server = await startTestServer();
+  const created = await postFamily(server);
+
+  const response = await fetch(`${server.baseUrl}/familias/${created.familia.id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      idProfissional: 1,
+      baseVersion: created.familia.versao,
+      clientMutationId: uniqueOfflineId('mutacao-edicao'),
+      responsavel: { nomeCompleto: 'Maria Com Versao' }
+    })
+  });
+  const body = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(body.familia.responsavel.nomeCompleto, 'Maria Com Versao');
+  assert.equal(body.familia.ultimaMutacaoCliente.includes('mutacao-edicao'), true);
+  await server.close();
+});
+
+integrationTest('[PUT /familias/:id/residencia][offline conflitos] incrementa versao mesmo sem clientMutationId', async () => {
+  const server = await startTestServer();
+  const created = await postFamily(server);
+  const baseVersion = created.familia.versao;
+
+  const response = await fetch(`${server.baseUrl}/familias/${created.familia.id}/residencia`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      idProfissional: 1,
+      endereco: { rua: 'Rua Sem Mutacao Cliente' },
+      motivoAlteracao: 'Correcao online sem mutacao offline'
+    })
+  });
+  const body = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(body.familia.endereco.rua, 'Rua Sem Mutacao Cliente');
+  assert.ok(body.familia.versao > baseVersion);
+  assert.ok(body.familia.dataAtualizacao);
+  await server.close();
+});
+
+integrationTest('[PUT /familias/:id][offline conflitos] retorna 409 quando baseVersion esta defasada', async () => {
+  const server = await startTestServer();
+  const created = await postFamily(server);
+  const baseVersion = created.familia.versao;
+
+  await fetch(`${server.baseUrl}/familias/${created.familia.id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      idProfissional: 1,
+      baseVersion,
+      clientMutationId: uniqueOfflineId('mutacao-primeira'),
+      responsavel: { nomeCompleto: 'Maria Primeira Edicao' }
+    })
+  });
+
+  const response = await fetch(`${server.baseUrl}/familias/${created.familia.id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      idProfissional: 1,
+      baseVersion,
+      clientMutationId: uniqueOfflineId('mutacao-conflito'),
+      responsavel: { nomeCompleto: 'Maria Edicao Defasada' }
+    })
+  });
+  const body = await response.json();
+
+  assert.equal(response.status, 409);
+  assert.equal(body.erro, 'Conflito de versao: cadastro foi alterado no servidor');
+  assert.equal(body.detalhes.codigo, 'CONFLITO_VERSAO');
+  assert.equal(body.detalhes.versaoCliente, baseVersion);
+  assert.ok(body.detalhes.versaoServidor > baseVersion);
+  await server.close();
+});
+
+integrationTest('[POST /familias/sincronizar-operacoes][RF002/sincronizacao offline] sincroniza operacao atualizar_residencia', async () => {
+  const server = await startTestServer();
+  const created = await postFamily(server);
+  const clientMutationId = uniqueOfflineId('op-residencia');
+
+  const { response, body } = await syncOperations(server, [{
+    clientMutationId,
+    tipo: 'atualizar_residencia',
+    idMoradia: created.familia.id,
+    baseVersion: created.familia.versao,
+    payload: {
+      endereco: { rua: 'Rua Operacao Offline' },
+      motivoAlteracao: 'Correcao feita em campo'
+    }
+  }]);
+  const [resultado] = body.resultado.resultados;
+
+  assert.equal(response.status, 200);
+  assert.equal(body.mensagem, 'Sincronizacao de operacoes finalizada');
+  assert.equal(body.resultado.totalRecebidos, 1);
+  assert.equal(body.resultado.totalSucesso, 1);
+  assert.equal(body.resultado.totalFalhas, 0);
+  assert.equal(body.resultado.totalConflitos, 0);
+  assert.equal(resultado.indice, 0);
+  assert.equal(resultado.clientMutationId, clientMutationId);
+  assert.equal(resultado.sucesso, true);
+  assert.equal(resultado.status, 'sincronizado');
+  assert.equal(resultado.tipo, 'atualizar_residencia');
+  assert.equal(resultado.idMoradia, created.familia.id);
+  assert.ok(resultado.versaoServidor >= created.familia.versao);
+  assert.deepEqual(resultado.erros, []);
+  await server.close();
+});
+
+integrationTest('[POST /familias/sincronizar-operacoes][RF002/sincronizacao offline] retorna conflito quando baseVersion esta defasada', async () => {
+  const server = await startTestServer();
+  const created = await postFamily(server);
+  const baseVersion = created.familia.versao;
+
+  await syncOperations(server, [{
+    clientMutationId: uniqueOfflineId('op-primeira'),
+    tipo: 'atualizar_residencia',
+    idMoradia: created.familia.id,
+    baseVersion,
+    payload: {
+      endereco: { rua: 'Rua Primeira Operacao' },
+      motivoAlteracao: 'Primeira operacao offline'
+    }
+  }]);
+  const conflictMutationId = uniqueOfflineId('op-conflito');
+
+  const { response, body } = await syncOperations(server, [{
+    clientMutationId: conflictMutationId,
+    tipo: 'atualizar_residencia',
+    idMoradia: created.familia.id,
+    baseVersion,
+    payload: {
+      endereco: { rua: 'Rua Operacao Defasada' },
+      motivoAlteracao: 'Operacao offline defasada'
+    }
+  }]);
+  const [resultado] = body.resultado.resultados;
+
+  assert.equal(response.status, 200);
+  assert.equal(body.resultado.totalRecebidos, 1);
+  assert.equal(body.resultado.totalSucesso, 0);
+  assert.equal(body.resultado.totalFalhas, 1);
+  assert.equal(body.resultado.totalConflitos, 1);
+  assert.equal(resultado.indice, 0);
+  assert.equal(resultado.clientMutationId, conflictMutationId);
+  assert.equal(resultado.sucesso, false);
+  assert.equal(resultado.status, 'conflito');
+  assert.equal(resultado.tipo, 'atualizar_residencia');
+  assert.equal(resultado.idMoradia, created.familia.id);
+  assert.ok(resultado.versaoServidor > baseVersion);
+  assert.ok(resultado.erros.includes('Conflito de versao: cadastro foi alterado no servidor'));
   await server.close();
 });
 

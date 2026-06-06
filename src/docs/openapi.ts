@@ -263,6 +263,10 @@ export const openApiDocument = {
       ResponsiblePatch: object({
         idProfissional: { type: 'integer', minimum: 1, example: 1 },
         id_profissional: { type: 'integer', minimum: 1, example: 1, description: 'Alias snake_case de idProfissional.' },
+        baseVersion: { type: 'integer', minimum: 1, example: 3 },
+        base_version: { type: 'integer', minimum: 1, example: 3, description: 'Alias snake_case de baseVersion.' },
+        clientMutationId: { type: 'string', example: 'mutacao-local-001' },
+        client_mutation_id: { type: 'string', example: 'mutacao-local-001', description: 'Alias snake_case de clientMutationId.' },
         nomeCompleto: { type: 'string', example: 'Maria Silva' },
         nome_completo: { type: 'string', example: 'Maria Silva', description: 'Alias snake_case de nomeCompleto.' },
         dataNascimento: { type: 'string', format: 'date', example: '1980-05-10' },
@@ -339,7 +343,10 @@ export const openApiDocument = {
         pontuacaoPrioridade: { type: 'integer', example: 80 },
         totalMoradores: { type: 'integer', example: 2 },
         criadoEm: { type: 'string', format: 'date-time' },
-        sincronizadoEm: { type: 'string', format: 'date-time', nullable: true }
+        sincronizadoEm: { type: 'string', format: 'date-time', nullable: true },
+        versao: { type: 'integer', minimum: 1, example: 1 },
+        dataAtualizacao: { type: 'string', format: 'date-time', nullable: true },
+        ultimaMutacaoCliente: { type: 'string', nullable: true, example: 'cadastro-local-123' }
       }),
       CreateFamilyRequest: object({
         idProfissional: { type: 'integer', example: 1 },
@@ -362,6 +369,10 @@ export const openApiDocument = {
         id_profissional: { type: 'integer', minimum: 1, example: 1, description: 'Alias snake_case de idProfissional.' },
         motivoAlteracao: { type: 'string', example: 'Atualização em campo' },
         motivo_alteracao: { type: 'string', example: 'Atualização em campo', description: 'Alias snake_case de motivoAlteracao.' },
+        baseVersion: { type: 'integer', minimum: 1, example: 3 },
+        base_version: { type: 'integer', minimum: 1, example: 3, description: 'Alias snake_case de baseVersion.' },
+        clientMutationId: { type: 'string', example: 'mutacao-local-001' },
+        client_mutation_id: { type: 'string', example: 'mutacao-local-001', description: 'Alias snake_case de clientMutationId.' },
         moradia: { $ref: '#/components/schemas/HousingPatch' },
         endereco: { $ref: '#/components/schemas/AddressPatch' },
         construcao: { $ref: '#/components/schemas/ConstructionPatch' },
@@ -433,12 +444,70 @@ export const openApiDocument = {
             type: 'array',
             items: object({
               indice: { type: 'integer', example: 0 },
+              offlineId: { type: 'string', nullable: true, example: 'cadastro-local-123' },
               sucesso: { type: 'boolean', example: true },
+              status: { type: 'string', enum: ['sincronizado', 'reutilizado', 'erro'], example: 'sincronizado' },
               reutilizado: { type: 'boolean', example: false },
               idMoradia: { type: 'string', example: '1' },
               prioridadeEvacuacao: { type: 'string', enum: priorities, example: 'alta' },
-              erros: { type: 'array', items: { type: 'string' }, example: ['endereco.rua é obrigatório'] }
-            })
+              erros: { type: 'array', items: { type: 'string' }, example: [] }
+            }, ['indice', 'sucesso', 'status', 'erros'])
+          }
+        })
+      }),
+      SyncOperationsRequest: object({
+        operacoes: {
+          type: 'array',
+          minItems: 1,
+          items: object({
+            clientMutationId: { type: 'string', example: 'op-001' },
+            client_mutation_id: { type: 'string', example: 'op-001', description: 'Alias snake_case de clientMutationId.' },
+            tipo: {
+              type: 'string',
+              enum: [
+                'atualizar_residencia',
+                'atualizar_responsavel',
+                'atualizar_familia',
+                'registrar_saude',
+                'adicionar_animais',
+                'adicionar_foto',
+                'registrar_sinais_risco',
+                'transferir_moradores',
+                'inativar_familia'
+              ],
+              example: 'atualizar_residencia'
+            },
+            idMoradia: { type: 'string', example: '10' },
+            id_moradia: { type: 'string', example: '10', description: 'Alias snake_case de idMoradia.' },
+            baseVersion: { type: 'integer', minimum: 1, example: 3 },
+            base_version: { type: 'integer', minimum: 1, example: 3, description: 'Alias snake_case de baseVersion.' },
+            payload: { type: 'object', additionalProperties: true, example: { endereco: { rua: 'Rua Atualizada' } } }
+          }, ['tipo'])
+        }
+      }, ['operacoes']),
+      SyncOperationsResponse: object({
+        mensagem: { type: 'string', example: 'Sincronizacao de operacoes finalizada' },
+        resultado: object({
+          totalRecebidos: { type: 'integer', example: 2 },
+          totalSucesso: { type: 'integer', example: 1 },
+          totalFalhas: { type: 'integer', example: 1 },
+          totalConflitos: { type: 'integer', example: 0 },
+          resultados: {
+            type: 'array',
+            items: object({
+              indice: { type: 'integer', example: 0 },
+              clientMutationId: { type: 'string', nullable: true, example: 'op-001' },
+              tipo: { type: 'string', example: 'atualizar_residencia' },
+              sucesso: { type: 'boolean', example: true },
+              status: {
+                type: 'string',
+                enum: ['sincronizado', 'conflito', 'erro', 'revisao_manual', 'nao_suportado'],
+                example: 'sincronizado'
+              },
+              idMoradia: { type: 'string', example: '10' },
+              versaoServidor: { type: 'integer', nullable: true, example: 4 },
+              erros: { type: 'array', items: { type: 'string' }, example: [] }
+            }, ['indice', 'sucesso', 'status', 'erros'])
           }
         })
       }),
@@ -528,6 +597,15 @@ export const openApiDocument = {
         500: refResponse('InternalError')
       })
     },
+    '/familias/sincronizar-operacoes': {
+      post: op('Famílias', 'Sincronizar fila de operacoes offline', 'Recebe fila de operacoes feitas offline, processa cada item individualmente e sinaliza conflitos por versao sem derrubar o lote.', {
+        requestBody: body('#/components/schemas/SyncOperationsRequest')
+      }, {
+        200: json('Sincronização de operações concluída.', { $ref: '#/components/schemas/SyncOperationsResponse' }),
+        400: refResponse('BadRequest'),
+        500: refResponse('InternalError')
+      })
+    },
     '/familias/prioridade': {
       post: op('Famílias', 'Calcular prioridade de evacuação', 'Calcula prioridade e pontuação sem persistir cadastro.', {
         requestBody: body('#/components/schemas/PriorityRequest')
@@ -594,6 +672,7 @@ export const openApiDocument = {
         400: refResponse('BadRequest'),
         403: refResponse('Forbidden'),
         404: refResponse('NotFound'),
+        409: refResponse('Conflict'),
         500: refResponse('InternalError')
       })
     },
@@ -675,6 +754,7 @@ export const openApiDocument = {
         400: refResponse('BadRequest'),
         403: refResponse('Forbidden'),
         404: refResponse('NotFound'),
+        409: refResponse('Conflict'),
         500: refResponse('InternalError')
       })
     },
@@ -687,6 +767,7 @@ export const openApiDocument = {
         400: refResponse('BadRequest'),
         403: refResponse('Forbidden'),
         404: refResponse('NotFound'),
+        409: refResponse('Conflict'),
         500: refResponse('InternalError')
       })
     },
@@ -739,6 +820,10 @@ export const openApiDocument = {
               schema: object({
                 idProfissional: { type: 'integer', example: 1 },
                 motivoAlteracao: { type: 'string', example: 'Vistoria em campo' },
+                baseVersion: { type: 'integer', minimum: 1, example: 3 },
+                base_version: { type: 'integer', minimum: 1, example: 3, description: 'Alias snake_case de baseVersion.' },
+                clientMutationId: { type: 'string', example: 'mutacao-local-001' },
+                client_mutation_id: { type: 'string', example: 'mutacao-local-001', description: 'Alias snake_case de clientMutationId.' },
                 avaliacaoRisco: { $ref: '#/components/schemas/RiskAssessmentPatch' },
                 foto: { $ref: '#/components/schemas/Photo' }
               })
@@ -752,6 +837,7 @@ export const openApiDocument = {
         })),
         400: refResponse('BadRequest'),
         404: refResponse('NotFound'),
+        409: refResponse('Conflict'),
         500: refResponse('InternalError')
       })
     },

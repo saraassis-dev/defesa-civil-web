@@ -71,21 +71,41 @@ test('[GET /docs/swagger.json][view] entrega contrato OpenAPI das rotas', async 
   assert.equal(response.status, 200);
   assert.equal(body.openapi, '3.0.3');
   assert.equal(body.paths['/familias/sincronizar'].post.summary, 'Sincronizar cadastros offline');
+  assert.equal(body.paths['/familias/sincronizar-operacoes'].post.summary, 'Sincronizar fila de operacoes offline');
   assert.ok(body.paths['/familias/{id}/saude'].post.responses['201']);
   assert.ok(body.paths['/familias'].get.responses['400']);
   assert.ok(body.paths['/familias/desatualizadas'].get.responses['400']);
   assert.ok(body.paths['/relatorios/exportar'].get.responses['400']);
   assert.ok(body.paths['/imoveis/{id}/sinais-risco'].post.responses['400']);
+  const syncResultSchema = body.components.schemas.SyncResponse.properties.resultado.properties.resultados.items;
+  assert.deepEqual(syncResultSchema.properties.status.enum, ['sincronizado', 'reutilizado', 'erro']);
+  assert.equal(syncResultSchema.properties.offlineId.type, 'string');
+  assert.equal(syncResultSchema.properties.erros.type, 'array');
+  const syncOperationsResultSchema = body.components.schemas.SyncOperationsResponse.properties.resultado.properties.resultados.items;
+  assert.deepEqual(syncOperationsResultSchema.properties.status.enum, ['sincronizado', 'conflito', 'erro', 'revisao_manual', 'nao_suportado']);
+  assert.equal(body.components.schemas.SyncOperationsRequest.properties.operacoes.minItems, 1);
+  assert.equal(syncOperationsResultSchema.properties.clientMutationId.type, 'string');
+  assert.equal(body.components.schemas.SyncOperationsResponse.properties.resultado.properties.totalConflitos.type, 'integer');
   assert.ok(body.components.schemas.CreateFamilyRequest);
   assert.ok(body.components.schemas.UpdateFamilyRequest.properties.endereco.$ref.endsWith('/AddressPatch'));
   assert.ok(body.components.schemas.CreateFamilyRequest.properties.moradores);
   assert.ok(body.components.schemas.CreateFamilyRequest.properties.id_profissional);
+  assert.equal(body.components.schemas.UpdateFamilyRequest.properties.baseVersion.minimum, 1);
+  assert.equal(body.components.schemas.UpdateFamilyRequest.properties.clientMutationId.type, 'string');
+  assert.equal(body.components.schemas.ResponsiblePatch.properties.base_version.minimum, 1);
   assert.ok(body.components.schemas.HealthRequest.allOf[1].properties.moradorId);
   assert.ok(body.components.schemas.UpdateFamilyRequest.properties.avaliacao_risco);
   assert.ok(body.components.schemas.Animal.properties.especie.enum.includes('cao'));
   assert.equal(body.components.schemas.Animal.properties.quantidade.minimum, 1);
+  assert.equal(body.components.schemas.FamilyAggregate.properties.versao.minimum, 1);
+  assert.equal(body.components.schemas.FamilyAggregate.properties.dataAtualizacao.format, 'date-time');
+  assert.equal(body.components.schemas.FamilyAggregate.properties.ultimaMutacaoCliente.type, 'string');
   assert.equal(body.components.parameters.FamilyId.schema.type, 'integer');
   assert.equal(body.components.parameters.FamilyId.schema.minimum, 1);
+  assert.ok(body.paths['/familias/{id}'].put.responses['409']);
+  assert.ok(body.paths['/familias/{id}/responsavel'].put.responses['409']);
+  assert.ok(body.paths['/familias/{id}/residencia'].put.responses['409']);
+  assert.ok(body.paths['/imoveis/{id}/sinais-risco'].post.responses['409']);
   await server.close();
 });
 
@@ -149,21 +169,151 @@ test('[POST /familias][RF018] retorna 400 quando animais nao e array', async () 
   await server.close();
 });
 
-test('[POST /familias/sincronizar][RF002/RN03] retorna 400 quando cadastros nao e array', async () => {
+test('[POST /familias/sincronizar][RF002/sincronizacao offline][RN03] retorna 400 quando body nao tem cadastros como array', async () => {
   const server = await startTestServer();
-  const { response, body } = await requestJson(server, '/familias/sincronizar', { method: 'POST', body: JSON.stringify({ cadastros: 'offline' }) });
+  const { response, body } = await requestJson(server, '/familias/sincronizar', { method: 'POST', body: JSON.stringify({}) });
 
   assert.equal(response.status, 400);
   assert.ok(body.detalhes.includes('cadastros deve ser um array'));
   await server.close();
 });
 
-test('[POST /familias/sincronizar][RF002/RN03] retorna 400 para lote vazio', async () => {
+test('[POST /familias/sincronizar][RF002/sincronizacao offline][RN03] retorna 400 para lote vazio', async () => {
   const server = await startTestServer();
   const { response, body } = await requestJson(server, '/familias/sincronizar', { method: 'POST', body: JSON.stringify({ cadastros: [] }) });
 
   assert.equal(response.status, 400);
   assert.ok(body.detalhes.includes('cadastros deve conter pelo menos um item'));
+  await server.close();
+});
+
+test('[POST /familias/sincronizar][RF002/sincronizacao offline] padroniza erro individual com offlineId sem acionar banco', async () => {
+  const server = await startTestServer();
+  const { response, body } = await requestJson(server, '/familias/sincronizar', {
+    method: 'POST',
+    body: JSON.stringify({ cadastros: [{ idProfissional: 1, offlineId: 'cadastro-local-invalido' }] })
+  });
+  const [resultado] = body.resultado.resultados;
+
+  assert.equal(response.status, 200);
+  assert.equal(body.resultado.totalRecebidos, 1);
+  assert.equal(body.resultado.totalSucesso, 0);
+  assert.equal(body.resultado.totalFalhas, 1);
+  assert.equal(resultado.indice, 0);
+  assert.equal(resultado.offlineId, 'cadastro-local-invalido');
+  assert.equal(resultado.sucesso, false);
+  assert.equal(resultado.status, 'erro');
+  assert.ok(resultado.erros.includes('moradia e obrigatoria (RN01)'));
+  await server.close();
+});
+
+test('[POST /familias/sincronizar-operacoes][RF002/sincronizacao offline] retorna 400 quando body nao tem operacoes como array', async () => {
+  const server = await startTestServer();
+  const { response, body } = await requestJson(server, '/familias/sincronizar-operacoes', { method: 'POST', body: JSON.stringify({}) });
+
+  assert.equal(response.status, 400);
+  assert.equal(body.erro, 'Dados invalidos para sincronizacao de operacoes');
+  assert.ok(body.detalhes.includes('operacoes deve ser um array'));
+  await server.close();
+});
+
+test('[POST /familias/sincronizar-operacoes][RF002/sincronizacao offline] retorna 400 quando operacoes nao e array', async () => {
+  const server = await startTestServer();
+  const { response, body } = await requestJson(server, '/familias/sincronizar-operacoes', {
+    method: 'POST',
+    body: JSON.stringify({ operacoes: 'op-001' })
+  });
+
+  assert.equal(response.status, 400);
+  assert.equal(body.erro, 'Dados invalidos para sincronizacao de operacoes');
+  assert.ok(body.detalhes.includes('operacoes deve ser um array'));
+  await server.close();
+});
+
+test('[POST /familias/sincronizar-operacoes][RF002/sincronizacao offline] retorna 400 para lote vazio', async () => {
+  const server = await startTestServer();
+  const { response, body } = await requestJson(server, '/familias/sincronizar-operacoes', {
+    method: 'POST',
+    body: JSON.stringify({ operacoes: [] })
+  });
+
+  assert.equal(response.status, 400);
+  assert.ok(body.detalhes.includes('operacoes deve conter pelo menos um item'));
+  await server.close();
+});
+
+test('[POST /familias/sincronizar-operacoes][RF002/sincronizacao offline] preserva clientMutationId em operacao critica para revisao manual', async () => {
+  const server = await startTestServer();
+  const { response, body } = await requestJson(server, '/familias/sincronizar-operacoes', {
+    method: 'POST',
+    body: JSON.stringify({
+      operacoes: [{
+        clientMutationId: 'op-critica-001',
+        tipo: 'inativar_familia',
+        idMoradia: '10',
+        baseVersion: 3,
+        payload: { motivoAlteracao: 'Solicitado em campo' }
+      }]
+    })
+  });
+  const [resultado] = body.resultado.resultados;
+
+  assert.equal(response.status, 200);
+  assert.equal(body.mensagem, 'Sincronizacao de operacoes finalizada');
+  assert.equal(body.resultado.totalRecebidos, 1);
+  assert.equal(body.resultado.totalSucesso, 0);
+  assert.equal(body.resultado.totalFalhas, 1);
+  assert.equal(body.resultado.totalConflitos, 0);
+  assert.equal(resultado.indice, 0);
+  assert.equal(resultado.clientMutationId, 'op-critica-001');
+  assert.equal(resultado.tipo, 'inativar_familia');
+  assert.equal(resultado.sucesso, false);
+  assert.equal(resultado.status, 'revisao_manual');
+  assert.ok(resultado.erros.includes('Operacao critica deve ser revisada antes de sincronizar'));
+  await server.close();
+});
+
+test('[POST /familias/sincronizar-operacoes][RF002/sincronizacao offline] falha operacao desconhecida sem derrubar o lote', async () => {
+  const server = await startTestServer();
+  const { response, body } = await requestJson(server, '/familias/sincronizar-operacoes', {
+    method: 'POST',
+    body: JSON.stringify({
+      operacoes: [
+        {
+          clientMutationId: 'op-desconhecida-001',
+          tipo: 'operacao_inexistente',
+          idMoradia: '10',
+          baseVersion: 3,
+          payload: { qualquerCampo: true }
+        },
+        {
+          clientMutationId: 'op-critica-002',
+          tipo: 'inativar_familia',
+          idMoradia: '10',
+          baseVersion: 3,
+          payload: { motivoAlteracao: 'Solicitado em campo' }
+        }
+      ]
+    })
+  });
+  const [desconhecida, critica] = body.resultado.resultados;
+
+  assert.equal(response.status, 200);
+  assert.equal(body.resultado.totalRecebidos, 2);
+  assert.equal(body.resultado.totalSucesso, 0);
+  assert.equal(body.resultado.totalFalhas, 2);
+  assert.equal(body.resultado.totalConflitos, 0);
+  assert.equal(desconhecida.indice, 0);
+  assert.equal(desconhecida.clientMutationId, 'op-desconhecida-001');
+  assert.equal(desconhecida.tipo, 'operacao_inexistente');
+  assert.equal(desconhecida.sucesso, false);
+  assert.equal(desconhecida.status, 'nao_suportado');
+  assert.ok(desconhecida.erros.includes('Tipo de operacao nao suportado: operacao_inexistente'));
+  assert.equal(critica.indice, 1);
+  assert.equal(critica.clientMutationId, 'op-critica-002');
+  assert.equal(critica.tipo, 'inativar_familia');
+  assert.equal(critica.sucesso, false);
+  assert.equal(critica.status, 'revisao_manual');
   await server.close();
 });
 

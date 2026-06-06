@@ -176,6 +176,16 @@ export interface FamilyAggregate {
   totalMoradores: number;
   criadoEm: string;
   sincronizadoEm?: string | null;
+  versao?: number;
+  dataAtualizacao?: string | null;
+  ultimaMutacaoCliente?: string | null;
+}
+
+export interface FamilySyncMetadata {
+  idMoradia: string;
+  versao: number;
+  dataAtualizacao: string | null;
+  ultimaMutacaoCliente: string | null;
 }
 
 export interface HealthDto extends VulnerabilityDto {
@@ -226,6 +236,8 @@ export interface FamilyFilters {
 export interface UpdateFamilyDto {
   idProfissional?: number;
   motivoAlteracao?: string;
+  baseVersion?: number;
+  clientMutationId?: string;
   moradia?: Partial<HousingDto>;
   endereco?: Partial<AddressDto>;
   construcao?: Partial<ConstructionDto>;
@@ -236,6 +248,70 @@ export interface UpdateFamilyDto {
 
 export interface SyncFamiliesDto {
   cadastros: CreateFamilyDto[];
+}
+
+export type SyncFamilyStatus = 'sincronizado' | 'reutilizado' | 'erro';
+
+export interface SyncFamilyResult {
+  indice: number;
+  offlineId?: string;
+  sucesso: boolean;
+  status: SyncFamilyStatus;
+  reutilizado?: boolean;
+  idMoradia?: string;
+  prioridadeEvacuacao?: Priority;
+  erros: string[];
+}
+
+export interface SyncFamiliesResult {
+  totalRecebidos: number;
+  totalSucesso: number;
+  totalFalhas: number;
+  resultados: SyncFamilyResult[];
+}
+
+export type OfflineOperationType =
+  | 'atualizar_residencia'
+  | 'atualizar_responsavel'
+  | 'atualizar_familia'
+  | 'registrar_saude'
+  | 'adicionar_animais'
+  | 'adicionar_foto'
+  | 'registrar_sinais_risco'
+  | 'transferir_moradores'
+  | 'inativar_familia';
+
+export type SyncOperationStatus = 'sincronizado' | 'conflito' | 'erro' | 'revisao_manual' | 'nao_suportado';
+
+export interface OfflineOperationDto {
+  clientMutationId?: string;
+  tipo?: OfflineOperationType | string;
+  idMoradia?: string;
+  baseVersion?: number;
+  payload: Record<string, any>;
+}
+
+export interface SyncOperationsDto {
+  operacoes: OfflineOperationDto[];
+}
+
+export interface SyncOperationResult {
+  indice: number;
+  clientMutationId?: string;
+  tipo?: string;
+  sucesso: boolean;
+  status: SyncOperationStatus;
+  idMoradia?: string;
+  versaoServidor?: number;
+  erros: string[];
+}
+
+export interface SyncOperationsResult {
+  totalRecebidos: number;
+  totalSucesso: number;
+  totalFalhas: number;
+  totalConflitos: number;
+  resultados: SyncOperationResult[];
 }
 
 export interface ReportRow {

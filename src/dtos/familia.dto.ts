@@ -16,6 +16,7 @@ import {
   RiskLevel,
   Sex,
   SyncFamiliesDto,
+  SyncOperationsDto,
   UpdateFamilyDto
 } from '../types/dominio.types';
 import { normalizeMobility, normalizeVulnerability } from '../utils/prioridade.util';
@@ -216,6 +217,25 @@ export function toSyncFamiliesDto(payload: Record<string, any>): SyncFamiliesDto
   };
 }
 
+export function validateSyncOperationsDto(payload: unknown): string[] {
+  const body = payload as Record<string, unknown> | undefined;
+  if (!body || !Array.isArray(body.operacoes)) return ['operacoes deve ser um array'];
+  if (body.operacoes.length === 0) return ['operacoes deve conter pelo menos um item'];
+  return [];
+}
+
+export function toSyncOperationsDto(payload: Record<string, any>): SyncOperationsDto {
+  return {
+    operacoes: payload.operacoes.map((operacao: Record<string, any>) => ({
+      clientMutationId: operacao?.clientMutationId ?? operacao?.client_mutation_id,
+      tipo: operacao?.tipo,
+      idMoradia: operacao?.idMoradia || operacao?.id_moradia ? String(operacao.idMoradia ?? operacao.id_moradia) : undefined,
+      baseVersion: operacao?.baseVersion ? Number(operacao.baseVersion) : operacao?.base_version ? Number(operacao.base_version) : undefined,
+      payload: operacao?.payload && typeof operacao.payload === 'object' && !Array.isArray(operacao.payload) ? operacao.payload : {}
+    }))
+  };
+}
+
 // Valida o registro de vulnerabilidade/saude de uma pessoa da familia.
 export function validateHealthDto(payload: unknown): string[] {
   const errors: string[] = [];
@@ -303,6 +323,7 @@ export function validateUpdateFamilyDto(payload: unknown): string[] {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return ['Body deve ser um objeto JSON'];
 
   validatePositiveIntegerBody(body.idProfissional ?? body.id_profissional, 'idProfissional', errors, false);
+  validatePositiveIntegerBody(body.baseVersion ?? body.base_version, 'baseVersion', errors, false);
   validateHousingPatch(body.moradia, 'moradia', errors);
   validateAddressPatch(body.endereco, 'endereco', errors);
   validateConstructionPatch(body.construcao, 'construcao', errors);
@@ -376,6 +397,8 @@ export function toUpdateFamilyDto(payload: Record<string, any>): UpdateFamilyDto
   return {
     idProfissional: payload.idProfissional ? Number(payload.idProfissional) : payload.id_profissional ? Number(payload.id_profissional) : undefined,
     motivoAlteracao: payload.motivoAlteracao ?? payload.motivo_alteracao,
+    baseVersion: payload.baseVersion ? Number(payload.baseVersion) : payload.base_version ? Number(payload.base_version) : undefined,
+    clientMutationId: payload.clientMutationId ?? payload.client_mutation_id,
     moradia: payload.moradia,
     endereco: payload.endereco,
     construcao: payload.construcao,

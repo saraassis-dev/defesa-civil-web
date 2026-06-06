@@ -38,6 +38,8 @@ export interface MoradiaModel {
   sincronizado_em: string | null;
   data_ultima_confirmacao: string;
   data_atualizacao: string;
+  versao: number;
+  ultima_mutacao_cliente: string | null;
 }
 
 export interface EnderecoModel {

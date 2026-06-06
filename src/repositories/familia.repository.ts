@@ -6,6 +6,7 @@ import {
   FamilyAggregate,
   FamilyFilters,
   FamilyStatus,
+  FamilySyncMetadata,
   HealthDto,
   HistoryEntry,
   MemberDto,
@@ -179,6 +180,33 @@ export async function findFamilyStatus(moradiaId: string): Promise<FamilyStatus 
   return row?.status ?? null;
 }
 
+export async function findFamilySyncMetadata(moradiaId: string): Promise<FamilySyncMetadata | null> {
+  const client: any = getSupabaseClient();
+  const { data, error } = await client
+    .from(TABLES.moradia)
+    .select('id, versao, data_atualizacao, ultima_mutacao_cliente')
+    .eq('id', moradiaId)
+    .maybeSingle();
+
+  if (error) throw toRepositoryError('buscar metadados de sincronizacao da moradia', error);
+  if (!data) return null;
+
+  return {
+    idMoradia: String(data.id),
+    versao: Number(data.versao ?? 1),
+    dataAtualizacao: data.data_atualizacao ?? null,
+    ultimaMutacaoCliente: data.ultima_mutacao_cliente ?? null
+  };
+}
+
+export async function touchMoradiaSyncMetadata(moradiaId: string, clientMutationId?: string): Promise<void> {
+  const client: any = getSupabaseClient();
+  await updateRows(client, TABLES.moradia, { id: moradiaId }, {
+    data_ultima_confirmacao: new Date().toISOString(),
+    ultima_mutacao_cliente: clientMutationId
+  }, 'atualizar metadados de sincronizacao da moradia');
+}
+
 // Retorna o registro de chefe de familia associado a uma moradia.
 export async function findChiefByMoradiaId(moradiaId: string): Promise<Row | null> {
   const client: any = getSupabaseClient();
@@ -266,7 +294,8 @@ export async function updateFamilyAggregate(moradiaId: string, dto: UpdateFamily
   if (dto.moradia) {
     await updateRows(client, TABLES.moradia, { id: moradiaId }, cleanRow({
       destino_evacuacao: dto.moradia.destinoEvacuacao,
-      meio_recebimento_alerta: dto.moradia.meioRecebimentoAlerta
+      meio_recebimento_alerta: dto.moradia.meioRecebimentoAlerta,
+      ultima_mutacao_cliente: dto.clientMutationId
     }), 'atualizar moradia');
   }
 
@@ -566,7 +595,10 @@ async function hydrateFamily(moradia: Row): Promise<FamilyAggregate> {
     pontuacaoPrioridade,
     totalMoradores: moradores.length,
     criadoEm: moradia.data_criacao,
-    sincronizadoEm: moradia.sincronizado_em ?? null
+    sincronizadoEm: moradia.sincronizado_em ?? null,
+    versao: moradia.versao ?? undefined,
+    dataAtualizacao: moradia.data_atualizacao ?? null,
+    ultimaMutacaoCliente: moradia.ultima_mutacao_cliente ?? null
   };
 }
 

@@ -6,6 +6,7 @@ import {
   toHealthDto,
   toPhotoDto,
   toSyncFamiliesDto,
+  toSyncOperationsDto,
   toUpdateFamilyDto,
   validateAnimalDto,
   validateFamilyFilters,
@@ -13,11 +14,12 @@ import {
   validateHealthDto,
   validatePhotoDto,
   validateSyncFamiliesDto,
+  validateSyncOperationsDto,
   validateUpdateFamilyDto
 } from '../dtos/familia.dto';
 import { parseOptionalDate, requirePositiveId } from '../dtos/comum.dto';
 import * as familyService from '../services/familia.service';
-import { Actor } from '../types/dominio.types';
+import { Actor, SyncFamilyResult } from '../types/dominio.types';
 import { createHttpError, readJsonBody, sendJson } from '../utils/http.util';
 
 // Cria uma familia completa, validando o agregado minimo antes de persistir.
@@ -37,32 +39,57 @@ export async function syncFamilies(req: Request, res: Response): Promise<Respons
   const errors = validateSyncFamiliesDto(payload);
   if (errors.length) throw createHttpError(400, 'Dados invalidos para sincronizacao', errors);
 
-  const resultados = [];
+  const resultados: SyncFamilyResult[] = [];
   for (const [index, cadastro] of payload.cadastros.entries()) {
     // Na sincronizacao offline uma falha nao deve derrubar o lote inteiro.
     const cadastroErrors = validateCreateFamilyDto(cadastro);
     if (cadastroErrors.length) {
-      resultados.push({ indice: index, sucesso: false, erros: cadastroErrors });
+      resultados.push({
+        indice: index,
+        offlineId: getRawOfflineId(cadastro),
+        sucesso: false,
+        status: 'erro',
+        erros: cadastroErrors
+      });
       continue;
     }
   }
 
   if (resultados.length) {
-    const validCadastros = payload.cadastros.filter((cadastro: unknown) => validateCreateFamilyDto(cadastro).length === 0);
-    const synced = await familyService.syncOfflineFamilies({ cadastros: validCadastros.map((item: Record<string, any>) => toCreateFamilyDto(item)) }, getActor(req));
+    const validEntries = payload.cadastros
+      .map((cadastro: Record<string, any>, index: number) => ({ cadastro, index }))
+      .filter(({ cadastro }: { cadastro: Record<string, any> }) => validateCreateFamilyDto(cadastro).length === 0);
+    const synced = await familyService.syncOfflineFamilies({
+      cadastros: validEntries.map(({ cadastro }: { cadastro: Record<string, any> }) => toCreateFamilyDto(cadastro))
+    }, getActor(req));
+    const syncedResults = synced.resultados.map((result) => ({
+      ...result,
+      indice: validEntries[result.indice]?.index ?? result.indice
+    }));
+    const mergedResults = [...syncedResults, ...resultados].sort((a, b) => a.indice - b.indice);
+
     return sendJson(res, 200, {
       mensagem: 'Sincronizacao finalizada com falhas parciais',
       resultado: {
         totalRecebidos: payload.cadastros.length,
         totalSucesso: synced.totalSucesso,
         totalFalhas: resultados.length + synced.totalFalhas,
-        resultados: [...synced.resultados, ...resultados]
+        resultados: mergedResults
       }
     });
   }
 
   const resultado = await familyService.syncOfflineFamilies(toSyncFamiliesDto(payload), getActor(req));
   return sendJson(res, 200, { mensagem: 'Sincronizacao finalizada', resultado });
+}
+
+export async function syncOperations(req: Request, res: Response): Promise<Response> {
+  const payload = await readJsonBody(req) as Record<string, any>;
+  const errors = validateSyncOperationsDto(payload);
+  if (errors.length) throw createHttpError(400, 'Dados invalidos para sincronizacao de operacoes', errors);
+
+  const resultado = await familyService.syncOfflineOperations(toSyncOperationsDto(payload), getActor(req, payload));
+  return sendJson(res, 200, { mensagem: 'Sincronizacao de operacoes finalizada', resultado });
 }
 
 // Calcula a prioridade de evacuacao sem salvar dados no banco.
@@ -156,10 +183,17 @@ export async function transferResidents(req: Request, res: Response): Promise<Re
 // Atualiza apenas os dados do responsavel/chefe da familia.
 export async function updateResponsible(req: Request, res: Response): Promise<Response> {
   const payload = await readJsonBody(req) as Record<string, any>;
-  const errors = validateUpdateFamilyDto({ idProfissional: payload.idProfissional ?? payload.id_profissional, responsavel: payload });
+  const updatePayload = {
+    idProfissional: payload.idProfissional ?? payload.id_profissional,
+    baseVersion: payload.baseVersion ?? payload.base_version,
+    clientMutationId: payload.clientMutationId ?? payload.client_mutation_id,
+    motivoAlteracao: payload.motivoAlteracao ?? payload.motivo_alteracao,
+    responsavel: payload
+  };
+  const errors = validateUpdateFamilyDto(updatePayload);
   if (errors.length) throw createHttpError(400, 'Dados invalidos para atualizacao do responsavel', errors);
 
-  const result = await familyService.updateResponsible(requirePositiveId(req.params.id), payload, getActor(req, payload));
+  const result = await familyService.updateResponsible(requirePositiveId(req.params.id), toUpdateFamilyDto(updatePayload), getActor(req, payload));
   return sendJson(res, 200, { mensagem: 'Responsavel atualizado com sucesso', ...result });
 }
 
@@ -239,6 +273,12 @@ function getActor(req: Request, payload: Record<string, any> = {}): Actor {
     // Em prototipo, o id do profissional pode vir no header, query ou body.
     idProfissional: actor.idProfissional ?? (payload.idProfissional ? Number(payload.idProfissional) : payload.id_profissional ? Number(payload.id_profissional) : undefined)
   };
+}
+
+function getRawOfflineId(payload: unknown): string | undefined {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return undefined;
+  const body = payload as Record<string, any>;
+  return body.offlineId ?? body.offline_id;
 }
 
 // Extrai apenas os campos necessarios para calculo de prioridade.
