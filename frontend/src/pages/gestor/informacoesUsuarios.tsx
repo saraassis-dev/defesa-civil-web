@@ -1,10 +1,10 @@
 import { useState } from "react";
-import filtroIcone from "../assets/filtro.svg";
-import iconeLogo from "../assets/iconelogobranco.svg";
-import pesquisarIcone from "../assets/pesquisar.svg";
-import setaIcone from "../assets/seta.svg";
-import vetorFiltro from "../assets/vetorfiltro.svg";
-import "../styles/informacoesUsuarios.css";
+import filtroIcone from "../../assets/filtro.svg";
+import iconeLogo from "../../assets/iconeLogoBranco.svg";
+import pesquisarIcone from "../../assets/pesquisar.svg";
+import setaIcone from "../../assets/seta.svg";
+import vetorFiltro from "../../assets/vetorFiltro.svg";
+import "../../styles/informacoesUsuarios.css";
 
 type Prioridade = "alta" | "media" | "baixa";
 type StatusCadastro = "Ativo" | "Desativado";

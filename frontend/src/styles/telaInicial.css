@@ -20,11 +20,11 @@
 }
 
 .login-logo-vetor {
-  width: 375px;
-  height: 408px;
+  width: 382px;
+  height: 414px;
   position: absolute;
-  top: 59px;
-  left: 82px;
+  top: 58px;
+  left: 72px;
   z-index: 1;
   pointer-events: none;
 }
@@ -32,8 +32,8 @@
 .login-logo {
   width: 371px;
   position: absolute;
-  top: 80px;
-  left: 212px;
+  top: 82px;
+  left: 204px;
   z-index: 2;
   color: #00336a;
   font-size: 128px;
@@ -59,7 +59,7 @@
   height: 104px;
   position: absolute;
   top: 207px;
-  left: 496px;
+  left: 488px;
   z-index: 3;
   pointer-events: none;
 }
@@ -121,13 +121,13 @@
     width: 270px;
     height: 294px;
     top: 44px;
-    left: 40px;
+    left: 32px;
   }
 
   .login-logo {
     font-size: 86px;
     top: 70px;
-    left: 146px;
+    left: 138px;
     width: 250px;
   }
 

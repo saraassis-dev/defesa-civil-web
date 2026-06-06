@@ -1,0 +1,284 @@
+.fotos-page {
+  width: 100%;
+  max-width: 744px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding-bottom: 40px;
+  background: #f7f7f6;
+  overflow-x: hidden;
+}
+
+.fotos-topbar {
+  min-height: 90px;
+  background: #00336a;
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  padding: 14px 20px;
+}
+
+.fotos-logo {
+  width: 120px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  font-size: 32px;
+  font-style: italic;
+  font-weight: 900;
+  line-height: 0.8;
+}
+
+.fotos-logo-geo {
+  color: #c2cfdc;
+}
+
+.fotos-logo-risc {
+  color: #ffffff;
+}
+
+.fotos-logo-icon {
+  width: 26px;
+  height: 31px;
+  position: absolute;
+  left: 72px;
+  top: 30px;
+  pointer-events: none;
+}
+
+.fotos-etapas {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.fotos-etapas button {
+  width: 125px;
+  height: 40px;
+  background: #00336a;
+  color: #ffffff;
+  border: 1px solid #ffffff;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fotos-etapas button.ativa {
+  background: #ffffff;
+  color: #00336a;
+  border-color: #00336a;
+}
+
+.fotos-section {
+  padding: 24px 20px 0;
+}
+
+.fotos-section h1,
+.fotos-section h2 {
+  color: #00336a;
+  font-size: 32px;
+  font-weight: 700;
+  margin: 0 0 18px;
+}
+
+.camera-card {
+  width: 130px;
+  height: 130px;
+  margin: 0 auto 19px;
+  background: #c2cfdc;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+}
+
+.camera-icon {
+  width: 52px;
+  height: 39px;
+  background: #00336a;
+  border-radius: 4px;
+  position: relative;
+}
+
+.camera-icon::after {
+  content: "";
+  width: 18px;
+  height: 18px;
+  border: 3px solid #c2cfdc;
+  border-radius: 50%;
+  position: absolute;
+  left: 14px;
+  top: 8px;
+}
+
+.fotos-upload-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+
+.tirar-foto-button {
+  width: 330px;
+  max-width: 100%;
+  height: 50px;
+  background: #00336a;
+  color: #ffffff;
+  border: 1px solid #ffffff;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.galeria-button {
+  width: 180px;
+  height: 40px;
+  background: #f7f7f6;
+  color: #004fa3;
+  border: 1px solid #004fa3;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.fotos-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.foto-card {
+  display: grid;
+  gap: 8px;
+  color: #00336a;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.foto-card button {
+  width: 82px;
+  height: 30px;
+  justify-self: end;
+  margin-bottom: -38px;
+  position: relative;
+  z-index: 1;
+  background: #f7f7f6;
+  color: #004fa3;
+  border: 1px solid #004fa3;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.foto-preview {
+  aspect-ratio: 1;
+  background: #c2cfdc;
+  border-radius: 8px;
+}
+
+.foto-preview.preenchida {
+  background:
+    linear-gradient(135deg, rgba(0, 51, 106, 0.18), rgba(194, 207, 220, 0.55)),
+    #dddddd;
+}
+
+.sinais-risco-lista {
+  display: grid;
+  gap: 5px;
+  padding: 16px 0 0 92px;
+}
+
+.sinais-risco-lista label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #00336a;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.sinais-risco-lista input {
+  width: 20px;
+  height: 20px;
+  accent-color: #00336a;
+}
+
+.observacoes-fotos-field {
+  min-height: 201px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #c2cfdc;
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: #00336a;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.observacoes-fotos-field textarea {
+  flex: 1;
+  min-height: 150px;
+  background: #eaf4f6;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+  resize: vertical;
+}
+
+.fotos-actions {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  padding: 46px 20px 0;
+}
+
+.fotos-actions button {
+  width: 216px;
+  height: 50px;
+  background: #00336a;
+  color: #ffffff;
+  border: 1px solid #ffffff;
+  border-radius: 8px;
+  font-size: 20px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .fotos-topbar {
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .fotos-etapas {
+    gap: 8px;
+  }
+
+  .fotos-etapas button {
+    width: 96px;
+  }
+
+  .fotos-section h1,
+  .fotos-section h2 {
+    font-size: 28px;
+  }
+
+  .fotos-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sinais-risco-lista {
+    padding-left: 0;
+  }
+
+  .fotos-actions {
+    flex-direction: column;
+  }
+
+  .fotos-actions button {
+    width: 100%;
+  }
+}
