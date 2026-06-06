@@ -1,8 +1,9 @@
 // Serializador simples usado pelo RF019 para exportar dados sem depender de pacote externo.
 export function toCsv<T extends object>(rows: T[], columns: Array<{ key: keyof T; header: string }>): string {
-  const header = columns.map((column) => column.header).join(',');
+  // Delimitador ; reduz conflitos com textos em portugues e padrao regional de planilhas.
+  const header = columns.map((column) => csvValue(column.header)).join(';');
   const body = rows.map((row) => {
-    return columns.map((column) => csvValue(row[column.key])).join(',');
+    return columns.map((column) => csvValue(row[column.key])).join(';');
   });
 
   return [header, ...body].join('\n');

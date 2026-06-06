@@ -29,8 +29,38 @@ const familyFilterParameters = [
   query('tipoDeficiencia', 'string', 'Alias camelCase de tipo_deficiencia.'),
   query('gestante', 'boolean', 'Filtra pessoas gestantes quando true ou false.'),
   query('lactante', 'boolean', 'Filtra pessoas lactantes quando true ou false.'),
+  query('crianca', 'boolean', 'Quando true, retorna familias com pelo menos uma pessoa menor de 12 anos. Quando false, retorna familias sem criancas.'),
+  query('idoso', 'boolean', 'Quando true, retorna familias com pelo menos uma pessoa maior de 60 anos. Quando false, retorna familias sem idosos.'),
+  query('chefe_familia', 'string', 'Trecho do nome do chefe de familia/responsavel. Tambem aceito como chefeFamilia.'),
+  query('chefeFamilia', 'string', 'Alias camelCase de chefe_familia.'),
+  query('data_alteracao', 'string', 'Data da alteracao do cadastro no formato YYYY-MM-DD. Tambem aceito como dataAlteracao.', undefined, undefined, 'date'),
+  query('dataAlteracao', 'string', 'Alias camelCase de data_alteracao.', undefined, undefined, 'date'),
+  query('status', 'string', 'Status do cadastro. Sem este filtro, exporta ativos e inativos.', ['ativo', 'inativo']),
   query('prioridade', 'string', 'Prioridade de evacuação.', priorities)
 ];
+
+// Relatorios aceitam apenas o recorte de filtros gerenciais definido para a exportacao CSV.
+const removedReportFilters = new Set([
+  'pagina',
+  'limite',
+  'nome',
+  'area_risco',
+  'areaRisco',
+  'setor_risco',
+  'setorRisco',
+  'grau_risco',
+  'grauRisco',
+  'tipo_mobilidade',
+  'tipoMobilidade',
+  'tipo_deficiencia',
+  'tipoDeficiencia',
+  'gestante',
+  'lactante',
+  'incluir_inativos',
+  'incluirInativos',
+  'prioridade'
+]);
+const reportFilterParameters = familyFilterParameters.filter((parameter) => !removedReportFilters.has(parameter.name));
 
 // Documento OpenAPI servido em /docs/swagger.json e consumido pela tela Swagger em /docs.
 export const openApiDocument = {
@@ -842,18 +872,18 @@ export const openApiDocument = {
       })
     },
     '/relatorios/exportar': {
-      get: op('Relatórios', 'Exportar relatório CSV', 'Gera arquivo CSV com famílias filtradas. Disponível para analista e gestor.', { parameters: familyFilterParameters }, {
+      get: op('Relatórios', 'Exportar relatório CSV', 'Gera arquivo CSV com famílias filtradas. Disponível para analista e gestor.', { parameters: reportFilterParameters }, {
         200: {
           description: 'CSV gerado.',
           content: {
             'text/csv': {
-              schema: { type: 'string', example: 'id,responsavel,bairro,areaRisco,grauRisco,prioridade,totalMoradores,status' }
+              schema: { type: 'string', example: '"ID";"Responsável";"Bairro";"Área de Risco";"Grau de Risco";"Prioridade";"Total de Moradores";"Status"' }
             }
           },
           headers: {
             'Content-Disposition': {
               schema: { type: 'string' },
-              description: 'attachment; filename="familias.csv"'
+              description: 'attachment; filename="relatorio-familias-2026.csv"'
             }
           }
         },

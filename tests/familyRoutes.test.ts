@@ -498,7 +498,8 @@ integrationTest('GET /relatorios/exportar retorna CSV para gestor', async () => 
 
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('content-type')?.includes('text/csv'), true);
-  assert.ok(csv.includes('id,responsavel,bairro,setor_risco,prioridade,total_moradores,status'));
+  assert.equal(response.headers.get('content-disposition'), 'attachment; filename="relatorio-familias-2026.csv"');
+  assert.ok(csv.includes('"ID";"Responsável";"Bairro";"Área de Risco";"Grau de Risco";"Prioridade";"Total de Moradores";"Status"'));
   assert.ok(csv.includes('Maria Silva'));
   await server.close();
 });
