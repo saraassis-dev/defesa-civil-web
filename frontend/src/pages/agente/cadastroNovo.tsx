@@ -1,4 +1,6 @@
+import { useState } from "react";
 import iconeLogo from "../../assets/iconeLogoBranco.svg";
+import { getCurrentLocation, type GeolocationData } from "../../helpers/geolocation.helper";
 import "../../styles/cadastroNovo.css";
 
 type CampoFormulario = {
@@ -53,6 +55,10 @@ const gruposOpcoes: GrupoOpcoes[] = [
   { titulo: "Tem Veiculo", opcoes: ["Sim", "Nao"] },
 ];
 
+function formatCoordinate(value: number) {
+  return value.toFixed(6);
+}
+
 // Dados mockados para preview; ao conectar o backend, preencher via API ou estado do formulario.
 function LogoTopo() {
   return (
@@ -93,6 +99,77 @@ function GrupoCheckbox({ titulo, opcoes }: GrupoOpcoes) {
 }
 
 export default function CadastroNovo({ onCancelar, onProximo }: CadastroNovoProps) {
+  const [localizacao, setLocalizacao] = useState<GeolocationData | null>(null);
+  const [mensagemGps, setMensagemGps] = useState("Localizacao ainda nao capturada.");
+  const [capturandoGps, setCapturandoGps] = useState(false);
+  const [modoManual, setModoManual] = useState(false);
+  const [coordenadasManuais, setCoordenadasManuais] = useState({ latitude: "", longitude: "" });
+
+  async function sincronizarLocalizacao() {
+    setCapturandoGps(true);
+    setMensagemGps("Solicitando permissao e capturando coordenadas...");
+
+    try {
+      const location = await getCurrentLocation();
+      setLocalizacao(location);
+      setCoordenadasManuais({
+        latitude: String(location.latitude),
+        longitude: String(location.longitude),
+      });
+      setMensagemGps(
+        location.origem === "cache"
+          ? "Sem nova leitura do GPS. Usando a ultima coordenada salva neste navegador."
+          : "Coordenadas capturadas com sucesso pelo GPS.",
+      );
+      setModoManual(false);
+    } catch (error) {
+      setMensagemGps(error instanceof Error ? error.message : "Nao foi possivel capturar a localizacao.");
+    } finally {
+      setCapturandoGps(false);
+    }
+  }
+
+  function atualizarLocalizacaoManual(campo: "latitude" | "longitude", valor: string) {
+    const proximasCoordenadas = {
+      ...coordenadasManuais,
+      [campo]: valor,
+    };
+
+    setCoordenadasManuais(proximasCoordenadas);
+
+    const latitude = Number(proximasCoordenadas.latitude);
+    const longitude = Number(proximasCoordenadas.longitude);
+
+    if (
+      proximasCoordenadas.latitude.trim() === "" ||
+      proximasCoordenadas.longitude.trim() === "" ||
+      !Number.isFinite(latitude) ||
+      !Number.isFinite(longitude)
+    ) {
+      setMensagemGps("Informe latitude e longitude para preparar as coordenadas manuais.");
+      return;
+    }
+
+    setLocalizacao({
+      latitude,
+      longitude,
+      accuracy: null,
+      capturadoEm: new Date().toISOString(),
+    });
+    setMensagemGps("Coordenadas manuais prontas para salvar no cadastro.");
+  }
+
+  // Payload preparado para futura persistencia: envio para API, sincronizacao
+  // offline e gravacao em banco entram aqui quando o backend estiver conectado.
+  const payloadGeolocalizacao = localizacao
+    ? {
+        latitude: localizacao.latitude,
+        longitude: localizacao.longitude,
+        accuracy: localizacao.accuracy,
+        capturadoEm: localizacao.capturadoEm,
+      }
+    : null;
+
   return (
     <main className="cadastro-novo-page">
       <header className="cadastro-topbar">
@@ -110,16 +187,72 @@ export default function CadastroNovo({ onCancelar, onProximo }: CadastroNovoProp
       <section className="cadastro-gps-card" aria-label="Status de sincronizacao do GPS">
         <div>
           <h2>Status de sincronizacao do GPS</h2>
-          <p>-23.6642, -46.5383</p>
+          {localizacao ? (
+            <div className="cadastro-gps-coordenadas">
+              <p>Latitude: {formatCoordinate(localizacao.latitude)}</p>
+              <p>Longitude: {formatCoordinate(localizacao.longitude)}</p>
+              <span>
+                Precisao:{" "}
+                {localizacao.accuracy !== null ? `${Math.round(localizacao.accuracy)}m` : "nao informada"}
+              </span>
+              <span>Origem: {localizacao.origem === "cache" ? "ultima captura local" : "GPS do dispositivo"}</span>
+              <span>Capturado em: {new Date(localizacao.capturadoEm).toLocaleString("pt-BR")}</span>
+            </div>
+          ) : (
+            <p>{mensagemGps}</p>
+          )}
+          {localizacao ? <small>{mensagemGps}</small> : null}
         </div>
 
         <div className="cadastro-gps-actions">
-          <button type="button">Sincronizar</button>
-          <button type="button">Inserir Manual</button>
+          <button type="button" onClick={sincronizarLocalizacao} disabled={capturandoGps}>
+            {capturandoGps ? "Capturando..." : "Sincronizar"}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setCoordenadasManuais({
+                latitude: localizacao ? String(localizacao.latitude) : "",
+                longitude: localizacao ? String(localizacao.longitude) : "",
+              });
+              setMensagemGps("Informe latitude e longitude para preparar as coordenadas manuais.");
+              setModoManual((ativo) => !ativo);
+            }}
+          >
+            Inserir Manual
+          </button>
         </div>
       </section>
 
+      {modoManual ? (
+        <section className="cadastro-gps-manual" aria-label="Insercao manual das coordenadas">
+          <label>
+            <span>Latitude</span>
+            <input
+              type="number"
+              step="any"
+              value={coordenadasManuais.latitude}
+              onChange={(event) => atualizarLocalizacaoManual("latitude", event.target.value)}
+            />
+          </label>
+          <label>
+            <span>Longitude</span>
+            <input
+              type="number"
+              step="any"
+              value={coordenadasManuais.longitude}
+              onChange={(event) => atualizarLocalizacaoManual("longitude", event.target.value)}
+            />
+          </label>
+        </section>
+      ) : null}
+
       <form className="cadastro-form">
+        <input type="hidden" name="latitude" value={payloadGeolocalizacao?.latitude ?? ""} />
+        <input type="hidden" name="longitude" value={payloadGeolocalizacao?.longitude ?? ""} />
+        <input type="hidden" name="accuracy" value={payloadGeolocalizacao?.accuracy ?? ""} />
+        <input type="hidden" name="capturadoEm" value={payloadGeolocalizacao?.capturadoEm ?? ""} />
+
         <section className="cadastro-section">
           <h1>Localizacao da Residencia</h1>
 
