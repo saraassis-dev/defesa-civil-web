@@ -1,0 +1,346 @@
+:root {
+  --azul-principal: #00336a;
+  --azul-claro: #c2cfdc;
+  --campo: #eaf4f6;
+  --branco: #ffffff;
+  --preto: #000000;
+  --roxo: #7628ae;
+  --vermelho: #7a1c1c;
+}
+
+.detalhes-page {
+  min-height: 100vh;
+  padding-bottom: 110px;
+  background: var(--branco);
+}
+
+.topbar {
+  height: 90px;
+  background: var(--azul-principal);
+  display: flex;
+  align-items: center;
+  gap: 96px;
+  padding: 0 22px;
+}
+
+.logo {
+  width: 120px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  font-size: 32px;
+  font-style: italic;
+  font-weight: 900;
+  line-height: 0.8;
+}
+
+.logo-geo {
+  color: var(--azul-claro);
+}
+
+.logo-risc {
+  color: var(--branco);
+}
+
+.logo-icon {
+  width: 26px;
+  height: 31px;
+  position: absolute;
+  left: 72px;
+  top: 30px;
+  pointer-events: none;
+}
+
+.detalhes-voltar {
+  width: 61px;
+  height: 57px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: var(--azul-principal);
+  border: 1px solid var(--branco);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.detalhes-voltar img {
+  width: 61px;
+  height: 57px;
+  display: block;
+}
+
+.detalhes-container {
+  padding: 32px 20px;
+}
+
+.detalhes-container h1 {
+  color: var(--azul-principal);
+  text-align: center;
+  font-size: 32px;
+  font-weight: 700;
+  margin: 0 0 24px;
+}
+
+.cadastro-card {
+  background: var(--azul-principal);
+  border-radius: 10px;
+  padding: 28px;
+}
+
+.main-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 0.9fr;
+  gap: 20px;
+}
+
+.dados-grid,
+.dados-complementares {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px 20px;
+}
+
+.dados-complementares {
+  margin-top: 32px;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.info-field.large {
+  grid-column: span 2;
+}
+
+.info-field label {
+  display: block;
+  color: var(--branco);
+  font-size: 24px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.info-value {
+  min-height: 50px;
+  background: var(--campo);
+  border-radius: 8px;
+  padding: 14px 18px;
+  color: var(--preto);
+  font-size: 18px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.prioridades-box {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.prioridades-box h2,
+.familia-section h2,
+.animais-section h2 {
+  color: var(--branco);
+  font-size: 24px;
+  font-weight: 500;
+  margin: 0 0 8px;
+}
+
+.nivel-alta {
+  width: fit-content;
+  background: rgba(173, 12, 12, 0.88);
+  color: var(--branco);
+  border: 1px solid rgba(255, 0, 0, 0.5);
+  border-radius: 10px;
+  padding: 8px 24px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.prioridades-lista {
+  background: var(--azul-claro);
+  border-radius: 8px;
+  padding: 18px;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.prioridade-card {
+  min-width: min(210px, 100%);
+  min-height: 65px;
+  background: #fafafa;
+  border-radius: 10px;
+  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+  padding: 18px;
+  font-weight: 600;
+}
+
+.prioridade-card.alta {
+  color: var(--vermelho);
+  border-left: 4px solid #a92f2f;
+  font-size: 20px;
+}
+
+.prioridade-card.media {
+  color: var(--roxo);
+  border-left: 4px solid var(--roxo);
+  font-size: 24px;
+}
+
+.fotos-box {
+  background: var(--azul-claro);
+  border-radius: 8px;
+  padding: 18px;
+  min-height: 300px;
+}
+
+.fotos-box p {
+  margin: 0 0 12px;
+  color: var(--azul-principal);
+  font-weight: 600;
+}
+
+.foto-placeholder,
+.animal-placeholder {
+  background: #dddddd;
+  border-radius: 6px;
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #555555;
+}
+
+.familia-section,
+.animais-section {
+  margin-top: 32px;
+}
+
+.familia-card {
+  background: var(--azul-claro);
+  border-radius: 8px;
+  padding: 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.2fr 2fr auto;
+  gap: 24px;
+  align-items: center;
+  color: var(--azul-principal);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.familia-card div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.status-badge {
+  background: rgba(102, 61, 152, 0.2);
+  color: #663d98;
+  border: 1px solid rgba(102, 61, 152, 0.5);
+  border-radius: 10px;
+  padding: 10px 24px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.animal-card {
+  width: min(443px, 100%);
+  min-height: 316px;
+  background: var(--azul-claro);
+  border-radius: 8px;
+  padding: 16px;
+  color: var(--azul-principal);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.animal-placeholder {
+  margin-top: 24px;
+}
+
+.footer-actions {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  height: 90px;
+  width: 100%;
+  background: var(--azul-principal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  z-index: 10;
+}
+
+.footer-actions button {
+  width: 216px;
+  height: 50px;
+  background: var(--azul-principal);
+  color: var(--branco);
+  border: 1px solid var(--branco);
+  border-radius: 8px;
+  font-size: 20px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.footer-actions button:hover {
+  background: #004fa3;
+}
+
+@media (max-width: 1100px) {
+  .main-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .dados-grid,
+  .dados-complementares {
+    grid-template-columns: 1fr;
+  }
+
+  .info-field.large {
+    grid-column: span 1;
+  }
+
+  .familia-card {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    height: 72px;
+  }
+
+  .detalhes-container {
+    padding: 24px 12px;
+  }
+
+  .detalhes-container h1 {
+    font-size: 26px;
+  }
+
+  .cadastro-card {
+    padding: 18px;
+  }
+
+  .info-field label {
+    font-size: 18px;
+  }
+
+  .info-value {
+    font-size: 16px;
+  }
+
+  .footer-actions {
+    height: auto;
+    padding: 16px;
+    flex-direction: column;
+  }
+
+  .footer-actions button {
+    width: 100%;
+  }
+}
