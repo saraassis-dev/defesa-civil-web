@@ -2,12 +2,14 @@ import iconeLogo from "../../assets/iconeLogo.svg";
 import vetorLogo from "../../assets/vetor.svg";
 import "../../styles/telaInicialAgente.css";
 
+// 1. Atualizamos a tipagem para aceitar o controle de texto vindo do aplicativo.tsx
 type TelaInicialAgenteProps = {
-  onEntrar?: () => void;
+  value: string;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onEntrar: () => void;
 };
 
-// Tela inicial do agente; a validacao real do codigo entra no onEntrar ou em um service de auth.
-export default function TelaInicialAgente({ onEntrar }: TelaInicialAgenteProps) {
+export default function TelaInicialAgente({ value, onChange, onEntrar }: TelaInicialAgenteProps) {
   return (
     <main className="agente-inicial-page">
       <section className="agente-login-card" aria-labelledby="agente-login-titulo">
@@ -22,9 +24,17 @@ export default function TelaInicialAgente({ onEntrar }: TelaInicialAgenteProps) 
 
         <label className="agente-codigo-field" htmlFor="codigo-acesso-agente">
           <span id="agente-login-titulo">Insira seu codigo:</span>
-          <input id="codigo-acesso-agente" type="text" placeholder="xxxxxxxxx" />
+          {/* 2. CONECTAMOS O INPUT: Agora ele captura o texto do Agente em tempo real */}
+          <input 
+            id="codigo-acesso-agente" 
+            type="text" 
+            placeholder="xxxxxxxxx" 
+            value={value}
+            onChange={onChange}
+          />
         </label>
 
+        {/* 3. O botão dispara a validação para checar se o código digitado foi '100' */}
         <button className="agente-entrar-button" type="button" onClick={onEntrar}>
           Entrar
         </button>
