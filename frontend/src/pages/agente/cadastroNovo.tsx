@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import iconeLogo from "../../assets/iconeLogoBranco.svg";
-import { getCurrentLocation, type GeolocationData } from "../../helpers/geolocation.helper";
+import { getCurrentLocation } from "../../helpers/geolocation.helper";
 import "../../styles/cadastroNovo.css";
 
 type CadastroNovoProps = {
