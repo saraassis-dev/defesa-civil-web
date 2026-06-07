@@ -1,6 +1,7 @@
 import { useState } from "react";
 import iconeLogo from "../../assets/iconeLogoBranco.svg";
 import api from "../../services/api"; // Seu cliente HTTP configurado na Tarefa 1
+import { OfflineService } from "../../services/offline.service"; // Serviço criado no Passo 1
 import "../../styles/fotos.css";
 
 type FotosProps = {
@@ -21,7 +22,7 @@ function LogoTopo() {
   return (
     <div className="fotos-logo" aria-label="GeoRisc">
       <span className="fotos-logo-geo">GEO</span>
-      <img className="fotos-logo-icon" src={iconeLogo} alt="" aria-hidden="true" />
+      <img className="cadastro-logo-icon" src={iconeLogo} alt="" aria-hidden="true" />
       <span className="fotos-logo-risc">RISC</span>
     </div>
   );
@@ -34,12 +35,12 @@ export default function Fotos({ dados, onVoltar, onConcluir }: FotosProps) {
 
   // Captura quais sinais de risco o agente marcou nos checkboxes
   const lidarComSinalCheckbox = (sinal: string) => {
-    setSinaisSelecionados((prev) => 
+    setSinaisSelecionados((prev) =>
       prev.includes(sinal) ? prev.filter((s) => s !== sinal) : [...prev, sinal]
     );
   };
 
-  // ===================== ENTRADA DA INTEGRAÇÃO REAL (POST /FAMILIAS) =====================
+  // ===================== INTEGRAÇÃO COM FILA OFF-LINE (POST /FAMILIAS) =====================
   const lidarComConclusao = async () => {
     setEnviando(true);
 
@@ -52,26 +53,38 @@ export default function Fotos({ dados, onVoltar, onConcluir }: FotosProps) {
         historicoOcorrencias: sinaisSelecionados.join(", "),
         areaRisco: dados.endereco.bairro || "Zona de Risco Geral"
       },
-      // Injeta fotos mockadas ou em formato Base64 se houver captura de câmera real
       fotos: fotosCadastro.filter(f => f.preenchida).map(f => ({ tipo: f.tipo, url: "https://supabase.storage/mock-foto.png" }))
     };
 
+    // 1. CHECAGEM PRÉVIA: Se o tablet já sabe que está sem sinal, desvia na hora para o LocalStorage
+    if (!navigator.onLine) {
+      console.warn("Dispositivo offline detectado pelo navegador. Salvando na fila local...");
+      OfflineService.salvarNaFila(payloadFinal);
+      alert("Você está sem internet! O cadastro foi salvo localmente e será enviado de forma automática assim que o sinal voltar.");
+      setEnviando(false);
+      if (onConcluir) onConcluir();
+      return;
+    }
+
     try {
-      console.log("Enviando JSON estruturado para o backend...", payloadFinal);
-      
+      console.log("Tentando enviar JSON estruturado para o backend...", payloadFinal);
+
       // Chamada HTTP via Axios usando as regras da Tarefa 1
       const resposta = await api.post("/familias", payloadFinal);
 
       if (resposta.status === 201 || resposta.status === 200) {
         console.log("DoD Validado: Log de sucesso gerado no Supabase!", resposta.data);
         alert("Cadastro de família realizado com sucesso no Supabase!");
-        
-        // Retorna o agente para a tela de Visão Geral (Menu Inicial)
         if (onConcluir) onConcluir();
       }
     } catch (erro) {
-      console.error("Erro na integração com o Supabase:", erro);
-      alert("Não foi possível enviar o cadastro. O formulário foi salvo localmente para sincronização offline.");
+      // 2. CAPTURA DE INSTABILIDADE: Se a internet oscilar ou cair durante a transmissão
+      console.error("Erro ou instabilidade na rede detectada. Redirecionando payload para fila offline:", erro);
+
+      OfflineService.salvarNaFila(payloadFinal);
+
+      alert("Sinal instável detectado! O formulário foi armazenado com segurança no LocalStorage para sincronização futura.");
+      if (onConcluir) onConcluir();
     } finally {
       setEnviando(false);
     }
@@ -116,8 +129,8 @@ export default function Fotos({ dados, onVoltar, onConcluir }: FotosProps) {
         <div className="sinais-risco-lista">
           {sinaisRisco.map((sinal) => (
             <label key={sinal}>
-              <input 
-                type="checkbox" 
+              <input
+                type="checkbox"
                 checked={sinaisSelecionados.includes(sinal)}
                 onChange={() => lidarComSinalCheckbox(sinal)}
               /> {sinal}
@@ -129,7 +142,7 @@ export default function Fotos({ dados, onVoltar, onConcluir }: FotosProps) {
       <section className="fotos-section">
         <label className="observacoes-fotos-field">
           Observacoes Adicionais
-          <textarea 
+          <textarea
             value={observacoes}
             onChange={(e) => setObservacoes(e.target.value)}
             placeholder="Descreva detalhes visuais relevantes da área de risco..."
@@ -139,9 +152,9 @@ export default function Fotos({ dados, onVoltar, onConcluir }: FotosProps) {
 
       <footer className="fotos-actions">
         <button type="button" onClick={onVoltar} disabled={enviando}>Voltar</button>
-        <button 
-          type="button" 
-          onClick={lidarComConclusao} 
+        <button
+          type="button"
+          onClick={lidarComConclusao}
           disabled={enviando}
           style={{ backgroundColor: enviando ? "#bdc3c7" : "#00336a", color: "white", fontWeight: "bold" }}
         >

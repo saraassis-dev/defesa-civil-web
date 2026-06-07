@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import CadastroNovo from "./pages/agente/cadastroNovo";
 import ComposicaoFamiliar from "./pages/agente/composicaoFamiliar";
 import EditarAnimal from "./pages/agente/editarAnimal";
@@ -10,10 +10,13 @@ import VisaoGeralAgente from "./pages/agente/visaoGeralAgente";
 import DetalhesCadastro from "./pages/gestor/detalhesCadastro";
 import InformacoesUsuarios from "./pages/gestor/informacoesUsuarios";
 import TelaInicial from "./pages/gestor/telaInicial";
+import api from "./services/api"; // Importação do Axios para comunicar com o backend
+import { OfflineService } from "./services/offline.service"; // Serviço offline importado do frontend
 
 type Tela = "login" | "usuarios" | "detalhes";
 type TelaAgente =
   | "login"
+  | "identificacaoAgente" // Nova tela adicionada para seguir o fluxo do Figma
   | "visaoGeral"
   | "cadastroNovo"
   | "composicaoFamiliar"
@@ -23,86 +26,114 @@ type TelaAgente =
   | "fotos";
 
 export default function App() {
-  // Controle do fluxo principal por código digitado
-  const [fluxoAtivo, setFluxoAtivo] = useState<"login" | "agente" | "gestor">("login");
-  
-  // Estados internos das sub-telas de cada fluxo
+  // ===================== MONITOR DE REDE (FILA OFFLINE AUTOMÁTICA) =====================
+  useEffect(() => {
+    OfflineService.sincronizarFilaPendente();
+
+    const lidarComRedeAtiva = () => {
+      OfflineService.sincronizarFilaPendente();
+    };
+
+    window.addEventListener("online", lidarComRedeAtiva);
+
+    return () => {
+      window.removeEventListener("online", lidarComRedeAtiva);
+    };
+  }, []);
+  // =====================================================================================
+
+  // Estado inteligente: detecta o fluxo se o usuário já estiver logado
+  const [fluxoAtivo, setFluxoAtivo] = useState<"login" | "agente" | "gestor">(() => {
+    const perfilSalvo = localStorage.getItem('user-profile');
+    if (perfilSalvo === 'agente_campo') return 'agente';
+    if (perfilSalvo === 'gestor') return 'gestor';
+    return 'login';
+  });
+
   const [tela, setTela] = useState<Tela>("login");
-  const [telaAgente, setTelaAgente] = useState<TelaAgente>("login");
-  
-  // Estado que captura o código digitado na caixa de texto real (xxxxxxxxx)
+
+  // Estado inteligente: se o id do profissional já existe no LocalStorage, abre direto a visão geral
+  const [telaAgente, setTelaAgente] = useState<TelaAgente>(() => {
+    const idProfissionalExistente = localStorage.getItem('profissional-id');
+    const perfilSalvo = localStorage.getItem('user-profile');
+
+    if (perfilSalvo === 'agente_campo') {
+      return idProfissionalExistente ? "visaoGeral" : "identificacaoAgente";
+    }
+    return "login";
+  });
+
   const [codigoAcesso, setCodigoAcesso] = useState("");
 
   // ===================== SUPER ESTADO DO CADASTRO (PRANCHETA) =====================
   const [cadastroDados, setCadastroDados] = useState({
-    idProfessional: 1, 
+    idProfissional: Number(localStorage.getItem('profissional-id')) || 1,
     moradia: { status: "ativo", destinoEvacuacao: "", meioRecebimentoAlerta: "" },
     endereco: { rua: '', numero: '', bairro: '', complemento: '', cidade: 'Santo André', cep: '', referencia: '', coordenadas: null },
     construcao: { numeroPavimentos: "1", tipoConstrucao: "alvenaria", usoImovel: "residential", condicaoOcupacao: "proprio", tempoResidencia: "", grauRisco: "R1" },
     avaliacaoRisco: { observacoes: "", historicoOcorrencias: "", areaRisco: "" },
     responsavel: { nomeCompleto: "", dataNascimento: "", sexo: "nao_informado", renda: 0, escolaridade: "", nomeSocial: "", cpf: "", rg: "", telefone: "" },
-    membros: [] as any[], 
-    animais: [] as any[], 
-    fotos: [] as any[]    
+    membros: [] as any[],
+    animais: [] as any[],
+    fotos: [] as any[]
   });
   // ===============================================================================
 
-  // AÇÃO DO BOTÃO ENTRAR: Atualiza dados de auditoria e muda a URL na barra de endereços
   const lidarComEntrada = () => {
     if (codigoAcesso === "100") {
       localStorage.setItem('user-profile', 'agente_campo');
-      localStorage.setItem('profissional-id', '1'); // Agente Jorge
-      
-      // Muda a URL para /agente de forma limpa
-      window.history.pushState({}, "", "/agente");
-      
       setFluxoAtivo("agente");
-      setTelaAgente("visaoGeral"); 
+      setTelaAgente("identificacaoAgente");
     } else if (codigoAcesso === "001") {
       localStorage.setItem('user-profile', 'gestor');
-      localStorage.setItem('profissional-id', '2'); // Gestora Nayara
-      
-      // Muda a URL para /gestor de forma limpa
+      localStorage.setItem('profissional-id', '2');
       window.history.pushState({}, "", "/gestor");
-      
       setFluxoAtivo("gestor");
-      setTela("usuarios"); 
+      setTela("usuarios");
     } else {
       alert("Código não reconhecido! Use '100' para Agente ou '001' para Gestor.");
     }
   };
 
-  // ===================== RENDERIZAÇÃO CONDICIONAL DOS FLUXOS =====================
-
- // --- FLUXO DO AGENTE (TABLET) ---
+  // --- FLUXO DO AGENTE (TABLET) ---
   if (fluxoAtivo === "agente") {
+
+    if (telaAgente === "identificacaoAgente") {
+      return (
+        <IdentificacaoAgente />
+      );
+    }
+
     if (telaAgente === "visaoGeral") {
       return (
-        <VisaoGeralAgente 
-          onVoltar={() => { 
-            window.history.pushState({}, "", "/"); 
-            setFluxoAtivo("login"); 
-            setTelaAgente("login"); 
-            setCodigoAcesso(""); 
-          }} 
-          onNovoCadastro={() => setTelaAgente("cadastroNovo")} 
+        <VisaoGeralAgente
+          onVoltar={() => {
+            // Limpa as credenciais locais para permitir novos testes do início
+            localStorage.removeItem('user-profile');
+            localStorage.removeItem('profissional-id');
+            localStorage.removeItem('profissional-nome');
+
+            window.history.pushState({}, "", "/");
+            setFluxoAtivo("login");
+            setTelaAgente("login");
+            setCodigoAcesso("");
+          }}
+          onNovoCadastro={() => setTelaAgente("cadastroNovo")}
         />
       );
     }
-    
-    // ETAPA 1: Dados do Responsável e Endereço
+
     if (telaAgente === "cadastroNovo") {
       return (
-        <CadastroNovo 
+        <CadastroNovo
           dados={cadastroDados}
           onAtualizarDados={(novosDados: any) => setCadastroDados((prev) => ({ ...prev, ...novosDados }))}
-          onCancelar={() => setTelaAgente("visaoGeral")} 
-          onProximo={() => setTelaAgente("composicaoFamiliar")} 
+          onCancelar={() => setTelaAgente("visaoGeral")}
+          onProximo={() => setTelaAgente("composicaoFamiliar")}
         />
       );
     }
-    
-    // ETAPA 2: Composição Familiar (Membros e Animais)
+
     if (telaAgente === "composicaoFamiliar") {
       return (
         <ComposicaoFamiliar
@@ -116,37 +147,32 @@ export default function App() {
         />
       );
     }
-    
-    // Sub-telas de Adicionar/Editar Moradores e Pets
+
     if (telaAgente === "adicionarMembro" || telaAgente === "editarMembro") {
       return (
-        <EditarMembro 
-          modo={telaAgente === "adicionar" ? "adicionar" : "editar"} 
-          dados={cadastroDados}
-          onAtualizarDados={(novosDados: any) => setCadastroDados((prev) => ({ ...prev, ...novosDados }))}
-          onCancelar={() => setTelaAgente("composicaoFamiliar")} 
-          onSalvar={() => setTelaAgente("composicaoFamiliar")} 
+        <EditarMembro
+          modo={telaAgente === "adicionarMembro" ? "adicionar" : "editar"}
+          onCancelar={() => setTelaAgente("composicaoFamiliar")}
+          onSalvar={() => setTelaAgente("composicaoFamiliar")}
         />
       );
     }
+
     if (telaAgente === "editarAnimal") {
       return (
-        <EditarAnimal 
-          dados={cadastroDados}
-          onAtualizarDados={(novosDados: any) => setCadastroDados((prev) => ({ ...prev, ...novosDados }))}
-          onCancelar={() => setTelaAgente("composicaoFamiliar")} 
-          onSalvar={() => setTelaAgente("composicaoFamiliar")} 
+        <EditarAnimal
+          onCancelar={() => setTelaAgente("composicaoFamiliar")}
+          onSalvar={() => setTelaAgente("composicaoFamiliar")}
         />
       );
     }
-    
-    // ETAPA 3: Finalização com Fotos e envio para a API (POST)
+
     if (telaAgente === "fotos") {
       return (
-        <Fotos 
+        <Fotos
           dados={cadastroDados}
-          onVoltar={() => setTelaAgente("composicaoFamiliar")} 
-          onConcluir={() => setTelaAgente("visaoGeral")} 
+          onVoltar={() => setTelaAgente("composicaoFamiliar")}
+          onConcluir={() => setTelaAgente("visaoGeral")}
         />
       );
     }
@@ -156,14 +182,16 @@ export default function App() {
   if (fluxoAtivo === "gestor") {
     if (tela === "usuarios") {
       return (
-        <InformacoesUsuarios 
-          onVoltar={() => { 
-            window.history.pushState({}, "", "/"); // Limpa a URL ao sair
-            setFluxoAtivo("login"); 
-            setTela("login"); 
-            setCodigoAcesso(""); // Limpa o campo de texto
-          }} 
-          onSelecionarUsuario={() => setTela("detalhes")} 
+        <InformacoesUsuarios
+          onVoltar={() => {
+            localStorage.removeItem('user-profile');
+            localStorage.removeItem('profissional-id');
+            window.history.pushState({}, "", "/");
+            setFluxoAtivo("login");
+            setTela("login");
+            setCodigoAcesso("");
+          }}
+          onSelecionarUsuario={() => setTela("detalhes")}
         />
       );
     }
@@ -172,12 +200,11 @@ export default function App() {
     }
   }
 
-  // TELA DE ENTRADA UNIFICADA: Usa o componente do design real de vocês
   return (
-    <TelaInicial 
+    <TelaInicial
       value={codigoAcesso}
       onChange={(e: any) => setCodigoAcesso(e.target.value)}
-      onEntrar={lidarComEntrada} 
+      onEntrar={lidarComEntrada}
     />
   );
 }
