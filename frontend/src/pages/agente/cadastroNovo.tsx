@@ -1,65 +1,15 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import iconeLogo from "../../assets/iconeLogoBranco.svg";
 import { getCurrentLocation, type GeolocationData } from "../../helpers/geolocation.helper";
 import "../../styles/cadastroNovo.css";
 
-type CampoFormulario = {
-  label: string;
-  valor: string;
-  obrigatorio?: boolean;
-  meio?: boolean;
-};
-
-type GrupoOpcoes = {
-  titulo: string;
-  opcoes: string[];
-};
-
 type CadastroNovoProps = {
+  dados: any;
+  onAtualizarDados: (novosDados: any) => void;
   onCancelar?: () => void;
   onProximo?: () => void;
 };
 
-const camposResidencia: CampoFormulario[] = [
-  { label: "Endereco (Rua, N.)", valor: "Rua das Oliveiras, n. 123 - Santo Andre, SP", obrigatorio: true },
-  { label: "Complemento", valor: "", meio: true },
-  { label: "Bairro/Regiao", valor: "Vila Luzita", obrigatorio: true, meio: true },
-  { label: "Uso do imovel", valor: "Alugado" },
-  { label: "Tempo de Residencia", valor: "5 meses" },
-  { label: "Tipo de Construcao", valor: "Madeira", obrigatorio: true },
-];
-
-const camposResponsavel: CampoFormulario[] = [
-  { label: "Nome Completo", valor: "Maria Silva Dos Santos" },
-  { label: "Nome Social", valor: "Maria", obrigatorio: true },
-  { label: "Apelido", valor: "Maria", obrigatorio: true },
-  { label: "CPF", valor: "123.456.708-00" },
-  { label: "Data de Nascimento", valor: "12/02/1980", obrigatorio: true },
-  { label: "Renda", valor: "0" },
-  { label: "Parentesco", valor: "Filha", obrigatorio: true },
-  { label: "Escolaridade", valor: "Ensino Fundamental" },
-  { label: "Telefone / Contato", valor: "(98)765432001" },
-  { label: "E-mail", valor: "mariasilvaaaaaaaaaaaaaaaaaa57@gmail.com" },
-  { label: "Telefone de Emergencia", valor: "(01)0003853003" },
-  { label: "Nome da Mae", valor: "Maria de Lurdes" },
-  { label: "Nome do Pai", valor: "Jose da Silva" },
-  { label: "Nis", valor: "209403940392093" },
-];
-
-const gruposOpcoes: GrupoOpcoes[] = [
-  { titulo: "Sexo", opcoes: ["Masculino", "Feminino", "Prefiro nao responder"] },
-  { titulo: "Situacao Ocupacional", opcoes: ["Estudante", "Aposentado", "Autonomo", "Empregado"] },
-  { titulo: "Status de Vida", opcoes: ["Falecido", "Vivo", "Desaparecido"] },
-  { titulo: "Raca", opcoes: ["Pretos", "Pardos", "Brancos", "Indigenas", "Amarelos"] },
-  { titulo: "Estado Civil", opcoes: ["Solteiro", "Casado", "Viuvo", "Divorciado"] },
-  { titulo: "Tem Veiculo", opcoes: ["Sim", "Nao"] },
-];
-
-function formatCoordinate(value: number) {
-  return value.toFixed(6);
-}
-
-// Dados mockados para preview; ao conectar o backend, preencher via API ou estado do formulario.
 function LogoTopo() {
   return (
     <div className="cadastro-logo" aria-label="GeoRisc">
@@ -70,40 +20,28 @@ function LogoTopo() {
   );
 }
 
-function Campo({ label, valor, obrigatorio, meio = false }: CampoFormulario) {
-  return (
-    <label className={meio ? "cadastro-field meio" : "cadastro-field"}>
-      <span>
-        {label}
-        {obrigatorio ? <strong> *</strong> : null}
-      </span>
-      <input type="text" defaultValue={valor} />
-    </label>
-  );
+function formatCoordinate(value: number) {
+  return value.toFixed(6);
 }
 
-function GrupoCheckbox({ titulo, opcoes }: GrupoOpcoes) {
-  return (
-    <fieldset className="cadastro-opcoes">
-      <legend>{titulo}</legend>
-      <div>
-        {opcoes.map((opcao) => (
-          <label key={opcao}>
-            <input type="checkbox" />
-            {opcao}
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
-
-export default function CadastroNovo({ onCancelar, onProximo }: CadastroNovoProps) {
-  const [localizacao, setLocalizacao] = useState<GeolocationData | null>(null);
+export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onProximo }: CadastroNovoProps) {
   const [mensagemGps, setMensagemGps] = useState("Localizacao ainda nao capturada.");
   const [capturandoGps, setCapturandoGps] = useState(false);
   const [modoManual, setModoManual] = useState(false);
-  const [coordenadasManuais, setCoordenadasManuais] = useState({ latitude: "", longitude: "" });
+  const [coordenadasManuais, setCoordenadasManuais] = useState({
+    latitude: dados.endereco.coordenadas?.latitude ? String(dados.endereco.coordenadas.latitude) : "",
+    longitude: dados.endereco.coordenadas?.longitude ? String(dados.endereco.coordenadas.longitude) : ""
+  });
+
+  // Função utilitária para atualizar sub-objetos da prancheta global (ex: endereco ou responsavel)
+  const mudarCampoSubObjeto = (subObjeto: "endereco" | "responsavel" | "construcao", campo: string, valor: any) => {
+    onAtualizarDados({
+      [subObjeto]: {
+        ...dados[subObjeto],
+        [campo]: valor
+      }
+    });
+  };
 
   async function sincronizarLocalizacao() {
     setCapturandoGps(true);
@@ -111,7 +49,21 @@ export default function CadastroNovo({ onCancelar, onProximo }: CadastroNovoProp
 
     try {
       const location = await getCurrentLocation();
-      setLocalizacao(location);
+
+      // Injeta os dados do GPS direto no Super Estado
+      onAtualizarDados({
+        endereco: {
+          ...dados.endereco,
+          coordenadas: {
+            latitude: location.latitude,
+            longitude: location.longitude,
+            accuracy: location.accuracy,
+            capturadoEm: location.capturadoEm,
+            origem: location.origem
+          }
+        }
+      });
+
       setCoordenadasManuais({
         latitude: String(location.latitude),
         longitude: String(location.longitude),
@@ -150,58 +102,51 @@ export default function CadastroNovo({ onCancelar, onProximo }: CadastroNovoProp
       return;
     }
 
-    setLocalizacao({
-      latitude,
-      longitude,
-      accuracy: null,
-      capturadoEm: new Date().toISOString(),
+    onAtualizarDados({
+      endereco: {
+        ...dados.endereco,
+        coordenadas: {
+          latitude,
+          longitude,
+          accuracy: null,
+          capturadoEm: new Date().toISOString(),
+          origem: "manual"
+        }
+      }
     });
     setMensagemGps("Coordenadas manuais prontas para salvar no cadastro.");
   }
-
-  // Payload preparado para futura persistencia: envio para API, sincronizacao
-  // offline e gravacao em banco entram aqui quando o backend estiver conectado.
-  const payloadGeolocalizacao = localizacao
-    ? {
-        latitude: localizacao.latitude,
-        longitude: localizacao.longitude,
-        accuracy: localizacao.accuracy,
-        capturadoEm: localizacao.capturadoEm,
-      }
-    : null;
 
   return (
     <main className="cadastro-novo-page">
       <header className="cadastro-topbar">
         <LogoTopo />
-
         <nav className="cadastro-etapas" aria-label="Etapas do cadastro">
-          <button className="ativa" type="button">
-            Residencia
-          </button>
-          <button type="button">Familia</button>
+          <button className="ativa" type="button">Residencia</button>
+          <button type="button" onClick={onProximo}>Familia</button>
           <button type="button">Fotos</button>
         </nav>
       </header>
 
+      {/* CARD DE CONFIGURAÇÃO DO GPS AUTOMÁTICO / MANUAL */}
       <section className="cadastro-gps-card" aria-label="Status de sincronizacao do GPS">
         <div>
           <h2>Status de sincronizacao do GPS</h2>
-          {localizacao ? (
+          {dados.endereco.coordenadas ? (
             <div className="cadastro-gps-coordenadas">
-              <p>Latitude: {formatCoordinate(localizacao.latitude)}</p>
-              <p>Longitude: {formatCoordinate(localizacao.longitude)}</p>
+              <p>Latitude: {formatCoordinate(dados.endereco.coordenadas.latitude)}</p>
+              <p>Longitude: {formatCoordinate(dados.endereco.coordenadas.longitude)}</p>
               <span>
                 Precisao:{" "}
-                {localizacao.accuracy !== null ? `${Math.round(localizacao.accuracy)}m` : "nao informada"}
+                {dados.endereco.coordenadas.accuracy !== null ? `${Math.round(dados.endereco.coordenadas.accuracy)}m` : "nao informada"}
               </span>
-              <span>Origem: {localizacao.origem === "cache" ? "ultima captura local" : "GPS do dispositivo"}</span>
-              <span>Capturado em: {new Date(localizacao.capturadoEm).toLocaleString("pt-BR")}</span>
+              <span>Origem: {dados.endereco.coordenadas.origem === "cache" ? "ultima captura local" : "GPS do dispositivo"}</span>
+              <span>Capturado em: {new Date(dados.endereco.coordenadas.capturadoEm).toLocaleString("pt-BR")}</span>
             </div>
           ) : (
             <p>{mensagemGps}</p>
           )}
-          {localizacao ? <small>{mensagemGps}</small> : null}
+          {dados.endereco.coordenadas ? <small>{mensagemGps}</small> : null}
         </div>
 
         <div className="cadastro-gps-actions">
@@ -211,11 +156,6 @@ export default function CadastroNovo({ onCancelar, onProximo }: CadastroNovoProp
           <button
             type="button"
             onClick={() => {
-              setCoordenadasManuais({
-                latitude: localizacao ? String(localizacao.latitude) : "",
-                longitude: localizacao ? String(localizacao.longitude) : "",
-              });
-              setMensagemGps("Informe latitude e longitude para preparar as coordenadas manuais.");
               setModoManual((ativo) => !ativo);
             }}
           >
@@ -247,63 +187,155 @@ export default function CadastroNovo({ onCancelar, onProximo }: CadastroNovoProp
         </section>
       ) : null}
 
-      <form className="cadastro-form">
-        <input type="hidden" name="latitude" value={payloadGeolocalizacao?.latitude ?? ""} />
-        <input type="hidden" name="longitude" value={payloadGeolocalizacao?.longitude ?? ""} />
-        <input type="hidden" name="accuracy" value={payloadGeolocalizacao?.accuracy ?? ""} />
-        <input type="hidden" name="capturadoEm" value={payloadGeolocalizacao?.capturadoEm ?? ""} />
+      <form className="cadastro-form" onSubmit={(e) => e.preventDefault()}>
 
+        {/* SEÇÃO 1: LOCALIZAÇÃO DA RESIDÊNCIA */}
         <section className="cadastro-section">
           <h1>Localizacao da Residencia</h1>
-
           <div className="cadastro-grid">
-            {camposResidencia.map((campo) => (
-              <Campo key={campo.label} {...campo} />
-            ))}
+            <label className="cadastro-field">
+              <span>Logradouro (Rua) *</span>
+              <input
+                type="text"
+                value={dados.endereco.rua}
+                onChange={(e) => mudarCampoSubObjeto("endereco", "rua", e.target.value)}
+              />
+            </label>
+            <label className="cadastro-field meio">
+              <span>Número *</span>
+              <input
+                type="text"
+                value={dados.endereco.numero}
+                onChange={(e) => mudarCampoSubObjeto("endereco", "numero", e.target.value)}
+              />
+            </label>
+            <label className="cadastro-field meio">
+              <span>Complemento</span>
+              <input
+                type="text"
+                value={dados.endereco.complemento}
+                onChange={(e) => mudarCampoSubObjeto("endereco", "complemento", e.target.value)}
+              />
+            </label>
+            <label className="cadastro-field">
+              <span>Bairro/Região *</span>
+              <input
+                type="text"
+                value={dados.endereco.bairro}
+                onChange={(e) => mudarCampoSubObjeto("endereco", "bairro", e.target.value)}
+              />
+            </label>
+            <label className="cadastro-field">
+              <span>Condição de Ocupação</span>
+              <input
+                type="text"
+                value={dados.construcao.condicaoOcupacao}
+                onChange={(e) => mudarCampoSubObjeto("construcao", "condicaoOcupacao", e.target.value)}
+              />
+            </label>
+            <label className="cadastro-field">
+              <span>Tempo de Residência</span>
+              <input
+                type="text"
+                value={dados.construcao.tempoResidencia}
+                onChange={(e) => mudarCampoSubObjeto("construcao", "tempoResidencia", e.target.value)}
+              />
+            </label>
+            <label className="cadastro-field">
+              <span>Tipo de Construção *</span>
+              <input
+                type="text"
+                value={dados.construcao.tipoConstrucao}
+                onChange={(e) => mudarCampoSubObjeto("construcao", "tipoConstrucao", e.target.value)}
+              />
+            </label>
           </div>
         </section>
 
+        {/* SEÇÃO 2: DADOS DO RESPONSÁVEL FAMILIAR */}
         <section className="cadastro-section">
           <h2>Responsavel Familiar</h2>
-
           <div className="cadastro-grid">
-            {camposResponsavel.slice(0, 5).map((campo) => (
-              <Campo key={campo.label} {...campo} />
-            ))}
+            <label className="cadastro-field">
+              <span>Nome Completo *</span>
+              <input
+                type="text"
+                value={dados.responsavel.nomeCompleto}
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "nomeCompleto", e.target.value)}
+              />
+            </label>
+            <label className="cadastro-field">
+              <span>Nome Social</span>
+              <input
+                type="text"
+                value={dados.responsavel.nomeSocial}
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "nomeSocial", e.target.value)}
+              />
+            </label>
+            <label className="cadastro-field">
+              <span>CPF *</span>
+              <input
+                type="text"
+                value={dados.responsavel.cpf}
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "cpf", e.target.value)}
+              />
+            </label>
+            <label className="cadastro-field">
+              <span>Data de Nascimento *</span>
+              <input
+                type="date"
+                value={dados.responsavel.dataNascimento}
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "dataNascimento", e.target.value)}
+              />
+            </label>
+            <label className="cadastro-field">
+              <span>Telefone / Contato *</span>
+              <input
+                type="text"
+                value={dados.responsavel.telefone}
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "telefone", e.target.value)}
+              />
+            </label>
+            <label className="cadastro-field">
+              <span>Escolaridade</span>
+              <input
+                type="text"
+                value={dados.responsavel.escolaridade}
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "escolaridade", e.target.value)}
+              />
+            </label>
+            <label className="cadastro-field">
+              <span>Renda Familiar (R$)</span>
+              <input
+                type="number"
+                value={dados.responsavel.renda}
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "renda", Number(e.target.value))}
+              />
+            </label>
           </div>
 
-          {gruposOpcoes.slice(0, 3).map((grupo) => (
-            <GrupoCheckbox key={grupo.titulo} {...grupo} />
-          ))}
-
-          <div className="cadastro-grid">
-            {camposResponsavel.slice(5, 8).map((campo) => (
-              <Campo key={campo.label} {...campo} />
-            ))}
-          </div>
-
-          {gruposOpcoes.slice(3, 4).map((grupo) => (
-            <GrupoCheckbox key={grupo.titulo} {...grupo} />
-          ))}
-
-          <div className="cadastro-grid">
-            {camposResponsavel.slice(8).map((campo) => (
-              <Campo key={campo.label} {...campo} />
-            ))}
-          </div>
-
-          {gruposOpcoes.slice(4).map((grupo) => (
-            <GrupoCheckbox key={grupo.titulo} {...grupo} />
-          ))}
+          {/* CHECKBOX SIMPLIFICADO PARA O SEXO */}
+          <fieldset className="cadastro-opcoes">
+            <legend>Sexo *</legend>
+            <div>
+              {["masculino", "feminino", "nao_informado"].map((opcao) => (
+                <label key={opcao}>
+                  <input
+                    type="radio"
+                    name="sexo-responsavel"
+                    checked={dados.responsavel.sexo === opcao}
+                    onChange={() => mudarCampoSubObjeto("responsavel", "sexo", opcao)}
+                  />
+                  {opcao === "nao_informado" ? "Prefiro não responder" : opcao.charAt(0).toUpperCase() + opcao.slice(1)}
+                </label>
+              ))}
+            </div>
+          </fieldset>
         </section>
 
         <footer className="cadastro-actions">
-          <button type="button" onClick={onCancelar}>
-            Cancelar
-          </button>
-          <button type="button" onClick={onProximo}>
-            Proximo
-          </button>
+          <button type="button" onClick={onCancelar}>Cancelar</button>
+          <button type="button" onClick={onProximo}>Proximo</button>
         </footer>
       </form>
     </main>

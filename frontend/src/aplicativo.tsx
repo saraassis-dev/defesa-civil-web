@@ -74,27 +74,40 @@ export default function App() {
 
   // ===================== RENDERIZAÇÃO CONDICIONAL DOS FLUXOS =====================
 
-  // FLUXO DO AGENTE (TABLET)
+ // --- FLUXO DO AGENTE (TABLET) ---
   if (fluxoAtivo === "agente") {
     if (telaAgente === "visaoGeral") {
       return (
         <VisaoGeralAgente 
           onVoltar={() => { 
-            window.history.pushState({}, "", "/"); // Limpa a URL ao sair
+            window.history.pushState({}, "", "/"); 
             setFluxoAtivo("login"); 
             setTelaAgente("login"); 
-            setCodigoAcesso(""); // Limpa o campo de texto
+            setCodigoAcesso(""); 
           }} 
           onNovoCadastro={() => setTelaAgente("cadastroNovo")} 
         />
       );
     }
+    
+    // ETAPA 1: Dados do Responsável e Endereço
     if (telaAgente === "cadastroNovo") {
-      return <CadastroNovo onCancelar={() => setTelaAgente("visaoGeral")} onProximo={() => setTelaAgente("composicaoFamiliar")} />;
+      return (
+        <CadastroNovo 
+          dados={cadastroDados}
+          onAtualizarDados={(novosDados: any) => setCadastroDados((prev) => ({ ...prev, ...novosDados }))}
+          onCancelar={() => setTelaAgente("visaoGeral")} 
+          onProximo={() => setTelaAgente("composicaoFamiliar")} 
+        />
+      );
     }
+    
+    // ETAPA 2: Composição Familiar (Membros e Animais)
     if (telaAgente === "composicaoFamiliar") {
       return (
         <ComposicaoFamiliar
+          dados={cadastroDados}
+          onAtualizarDados={(novosDados: any) => setCadastroDados((prev) => ({ ...prev, ...novosDados }))}
           onVoltar={() => setTelaAgente("cadastroNovo")}
           onProximo={() => setTelaAgente("fotos")}
           onAdicionarMembro={() => setTelaAgente("adicionarMembro")}
@@ -103,14 +116,39 @@ export default function App() {
         />
       );
     }
+    
+    // Sub-telas de Adicionar/Editar Moradores e Pets
     if (telaAgente === "adicionarMembro" || telaAgente === "editarMembro") {
-      return <EditarMembro modo={telaAgente === "adicionar" ? "adicionar" : "editar"} onCancelar={() => setTelaAgente("composicaoFamiliar")} onSalvar={() => setTelaAgente("composicaoFamiliar")} />;
+      return (
+        <EditarMembro 
+          modo={telaAgente === "adicionar" ? "adicionar" : "editar"} 
+          dados={cadastroDados}
+          onAtualizarDados={(novosDados: any) => setCadastroDados((prev) => ({ ...prev, ...novosDados }))}
+          onCancelar={() => setTelaAgente("composicaoFamiliar")} 
+          onSalvar={() => setTelaAgente("composicaoFamiliar")} 
+        />
+      );
     }
     if (telaAgente === "editarAnimal") {
-      return <EditarAnimal onCancelar={() => setTelaAgente("composicaoFamiliar")} onSalvar={() => setTelaAgente("composicaoFamiliar")} />;
+      return (
+        <EditarAnimal 
+          dados={cadastroDados}
+          onAtualizarDados={(novosDados: any) => setCadastroDados((prev) => ({ ...prev, ...novosDados }))}
+          onCancelar={() => setTelaAgente("composicaoFamiliar")} 
+          onSalvar={() => setTelaAgente("composicaoFamiliar")} 
+        />
+      );
     }
+    
+    // ETAPA 3: Finalização com Fotos e envio para a API (POST)
     if (telaAgente === "fotos") {
-      return <Fotos onVoltar={() => setTelaAgente("composicaoFamiliar")} onConcluir={() => setTelaAgente("visaoGeral")} />;
+      return (
+        <Fotos 
+          dados={cadastroDados}
+          onVoltar={() => setTelaAgente("composicaoFamiliar")} 
+          onConcluir={() => setTelaAgente("visaoGeral")} 
+        />
+      );
     }
   }
 
