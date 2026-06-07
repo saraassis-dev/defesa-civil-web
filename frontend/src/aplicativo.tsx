@@ -70,7 +70,7 @@ export default function App() {
     idProfissional: Number(localStorage.getItem('profissional-id')) || 1,
     moradia: { status: "ativo", destinoEvacuacao: "", meioRecebimentoAlerta: "" },
     endereco: { rua: '', numero: '', bairro: '', complemento: '', cidade: 'Santo André', cep: '', referencia: '', coordenadas: null },
-    construcao: { numeroPavimentos: "1", tipoConstrucao: "alvenaria", usoImovel: "residential", condicaoOcupacao: "proprio", tempoResidencia: "", grauRisco: "R1" },
+    construcao: { numeroPavimentos: "1", tipoConstrucao: "alvenaria", usoImovel: "residencial", condicaoOcupacao: "proprio", tempoResidencia: "", grauRisco: "R1" },
     avaliacaoRisco: { observacoes: "", historicoOcorrencias: "", areaRisco: "" },
     responsavel: { nomeCompleto: "", dataNascimento: "", sexo: "nao_informado", renda: 0, escolaridade: "", nomeSocial: "", cpf: "", rg: "", telefone: "" },
     membros: [] as any[],
@@ -168,15 +168,17 @@ export default function App() {
     }
 
     if (telaAgente === "fotos") {
-      return (
-        <Fotos
-          dados={cadastroDados}
-          onVoltar={() => setTelaAgente("composicaoFamiliar")}
-          onConcluir={() => setTelaAgente("visaoGeral")}
-        />
-      );
-    }
-  }
+  return (
+    <Fotos
+      dados={cadastroDados}
+      onAtualizarDados={(novosDados: any) =>
+        setCadastroDados((prev) => ({ ...prev, ...novosDados }))
+      }
+      onVoltar={() => setTelaAgente("composicaoFamiliar")}
+      onConcluir={() => setTelaAgente("visaoGeral")}
+    />
+  );
+} }
 
   // FLUXO DO GESTOR (DESKTOP)
   if (fluxoAtivo === "gestor") {
