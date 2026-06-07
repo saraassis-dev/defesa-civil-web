@@ -1,24 +1,9 @@
 import iconeLogo from "../../assets/iconeLogoBranco.svg";
 import "../../styles/composicaoFamiliar.css";
 
-type MembroFamilia = {
-  nome: string;
-  parentesco: string;
-  nascimento: string;
-  status: "Ativo";
-};
-
-type ResumoFamilia = {
-  label: string;
-  valor: number;
-};
-
-type AnimalDomestico = {
-  descricao: string;
-  observacoes: string;
-};
-
 type ComposicaoFamiliarProps = {
+  dados: any;
+  onAtualizarDados: (novosDados: any) => void;
   onVoltar?: () => void;
   onProximo?: () => void;
   onAdicionarMembro?: () => void;
@@ -26,29 +11,9 @@ type ComposicaoFamiliarProps = {
   onEditarAnimal?: () => void;
 };
 
-const membrosFamilia: MembroFamilia[] = [
-  { nome: "Maria Flor", parentesco: "Filha", nascimento: "11/05/2018", status: "Ativo" },
-  { nome: "Jose Leonardo", parentesco: "Filho", nascimento: "27/06/2019", status: "Ativo" },
-  { nome: "Joao Vitor", parentesco: "Filho", nascimento: "19/04/2020", status: "Ativo" },
-];
-
-const resumoFamilia: ResumoFamilia[] = [
-  { label: "Criancas (0 - 12)", valor: 3 },
-  { label: "Idosos (60+)", valor: 0 },
-  { label: "Gestantes", valor: 0 },
-  { label: "Total", valor: 3 },
-];
-
 const deficiencias = ["Motora", "Visual", "Auditiva", "Intelectual"];
 const mobilidades = ["Sem Restricao", "Mobilidade Reduzida", "Acamado"];
 
-const animais: AnimalDomestico[] = [
-  { descricao: "2 Cachorros porte medio", observacoes: "Observacoes / Necessidades" },
-  { descricao: "Especie Quantidade Porte", observacoes: "Observacoes / Necessidades" },
-  { descricao: "Especie Quantidade Porte", observacoes: "Observacoes / Necessidades" },
-];
-
-// Listas mockadas para preview; depois devem vir do cadastro/familia retornado pelo backend.
 function LogoTopo() {
   return (
     <div className="composicao-logo" aria-label="GeoRisc">
@@ -60,51 +25,100 @@ function LogoTopo() {
 }
 
 export default function ComposicaoFamiliar({
+  dados,
+  onAtualizarDados,
   onVoltar,
   onProximo,
   onAdicionarMembro,
   onEditarMembro,
   onEditarAnimal,
 }: ComposicaoFamiliarProps) {
+
+  // ===================== CÁLCULO AUTOMÁTICO DO RESUMO FAMILIAR =====================
+  const anoAtual = new Date().getFullYear();
+
+  const totalMembros = dados.membros.length + (dados.responsavel.nomeCompleto ? 1 : 0);
+
+  // Calcula quantidade de crianças (0 a 12 anos) incluindo responsáveis ou membros
+  let qtdCriancas = 0;
+  let qtdIdosos = 0;
+
+  const todosMoradores = [...dados.membros];
+  if (dados.responsavel.nomeCompleto) {
+    todosMoradores.push(dados.responsavel);
+  }
+
+  todosMoradores.forEach((morador) => {
+    if (morador.dataNascimento) {
+      const anoNasc = Number(morador.dataNascimento.split("-")[0]) || Number(morador.dataNascimento.split("/")[2]);
+      if (anoNasc) {
+        const idade = anoAtual - anoNasc;
+        if (idade <= 12) qtdCriancas++;
+        if (idade >= 60) qtdIdosos++;
+      }
+    }
+  });
+
+  const resumoFamilia = [
+    { label: "Criancas (0 - 12)", valor: qtdCriancas },
+    { label: "Idosos (60+)", valor: qtdIdosos },
+    { label: "Gestantes", valor: 0 }, // Expansão futura
+    { label: "Total", valor: totalMembros },
+  ];
+  // =================================================================================
+
   return (
     <main className="composicao-page">
       <header className="composicao-topbar">
         <LogoTopo />
-
-        <nav className="composicao-etapas" aria-label="Etapas do cadastro">
-          <button type="button">Residencia</button>
-          <button className="ativa" type="button">
-            Familia
-          </button>
-          <button type="button">Fotos</button>
+        <nav className="cadastro-etapas" aria-label="Etapas do cadastro">
+          <button type="button" onClick={onVoltar}>Residencia</button>
+          <button className="ativa" type="button">Familia</button>
+          <button type="button" onClick={onProximo}>Fotos</button>
         </nav>
       </header>
 
+      {/* SEÇÃO DE MORADORES (MEMBROS DA FAMÍLIA) */}
       <section className="composicao-section">
         <div className="composicao-section-header">
           <h1>Composicao Familiar</h1>
           <button type="button" onClick={onAdicionarMembro}>
-            <span aria-hidden="true">+</span>
-            Adicionar Membro
+            <span aria-hidden="true">+</span> Adicionar Membro
           </button>
         </div>
 
         <div className="membros-lista">
-          {membrosFamilia.map((membro) => (
-            <article className="membro-card" key={membro.nome}>
+          {/* Mostra o Responsável principal se ele já foi preenchido na tela anterior */}
+          {dados.responsavel.nomeCompleto && (
+            <article className="membro-card" style={{ borderLeft: "4px solid #00336a" }}>
               <div>
-                <strong>{membro.nome}</strong>
-                <span>{membro.parentesco}</span>
-                <span>{membro.nascimento}</span>
+                <strong>{dados.responsavel.nomeCompleto}</strong>
+                <span>Responsável Familiar</span>
+                <span>{dados.responsavel.dataNascimento}</span>
               </div>
-              <span className="membro-status">{membro.status}</span>
-              <button type="button" onClick={onEditarMembro}>
-                Editar
-              </button>
+              <span className="membro-status" style={{ background: "#e1f5fe", color: "#0288d1" }}>Chefe</span>
             </article>
-          ))}
+          )}
+
+          {/* Renderiza dinamicamente os membros cadastrados na prancheta */}
+          {dados.membros.length === 0 ? (
+            <p style={{ color: "#7f8c8d", fontStyle: "italic", padding: "10px 0" }}>Nenhum membro adicional cadastrado.</p>
+          ) : (
+            dados.membros.map((membro: any, index: number) => (
+              <article className="membro-card" key={index}>
+                <div>
+                  <strong>{membro.nome || "Não informado"}</strong>
+                  <span>{membro.parentesco || "Outro"}</span>
+                  <span>{membro.dataNascimento}</span>
+                </div>
+                <span className="membro-status">Ativo</span>
+                <button type="button" onClick={onEditarMembro}>Editar</button>
+              </article>
+            ))
+          )}
         </div>
 
+        {/* CARDS DINÂMICOS DE RESUMO */}
         <div className="resumo-familia-grid">
           {resumoFamilia.map((item) => (
             <div className="resumo-familia-card" key={item.label}>
@@ -115,17 +129,16 @@ export default function ComposicaoFamiliar({
         </div>
       </section>
 
+      {/* SEÇÃO DE SAÚDE E ACESSIBILIDADE */}
       <section className="composicao-section">
         <h2>Saude, Deficiencia e Mobilidade</h2>
-
         <div className="saude-card">
           <label>
             Selecione o morador
-            <select defaultValue="Maria Flor">
-              {membrosFamilia.map((membro) => (
-                <option key={membro.nome} value={membro.nome}>
-                  {membro.nome}
-                </option>
+            <select defaultValue={dados.responsavel.nomeCompleto || "padrão"}>
+              {dados.responsavel.nomeCompleto && <option value={dados.responsavel.nomeCompleto}>{dados.responsavel.nomeCompleto} (Resp.)</option>}
+              {dados.membros.map((membro: any, index: number) => (
+                <option key={index} value={membro.nome}>{membro.nome}</option>
               ))}
             </select>
           </label>
@@ -135,8 +148,7 @@ export default function ComposicaoFamiliar({
             <div className="checkbox-grid">
               {deficiencias.map((deficiencia) => (
                 <label key={deficiencia}>
-                  <input type="checkbox" />
-                  {deficiencia}
+                  <input type="checkbox" /> {deficiencia}
                 </label>
               ))}
             </div>
@@ -147,8 +159,7 @@ export default function ComposicaoFamiliar({
             <div className="radio-list">
               {mobilidades.map((mobilidade, index) => (
                 <label key={mobilidade}>
-                  <input type="radio" name="mobilidade" defaultChecked={index === 0} />
-                  {mobilidade}
+                  <input type="radio" name="mobilidade" defaultChecked={index === 0} /> {mobilidade}
                 </label>
               ))}
             </div>
@@ -156,42 +167,40 @@ export default function ComposicaoFamiliar({
 
           <label>
             Doencas Cronicas / Observacoes
-            <textarea />
+            <textarea placeholder="Ex: Diabetes, Hipertensão, uso de cadeira de rodas..." />
           </label>
         </div>
       </section>
 
+      {/* SEÇÃO DE ANIMAIS DOMÉSTICOS */}
       <section className="composicao-section">
         <div className="composicao-section-header">
           <h2>Animais Domesticos</h2>
           <button type="button" onClick={onEditarAnimal}>
-            <span aria-hidden="true">+</span>
-            Adicionar Animal
+            <span aria-hidden="true">+</span> Adicionar Animal
           </button>
         </div>
 
         <div className="animais-lista">
-          {animais.map((animal, index) => (
-            <article className="animal-composicao-card" key={`${animal.descricao}-${index}`}>
-              <div>
-                <strong>{animal.descricao}</strong>
-                <span>{animal.observacoes}</span>
-              </div>
-              <button type="button" onClick={onEditarAnimal}>
-                Editar
-              </button>
-            </article>
-          ))}
+          {dados.animais.length === 0 ? (
+            <p style={{ color: "#7f8c8d", fontStyle: "italic", padding: "10px 0" }}>Nenhum animal registrado para esta residência.</p>
+          ) : (
+            dados.animais.map((animal: any, index: number) => (
+              <article className="animal-composicao-card" key={index}>
+                <div>
+                  <strong>{animal.tipo || animal.descricao}</strong>
+                  <span>{animal.quantidade || 1} unidade(s) - {animal.observacoes || "Sem observações"}</span>
+                </div>
+                <button type="button" onClick={onEditarAnimal}>Editar</button>
+              </article>
+            ))
+          )}
         </div>
       </section>
 
       <footer className="composicao-actions">
-        <button type="button" onClick={onVoltar}>
-          Voltar
-        </button>
-        <button type="button" onClick={onProximo}>
-          Proximo
-        </button>
+        <button type="button" onClick={onVoltar}>Voltar</button>
+        <button type="button" onClick={onProximo}>Proximo</button>
       </footer>
     </main>
   );

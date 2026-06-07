@@ -2,12 +2,14 @@ import iconeLogo from "../../assets/iconeLogo.svg";
 import vetorLogo from "../../assets/vetor.svg";
 import "../../styles/telaInicial.css";
 
+// 1. Atualizamos os tipos para receber as ferramentas do aplicativo.tsx
 type TelaInicialProps = {
-  // Hoje apenas avanca para a lista; aqui entra a validacao do codigo de acesso quando houver endpoint.
+  value: string;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onEntrar: () => void;
 };
 
-export default function TelaInicial({ onEntrar }: TelaInicialProps) {
+export default function TelaInicial({ value, onChange, onEntrar }: TelaInicialProps) {
   return (
     <main className="tela-inicial">
       <section className="login-card" aria-labelledby="login-titulo">
@@ -20,9 +22,17 @@ export default function TelaInicial({ onEntrar }: TelaInicialProps) {
 
         <label className="codigo-field" htmlFor="codigo-acesso">
           <span id="login-titulo">Insira seu codigo:</span>
-          <input id="codigo-acesso" type="text" placeholder="xxxxxxxxx" />
+          {/* 2. CONECTAMOS O INPUT: Agora ele escuta e escreve na memória global */}
+          <input 
+            id="codigo-acesso" 
+            type="text" 
+            placeholder="xxxxxxxxx" 
+            value={value}
+            onChange={onChange}
+          />
         </label>
 
+        {/* 3. O botão agora dispara a validação do 001/100 */}
         <button className="entrar-button" type="button" onClick={onEntrar}>
           Entrar
         </button>
