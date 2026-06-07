@@ -1,4 +1,3 @@
-// Tela manual de teste mantida no codigo, mas sem rota ativa por decisao do projeto.
 export function renderPainelSupabase(): string {
   return `<!doctype html>
 <html lang="pt-BR">
@@ -455,9 +454,7 @@ export function renderPainelSupabase(): string {
       if (!motivoAlteracao) throw new Error('Informe o motivo da alteracao para registrar a auditoria.');
 
       const payload = {
-        // O backend usa idProfissional para vincular cada diferenca salva em VINCULO_MORADIA_PESSOA ao responsavel pela edicao.
         idProfissional: getProfessionalId(),
-        // O motivo e enviado junto do PUT porque o service grava esse texto em cada item do historico de alteracoes.
         motivoAlteracao
       };
 
