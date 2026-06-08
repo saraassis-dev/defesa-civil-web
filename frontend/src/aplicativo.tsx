@@ -9,9 +9,10 @@ import VisaoGeralAgente from "./pages/agente/visaoGeralAgente";
 import DetalhesCadastro from "./pages/gestor/detalhesCadastro";
 import InformacoesUsuarios from "./pages/gestor/informacoesUsuarios";
 import TelaInicial from "./pages/gestor/telaInicial";
+import api from "./services/api";
 import { OfflineService } from "./services/offline.service";
 
-type Tela = "login" | "usuarios" | "detalhes";
+type Tela = "login" | "usuarios" | "detalhes" | "editarCadastro" | "editarFamilia" | "editarFotos";
 
 type TelaAgente =
   | "login"
@@ -23,6 +24,62 @@ type TelaAgente =
   | "editarAnimal"
   | "editarMembro"
   | "fotos";
+
+function mapearFamiliaParaFormulario(familia: any, base: any) {
+  const responsavel = familia.responsavel ?? {};
+  const vulnerabilidade = responsavel.vulnerabilidade ?? {};
+
+  return {
+    ...base,
+    idProfissional: Number(localStorage.getItem("profissional-id")) || Number(familia.idProfissional) || base.idProfissional,
+    moradia: {
+      ...base.moradia,
+      ...(familia.moradia ?? {}),
+    },
+    endereco: {
+      ...base.endereco,
+      ...(familia.endereco ?? {}),
+    },
+    construcao: {
+      ...base.construcao,
+      ...(familia.construcao ?? {}),
+    },
+    avaliacaoRisco: {
+      ...base.avaliacaoRisco,
+      ...(familia.avaliacaoRisco ?? {}),
+    },
+    responsavel: {
+      ...base.responsavel,
+      ...responsavel,
+      vulnerabilidade: {
+        ...base.responsavel.vulnerabilidade,
+        ...vulnerabilidade,
+      },
+    },
+    membros: (familia.membros ?? []).map((membro: any) => ({
+      ...membro,
+      vulnerabilidade: {
+        tipoMobilidade: "normal",
+        tipoDeficiencia: "nenhuma",
+        observacao: "",
+        ...(membro.vulnerabilidade ?? {}),
+      },
+    })),
+    animais: (familia.animais ?? []).map((animal: any) => ({
+      ...animal,
+      tipo: animal.tipo ?? animal.especie ?? "",
+      fotos: Array.isArray(animal.fotos) ? animal.fotos : [],
+    })),
+    fotos: (familia.fotos ?? []).map((foto: any) => ({
+      id: foto.id ?? `${Date.now()}-${Math.random()}`,
+      tipo: foto.tipo ?? "outro",
+      nomeArquivo: foto.nomeArquivo ?? "foto-anexada.png",
+      url: foto.url,
+      sinaisRisco: foto.sinaisRisco ?? [],
+      anexadaEm: foto.anexadaEm ?? new Date().toISOString(),
+    })).filter((foto: any) => Boolean(foto.url)),
+  };
+}
 
 export default function App() {
   useEffect(() => {
@@ -69,6 +126,7 @@ export default function App() {
   });
 
   const [codigoAcesso, setCodigoAcesso] = useState("");
+  const [cadastroGestorSelecionadoId, setCadastroGestorSelecionadoId] = useState<string | null>(null);
 
   const [indiceAnimalEditando, setIndiceAnimalEditando] = useState<
     number | null
@@ -81,6 +139,7 @@ export default function App() {
       status: "ativo",
       destinoEvacuacao: "",
       meioRecebimentoAlerta: "",
+      possuiVeiculo: null as boolean | null,
     },
 
     endereco: {
@@ -88,17 +147,19 @@ export default function App() {
       numero: "",
       bairro: "",
       complemento: "",
-      cidade: "Santo André",
+      cidade: "",
       cep: "",
+      estado: "",
+      pais: "",
       referencia: "",
       coordenadas: null,
     },
 
     construcao: {
       numeroPavimentos: "1",
-      tipoConstrucao: "alvenaria",
+      tipoConstrucao: "",
       usoImovel: "residencial",
-      condicaoOcupacao: "proprio",
+      condicaoOcupacao: "",
       tempoResidencia: "",
       grauRisco: "R1",
     },
@@ -113,12 +174,30 @@ export default function App() {
       nomeCompleto: "",
       dataNascimento: "",
       sexo: "nao_informado",
-      renda: 0,
+      renda: "",
       escolaridade: "",
+      statusVida: "ativo",
       nomeSocial: "",
       cpf: "",
       rg: "",
       telefone: "",
+      telefoneEmergencia: "",
+      email: "",
+      nis: "",
+      corRaca: "nao_informado",
+      estadoCivil: "outro",
+      nomePai: "",
+      nomeMae: "",
+      profissao: "",
+      vulnerabilidade: {
+        tipoMobilidade: "normal",
+        tipoDeficiencia: "nenhuma",
+        observacao: "",
+        gestante: false,
+        periodoGestacional: "",
+        lactante: false,
+        periodoAmamentacao: "",
+      },
     },
 
     membros: [] as any[],
@@ -145,6 +224,19 @@ export default function App() {
 
     alert("Código não reconhecido! Use '100' para Agente ou '001' para Gestor.");
   };
+
+  async function iniciarEdicaoGestor(id: string) {
+    try {
+      const resposta = await api.get(`/familias/${id}`);
+      setCadastroDados((prev) => mapearFamiliaParaFormulario(resposta.data.familia, prev));
+      setCadastroGestorSelecionadoId(id);
+      setIndiceAnimalEditando(null);
+      setTela("editarCadastro");
+    } catch (error) {
+      console.error("Erro ao carregar cadastro para edição:", error);
+      alert("Não foi possível carregar o cadastro para edição.");
+    }
+  }
 
   if (fluxoAtivo === "agente") {
     if (telaAgente === "identificacaoAgente") {
@@ -276,13 +368,65 @@ export default function App() {
             setCodigoAcesso("");
             setIndiceAnimalEditando(null);
           }}
-          onSelecionarUsuario={() => setTela("detalhes")}
+          onSelecionarUsuario={(id) => {
+            // Ajuste atual: guarda o id real da familia para buscar GET /familias/:id no detalhe.
+            setCadastroGestorSelecionadoId(id);
+            setTela("detalhes");
+          }}
         />
       );
     }
 
     if (tela === "detalhes") {
-      return <DetalhesCadastro onVoltar={() => setTela("usuarios")} />;
+      return (
+        <DetalhesCadastro
+          cadastroId={cadastroGestorSelecionadoId}
+          onVoltar={() => setTela("usuarios")}
+          onEditar={(id) => iniciarEdicaoGestor(id)}
+          onArquivado={() => setTela("usuarios")}
+        />
+      );
+    }
+
+    if (tela === "editarCadastro") {
+      return (
+        <CadastroNovo
+          dados={cadastroDados}
+          onAtualizarDados={(novosDados: any) =>
+            setCadastroDados((prev) => ({ ...prev, ...novosDados }))
+          }
+          onCancelar={() => setTela("detalhes")}
+          onProximo={() => setTela("editarFamilia")}
+        />
+      );
+    }
+
+    if (tela === "editarFamilia") {
+      return (
+        <ComposicaoFamiliar
+          dados={cadastroDados}
+          onAtualizarDados={(novosDados: any) =>
+            setCadastroDados((prev) => ({ ...prev, ...novosDados }))
+          }
+          onVoltar={() => setTela("editarCadastro")}
+          onProximo={() => setTela("editarFotos")}
+        />
+      );
+    }
+
+    if (tela === "editarFotos") {
+      return (
+        <Fotos
+          dados={cadastroDados}
+          modo="editar"
+          cadastroId={cadastroGestorSelecionadoId}
+          onAtualizarDados={(novosDados: any) =>
+            setCadastroDados((prev) => ({ ...prev, ...novosDados }))
+          }
+          onVoltar={() => setTela("editarFamilia")}
+          onConcluir={() => setTela("detalhes")}
+        />
+      );
     }
   }
 

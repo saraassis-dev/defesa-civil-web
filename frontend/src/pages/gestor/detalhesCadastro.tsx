@@ -1,10 +1,13 @@
+import { useEffect, useState } from "react";
 import iconeLogo from "../../assets/iconeLogoBranco.svg";
 import setaIcone from "../../assets/seta.svg";
+import { baixarRelatorioCsv } from "../../helpers/relatorio.helper";
+import api from "../../services/api";
 import "../../styles/detalhesCadastro.css";
 
 type Prioridade = {
   nome: string;
-  tipo: "alta" | "media" | "baixa";
+  tipo: "maxima" | "alta" | "media" | "baixa";
 };
 
 type MembroFamilia = {
@@ -46,59 +49,15 @@ type Cadastro = {
   raca: string;
   mobilidade: string;
   deficiencia: string;
+  gestante: string;
+  tempoGestacao: string;
+  lactante: string;
+  tempoLactante: string;
   observacoes: string;
   prioridades: Prioridade[];
+  fotos: Array<{ url: string; tipo: string }>;
   membrosFamilia: MembroFamilia[];
-  animais: string[];
-};
-
-// Mock do detalhe: substituir por GET /familias/:id usando o id selecionado na lista.
-const cadastroMock: Cadastro = {
-  nomeCompleto: "Maria Silva Dos Santos",
-  nomeSocial: "Dona Maria",
-  cpf: "123.456.708-00",
-  dataNascimento: "12/02/1980",
-  telefone: "(98) 76543-2001",
-  composicaoFamiliar: "3 pessoas",
-  endereco: "Rua das Oliveiras, n. 123 - Santo Andre, SP",
-  coordenadas: "-23.6642, -46.5383",
-  pontoReferencia: "Proximo a Escola Estadual",
-  email: "dona.maria.007@gmail.com",
-  possuiVeiculo: "Nao",
-  nomeMae: "Valkiria Silva Pereira",
-  nomePai: "Joao Pedro dos Santos",
-  sexo: "Feminino",
-  renda: "R$ 1.000,00",
-  situacaoOcupacional: "Autonomo",
-  escolaridade: "Ensino Medio Completo",
-  nis: "2836462824",
-  statusVida: "Vivo",
-  estadoCivil: "Solteiro",
-  raca: "Pardo",
-  mobilidade: "Sem Restricao",
-  deficiencia: "N/A",
-  observacoes: "N/A",
-  prioridades: [
-    { nome: "Mobilidade reduzida", tipo: "alta" },
-    { nome: "Criancas", tipo: "media" },
-  ],
-  membrosFamilia: [
-    {
-      nome: "Maria Flor",
-      parentesco: "Filha",
-      nascimento: "11/05/2018",
-      documento: "123.456.78-05",
-      sexo: "Feminino",
-      ocupacao: "Estudante",
-      escolaridade: "Ensino Fundamental",
-      renda: "R$ 0,00",
-      statusVida: "Vivo",
-      mobilidade: "Sem restricao de mobilidade",
-      deficiencia: "Sem deficiencia",
-      statusCadastro: "Ativo",
-    },
-  ],
-  animais: ["Cachorro | Porte pequeno"],
+  animais: Array<{ descricao: string; fotoUrl?: string }>;
 };
 
 function InfoField({
@@ -119,25 +78,198 @@ function InfoField({
 }
 
 type DetalhesCadastroProps = {
+  cadastroId?: string | null;
   onVoltar?: () => void;
+  onEditar?: (id: string) => void;
+  onArquivado?: () => void;
 };
 
-export default function DetalhesCadastro({ onVoltar }: DetalhesCadastroProps) {
-  const cadastro = cadastroMock;
+function formatarValor(value: unknown, fallback = "Não informado") {
+  return value === null || value === undefined || value === "" ? fallback : String(value);
+}
+
+function formatarEndereco(familia: any) {
+  // Ajuste atual: monta o endereco exibido a partir do agregado real vindo do banco.
+  const endereco = familia.endereco ?? {};
+  return [
+    endereco.rua,
+    endereco.numero ? `n. ${endereco.numero}` : "",
+    endereco.bairro,
+    endereco.cidade,
+    endereco.estado,
+  ].filter(Boolean).join(" - ") || "Não informado";
+}
+
+function formatarCoordenadas(familia: any) {
+  const coordenadas = familia.endereco?.coordenadas;
+  if (!coordenadas) return "Não informado";
+  return `${coordenadas.latitude}, ${coordenadas.longitude}`;
+}
+
+function formatarPrioridade(value: unknown) {
+  const prioridade = String(value ?? "baixa");
+  const labels: Record<string, string> = {
+    maxima: "Máxima",
+    alta: "Alta",
+    media: "Média",
+    baixa: "Baixa",
+  };
+
+  return labels[prioridade] ?? "Baixa";
+}
+
+function tipoPrioridade(value: unknown): Prioridade["tipo"] {
+  const prioridade = String(value ?? "baixa");
+  return prioridade === "maxima" ? "maxima" : prioridade === "media" ? "media" : prioridade === "alta" ? "alta" : "baixa";
+}
+
+function primeiraFotoAnimal(animal: any) {
+  // Ajuste atual: aceita fotos vindas tanto do cadastro offline quanto do formato salvo no banco.
+  if (typeof animal.fotoUrl === "string" && animal.fotoUrl) return animal.fotoUrl;
+  if (typeof animal.urlFoto === "string" && animal.urlFoto) return animal.urlFoto;
+  if (typeof animal.foto === "string" && animal.foto) return animal.foto;
+  if (typeof animal.imagem === "string" && animal.imagem) return animal.imagem;
+
+  const fotos = Array.isArray(animal.fotos)
+    ? animal.fotos
+    : Array.isArray(animal.fotosAnimal)
+      ? animal.fotosAnimal
+      : [];
+
+  const primeiraFoto = fotos.find((foto: any) => foto?.url || foto?.fotoUrl || foto?.base64);
+  return primeiraFoto?.url ?? primeiraFoto?.fotoUrl ?? primeiraFoto?.base64;
+}
+
+function mapearFamiliaParaCadastro(familia: any): Cadastro {
+  // Ajuste atual: converte GET /familias/:id para o formato que a tela de detalhes ja renderiza.
+  const responsavel = familia.responsavel ?? {};
+  const vulnerabilidade = responsavel.vulnerabilidade ?? {};
+  const prioridade = familia.prioridadeEvacuacao ?? "baixa";
+
+  return {
+    nomeCompleto: formatarValor(responsavel.nomeCompleto),
+    nomeSocial: formatarValor(responsavel.nomeSocial),
+    cpf: formatarValor(responsavel.cpf),
+    dataNascimento: formatarValor(responsavel.dataNascimento),
+    telefone: formatarValor(responsavel.telefone),
+    composicaoFamiliar: `${familia.totalMoradores ?? familia.moradores?.length ?? 0} pessoas`,
+    endereco: formatarEndereco(familia),
+    coordenadas: formatarCoordenadas(familia),
+    pontoReferencia: formatarValor(familia.endereco?.referencia),
+    email: formatarValor(responsavel.email),
+    possuiVeiculo: familia.moradia?.possuiVeiculo === null || familia.moradia?.possuiVeiculo === undefined
+      ? "Não informado"
+      : familia.moradia.possuiVeiculo ? "Sim" : "Não",
+    nomeMae: formatarValor(responsavel.nomeMae),
+    nomePai: formatarValor(responsavel.nomePai),
+    sexo: formatarValor(responsavel.sexo),
+    renda: formatarValor(responsavel.renda),
+    situacaoOcupacional: formatarValor(responsavel.profissao),
+    escolaridade: formatarValor(responsavel.escolaridade),
+    nis: formatarValor(responsavel.nis),
+    statusVida: formatarValor(responsavel.statusVida),
+    estadoCivil: formatarValor(responsavel.estadoCivil),
+    raca: formatarValor(responsavel.corRaca),
+    mobilidade: formatarValor(vulnerabilidade.tipoMobilidade),
+    deficiencia: formatarValor(vulnerabilidade.tipoDeficiencia),
+    gestante: vulnerabilidade.gestante ? "Sim" : "Não",
+    tempoGestacao: formatarValor(vulnerabilidade.periodoGestacional),
+    lactante: vulnerabilidade.lactante ? "Sim" : "Não",
+    tempoLactante: formatarValor(vulnerabilidade.periodoAmamentacao),
+    observacoes: formatarValor(familia.avaliacaoRisco?.observacoes),
+    prioridades: [{ nome: formatarPrioridade(prioridade), tipo: tipoPrioridade(prioridade) }],
+    fotos: (familia.fotos ?? []).map((foto: any) => ({
+      url: foto.url,
+      tipo: formatarValor(foto.tipo, "Foto"),
+    })).filter((foto: { url: string }) => Boolean(foto.url)),
+    membrosFamilia: (familia.membros ?? []).map((membro: any) => ({
+      nome: formatarValor(membro.nomeCompleto),
+      parentesco: formatarValor(membro.parentesco),
+      nascimento: formatarValor(membro.dataNascimento),
+      documento: formatarValor(membro.cpf),
+      sexo: formatarValor(membro.sexo),
+      ocupacao: formatarValor(membro.profissao),
+      escolaridade: formatarValor(membro.escolaridade),
+      renda: formatarValor(membro.renda),
+      statusVida: formatarValor(membro.statusVida),
+      mobilidade: formatarValor(membro.vulnerabilidade?.tipoMobilidade),
+      deficiencia: formatarValor(membro.vulnerabilidade?.tipoDeficiencia),
+      statusCadastro: familia.moradia?.status === "inativo" ? "Desativado" : "Ativo",
+    })),
+    animais: (familia.animais ?? []).map((animal: any) => ({
+      descricao: `${formatarValor(animal.especie, "Animal")} | Porte ${formatarValor(animal.porte)}`,
+      fotoUrl: primeiraFotoAnimal(animal),
+    })),
+  };
+}
+
+export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onArquivado }: DetalhesCadastroProps) {
+  const [cadastro, setCadastro] = useState<Cadastro | null>(null);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState("");
+  const [processandoAcao, setProcessandoAcao] = useState("");
+
+  useEffect(() => {
+    async function carregarDetalhes() {
+      if (!cadastroId) {
+        setErro("Nenhum cadastro selecionado.");
+        setCarregando(false);
+        return;
+      }
+
+      try {
+        setCarregando(true);
+        setErro("");
+        const resposta = await api.get(`/familias/${cadastroId}`);
+        setCadastro(mapearFamiliaParaCadastro(resposta.data.familia));
+      } catch (error) {
+        console.error("Erro ao carregar detalhe do cadastro:", error);
+        setErro("Não foi possível carregar o detalhe do cadastro.");
+      } finally {
+        setCarregando(false);
+      }
+    }
+
+    carregarDetalhes();
+  }, [cadastroId]);
 
   function editarCadastro() {
-    // Integrar com PUT /familias/:id ou endpoints especificos de responsavel/residencia.
-    console.log("Editar cadastro");
+    if (!cadastroId) return;
+    onEditar?.(cadastroId);
   }
 
-  function arquivarCadastro() {
-    // Integrar com PUT /familias/:id/inativar para desativar o cadastro.
-    console.log("Arquivar cadastro");
+  async function arquivarCadastro() {
+    if (!cadastroId || processandoAcao) return;
+    const confirmou = window.confirm("Arquivar este cadastro? Ele ficará inativo para edição.");
+    if (!confirmou) return;
+
+    try {
+      setProcessandoAcao("arquivar");
+      await api.put(`/familias/${cadastroId}/inativar`, {
+        motivoAlteracao: "Cadastro arquivado pelo gestor",
+      });
+      alert("Cadastro arquivado com sucesso.");
+      onArquivado?.();
+    } catch (error: any) {
+      console.error("Erro ao arquivar cadastro:", error);
+      alert(error?.response?.data?.erro || "Não foi possível arquivar o cadastro.");
+    } finally {
+      setProcessandoAcao("");
+    }
   }
 
-  function exportarCadastro() {
-    // Integrar com a rota de relatorio/exportacao se o backend expuser download por familia.
-    console.log("Exportar cadastro");
+  async function exportarCadastro() {
+    if (processandoAcao) return;
+
+    try {
+      setProcessandoAcao("exportar");
+      await baixarRelatorioCsv("relatorio-familias.csv");
+    } catch (error) {
+      console.error("Erro ao exportar relatório:", error);
+      alert("Não foi possível exportar o relatório.");
+    } finally {
+      setProcessandoAcao("");
+    }
   }
 
   return (
@@ -157,7 +289,11 @@ export default function DetalhesCadastro({ onVoltar }: DetalhesCadastroProps) {
       <main className="detalhes-container">
         <h1>Detalhes do cadastro</h1>
 
-        <section className="cadastro-card">
+        {carregando ? <p>Carregando dados do banco...</p> : null}
+        {erro ? <p>{erro}</p> : null}
+        {!cadastro && !carregando && !erro ? <p>Nenhum cadastro encontrado.</p> : null}
+
+        {cadastro ? <section className="cadastro-card">
           <div className="main-grid">
             <div className="dados-grid">
               <InfoField label="Nome completo" value={cadastro.nomeCompleto} large />
@@ -165,17 +301,16 @@ export default function DetalhesCadastro({ onVoltar }: DetalhesCadastroProps) {
               <InfoField label="CPF" value={cadastro.cpf} />
               <InfoField label="Data de nascimento" value={cadastro.dataNascimento} />
               <InfoField label="Telefone" value={cadastro.telefone} />
-              <InfoField label="Composicao familiar" value={cadastro.composicaoFamiliar} />
-              <InfoField label="Endereco" value={cadastro.endereco} large />
+              <InfoField label="Composição familiar" value={cadastro.composicaoFamiliar} />
+              <InfoField label="Endereço" value={cadastro.endereco} large />
               <InfoField label="Coordenadas" value={cadastro.coordenadas} />
-              <InfoField label="Ponto de referencia" value={cadastro.pontoReferencia} />
+              <InfoField label="Ponto de referência" value={cadastro.pontoReferencia} />
               <InfoField label="E-mail" value={cadastro.email} />
-              <InfoField label="Possui veiculo?" value={cadastro.possuiVeiculo} />
+              <InfoField label="Possui veículo?" value={cadastro.possuiVeiculo} />
             </div>
 
             <aside className="prioridades-box">
               <h2>Prioridades</h2>
-              <span className="nivel-alta">Alta</span>
 
               <div className="prioridades-lista">
                 {cadastro.prioridades.map((prioridade) => (
@@ -187,32 +322,44 @@ export default function DetalhesCadastro({ onVoltar }: DetalhesCadastroProps) {
 
               <div className="fotos-box">
                 <p>Fotos</p>
-                <div className="foto-placeholder">Imagem</div>
+                {cadastro.fotos[0] ? (
+                  <img
+                    className="foto-placeholder"
+                    src={cadastro.fotos[0].url}
+                    alt={`Foto do cadastro: ${cadastro.fotos[0].tipo}`}
+                  />
+                ) : (
+                  <div className="foto-placeholder">Imagem</div>
+                )}
               </div>
             </aside>
           </div>
 
           <section className="dados-complementares">
-            <InfoField label="Nome da mae" value={cadastro.nomeMae} large />
+            <InfoField label="Nome da mãe" value={cadastro.nomeMae} large />
             <InfoField label="Nome do pai" value={cadastro.nomePai} large />
 
             <InfoField label="Sexo" value={cadastro.sexo} />
             <InfoField label="Renda" value={cadastro.renda} />
-            <InfoField label="Situacao ocupacional" value={cadastro.situacaoOcupacional} />
+            <InfoField label="Situação ocupacional" value={cadastro.situacaoOcupacional} />
             <InfoField label="Escolaridade" value={cadastro.escolaridade} />
 
             <InfoField label="NIS" value={cadastro.nis} />
             <InfoField label="Status de vida" value={cadastro.statusVida} />
             <InfoField label="Estado civil" value={cadastro.estadoCivil} />
-            <InfoField label="Raca" value={cadastro.raca} />
+            <InfoField label="Raça" value={cadastro.raca} />
 
             <InfoField label="Mobilidade" value={cadastro.mobilidade} />
-            <InfoField label="Deficiencia" value={cadastro.deficiencia} />
-            <InfoField label="Doencas cronicas / Observacoes" value={cadastro.observacoes} large />
+            <InfoField label="Deficiência" value={cadastro.deficiencia} />
+            <InfoField label="Gestante" value={cadastro.gestante} />
+            <InfoField label="Tempo de gestação" value={cadastro.tempoGestacao} />
+            <InfoField label="Lactante" value={cadastro.lactante} />
+            <InfoField label="Tempo de lactante" value={cadastro.tempoLactante} />
+            <InfoField label="Doenças crônicas / Observações" value={cadastro.observacoes} large />
           </section>
 
           <section className="familia-section">
-            <h2>Composicao familiar</h2>
+            <h2>Composição familiar</h2>
 
             {cadastro.membrosFamilia.map((membro) => (
               <div className="familia-card" key={membro.nome}>
@@ -249,26 +396,30 @@ export default function DetalhesCadastro({ onVoltar }: DetalhesCadastroProps) {
             <h2>Animais</h2>
 
             {cadastro.animais.map((animal) => (
-              <div className="animal-card" key={animal}>
-                <strong>{animal}</strong>
-                <div className="animal-placeholder">Foto do animal</div>
+              <div className="animal-card" key={animal.descricao}>
+                <strong>{animal.descricao}</strong>
+                {animal.fotoUrl ? (
+                  <img className="animal-placeholder" src={animal.fotoUrl} alt={`Foto do animal: ${animal.descricao}`} />
+                ) : (
+                  <div className="animal-placeholder">Foto do animal</div>
+                )}
               </div>
             ))}
           </section>
-        </section>
+        </section> : null}
       </main>
 
       <footer className="footer-actions">
-        <button type="button" onClick={exportarCadastro}>
-          Exportar
+        <button type="button" onClick={exportarCadastro} disabled={Boolean(processandoAcao)}>
+          {processandoAcao === "exportar" ? "Exportando..." : "Exportar relatório"}
         </button>
 
-        <button type="button" onClick={editarCadastro}>
+        <button type="button" onClick={editarCadastro} disabled={Boolean(processandoAcao) || !cadastroId}>
           Editar
         </button>
 
-        <button type="button" onClick={arquivarCadastro}>
-          Arquivar
+        <button type="button" onClick={arquivarCadastro} disabled={Boolean(processandoAcao) || !cadastroId}>
+          {processandoAcao === "arquivar" ? "Arquivando..." : "Arquivar"}
         </button>
       </footer>
     </div>

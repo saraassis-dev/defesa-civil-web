@@ -1,11 +1,14 @@
-import { useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import iconeLogo from "../../assets/iconeLogoBranco.svg";
+import { aplicarEstadoVisualCampos } from "../../helpers/camposVisuais.helper";
 import api from "../../services/api";
 import { OfflineService } from "../../services/offline.service";
 import "../../styles/fotos.css";
 
 type FotosProps = {
   dados: any;
+  modo?: "criar" | "editar";
+  cadastroId?: string | null;
   onAtualizarDados?: (novosDados: any) => void;
   onVoltar?: () => void;
   onConcluir?: () => void;
@@ -34,10 +37,10 @@ const formatosPermitidos = ["image/jpeg", "image/png"];
 
 const sinaisRisco = [
   "Rachaduras",
-  "Encosta Instavel",
-  "Erosao",
+  "Encosta instável",
+  "Erosão",
   "Alagamento Recorrente",
-  "Vegetacao Solta",
+  "Vegetação solta",
 ];
 
 function LogoTopo() {
@@ -60,7 +63,7 @@ function arquivoParaDataUrl(arquivo: File): Promise<string> {
     const leitor = new FileReader();
 
     leitor.onload = () => resolve(String(leitor.result));
-    leitor.onerror = () => reject(new Error("Nao foi possivel ler a imagem."));
+    leitor.onerror = () => reject(new Error("Não foi possível ler a imagem."));
 
     leitor.readAsDataURL(arquivo);
   });
@@ -85,8 +88,35 @@ function normalizarFotosIniciais(fotosRecebidas: any[] = []): FotoLocal[] {
   }));
 }
 
+function obterMensagemErroCadastro(erro: any) {
+  // Ajuste atual: erro 400 e validacao do backend, nao instabilidade de rede.
+  const detalhes = erro?.response?.data?.detalhes;
+  if (Array.isArray(detalhes) && detalhes.length > 0) {
+    return detalhes.join("\n");
+  }
+
+  return erro?.response?.data?.erro || "Dados inválidos para cadastro.";
+}
+
+function validarCamposObrigatoriosCadastro(dados: any) {
+  // Ajuste atual: permite navegar entre etapas e exige obrigatorios apenas ao concluir.
+  const camposFaltando: string[] = [];
+
+  if (!dados.endereco?.coordenadas) camposFaltando.push("sincronizar ou inserir manualmente o GPS");
+  if (!dados.endereco?.bairro?.trim()) camposFaltando.push("bairro/região");
+  if (!dados.construcao?.tipoConstrucao) camposFaltando.push("tipo de construção");
+  if (!dados.responsavel?.nomeCompleto?.trim()) camposFaltando.push("nome completo do chefe de família");
+  if (!dados.responsavel?.dataNascimento) camposFaltando.push("data de nascimento");
+  if (!dados.responsavel?.telefone?.trim()) camposFaltando.push("telefone do chefe de família");
+  if (!dados.responsavel?.sexo) camposFaltando.push("sexo");
+
+  return camposFaltando;
+}
+
 export default function Fotos({
   dados,
+  modo = "criar",
+  cadastroId,
   onAtualizarDados,
   onVoltar,
   onConcluir,
@@ -103,6 +133,10 @@ export default function Fotos({
     normalizarFotosIniciais(dados.fotos ?? [])
   );
   const [erroFotos, setErroFotos] = useState("");
+
+  useEffect(() => {
+    return aplicarEstadoVisualCampos(".fotos-page");
+  }, [tipoFotoSelecionado, observacoes]);
 
   function prepararFotosParaPayload(
     listaFotos: FotoLocal[],
@@ -151,7 +185,7 @@ export default function Fotos({
     );
 
     if (arquivosInvalidos.length > 0) {
-      setErroFotos("Formato invalido. Selecione apenas imagens JPG ou PNG.");
+      setErroFotos("Formato inválido. Selecione apenas imagens JPG ou PNG.");
       return;
     }
 
@@ -173,7 +207,7 @@ export default function Fotos({
       salvarFotosNoCadastro(fotosAtualizadas);
       setErroFotos("");
     } catch {
-      setErroFotos("Nao foi possivel anexar a imagem. Tente novamente.");
+      setErroFotos("Não foi possível anexar a imagem. Tente novamente.");
     }
   }
 
@@ -189,9 +223,15 @@ export default function Fotos({
   }
 
   const lidarComConclusao = async () => {
-    if (fotos.length === 0) {
+    const camposFaltando = validarCamposObrigatoriosCadastro(dados);
+    if (camposFaltando.length > 0) {
+      alert(`Preencha os campos obrigatórios antes de concluir: ${camposFaltando.join(", ")}.`);
+      return;
+    }
+
+    if (modo !== "editar" && fotos.length === 0) {
       setErroFotos(
-        "Anexe ao menos uma foto da residencia ou do entorno antes de concluir."
+        "Anexe ao menos uma foto da residência ou do entorno antes de concluir."
       );
       return;
     }
@@ -214,7 +254,13 @@ export default function Fotos({
       fotos: payloadFinal.fotos,
     });
 
-    if (!navigator.onLine) {
+    if (modo === "editar" && !cadastroId) {
+      alert("Nenhum cadastro selecionado para edição.");
+      setEnviando(false);
+      return;
+    }
+
+    if (modo !== "editar" && !navigator.onLine) {
       console.warn(
         "Dispositivo offline detectado pelo navegador. Salvando na fila local..."
       );
@@ -237,17 +283,35 @@ export default function Fotos({
     try {
       console.log("Tentando enviar JSON estruturado para o backend...", payloadFinal);
 
-      const resposta = await api.post("/familias", payloadFinal);
+      const resposta = modo === "editar"
+        ? await api.put(`/familias/${cadastroId}`, {
+          ...payloadFinal,
+          motivoAlteracao: "Cadastro atualizado pelo gestor",
+        })
+        : await api.post("/familias", payloadFinal);
 
       if (resposta.status === 201 || resposta.status === 200) {
         console.log("Cadastro enviado com sucesso para o backend.", resposta.data);
-        alert("Cadastro de família realizado com sucesso no Supabase!");
+        alert(modo === "editar" ? "Cadastro atualizado com sucesso!" : "Cadastro de família realizado com sucesso no Supabase!");
 
         if (onConcluir) {
           onConcluir();
         }
       }
-    } catch (erro) {
+    } catch (erro: any) {
+      if (erro?.response?.status === 400) {
+        const mensagem = obterMensagemErroCadastro(erro);
+        console.error("Cadastro rejeitado pela validacao do backend:", mensagem);
+        alert(`Revise o cadastro antes de enviar:\n${mensagem}`);
+        return;
+      }
+
+      if (modo === "editar") {
+        console.error("Erro ao atualizar cadastro:", erro);
+        alert("Não foi possível atualizar o cadastro.");
+        return;
+      }
+
       console.error(
         "Erro ou instabilidade na rede detectada. Redirecionando payload para fila offline:",
         erro
@@ -274,11 +338,11 @@ export default function Fotos({
 
         <nav className="cadastro-etapas" aria-label="Etapas do cadastro">
           <button type="button" onClick={onVoltar}>
-            Residencia
+            Residência
           </button>
 
           <button type="button" onClick={onVoltar}>
-            Familia
+            Família
           </button>
 
           <button className="ativa" type="button">
@@ -288,7 +352,7 @@ export default function Fotos({
       </header>
 
       <section className="fotos-section">
-        <h1>Fotos da Residencia e Entorno</h1>
+        <h1>Fotos da Residência e Entorno</h1>
 
         <div className="camera-card" aria-label="Captura de foto">
           <div className="camera-icon" aria-hidden="true" />
@@ -353,7 +417,7 @@ export default function Fotos({
           {fotos.length === 0 ? (
             <p className="fotos-vazio">
               Nenhuma foto anexada ainda. Adicione ao menos uma imagem da
-              residencia ou do entorno.
+              residência ou do entorno.
             </p>
           ) : (
             fotos.map((foto) => (
@@ -381,7 +445,7 @@ export default function Fotos({
       </section>
 
       <section className="fotos-section">
-        <h2>Sinais de Risco Observados</h2>
+        <h2>Sinais de risco observados</h2>
 
         <div className="sinais-risco-lista">
           {sinaisRisco.map((sinal) => (
@@ -399,7 +463,7 @@ export default function Fotos({
 
       <section className="fotos-section">
         <label className="observacoes-fotos-field">
-          Observacoes Adicionais
+          Observações adicionais
           <textarea
             value={observacoes}
             onChange={(e) => setObservacoes(e.target.value)}
@@ -423,7 +487,7 @@ export default function Fotos({
             fontWeight: "bold",
           }}
         >
-          {enviando ? "Enviando..." : "Concluir"}
+          {enviando ? "Enviando..." : modo === "editar" ? "Salvar alterações" : "Concluir"}
         </button>
       </footer>
     </main>
