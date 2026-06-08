@@ -1,4 +1,5 @@
 import api from "./api";
+import { garantirOfflineIdNoCadastro } from "../../../src/utils/offline-id.util";
 
 const CHAVE_FILA_OFFLINE = "georisco_fila_cadastro";
 
@@ -53,19 +54,8 @@ function salvarFilaOffline(fila: ItemFilaOffline[]) {
   localStorage.setItem(CHAVE_FILA_OFFLINE, JSON.stringify(fila));
 }
 
-function criarOfflineId() {
-  if (typeof crypto !== "undefined" && crypto.randomUUID) {
-    return `cadastro-local-${crypto.randomUUID()}`;
-  }
-
-  return `cadastro-local-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-}
-
 function garantirOfflineId(item: ItemFilaOffline) {
-  if (!item.dados.offlineId) {
-    item.dados.offlineId = criarOfflineId();
-  }
-
+  item.dados = garantirOfflineIdNoCadastro(item.dados);
   return item.dados.offlineId;
 }
 
@@ -77,10 +67,7 @@ export const OfflineService = {
 
       const novoItemFila: ItemFilaOffline = {
         idTemporario: Date.now(),
-        dados: {
-          ...dadosCadastro,
-          offlineId: dadosCadastro.offlineId || criarOfflineId()
-        },
+        dados: garantirOfflineIdNoCadastro({ ...dadosCadastro }),
         salvoEm: new Date().toISOString(),
         status: "pendente",
         tentativas: 0
