@@ -4106,8 +4106,12 @@ Foi consolidado junto à Defesa Civil de Santo André duas diretrizes mandatóri
 
 ## 6.2 Análise de Mercado
 
-*a) Visão Geral do Setor (até 250 palavras)*
-*Contextualize o setor no qual a aplicação está inserida, considerando aspectos econômicos, tecnológicos e regulatórios. Utilize fontes confiáveis.*
+*a) Visão Geral do Setor*
+O setor de GovTech é caracterizado como o ecossistema de inovação voltado ao desenvolvimento de soluções tecnológicas para a modernização, transparência e eficiência da administração pública. No escopo do projeto GeoRisco Santo André, esse segmento direciona-se especificamente à gestão de riscos socioambientais e à proteção civil.
+
+Do ponto de vista tecnológico, observou-se uma convergência estrutural entre sistemas de informação geográfica (SIG), coleta móvel de dados em tempo real e inteligência artificial aplicada à previsão de desastres meteorológicos. Evidenciou-se a viabilidade dessa integração pelo uso de sistemas preditivos por órgãos nacionais como o Cemaden, que emitem alertas antecipados com até seis horas de antecedência à Defesa Civil.
+
+Sob a perspectiva regulatória, constatou-se que a atuação municipal é balizada pela Política Nacional de Proteção e Defesa Civil (Lei nº 12.608/2012) e pela Lei nº 14.750/2023, as quais determinam a obrigatoriedade do mapeamento de áreas vulneráveis e do cadastramento de populações expostas a riscos. Adicionalmente, verificou-se que as diretrizes de conformidade com a Lei Geral de Proteção de Dados (LGPD) e as orientações da Estratégia de Governo Digital (Decreto nº 11.350/2023) estabelecem os parâmetros para a governança de dados sensíveis e para a transição dos fluxos operacionais analógicos para plataformas inteiramente digitais. Concluiu-se que o setor apresenta um panorama regulatório e tecnológico altamente favorável à introdução da solução proposta.
 
 *b) Tamanho e Crescimento do Mercado (até 250 palavras)*
 *Apresente dados quantitativos sobre o tamanho atual e projeções de crescimento do mercado. Utilize fontes confiáveis.*
