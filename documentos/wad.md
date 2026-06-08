@@ -4019,12 +4019,35 @@ A partir do feedback coletado com a Defesa Civil de Santo André durante a revie
 
 ## 5.1. Relatório de testes de integração de endpoints automatizados (sprint 4)
 
-*Liste e descreva os testes automatizados dos endpoints criados e planejados para sua solução, implementados com **Jest**. Cubra as duas abordagens:*
+&emsp;Esta seção documenta a suíte de testes automatizados da WebAPI do GeoRisco, contemplando a estratégia de testes, os testes unitários de Service, os testes de integração de endpoints e as evidências de execução. O recorte sob responsabilidade da Laís concentra os fluxos de consulta, mapa, resumo territorial e relatórios, utilizados principalmente pela gestora Nayara Macedo em cenários de monitoramento, tomada de decisão e exportação de dados operacionais.
 
-- ***White-box*** *— testes unitários de Service que exercitam ramos internos, exceções e regras de negócio (conhecimento da implementação).*
-- ***Black-box*** *— testes de integração dos endpoints via Jest + Supertest, verificando apenas o contrato HTTP (status, body, efeito observável), sem depender da implementação interna.*
+### 5.1.1. Estratégia de Testes
 
-*Posicione aqui também o relatório de cobertura de testes Jest se houver (através de link ou transcrito para estrutura markdown).*
+&emsp;A estratégia geral de testes automatizados será organizada por camada. Os testes unitários de Service seguem a abordagem *white-box*, exercitando regras internas, validações, caminhos de falha e decisões de negócio sem depender da interface HTTP. Os testes de Controller e rotas seguem a abordagem *black-box*, validando o contrato observável da WebAPI por meio de requisições HTTP, status code, corpo da resposta e efeitos esperados. A camada Repository será testada apenas quando houver lógica de consulta não trivial que precise ser validada fora do banco real.
+
+&emsp;Os casos de teste devem seguir o padrão AAA (*Arrange, Act, Assert*): preparação dos dados e dependências, execução da unidade ou endpoint e verificação objetiva do resultado. Para preservar determinismo, os testes não devem depender de ordem de execução, relógio do sistema sem controle, rede externa ou dados residuais de execuções anteriores.
+
+### 5.1.2. Testes Unitários de Service (white-box)
+
+&emsp;O recorte da Laís cobre os endpoints de consulta, mapa, resumo territorial e relatórios. O levantamento abaixo consolida as User Stories, Requisitos Funcionais e Regras de Negócio que servirão de base para os CT57-CT80 e para os cinco casos prioritários detalhados nas próximas atualizações desta seção.
+
+| Fluxo | User Story | Persona principal | Endpoint | Método | RF associado | RN coberta | Justificativa de rastreabilidade |
+|---|---|---|---|---|---|---|---|
+| Consulta operacional por filtros | US06 | Nayara Macedo | `/familias/busca` | GET | RF011, RF012 | RN10 | A busca é usada pela gestora para cruzar setor de risco, vulnerabilidade e prioridade. A RN10 aparece como regra de acesso ao fluxo gerencial e mantém coerência com a RTM da seção 3.9, que associa Nayara aos fluxos de consulta e decisão. |
+| Visualização georreferenciada | US05 | Nayara Macedo | `/familias/mapa` | GET | RF006 | RN15 | O mapa materializa a visualização georreferenciada exigida por RF006 e deve agrupar marcadores por residência, exibindo total de moradores e perfis prioritários conforme RN15. |
+| Resumo territorial | US08 | Nayara Macedo | `/territorios/{id}/resumo` | GET | RF012 | RN13 | O resumo territorial apoia a identificação de quantidade de pessoas e perfis por território. A RN13 é necessária porque as faixas etárias são calculadas a partir da data de nascimento dos moradores. |
+| Exportação de relatório | US10 | Nayara Macedo | `/relatorios/exportar` | GET | RF019 | RN10 | A exportação CSV é restrita a perfis autorizados, conforme RN10, e atende ao RF019. Esse fluxo também deriva dos filtros de consulta operacional usados pela gestão. |
+| Alerta de cadastro desatualizado | US08 | Nayara Macedo | `/familias/desatualizadas` | GET | RF020 | RN17 | Embora não esteja no conjunto principal de quatro endpoints da Laís, RN17 entra entre os cinco casos prioritários por apoiar a revisão cadastral e a tomada de decisão sobre dados antigos. |
+
+&emsp;Os cinco casos prioritários do recorte da Laís serão detalhados na seguinte ordem: RN13 para resumo territorial, RN15 para mapa, RN10 para busca, RN10 para relatório e RN17 para cadastros desatualizados. Essa ordem acompanha o foco de decisão da gestora: consolidar território, visualizar espacialmente, filtrar famílias, exportar evidências e identificar registros que precisam de revisão.
+
+### 5.1.3. Testes de Integração de Endpoints (black-box)
+
+&emsp;A consolidação geral dos testes de integração será registrada nesta subseção, considerando para cada endpoint principal os cenários de sucesso, falha de validação, regra de negócio violada e recurso não encontrado quando aplicável.
+
+### 5.1.4. Evidências de Execução
+
+&emsp;As evidências de execução serão registradas ao final da organização dos CTs, incluindo o output de `npm test`, o relatório de cobertura gerado por `npm test -- --coverage` e a tabela CT -> RN -> RF. Para o recorte da Laís, o mapeamento deverá permanecer coerente com a Matriz RF -> RN -> Endpoint da seção 3.1.4 e com a RTM da seção 3.9, especialmente nos vínculos RF006/RN15, RF012/RN13, RF019/RN10, RF011/RN10 e RF020/RN17.
 
 ## 5.2. Testes de usabilidade (sprint 5)
 
