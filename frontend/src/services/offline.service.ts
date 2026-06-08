@@ -43,6 +43,13 @@ export const OfflineService = {
                     itensSucesso.push(item.idTemporario);
                 }
             } catch (error) {
+                // Ajuste atual: 400 e erro permanente de validacao, entao sai da fila para nao bloquear os proximos.
+                if ((error as any)?.response?.status === 400) {
+                    console.error(`Fila Offline: Item ${item.idTemporario} rejeitado pela validacao do backend e removido da fila.`, (error as any)?.response?.data);
+                    itensSucesso.push(item.idTemporario);
+                    continue;
+                }
+
                 console.error(`Fila Offline: Erro ao subir item ${item.idTemporario}. Parando loop.`, error);
                 break;
             }

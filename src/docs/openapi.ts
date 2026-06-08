@@ -113,7 +113,8 @@ export const openApiDocument = {
         detalhes: {
           oneOf: [{ type: 'array', items: { type: 'string' } }, { type: 'object' }, { type: 'string' }],
           nullable: true,
-          example: ['endereco.rua é obrigatório']
+          // Ajuste atual: exemplo acompanha os novos campos obrigatorios do cadastro minimo.
+          example: ['endereco.coordenadas deve ser informado por GPS ou insercao manual']
         }
       }),
       NotFoundResponse: object({
@@ -175,7 +176,7 @@ export const openApiDocument = {
         tempo_residencia: { type: 'string', nullable: true, example: '2 anos', description: 'Alias snake_case de tempoResidencia.' },
         telefoneEmergencia: { type: 'string', nullable: true, example: '11888888888' },
         telefone_emergencia: { type: 'string', nullable: true, example: '11888888888', description: 'Alias snake_case de telefoneEmergencia.' }
-      })),
+      }, ['telefone'])),
       Member: allOf('#/components/schemas/Person', object({
         parentesco: {
           type: 'string',
@@ -194,6 +195,8 @@ export const openApiDocument = {
         destino_evacuacao: { type: 'string', nullable: true, example: 'Abrigo Municipal', description: 'Alias snake_case de destinoEvacuacao.' },
         meioRecebimentoAlerta: { type: 'string', nullable: true, example: 'WhatsApp' },
         meio_recebimento_alerta: { type: 'string', nullable: true, example: 'WhatsApp', description: 'Alias snake_case de meioRecebimentoAlerta.' },
+        possuiVeiculo: { type: 'boolean', nullable: true, example: false },
+        possui_veiculo: { type: 'boolean', nullable: true, example: false, description: 'Alias snake_case de possuiVeiculo.' },
         setorRisco: { type: 'string', example: 'Setor 1', description: 'Alias aceito para preencher avaliacaoRisco.areaRisco no cadastro.' },
         grauRisco: { type: 'string', enum: riskLevels, example: 'R4', readOnly: true },
         areaRisco: { type: 'string', example: 'Setor 1', readOnly: true },
@@ -213,7 +216,8 @@ export const openApiDocument = {
         localizacao_manual: { type: 'boolean', example: false, description: 'Alias snake_case de localizacaoManual.' },
         justificativaLocalizacaoManual: { type: 'string', nullable: true, example: 'GPS indisponível em campo' },
         justificativa_localizacao_manual: { type: 'string', nullable: true, example: 'GPS indisponível em campo', description: 'Alias snake_case de justificativaLocalizacaoManual.' }
-      }, ['rua', 'numero', 'bairro']),
+      // Ajuste atual: somente bairro e coordenadas sao obrigatorios no endereco de cadastro.
+      }, ['bairro', 'coordenadas']),
       Construction: object({
         numeroPavimentos: { type: 'string', example: '1' },
         numero_pavimentos: { type: 'string', example: '1', description: 'Alias snake_case de numeroPavimentos.' },
@@ -227,14 +231,15 @@ export const openApiDocument = {
         tempo_residencia: { type: 'string', nullable: true, example: '2 anos', description: 'Alias snake_case de tempoResidencia.' },
         grauRisco: { type: 'string', enum: riskLevels, example: 'R4' },
         grau_risco: { type: 'string', enum: riskLevels, example: 'R4', description: 'Alias snake_case de grauRisco.' }
-      }, ['numeroPavimentos', 'tipoConstrucao', 'usoImovel', 'condicaoOcupacao', 'grauRisco']),
+      // Ajuste atual: somente tipoConstrucao e obrigatorio no cadastro inicial.
+      }, ['tipoConstrucao']),
       RiskAssessment: object({
         areaRisco: { type: 'string', example: 'Setor 1' },
         area_risco: { type: 'string', example: 'Setor 1', description: 'Alias snake_case de areaRisco.' },
         observacoes: { type: 'string', nullable: true, example: 'Talude próximo' },
         historicoOcorrencias: { type: 'string', nullable: true, example: 'Deslizamento em 2024' },
         historico_ocorrencias: { type: 'string', nullable: true, example: 'Deslizamento em 2024', description: 'Alias snake_case de historicoOcorrencias.' }
-      }, ['areaRisco']),
+      }),
       Photo: object({
         id: { type: 'string', example: '99', readOnly: true },
         tipo: { type: 'string', enum: photoTypes, example: 'fachada' },
@@ -252,7 +257,9 @@ export const openApiDocument = {
         destinoEvacuacao: { type: 'string', nullable: true, example: 'Abrigo Municipal' },
         destino_evacuacao: { type: 'string', nullable: true, example: 'Abrigo Municipal', description: 'Alias snake_case de destinoEvacuacao.' },
         meioRecebimentoAlerta: { type: 'string', nullable: true, example: 'WhatsApp' },
-        meio_recebimento_alerta: { type: 'string', nullable: true, example: 'WhatsApp', description: 'Alias snake_case de meioRecebimentoAlerta.' }
+        meio_recebimento_alerta: { type: 'string', nullable: true, example: 'WhatsApp', description: 'Alias snake_case de meioRecebimentoAlerta.' },
+        possuiVeiculo: { type: 'boolean', nullable: true, example: false },
+        possui_veiculo: { type: 'boolean', nullable: true, example: false, description: 'Alias snake_case de possuiVeiculo.' }
       }),
       AddressPatch: object({
         rua: { type: 'string', example: 'Rua A' },

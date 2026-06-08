@@ -1,4 +1,6 @@
+﻿import { useEffect } from "react";
 import iconeLogo from "../../assets/iconeLogoBranco.svg";
+import { aplicarEstadoVisualCampos } from "../../helpers/camposVisuais.helper";
 import "../../styles/composicaoFamiliar.css";
 
 type ComposicaoFamiliarProps = {
@@ -11,8 +13,17 @@ type ComposicaoFamiliarProps = {
   onEditarAnimal?: (indice?: number) => void;
 };
 
-const deficiencias = ["Motora", "Visual", "Auditiva", "Intelectual"];
-const mobilidades = ["Sem Restricao", "Mobilidade Reduzida", "Acamado"];
+const deficiencias = [
+  { label: "Motora", value: "motora" },
+  { label: "Visual", value: "visual" },
+  { label: "Auditiva", value: "auditiva" },
+  { label: "Intelectual", value: "intelectual" },
+];
+const mobilidades = [
+  { label: "Sem restrição", value: "normal" },
+  { label: "Mobilidade reduzida", value: "reduzida" },
+  { label: "Acamado", value: "acamado" },
+];
 
 function LogoTopo() {
   return (
@@ -43,12 +54,17 @@ function formatarEspecie(especie: string) {
 
 export default function ComposicaoFamiliar({
   dados,
+  onAtualizarDados,
   onVoltar,
   onProximo,
   onAdicionarMembro,
   onEditarMembro,
   onEditarAnimal,
 }: ComposicaoFamiliarProps) {
+  useEffect(() => {
+    return aplicarEstadoVisualCampos(".composicao-page");
+  }, [dados]);
+
   const anoAtual = new Date().getFullYear();
 
   const totalMembros =
@@ -84,11 +100,24 @@ export default function ComposicaoFamiliar({
   });
 
   const resumoFamilia = [
-    { label: "Criancas (0 - 12)", valor: qtdCriancas },
+    { label: "Crianças (0 - 12)", valor: qtdCriancas },
     { label: "Idosos (60+)", valor: qtdIdosos },
     { label: "Gestantes", valor: 0 },
     { label: "Total", valor: totalMembros },
   ];
+
+  function mudarVulnerabilidadeResponsavel(campos: Record<string, any>) {
+    // Ajuste atual: mobilidade e deficiência ficam somente na aba Família e salvam no cadastro.
+    onAtualizarDados({
+      responsavel: {
+        ...dados.responsavel,
+        vulnerabilidade: {
+          ...dados.responsavel.vulnerabilidade,
+          ...campos,
+        },
+      },
+    });
+  }
 
   return (
     <main className="composicao-page">
@@ -97,11 +126,11 @@ export default function ComposicaoFamiliar({
 
         <nav className="cadastro-etapas" aria-label="Etapas do cadastro">
           <button type="button" onClick={onVoltar}>
-            Residencia
+            Residência
           </button>
 
           <button className="ativa" type="button">
-            Familia
+            Família
           </button>
 
           <button type="button" onClick={onProximo}>
@@ -112,7 +141,7 @@ export default function ComposicaoFamiliar({
 
       <section className="composicao-section">
         <div className="composicao-section-header">
-          <h1>Composicao Familiar</h1>
+          <h1>Composição Familiar</h1>
 
           <button type="button" onClick={onAdicionarMembro}>
             <span aria-hidden="true">+</span> Adicionar Membro
@@ -180,7 +209,7 @@ export default function ComposicaoFamiliar({
       </section>
 
       <section className="composicao-section">
-        <h2>Saude, Deficiencia e Mobilidade</h2>
+        <h2>Saúde, Deficiência e Mobilidade</h2>
 
         <div className="saude-card">
           <label>
@@ -201,12 +230,21 @@ export default function ComposicaoFamiliar({
           </label>
 
           <fieldset>
-            <legend>Tipo de Deficiencia (PCD)</legend>
+            <legend>Tipo de Deficiência (PCD)</legend>
 
             <div className="checkbox-grid">
               {deficiencias.map((deficiencia) => (
-                <label key={deficiencia}>
-                  <input type="checkbox" /> {deficiencia}
+                <label key={deficiencia.value}>
+                  <input
+                    type="checkbox"
+                    checked={dados.responsavel.vulnerabilidade?.tipoDeficiencia === deficiencia.value}
+                    onChange={(event) =>
+                      mudarVulnerabilidadeResponsavel({
+                        tipoDeficiencia: event.target.checked ? deficiencia.value : "nenhuma",
+                      })
+                    }
+                  />{" "}
+                  {deficiencia.label}
                 </label>
               ))}
             </div>
@@ -216,21 +254,22 @@ export default function ComposicaoFamiliar({
             <legend>Mobilidade</legend>
 
             <div className="radio-list">
-              {mobilidades.map((mobilidade, index) => (
-                <label key={mobilidade}>
+              {mobilidades.map((mobilidade) => (
+                <label key={mobilidade.value}>
                   <input
                     type="radio"
                     name="mobilidade"
-                    defaultChecked={index === 0}
+                    checked={(dados.responsavel.vulnerabilidade?.tipoMobilidade ?? "normal") === mobilidade.value}
+                    onChange={() => mudarVulnerabilidadeResponsavel({ tipoMobilidade: mobilidade.value })}
                   />{" "}
-                  {mobilidade}
+                  {mobilidade.label}
                 </label>
               ))}
             </div>
           </fieldset>
 
           <label>
-            Doencas Cronicas / Observacoes
+            Doenças Crônicas / Observações
             <textarea placeholder="Ex: Diabetes, Hipertensão, uso de cadeira de rodas..." />
           </label>
         </div>
@@ -238,7 +277,7 @@ export default function ComposicaoFamiliar({
 
       <section className="composicao-section">
         <div className="composicao-section-header">
-          <h2>Animais Domesticos</h2>
+          <h2>Animais Domésticos</h2>
 
           <button type="button" onClick={() => onEditarAnimal?.()}>
             <span aria-hidden="true">+</span> Adicionar Animal
@@ -290,9 +329,11 @@ export default function ComposicaoFamiliar({
         </button>
 
         <button type="button" onClick={onProximo}>
-          Proximo
+          Próximo
         </button>
       </footer>
     </main>
   );
 }
+
+

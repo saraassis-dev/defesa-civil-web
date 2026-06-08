@@ -217,6 +217,10 @@
   padding: 10px;
 }
 
+.saude-card select {
+  padding: 10px 44px 10px 10px;
+}
+
 .saude-card textarea {
   min-height: 160px;
   resize: vertical;

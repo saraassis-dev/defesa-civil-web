@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import iconeLogo from "../../assets/iconeLogoBranco.svg";
+import { aplicarEstadoVisualCampos } from "../../helpers/camposVisuais.helper";
 import "../../styles/editarMembro.css";
 
 type CampoMembro = {
@@ -30,8 +32,8 @@ const camposMembro: CampoMembro[] = [
 ];
 
 const gruposOpcoes: GrupoOpcoes[] = [
-  { titulo: "Sexo", opcoes: ["Masculino", "Feminino", "Prefiro nao responder"] },
-  { titulo: "Situacao Ocupacional", opcoes: ["Estudante", "Aposentado", "Autonomo", "Empregado"] },
+  { titulo: "Sexo", opcoes: ["Masculino", "Feminino", "Prefiro não responder"] },
+  { titulo: "Situação ocupacional", opcoes: ["Estudante", "Aposentado", "Autônomo", "Empregado"] },
   { titulo: "Status de Vida", opcoes: ["Falecido", "Vivo", "Desaparecido"] },
 ];
 
@@ -77,6 +79,10 @@ function GrupoCheckbox({ titulo, opcoes }: GrupoOpcoes) {
 export default function EditarMembro({ modo = "editar", onCancelar, onSalvar }: EditarMembroProps) {
   const camposFormulario = modo === "adicionar" ? camposMembro.map((campo) => ({ ...campo, valor: "" })) : camposMembro;
 
+  useEffect(() => {
+    return aplicarEstadoVisualCampos(".editar-membro-page");
+  }, [modo]);
+
   return (
     <main className="editar-membro-page">
       <header className="editar-membro-topbar">
@@ -84,15 +90,15 @@ export default function EditarMembro({ modo = "editar", onCancelar, onSalvar }: 
 
         <nav className="editar-membro-etapas" aria-label="Etapas do cadastro">
           <button className="ativa" type="button">
-            Residencia
+            Residência
           </button>
-          <button type="button">Familia</button>
+          <button type="button">Família</button>
           <button type="button">Fotos</button>
         </nav>
       </header>
 
       <form className="editar-membro-form">
-        <h1>Composicao Familiar</h1>
+        <h1>Composição Familiar</h1>
 
         {camposFormulario.slice(0, 3).map((campo) => (
           <Campo key={campo.label} {...campo} />

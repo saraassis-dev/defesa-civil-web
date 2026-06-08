@@ -53,7 +53,7 @@ export async function createFamilyAggregate(dto: CreateFamilyDto): Promise<Famil
   const moradia = await insertMoradiaWithOptionalOfflineId(dto);
   const idMoradia = moradia.id;
 
-  const endereco = await insertSingle(client, TABLES.endereco, toAddressRow(dto.endereco, idMoradia), 'criar endereco');
+  const endereco = await insertEnderecoRow(client, toAddressRow(dto.endereco, idMoradia), 'criar endereco');
   await insertSingle(client, TABLES.construcao, toConstructionRow(dto.construcao, idMoradia), 'criar informacoes de construcao');
   await insertSingle(client, TABLES.avaliacaoRisco, toRiskAssessmentRow(dto.avaliacaoRisco, idMoradia), 'criar avaliacao de risco');
 
@@ -245,7 +245,8 @@ export async function updateEndereco(moradiaId: string, dto: Partial<AddressDto>
     complemento: dto.complemento,
     cidade: dto.cidade,
     cep: dto.cep,
-    referencia: dto.referencia,
+    pais: dto.pais,
+    referencia: emptyToNull(dto.referencia),
     coordenadas: dto.coordenadas === undefined ? undefined : formatPoint(dto.coordenadas),
     estado: dto.estado
   }), 'atualizar endereco');
@@ -296,6 +297,7 @@ export async function updateFamilyAggregate(moradiaId: string, dto: UpdateFamily
     await updateRows(client, TABLES.moradia, { id: moradiaId }, cleanRow({
       destino_evacuacao: dto.moradia.destinoEvacuacao,
       meio_recebimento_alerta: dto.moradia.meioRecebimentoAlerta,
+      possui_veiculo: dto.moradia.possuiVeiculo,
       ultima_mutacao_cliente: dto.clientMutationId
     }), 'atualizar moradia');
   }
@@ -332,13 +334,25 @@ export async function insertAnimals(moradiaId: string | number, animais: AnimalD
     especie: animal.especie,
     porte: animal.porte ?? null,
     quantidade: animal.quantidade ?? 1,
-    observacoes: animal.observacoes ?? null
+    observacoes: animal.observacoes ?? null,
+    fotos: animal.fotos ?? []
   }));
 
-  const { data, error } = await client
+  let { data, error } = await client
     .from(TABLES.animal)
     .insert(rows)
     .select();
+
+  if (error && isMissingColumnError(error)) {
+    const fallbackRows = rows.map(({ fotos, ...row }) => row);
+    const fallback = await client
+      .from(TABLES.animal)
+      .insert(fallbackRows)
+      .select();
+
+    data = fallback.data;
+    error = fallback.error;
+  }
 
   if (error) throw toRepositoryError('criar animais', error);
 
@@ -347,7 +361,8 @@ export async function insertAnimals(moradiaId: string | number, animais: AnimalD
     especie: row.especie,
     porte: row.porte,
     quantidade: row.quantidade,
-    observacoes: row.observacoes
+    observacoes: row.observacoes,
+    fotos: normalizeAnimalPhotos(row.fotos)
   }));
 }
 
@@ -514,14 +529,15 @@ async function insertMoradiaWithOptionalOfflineId(dto: CreateFamilyDto): Promise
     id_profissional: dto.idProfissional,
     destino_evacuacao: dto.moradia.destinoEvacuacao ?? null,
     meio_recebimento_alerta: dto.moradia.meioRecebimentoAlerta ?? null,
+    possui_veiculo: dto.moradia.possuiVeiculo ?? null,
     status: dto.moradia.status || 'ativo'
   };
 
-  if (!dto.offlineId) return insertSingle(client, TABLES.moradia, base, 'criar moradia');
+  if (!dto.offlineId) return insertMoradiaRow(client, base, 'criar moradia');
 
   try {
     // offline_id existe na migration atual. O fallback cobre bancos antigos do grupo.
-    return await insertSingle(client, TABLES.moradia, {
+    return await insertMoradiaRow(client, {
       ...base,
       offline_id: dto.offlineId,
       sincronizado_em: new Date().toISOString()
@@ -579,6 +595,7 @@ async function hydrateFamily(moradia: Row): Promise<FamilyAggregate> {
       status: moradia.status || 'ativo',
       destinoEvacuacao: moradia.destino_evacuacao ?? null,
       meioRecebimentoAlerta: moradia.meio_recebimento_alerta ?? null,
+      possuiVeiculo: moradia.possui_veiculo ?? null,
       grauRisco: normalizedConstruction.grauRisco,
       areaRisco: normalizedRisk.areaRisco,
       bairro: normalizedAddress.bairro
@@ -732,7 +749,8 @@ function toAddressRow(dto: AddressDto, idMoradia: string | number): Row {
     complemento: dto.complemento ?? null,
     cidade: dto.cidade || 'Santo Andre',
     cep: dto.cep ?? null,
-    referencia: dto.referencia ?? null,
+    pais: dto.pais || 'Brasil',
+    referencia: emptyToNull(dto.referencia),
     coordenadas: formatPoint(dto.coordenadas),
     estado: dto.estado || 'SP'
   };
@@ -783,19 +801,19 @@ function toResponsibleRow(dto: ResponsibleDto, idMoradia: string | number, idPes
 
 function toResponsiblePatchRow(dto: Partial<ResponsibleDto>): Row {
   return {
-    nome_social: dto.nomeSocial,
-    cpf: dto.cpf,
-    rg: dto.rg,
-    telefone: dto.telefone,
-    email: dto.email,
-    nis: dto.nis,
-    cor_raca: dto.corRaca,
-    estado_civil: dto.estadoCivil,
-    nome_pai: dto.nomePai,
-    nome_mae: dto.nomeMae,
-    profissao: dto.profissao,
-    tempo_residencia: dto.tempoResidencia,
-    telefone_emergencia: dto.telefoneEmergencia
+    nome_social: emptyToNull(dto.nomeSocial),
+    cpf: emptyToNull(dto.cpf),
+    rg: emptyToNull(dto.rg),
+    telefone: emptyToNull(dto.telefone),
+    email: emptyToNull(dto.email),
+    nis: emptyToNull(dto.nis),
+    cor_raca: emptyToNull(dto.corRaca),
+    estado_civil: emptyToNull(dto.estadoCivil),
+    nome_pai: emptyToNull(dto.nomePai),
+    nome_mae: emptyToNull(dto.nomeMae),
+    profissao: emptyToNull(dto.profissao),
+    tempo_residencia: emptyToNull(dto.tempoResidencia),
+    telefone_emergencia: emptyToNull(dto.telefoneEmergencia)
   };
 }
 
@@ -808,10 +826,37 @@ function toVulnerabilityRow(idPessoa: string | number, dto: VulnerabilityDto): R
     necessita_medicacao: Boolean(dto.necessitaMedicacao),
     medicacao: dto.medicacao ?? null,
     gestante: Boolean(dto.gestante),
-    periodo_gestacao: dto.periodoGestacional ?? null,
+    // Ajuste atual: quando gestante/lactante for falso, o banco exige periodo nulo.
+    periodo_gestacao: dto.gestante ? emptyToNull(dto.periodoGestacional) : null,
     lactante: Boolean(dto.lactante),
-    periodo_amamentacao: dto.periodoAmamentacao ?? null
+    periodo_amamentacao: dto.lactante ? emptyToNull(dto.periodoAmamentacao) : null
   };
+}
+
+async function insertEnderecoRow(client: any, values: Row, action: string): Promise<Row> {
+  // Ajuste atual: evita falha em bancos que ainda nao aplicaram a coluna pais.
+  try {
+    return await insertSingle(client, TABLES.endereco, values, action);
+  } catch (error) {
+    if (!isMissingColumnMessage(error)) throw error;
+    const fallback = { ...values };
+    delete fallback.pais;
+    return insertSingle(client, TABLES.endereco, fallback, action);
+  }
+}
+
+async function insertMoradiaRow(client: any, values: Row, action: string): Promise<Row> {
+  // Ajuste atual: evita falha em bancos que ainda nao aplicaram a coluna possui_veiculo.
+  try {
+    return await insertSingle(client, TABLES.moradia, values, action);
+  } catch (error) {
+    if (!isMissingColumnMessage(error)) throw error;
+    const fallback = { ...values };
+    delete fallback.possui_veiculo;
+    delete fallback.offline_id;
+    delete fallback.sincronizado_em;
+    return insertSingle(client, TABLES.moradia, fallback, action);
+  }
 }
 
 function toHistoryRow(entry: HistoryEntry): Row {
@@ -883,6 +928,7 @@ function normalizeAddressRow(row: Row | null): AddressDto {
     complemento: row?.complemento ?? null,
     cidade: row?.cidade || 'Santo Andre',
     cep: row?.cep ?? null,
+    pais: row?.pais ?? 'Brasil',
     referencia: row?.referencia ?? null,
     estado: row?.estado || 'SP',
     coordenadas: parsePoint(row?.coordenadas)
@@ -936,8 +982,22 @@ function normalizeAnimalRow(row: Row): AnimalDto & { id: string } {
     especie: row.especie,
     porte: row.porte,
     quantidade: row.quantidade,
-    observacoes: row.observacoes
+    observacoes: row.observacoes,
+    fotos: normalizeAnimalPhotos(row.fotos)
   };
+}
+
+function normalizeAnimalPhotos(value: unknown): AnimalDto['fotos'] {
+  if (Array.isArray(value)) return value.filter((foto) => foto?.url);
+  if (typeof value === 'string') {
+    try {
+      const parsed = JSON.parse(value);
+      return Array.isArray(parsed) ? parsed.filter((foto) => foto?.url) : [];
+    } catch {
+      return [];
+    }
+  }
+  return [];
 }
 
 function normalizeHistoryRow(row: Row): HistoryEntry {
@@ -981,6 +1041,12 @@ function cleanRow(row: Row): Row {
   return Object.fromEntries(Object.entries(row).filter(([, value]) => value !== undefined));
 }
 
+function emptyToNull(value: unknown): string | null {
+  if (value === null || value === undefined) return null;
+  const normalized = String(value).trim();
+  return normalized ? normalized : null;
+}
+
 function normalizeSearch(value: unknown): string {
   // Normaliza texto para comparacoes simples sem diferenca de caixa/espacos.
   return String(value ?? '').trim().toLowerCase();
@@ -1000,9 +1066,9 @@ function toRepositoryError(action: string, error: SupabaseError): Error {
 }
 
 function isMissingColumnError(error: SupabaseError): boolean {
-  return error.code === '42703' || error.message?.includes('offline_id') || error.message?.includes('sincronizado_em');
+  return error.code === '42703' || error.message?.includes('offline_id') || error.message?.includes('sincronizado_em') || error.message?.includes('possui_veiculo') || error.message?.includes('fotos') || error.message?.includes('pais');
 }
 
 function isMissingColumnMessage(error: unknown): boolean {
-  return error instanceof Error && (error.message.includes('offline_id') || error.message.includes('sincronizado_em'));
+  return error instanceof Error && (error.message.includes('offline_id') || error.message.includes('sincronizado_em') || error.message.includes('possui_veiculo') || error.message.includes('fotos') || error.message.includes('pais'));
 }

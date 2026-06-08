@@ -76,28 +76,24 @@ export function validateCreateFamilyDto(payload: unknown): string[] {
   if (!body.endereco || typeof body.endereco !== 'object') {
     errors.push('endereco e obrigatorio para iniciar o cadastro (RN01)');
   } else {
-    if (!body.endereco.rua) errors.push('endereco.rua e obrigatorio');
-    if (!body.endereco.numero) errors.push('endereco.numero e obrigatorio');
+    // Ajuste atual: o cadastro minimo exige GPS sincronizado/manual e bairro/regiao.
+    if (!hasValidCoordinates(body.endereco.coordenadas)) errors.push('endereco.coordenadas deve ser informado por GPS ou insercao manual');
     if (!body.endereco.bairro) errors.push('endereco.bairro e obrigatorio');
-    if (body.endereco.localizacaoManual === true && !body.endereco.justificativaLocalizacaoManual) {
-      errors.push('endereco.justificativaLocalizacaoManual e obrigatoria quando localizacaoManual=true (RN14)');
-    }
   }
 
   if (!body.construcao || typeof body.construcao !== 'object') {
     errors.push('construcao e obrigatoria');
   } else {
-    if (!body.construcao.numeroPavimentos) errors.push('construcao.numeroPavimentos e obrigatorio');
+    // Ajuste atual: somente tipoConstrucao fica obrigatorio; os demais campos recebem padrao seguro antes do banco.
     if (!VALID_CONSTRUCTION_TYPES.includes(body.construcao.tipoConstrucao)) errors.push('construcao.tipoConstrucao invalido');
-    if (!VALID_PROPERTY_USES.includes(body.construcao.usoImovel)) errors.push('construcao.usoImovel invalido');
-    if (!VALID_OCCUPANCY_CONDITIONS.includes(body.construcao.condicaoOcupacao)) errors.push('construcao.condicaoOcupacao invalida');
-    if (!VALID_RISK_LEVELS.includes(body.construcao.grauRisco)) errors.push('construcao.grauRisco deve ser R1, R2, R3 ou R4 (RN07)');
+    if (body.construcao.usoImovel && !VALID_PROPERTY_USES.includes(body.construcao.usoImovel)) errors.push('construcao.usoImovel invalido');
+    if (body.construcao.condicaoOcupacao && !VALID_OCCUPANCY_CONDITIONS.includes(body.construcao.condicaoOcupacao)) errors.push('construcao.condicaoOcupacao invalida');
+    if (body.construcao.grauRisco && !VALID_RISK_LEVELS.includes(body.construcao.grauRisco)) errors.push('construcao.grauRisco deve ser R1, R2, R3 ou R4 (RN07)');
   }
 
-  const areaRisco = body.avaliacaoRisco?.areaRisco ?? body.avaliacao_risco?.area_risco ?? body.moradia?.setorRisco;
-  if (!areaRisco) errors.push('avaliacaoRisco.areaRisco e obrigatorio');
-
   validatePerson(body.responsavel, 'responsavel', errors);
+  // Ajuste atual: telefone e obrigatorio apenas para o chefe de familia.
+  if (!body.responsavel?.telefone) errors.push('responsavel.telefone e obrigatorio');
   validateVulnerability(body.responsavel?.vulnerabilidade, 'responsavel.vulnerabilidade', errors);
 
   const membros = body.membros ?? body.moradores ?? [];
@@ -105,7 +101,6 @@ export function validateCreateFamilyDto(payload: unknown): string[] {
 
   (Array.isArray(membros) ? membros : []).forEach((membro, index) => {
     validatePerson(membro, `membros[${index}]`, errors);
-    if (!membro.parentesco) errors.push(`membros[${index}].parentesco e obrigatorio (RN12)`);
     if (membro.parentesco && !VALID_KINSHIPS.includes(membro.parentesco)) errors.push(`membros[${index}].parentesco invalido`);
     if (membro.situacaoOperacional && !VALID_OPERATIONAL_SITUATIONS.includes(membro.situacaoOperacional)) {
       errors.push(`membros[${index}].situacaoOperacional invalida`);
@@ -146,15 +141,18 @@ export function toCreateFamilyDto(payload: Record<string, any>): CreateFamilyDto
     moradia: {
       status: payload.moradia?.status ?? 'ativo',
       destinoEvacuacao: payload.moradia?.destinoEvacuacao ?? payload.moradia?.destino_evacuacao ?? null,
-      meioRecebimentoAlerta: payload.moradia?.meioRecebimentoAlerta ?? payload.moradia?.meio_recebimento_alerta ?? null
+      meioRecebimentoAlerta: payload.moradia?.meioRecebimentoAlerta ?? payload.moradia?.meio_recebimento_alerta ?? null,
+      possuiVeiculo: payload.moradia?.possuiVeiculo ?? payload.moradia?.possui_veiculo ?? null
     },
     endereco: {
-      rua: payload.endereco.rua,
-      numero: String(payload.endereco.numero),
+      // Ajuste atual: campos nao obrigatorios recebem padroes para respeitar NOT NULL do banco.
+      rua: payload.endereco.rua || 'nao_informado',
+      numero: String(payload.endereco.numero || 'S/N'),
       bairro: payload.endereco.bairro,
       complemento: payload.endereco.complemento ?? null,
       cidade: payload.endereco.cidade ?? 'Santo Andre',
-      cep: payload.endereco.cep ?? null,
+      cep: payload.endereco.cep || null,
+      pais: payload.endereco.pais || 'Brasil',
       referencia: payload.endereco.referencia ?? null,
       estado: payload.endereco.estado ?? 'SP',
       coordenadas: payload.endereco.coordenadas ?? null,
@@ -162,15 +160,17 @@ export function toCreateFamilyDto(payload: Record<string, any>): CreateFamilyDto
       justificativaLocalizacaoManual: payload.endereco.justificativaLocalizacaoManual ?? payload.endereco.justificativa_localizacao_manual ?? null
     },
     construcao: {
-      numeroPavimentos: payload.construcao.numeroPavimentos ?? payload.construcao.numero_pavimentos,
+      // Ajuste atual: somente tipoConstrucao vem obrigatorio do front; demais campos seguem defaults persistiveis.
+      numeroPavimentos: payload.construcao.numeroPavimentos ?? payload.construcao.numero_pavimentos ?? '1',
       tipoConstrucao: payload.construcao.tipoConstrucao ?? payload.construcao.tipo_construcao,
-      usoImovel: payload.construcao.usoImovel ?? payload.construcao.uso_imovel,
-      condicaoOcupacao: payload.construcao.condicaoOcupacao ?? payload.construcao.condicao_ocupacao,
+      usoImovel: payload.construcao.usoImovel ?? payload.construcao.uso_imovel ?? 'residencial',
+      condicaoOcupacao: payload.construcao.condicaoOcupacao ?? payload.construcao.condicao_ocupacao ?? 'proprio',
       tempoResidencia: payload.construcao.tempoResidencia ?? payload.construcao.tempo_residencia ?? null,
-      grauRisco: payload.construcao.grauRisco ?? payload.construcao.grau_risco
+      grauRisco: payload.construcao.grauRisco ?? payload.construcao.grau_risco ?? 'R1'
     },
     avaliacaoRisco: {
-      areaRisco: payload.avaliacaoRisco?.areaRisco ?? payload.avaliacaoRisco?.area_risco ?? payload.moradia?.setorRisco,
+      // Ajuste atual: areaRisco deixa de ser obrigatoria e usa o bairro como area inicial.
+      areaRisco: payload.avaliacaoRisco?.areaRisco ?? payload.avaliacaoRisco?.area_risco ?? payload.moradia?.setorRisco ?? payload.endereco.bairro,
       observacoes: payload.avaliacaoRisco?.observacoes ?? null,
       historicoOcorrencias: payload.avaliacaoRisco?.historicoOcorrencias ?? payload.avaliacaoRisco?.historico_ocorrencias ?? null
     },
@@ -280,7 +280,8 @@ export function validateAnimalDto(payload: unknown): string[] {
     errors.push('especie invalida');
   }
 
-  if (body.porte !== undefined && body.porte !== null && !VALID_ANIMAL_SIZES.includes(body.porte)) {
+  const porte = normalizeAnimalSizeAlias(body.porte);
+  if (porte !== undefined && porte !== null && !VALID_ANIMAL_SIZES.includes(porte)) {
     errors.push('porte invalido');
   }
 
@@ -367,9 +368,11 @@ export function toPhotoDto(payload: Record<string, any>): PhotoDto {
 export function toAnimalDto(payload: Record<string, any>): AnimalDto {
   return {
     especie: payload.especie,
-    porte: payload.porte ?? null,
+    // Ajuste atual: aceita a grafia antiga do frontend e persiste no valor aceito pelo banco.
+    porte: normalizeAnimalSizeAlias(payload.porte) ?? null,
     quantidade: Number(payload.quantidade ?? 1),
-    observacoes: payload.observacoes ?? null
+    observacoes: payload.observacoes ?? null,
+    fotos: Array.isArray(payload.fotos) ? payload.fotos : []
   };
 }
 
@@ -578,7 +581,7 @@ function normalizePerson(person: Record<string, any>) {
     nomeCompleto: person.nomeCompleto ?? person.nome_completo,
     dataNascimento: person.dataNascimento ?? person.data_nascimento,
     sexo: person.sexo,
-    renda: person.renda ?? null,
+    renda: person.renda === '' ? null : person.renda ?? null,
     escolaridade: person.escolaridade ?? null,
     statusVida: person.statusVida ?? person.status_vida ?? 'ativo'
   };
@@ -604,4 +607,18 @@ function normalizeIncomingVulnerability(value?: Record<string, any>) {
 function isPositiveInteger(value: unknown): boolean {
   const parsed = Number(value);
   return Number.isInteger(parsed) && parsed > 0;
+}
+
+function hasValidCoordinates(value: unknown): boolean {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const coordinates = value as Record<string, unknown>;
+  return typeof coordinates.latitude === 'number'
+    && typeof coordinates.longitude === 'number'
+    && Number.isFinite(coordinates.latitude)
+    && Number.isFinite(coordinates.longitude);
+}
+
+function normalizeAnimalSizeAlias(value: unknown): AnimalSize | undefined | null {
+  if (value === 'nao_se_aplica') return 'nao_aplicavel';
+  return value as AnimalSize | undefined | null;
 }

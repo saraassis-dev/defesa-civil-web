@@ -19,17 +19,17 @@ type VisaoGeralAgenteProps = {
 };
 
 const cadastrosRecentes: CadastroRecente[] = [
-  { nome: "Maria Silva", prioridade: "alta", membros: 3, regiao: "Sitio dos Vianas", status: "Ativo" },
-  { nome: "Joao Carlos", prioridade: "alta", membros: 2, regiao: "Parque Miami", status: "Ativo" },
-  { nome: "Larissa Oliveira", prioridade: "baixa", membros: 3, regiao: "Sitio dos Vianas", status: "Ativo" },
+  { nome: "Maria Silva", prioridade: "alta", membros: 3, regiao: "Sítio dos Vianas", status: "Ativo" },
+  { nome: "João Carlos", prioridade: "alta", membros: 2, regiao: "Parque Miami", status: "Ativo" },
+  { nome: "Larissa Oliveira", prioridade: "baixa", membros: 3, regiao: "Sítio dos Vianas", status: "Ativo" },
   { nome: "Manuel Goncalves", prioridade: "media", membros: 4, regiao: "Cata Preta", status: "Ativo" },
-  { nome: "Jose Almeida", prioridade: "media", membros: 3, regiao: "Sitio dos Vianas", status: "Ativo" },
+  { nome: "José Almeida", prioridade: "media", membros: 3, regiao: "Sítio dos Vianas", status: "Ativo" },
   { nome: "Bruno Leon", prioridade: "baixa", membros: 1, regiao: "Jardim Alzira Franco", status: "Ativo" },
 ];
 
 const prioridadeLabel: Record<PrioridadeCadastro, string> = {
   alta: "Alta",
-  media: "Media",
+  media: "Média",
   baixa: "Baixa",
 };
 
@@ -48,9 +48,9 @@ export default function VisaoGeralAgente({ onVoltar, onNovoCadastro }: VisaoGera
         </button>
       </header>
 
-      <section className="gps-card" aria-label="Status de sincronizacao do GPS">
+      <section className="gps-card" aria-label="Status de sincronização do GPS">
         <div>
-          <h2>Status de sincronizacao do GPS</h2>
+          <h2>Status de sincronização do GPS</h2>
           <p>-23.6642, -46.5383</p>
         </div>
 
@@ -59,14 +59,14 @@ export default function VisaoGeralAgente({ onVoltar, onNovoCadastro }: VisaoGera
 
       <button className="novo-cadastro-button" type="button" onClick={onNovoCadastro}>
         <span aria-hidden="true">+</span>
-        Novo Cadastro de Familia
+        Novo Cadastro de Família
       </button>
 
       <section className="busca-familia-section">
-        <h1>Buscar familia</h1>
+        <h1>Buscar família</h1>
         <label className="busca-familia-input">
-          <span className="sr-only">Buscar familia por regiao</span>
-          <input type="search" defaultValue="Sitio dos Vianas" aria-label="Buscar familia por regiao" />
+          <span className="sr-only">Buscar família por região</span>
+          <input type="search" defaultValue="Sítio dos Vianas" aria-label="Buscar família por região" />
           <img src={pesquisarIcone} alt="" aria-hidden="true" />
         </label>
         <button className="buscar-familia-button" type="button">
@@ -83,7 +83,7 @@ export default function VisaoGeralAgente({ onVoltar, onNovoCadastro }: VisaoGera
             <span>Nome</span>
             <span>Prioridade</span>
             <span>Membros</span>
-            <span>Regiao</span>
+            <span>Região</span>
             <span>Status</span>
           </div>
 
