@@ -247,6 +247,65 @@
   cursor: pointer;
 }
 
+.fotos-input-arquivo {
+  display: none;
+}
+
+.tipo-foto-field {
+  width: 330px;
+  max-width: calc(100% - 40px);
+  margin: 0 auto 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #00336a;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.tipo-foto-field select {
+  height: 42px;
+  border: 1px solid #004fa3;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #00336a;
+  padding: 0 10px;
+  font-size: 14px;
+}
+
+.fotos-erro {
+  width: 330px;
+  max-width: calc(100% - 40px);
+  margin: 0 auto 16px;
+  color: #b00020;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.fotos-vazio {
+  grid-column: 1 / -1;
+  color: #7f8c8d;
+  font-style: italic;
+  text-align: center;
+}
+
+.foto-preview {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: #c2cfdc;
+  border-radius: 8px;
+  display: block;
+}
+
+.foto-nome {
+  color: #00336a;
+  font-size: 11px;
+  font-weight: 500;
+  word-break: break-word;
+}
+
 @media (max-width: 640px) {
   .fotos-topbar {
     align-items: flex-start;

@@ -294,3 +294,81 @@
     width: 100%;
   }
 }
+
+.editar-animal-field input,
+.editar-animal-field select,
+.editar-animal-field textarea {
+  width: 100%;
+  height: 50px;
+  background: #c2cfdc;
+  border: 0;
+  border-radius: 8px;
+  color: #000000;
+  font-size: 18px;
+  font-weight: 500;
+  padding: 0 10px;
+}
+
+.editar-animal-field textarea {
+  min-height: 120px;
+  padding: 10px;
+  resize: vertical;
+}
+
+.editar-animal-input-arquivo {
+  display: none;
+}
+
+.editar-animal-preview-lista {
+  display: grid;
+  gap: 14px;
+}
+
+.editar-animal-preview {
+  position: relative;
+  overflow: hidden;
+}
+
+.editar-animal-preview-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.editar-animal-preview button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+}
+
+.editar-animal-sem-foto {
+  color: #00336a;
+  font-size: 13px;
+  font-weight: 700;
+  align-self: center;
+  margin: auto;
+  text-align: center;
+}
+
+.editar-animal-foto-nome {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  background: rgba(247, 247, 246, 0.9);
+  color: #00336a;
+  border-radius: 6px;
+  padding: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  word-break: break-word;
+}
+
+.editar-animal-erro {
+  color: #b00020;
+  font-size: 14px;
+  font-weight: 700;
+  margin: 8px 0 0;
+}
