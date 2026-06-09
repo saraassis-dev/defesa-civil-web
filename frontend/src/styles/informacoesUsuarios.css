@@ -115,6 +115,34 @@
   margin: 0 0 32px;
 }
 
+.usuarios-feedback {
+  max-width: 760px;
+  margin: 0 auto 18px;
+  border-radius: 8px;
+  padding: 12px 16px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.usuarios-feedback.info {
+  background: #e8f0f8;
+  color: #00336a;
+  border: 1px solid #8495a6;
+}
+
+.usuarios-feedback.sucesso {
+  background: #e4f5ea;
+  color: #176b36;
+  border: 1px solid #58a86f;
+}
+
+.usuarios-feedback.erro {
+  background: #fbe7eb;
+  color: #b00020;
+  border: 1px solid #d94a64;
+}
+
 .usuarios-card {
   max-width: 1398px;
   margin: 0 auto;
@@ -140,6 +168,22 @@
 .usuarios-lista {
   display: grid;
   gap: 4px;
+}
+
+.usuarios-estado {
+  padding: 24px 20px;
+  color: #4b5563;
+  text-align: center;
+  font-weight: 600;
+}
+
+.usuarios-estado span {
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.usuarios-estado.erro {
+  color: #b00020;
 }
 
 .usuarios-linha {
@@ -239,6 +283,11 @@
   font-size: 20px;
   font-weight: 600;
   cursor: pointer;
+}
+
+.usuarios-footer button:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
 }
 
 .filtro-overlay {

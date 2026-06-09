@@ -91,7 +91,7 @@ function validarConstrucao(familia: CadastroOffline, erros: string[]) {
   const numeroPavimentos = construcao.numeroPavimentos ?? construcao.numero_pavimentos;
   const tipoConstrucao = construcao.tipoConstrucao ?? construcao.tipo_construcao;
   const usoImovel = construcao.usoImovel ?? construcao.uso_imovel;
-  const condicaoOcupacao = construcao.condicaoOcupacao ?? construcao.condicao_ocupacao;
+  const condicaoOcupacao = construcao.condicaoOcupacao || construcao.condicao_ocupacao || 'proprio';
   const grauRisco = construcao.grauRisco ?? construcao.grau_risco;
 
   if (!hasValue(numeroPavimentos)) erros.push('Número de pavimentos é obrigatório');

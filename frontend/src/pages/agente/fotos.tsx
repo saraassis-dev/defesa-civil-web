@@ -26,6 +26,11 @@ type FotoLocal = {
   anexadaEm: string;
 };
 
+type FeedbackFotos = {
+  tipo: "erro" | "sucesso" | "info";
+  texto: string;
+};
+
 const tiposFoto: { label: string; value: TipoFoto }[] = [
   { label: "Fachada", value: "fachada" },
   { label: "Entorno", value: "entorno" },
@@ -134,7 +139,7 @@ export default function Fotos({
   const [fotos, setFotos] = useState<FotoLocal[]>(
     normalizarFotosIniciais(dados.fotos ?? [])
   );
-  const [erroFotos, setErroFotos] = useState("");
+  const [feedbackFotos, setFeedbackFotos] = useState<FeedbackFotos | null>(null);
 
   useEffect(() => {
     return aplicarEstadoVisualCampos(".fotos-page");
@@ -170,13 +175,11 @@ export default function Fotos({
         "\n"
       )}`;
 
-      setErroFotos(erros.join(" "));
-      alert(mensagemErro);
+      setFeedbackFotos({ tipo: "erro", texto: mensagemErro.replace(/\n/g, " ") });
       return false;
     }
 
-    setErroFotos("");
-    alert(mensagemSucesso);
+    setFeedbackFotos({ tipo: "sucesso", texto: mensagemSucesso });
     return true;
   }
 
@@ -205,7 +208,7 @@ export default function Fotos({
     );
 
     if (arquivosInvalidos.length > 0) {
-      setErroFotos("Formato inválido. Selecione apenas imagens JPG ou PNG.");
+      setFeedbackFotos({ tipo: "erro", texto: "Formato inválido. Selecione apenas imagens JPG ou PNG." });
       return;
     }
 
@@ -225,9 +228,9 @@ export default function Fotos({
 
       setFotos(fotosAtualizadas);
       salvarFotosNoCadastro(fotosAtualizadas);
-      setErroFotos("");
+      setFeedbackFotos({ tipo: "sucesso", texto: `${novasFotos.length} foto(s) anexada(s) com sucesso.` });
     } catch {
-      setErroFotos("Não foi possível anexar a imagem. Tente novamente.");
+      setFeedbackFotos({ tipo: "erro", texto: "Não foi possível anexar a imagem. Tente novamente." });
     }
   }
 
@@ -237,30 +240,40 @@ export default function Fotos({
     setFotos(fotosAtualizadas);
     salvarFotosNoCadastro(fotosAtualizadas);
 
-    if (fotosAtualizadas.length > 0) {
-      setErroFotos("");
-    }
+    setFeedbackFotos({
+      tipo: "info",
+      texto: fotosAtualizadas.length > 0 ? "Foto removida do cadastro." : "Todas as fotos foram removidas.",
+    });
   }
 
   const lidarComConclusao = async () => {
     const camposFaltando = validarCamposObrigatoriosCadastro(dados);
     if (camposFaltando.length > 0) {
-      alert(`Preencha os campos obrigatórios antes de concluir: ${camposFaltando.join(", ")}.`);
+      setFeedbackFotos({
+        tipo: "erro",
+        texto: `Preencha os campos obrigatórios antes de concluir: ${camposFaltando.join(", ")}.`,
+      });
       return;
     }
 
     if (modo !== "editar" && fotos.length === 0) {
-      setErroFotos(
-        "Anexe ao menos uma foto da residência ou do entorno antes de concluir."
-      );
+      setFeedbackFotos({
+        tipo: "erro",
+        texto: "Anexe ao menos uma foto da residência ou do entorno antes de concluir.",
+      });
       return;
     }
 
     setEnviando(true);
+    setFeedbackFotos({ tipo: "info", texto: "Enviando cadastro. Aguarde..." });
 
     const payloadFinal = {
       ...dados,
       idProfissional: Number(localStorage.getItem("profissional-id")) || 1,
+      construcao: {
+        ...dados.construcao,
+        condicaoOcupacao: dados.construcao?.condicaoOcupacao || "proprio",
+      },
       avaliacaoRisco: {
         observacoes: observacoes,
         historicoOcorrencias: sinaisSelecionados.join(", "),
@@ -275,7 +288,7 @@ export default function Fotos({
     });
 
     if (modo === "editar" && !cadastroId) {
-      alert("Nenhum cadastro selecionado para edição.");
+      setFeedbackFotos({ tipo: "erro", texto: "Nenhum cadastro selecionado para edição." });
       setEnviando(false);
       return;
     }
@@ -315,23 +328,26 @@ export default function Fotos({
 
       if (resposta.status === 201 || resposta.status === 200) {
         console.log("Cadastro enviado com sucesso para o backend.", resposta.data);
-        alert(modo === "editar" ? "Cadastro atualizado com sucesso!" : "Cadastro de família realizado com sucesso no Supabase!");
+        setFeedbackFotos({
+          tipo: "sucesso",
+          texto: modo === "editar" ? "Cadastro atualizado com sucesso." : "Cadastro de família realizado com sucesso.",
+        });
 
         if (onConcluir) {
-          onConcluir();
+          window.setTimeout(onConcluir, 900);
         }
       }
     } catch (erro: any) {
       if (erro?.response?.status === 400) {
         const mensagem = obterMensagemErroCadastro(erro);
         console.error("Cadastro rejeitado pela validacao do backend:", mensagem);
-        alert(`Revise o cadastro antes de enviar:\n${mensagem}`);
+        setFeedbackFotos({ tipo: "erro", texto: `Revise o cadastro antes de enviar: ${mensagem}` });
         return;
       }
 
       if (modo === "editar") {
         console.error("Erro ao atualizar cadastro:", erro);
-        alert("Não foi possível atualizar o cadastro.");
+        setFeedbackFotos({ tipo: "erro", texto: "Não foi possível atualizar o cadastro." });
         return;
       }
 
@@ -346,7 +362,7 @@ export default function Fotos({
       );
 
       if (salvoOffline && onConcluir) {
-        onConcluir();
+        window.setTimeout(onConcluir, 900);
       }
     } finally {
       setEnviando(false);
@@ -433,7 +449,11 @@ export default function Fotos({
           </button>
         </div>
 
-        {erroFotos ? <p className="fotos-erro">{erroFotos}</p> : null}
+        {feedbackFotos ? (
+          <p className={`fotos-feedback ${feedbackFotos.tipo}`} role="status">
+            {feedbackFotos.texto}
+          </p>
+        ) : null}
 
         <div className="fotos-grid">
           {fotos.length === 0 ? (

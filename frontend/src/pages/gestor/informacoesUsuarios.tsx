@@ -103,8 +103,10 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
   const [filtroAberto, setFiltroAberto] = useState(false);
   const [listaUsuarios, setListaUsuarios] = useState<UsuarioResumo[]>([]);
   const [carregando, setCarregando] = useState(false);
+  const [exportando, setExportando] = useState(false);
   const [pesquisaNome, setPesquisaNome] = useState("");
   const [erro, setErro] = useState("");
+  const [feedback, setFeedback] = useState<{ tipo: "info" | "sucesso" | "erro"; texto: string } | null>(null);
   const [filtrosAtivos, setFiltrosAtivos] = useState<Record<string, boolean>>({
     idosos: false,
     criancas: false,
@@ -122,6 +124,7 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
   const buscarUsuariosFiltrados = async () => {
     setCarregando(true);
     setErro("");
+    setFeedback({ tipo: "info", texto: "Consultando cadastros no banco de dados..." });
 
     try {
       const params: any = {};
@@ -157,9 +160,16 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
       }).filter((usuario: UsuarioResumo) => Boolean(usuario.idUnico));
 
       setListaUsuarios(usuariosMapeados);
+      setFeedback({
+        tipo: usuariosMapeados.length > 0 ? "sucesso" : "info",
+        texto: usuariosMapeados.length > 0
+          ? `${usuariosMapeados.length} cadastro(s) encontrado(s) para a consulta atual.`
+          : "Nenhum cadastro encontrado para os filtros aplicados.",
+      });
     } catch (error) {
       console.error("Erro ao buscar famílias com filtros:", error);
       setErro("Não foi possível carregar os dados do banco.");
+      setFeedback({ tipo: "erro", texto: "Não foi possível carregar os dados do banco." });
     } finally {
       setCarregando(false);
     }
@@ -170,11 +180,17 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
   }, [pesquisaNome, filtrosAtivos]);
 
   async function exportarUsuarios() {
+    setExportando(true);
+    setFeedback({ tipo: "info", texto: "Gerando relatório consolidado. Aguarde..." });
+
     try {
       await baixarRelatorioCsv("relatorio-familias.csv");
+      setFeedback({ tipo: "sucesso", texto: "Relatório exportado com sucesso." });
     } catch (error) {
       console.error("Erro ao exportar relatório:", error);
-      alert("Não foi possível exportar o relatório.");
+      setFeedback({ tipo: "erro", texto: "Não foi possível exportar o relatório." });
+    } finally {
+      setExportando(false);
     }
   }
 
@@ -217,6 +233,12 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
         <h1>Cadastros</h1>
         <p className="usuarios-subtitulo">Selecione o cadastro para ver mais informações.</p>
 
+        {feedback ? (
+          <p className={`usuarios-feedback ${feedback.tipo}`} role="status">
+            {feedback.texto}
+          </p>
+        ) : null}
+
         <section className="usuarios-card" aria-label="Tabela de usuários">
           <div className="usuarios-grid usuarios-grid-header">
             <span>Nome do chefe de família</span>
@@ -228,8 +250,8 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
           </div>
 
           <div className="usuarios-lista">
-            {carregando ? <div style={{ textAlign: "center", padding: "20px", color: "#666" }}>Carregando dados da Defesa Civil...</div> : null}
-            {erro ? <p>{erro}</p> : null}
+            {carregando ? <div className="usuarios-estado">Carregando dados da Defesa Civil...</div> : null}
+            {erro ? <p className="usuarios-estado erro">{erro}</p> : null}
 
             {!carregando && !erro && listaUsuarios.length > 0 ? (
               listaUsuarios.map((usuario) => (
@@ -254,9 +276,9 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
             ) : null}
 
             {!carregando && !erro && listaUsuarios.length === 0 ? (
-              <div style={{ textAlign: "center", padding: "30px", color: "#666", fontWeight: "500" }}>
+              <div className="usuarios-estado">
                 Nenhuma família encontrada para os filtros aplicados.<br />
-                <span style={{ fontSize: "14px", color: "#999" }}>Tente ajustar os critérios de vulnerabilidade ou o termo digitado.</span>
+                <span>Tente ajustar os critérios de vulnerabilidade ou o termo digitado.</span>
               </div>
             ) : null}
           </div>
@@ -264,8 +286,8 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
       </main>
 
       <footer className="usuarios-footer">
-        <button type="button" onClick={exportarUsuarios}>
-          Exportar
+        <button type="button" onClick={exportarUsuarios} disabled={exportando}>
+          {exportando ? "Exportando..." : "Exportar"}
         </button>
       </footer>
 
