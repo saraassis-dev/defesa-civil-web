@@ -4113,11 +4113,14 @@ Do ponto de vista tecnológico, observou-se uma convergência estrutural entre s
 
 Sob a perspectiva regulatória, constatou-se que a atuação municipal é balizada pela Política Nacional de Proteção e Defesa Civil (Lei nº 12.608/2012) e pela Lei nº 14.750/2023, as quais determinam a obrigatoriedade do mapeamento de áreas vulneráveis e do cadastramento de populações expostas a riscos. Adicionalmente, verificou-se que as diretrizes de conformidade com a Lei Geral de Proteção de Dados (LGPD) e as orientações da Estratégia de Governo Digital (Decreto nº 11.350/2023) estabelecem os parâmetros para a governança de dados sensíveis e para a transição dos fluxos operacionais analógicos para plataformas inteiramente digitais. Concluiu-se que o setor apresenta um panorama regulatório e tecnológico altamente favorável à introdução da solução proposta.
 
-*b) Tamanho e Crescimento do Mercado (até 250 palavras)*
-*Apresente dados quantitativos sobre o tamanho atual e projeções de crescimento do mercado. Utilize fontes confiáveis.*
+*b) Tamanho e Crescimento do Mercado*
+Quantitativamente, o mercado global de GovTech foi avaliado em US$ 606 bilhões, estimando-se que atinja a marca de US$ 1,42 trilhão até o ano de 2034, impulsionado por uma taxa de crescimento anual composta (CAGR) de 8%. No cenário nacional, foi registrado um aumento de 493% na oferta de soluções de base tecnológica destinadas ao aprimoramento dos serviços públicos entre os anos de 2020 e 2024, consolidando um ambiente propício à expansão dessas ferramentas.
 
-*c) Tendências de Mercado (até 300 palavras)*
-*Identifique e analise tendências relevantes (tecnológicas, comportamentais e mercadológicas) que influenciam o setor. Utilize fontes confiáveis.*
+Localmente, a dimensão da demanda foi quantificada a partir das atualizações do Plano Municipal de Redução de Riscos (PMRR) de Santo André. Foi constatada uma redução expressiva no número de moradias classificadas nos graus de risco alto e muito alto (R3 e R4) devido a intervenções estruturais de drenagem, contenção de encostas e políticas habitacionais preventivas.
+
+Contudo, observou-se que a permanência de habitações em setores de monitoramento contínuo justifica a necessidade de uma ferramenta estruturada de cadastro. Identificou-se que o desafio central migrou da mera identificação do perigo imediato para a exigência de atualização, acompanhamento e organização permanente dos dados socioestruturais das famílias residentes em territórios vulneráveis. Assim, consolidou-se um mercado expansivo que demanda a articulação direta entre a Defesa Civil, programas de regularização fundiária e a produção de Habitações de Interesse Social (HIS), nos quais o GeoRisco atuará como base analítica atualizada.
+
+
 
 ## 6.3 Análise da Concorrência
 
