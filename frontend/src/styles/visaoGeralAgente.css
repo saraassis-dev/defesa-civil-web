@@ -67,7 +67,7 @@
   min-height: 70px;
   margin: 15px 20px 0;
   padding: 8px 8px 8px 14px;
-  background: #c2cfdc;
+  background: #8495a6;
   border-radius: 8px;
   display: flex;
   justify-content: space-between;
@@ -89,6 +89,22 @@
   margin: 0;
 }
 
+.gps-card .gps-card-mensagem {
+  color: #000000;
+  font-size: 18px;
+  font-weight: 500;
+  font-style: normal;
+}
+
+.gps-card-coordenadas {
+  display: grid;
+  gap: 4px;
+}
+
+.gps-card-coordenadas p {
+  font-size: 16px;
+}
+
 .gps-card button {
   width: 109px;
   height: 40px;
@@ -99,6 +115,11 @@
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
+}
+
+.gps-card button:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
 }
 
 .novo-cadastro-button {

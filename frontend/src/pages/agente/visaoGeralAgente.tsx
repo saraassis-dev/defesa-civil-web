@@ -140,20 +140,23 @@ export default function VisaoGeralAgente({ onVoltar, onNovoCadastro, onFilaOffli
         </button>
       </header>
 
-      <section className="gps-card" aria-label="Status de sincronizacao do GPS">
+      <section className="gps-card" aria-label="Status de sincronização do GPS">
         <div>
           <h2>Status de sincronização do GPS</h2>
           {sincronizandoGps ? (
-            <p style={{ fontSize: "16px", color: "#666", fontStyle: "italic" }}>Sincronizando sinal...</p>
+            <p className="gps-card-mensagem">Capturando coordenadas pelo GPS...</p>
           ) : coordenadas ? (
-            <p>{coordenadas.latitude.toFixed(6)}, {coordenadas.longitude.toFixed(6)}</p>
+            <div className="gps-card-coordenadas">
+              <p>Latitude: {coordenadas.latitude.toFixed(6)}</p>
+              <p>Longitude: {coordenadas.longitude.toFixed(6)}</p>
+            </div>
           ) : (
-            <p style={{ fontSize: "16px", color: "#d32f2f", fontWeight: "500" }}>Localização não sincronizada</p>
+            <p className="gps-card-mensagem">Localização ainda não capturada.</p>
           )}
         </div>
 
         <button type="button" onClick={sincronizarGpsAtual} disabled={sincronizandoGps}>
-          {sincronizandoGps ? "Aguarde..." : "Sincronizar"}
+          {sincronizandoGps ? "Capturando..." : "Sincronizar"}
         </button>
       </section>
 

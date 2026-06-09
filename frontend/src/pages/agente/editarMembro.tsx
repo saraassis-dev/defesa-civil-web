@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import iconeLogo from "../../assets/iconeLogoBranco.svg";
+import { aplicarEstadoVisualCampos } from "../../helpers/camposVisuais.helper";
 import "../../styles/editarMembro.css";
 
 type GrupoOpcoes = {
@@ -49,7 +50,7 @@ export default function EditarMembro({
   const [nomeSocial, setNomeSocial] = useState("");
   const [apelido, setApelido] = useState("");
   const [cpf, setCpf] = useState("");
-  const [renda, setRenda] = useState("0");
+  const [renda, setRenda] = useState("");
   const [dataNascimento, setDataNascimento] = useState("");
   const [parentesco, setParentesco] = useState("");
   const [escolaridade, setEscolaridade] = useState("");
@@ -66,7 +67,7 @@ export default function EditarMembro({
       setNomeSocial(membroEditando.nomeSocial || membroEditando.nome_social || "");
       setApelido(membroEditando.apelido || "");
       setCpf(membroEditando.cpf || "");
-      setRenda(String(membroEditando.renda || 0));
+      setRenda(membroEditando.renda ? String(membroEditando.renda) : "");
       setDataNascimento(membroEditando.dataNascimento || membroEditando.data_nascimento || "");
       setParentesco(membroEditando.parentesco || "");
       setEscolaridade(membroEditando.escolaridade || "");
@@ -84,7 +85,7 @@ export default function EditarMembro({
       setNomeSocial("");
       setApelido("");
       setCpf("");
-      setRenda("0");
+      setRenda("");
       setDataNascimento("");
       setParentesco("");
       setEscolaridade("");
@@ -93,6 +94,10 @@ export default function EditarMembro({
       setStatusVida("Vivo");
     }
   }, [modo, membroEditando]);
+
+  useEffect(() => {
+    return aplicarEstadoVisualCampos(".editar-membro-page");
+  }, [nomeCompleto, nomeSocial, apelido, cpf, renda, dataNascimento, parentesco, escolaridade]);
 
   // ===================== SALVAMENTO DINÂMICO CONFORME O MODO =====================
   const lidarComSalvar = (e: React.FormEvent) => {
@@ -109,7 +114,7 @@ export default function EditarMembro({
       nomeSocial: nomeSocial.trim() || null,
       apelido: apelido.trim() || null,
       cpf: cpf.trim() || null,
-      renda: Number(renda) || 0,
+      renda: Number(renda.replace(",", ".")) || 0,
       dataNascimento,
       parentesco: parentesco.trim().toLowerCase(), // Evita erros de domínio no Postgres
       escolaridade: escolaridade.trim() || null,
@@ -195,7 +200,7 @@ export default function EditarMembro({
 
         <label className="editar-membro-field">
           <span>Renda</span>
-          <input type="number" value={renda} onChange={(e) => setRenda(e.target.value)} placeholder="0" />
+          <input type="text" inputMode="decimal" value={renda} onChange={(e) => setRenda(e.target.value)} placeholder="2500,00" />
         </label>
 
         <label className="editar-membro-field">

@@ -13,7 +13,7 @@ type ComposicaoFamiliarProps = {
 };
 
 const deficiencias = ["Motora", "Visual", "Auditiva", "Intelectual"];
-const mobilidades = ["Sem Restricao", "Mobilidade Reduzida", "Acamado"];
+const mobilidades = ["Sem restrição", "Mobilidade reduzida", "Acamado"];
 
 function LogoTopo() {
   return (
@@ -56,7 +56,7 @@ export default function ComposicaoFamiliar({
   // ===================== ESTADOS REATIVOS DA SEÇÃO DE SAÚDE DINÂMICA =====================
   const [moradorSelecionadoId, setMoradorSelecionadoId] = useState("responsavel");
   const [deficienciasMarcadas, setDeficienciasMarcadas] = useState<string[]>([]);
-  const [mobilidadeSelecionada, setMobilidadeSelecionada] = useState("Sem Restricao");
+  const [mobilidadeSelecionada, setMobilidadeSelecionada] = useState("Sem restrição");
   const [observacoesSaude, setObservacoesSaude] = useState("");
 
   const totalMembros =
@@ -92,7 +92,7 @@ export default function ComposicaoFamiliar({
   });
 
   const resumoFamilia = [
-    { label: "Criancas (0 - 12)", valor: qtdCriancas },
+    { label: "Crianças (0 - 12)", valor: qtdCriancas },
     { label: "Idosos (60+)", valor: qtdIdosos },
     { label: "Gestantes", valor: 0 },
     { label: "Total", valor: totalMembros },
@@ -113,9 +113,9 @@ export default function ComposicaoFamiliar({
 
       // Traduz o formato do banco de volta para a exibição visual amigável do componente
       const mobBanco = vul.tipoMobilidade || "sem_restricao";
-      if (mobBanco === "mobilidade_reduzida") setMobilidadeSelecionada("Mobilidade Reduzida");
+      if (mobBanco === "mobilidade_reduzida") setMobilidadeSelecionada("Mobilidade reduzida");
       else if (mobBanco === "acamado") setMobilidadeSelecionada("Acamado");
-      else setMobilidadeSelecionada("Sem Restricao");
+      else setMobilidadeSelecionada("Sem restrição");
 
       setObservacoesSaude(vul.doencasCronicas || vul.observacoes || "");
 
@@ -142,7 +142,7 @@ export default function ComposicaoFamiliar({
 
     // Converte o texto da tela para as chaves normalizadas aceitas pelo banco/API (Evita o erro de validação offline)
     let mobilidadeMapeada = "sem_restricao";
-    if (tipoMobilidadeVisual === "Mobilidade Reduzida") {
+    if (tipoMobilidadeVisual === "Mobilidade reduzida") {
       mobilidadeMapeada = "mobilidade_reduzida";
     } else if (tipoMobilidadeVisual === "Acamado") {
       mobilidadeMapeada = "acamado";
@@ -190,11 +190,11 @@ export default function ComposicaoFamiliar({
 
         <nav className="cadastro-etapas" aria-label="Etapas do cadastro">
           <button type="button" onClick={onVoltar}>
-            Residencia
+            Residência
           </button>
 
           <button className="ativa" type="button">
-            Familia
+            Família
           </button>
 
           <button type="button" onClick={onProximo}>
@@ -205,7 +205,7 @@ export default function ComposicaoFamiliar({
 
       <section className="composicao-section">
         <div className="composicao-section-header">
-          <h1>Composicao Familiar</h1>
+          <h1>Composição Familiar</h1>
 
           <button type="button" onClick={onAdicionarMembro}>
             <span aria-hidden="true">+</span> Adicionar Membro
@@ -235,7 +235,7 @@ export default function ComposicaoFamiliar({
 
           {dados.membros.length === 0 ? (
             <p style={{ color: "#7f8c8d", fontStyle: "italic", padding: "10px 0" }}>
-              Nenhum membro adicional cadastrado.
+              Nenhum membro foi cadastrado.
             </p>
           ) : (
             dados.membros.map((membro: any, index: number) => (
@@ -268,7 +268,7 @@ export default function ComposicaoFamiliar({
 
       {/* SEÇÃO INTEGRADA: Mapeamento de checkboxes e estados reativos sincronizados */}
       <section className="composicao-section">
-        <h2>Saude, Deficiencia e Mobilidade</h2>
+        <h2>Saúde, Deficiência e Mobilidade</h2>
 
         <div className="saude-card">
           <label>
@@ -292,7 +292,7 @@ export default function ComposicaoFamiliar({
           </label>
 
           <fieldset>
-            <legend>Tipo de Deficiencia (PCD)</legend>
+            <legend>Tipo de Deficiência (PCD)</legend>
 
             <div className="checkbox-grid">
               {deficiencias.map((deficiencia) => (
@@ -330,7 +330,7 @@ export default function ComposicaoFamiliar({
           </fieldset>
 
           <label>
-            Doencas Cronicas / Observacoes
+            Doenças crônicas / Observações
             <textarea
               placeholder="Ex: Diabetes, Hipertensão, uso de cadeira de rodas..."
               value={observacoesSaude}
@@ -345,7 +345,7 @@ export default function ComposicaoFamiliar({
 
       <section className="composicao-section">
         <div className="composicao-section-header">
-          <h2>Animais Domesticos</h2>
+          <h2>Animais domésticos</h2>
 
           <button type="button" onClick={() => onEditarAnimal?.()}>
             <span aria-hidden="true">+</span> Adicionar Animal
@@ -388,7 +388,7 @@ export default function ComposicaoFamiliar({
         </button>
 
         <button type="button" onClick={onProximo}>
-          Proximo
+          Próximo
         </button>
       </footer>
     </main>

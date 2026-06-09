@@ -3,7 +3,7 @@
   color: #111827;
   background: #ffffff;
   --campo-vazio: #c2cfdc;
-  --campo-preenchido: #eef2f4;
+  --campo-preenchido: #dbe4ec;
   --select-arrow: url("data:image/svg+xml,%3Csvg width='14' height='9' viewBox='0 0 14 9' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2 2L7 7L12 2' fill='none' stroke='%2300336a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -50,6 +50,14 @@ textarea.campo-vazio {
   color: #667085 !important;
 }
 
+input[type="date"].campo-vazio::-webkit-datetime-edit {
+  color: #667085;
+}
+
+input[type="date"].campo-preenchido::-webkit-datetime-edit {
+  color: #000000;
+}
+
 input.campo-preenchido,
 textarea.campo-preenchido {
   /* Ajuste atual: campos preenchidos usam o mesmo branco em todas as telas de cadastro. */
@@ -78,6 +86,14 @@ input::placeholder,
 textarea::placeholder {
   color: #667085;
   opacity: 1;
+}
+
+input[type="radio"] {
+  border-radius: 50%;
+}
+
+input[type="checkbox"] {
+  border-radius: 4px;
 }
 
 input.campo-preenchido:-webkit-autofill,
