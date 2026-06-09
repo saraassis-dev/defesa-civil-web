@@ -33,7 +33,6 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
     longitude: dados.endereco.coordenadas?.longitude ? String(dados.endereco.coordenadas.longitude) : ""
   });
 
-  // Função utilitária para atualizar sub-objetos da prancheta global (ex: endereco ou responsavel)
   const mudarCampoSubObjeto = (subObjeto: "endereco" | "responsavel" | "construcao", campo: string, valor: any) => {
     onAtualizarDados({
       [subObjeto]: {
@@ -50,7 +49,6 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
     try {
       const location = await getCurrentLocation();
 
-      // Injeta os dados do GPS direto no Super Estado
       onAtualizarDados({
         endereco: {
           ...dados.endereco,
@@ -128,7 +126,6 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
         </nav>
       </header>
 
-      {/* CARD DE CONFIGURAÇÃO DO GPS AUTOMÁTICO / MANUAL */}
       <section className="cadastro-gps-card" aria-label="Status de sincronizacao do GPS">
         <div>
           <h2>Status de sincronizacao do GPS</h2>
@@ -189,7 +186,6 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
 
       <form className="cadastro-form" onSubmit={(e) => e.preventDefault()}>
 
-        {/* SEÇÃO 1: LOCALIZAÇÃO DA RESIDÊNCIA */}
         <section className="cadastro-section">
           <h1>Localizacao da Residencia</h1>
           <div className="cadastro-grid">
@@ -252,9 +248,8 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
           </div>
         </section>
 
-        {/* SEÇÃO 2: DADOS DO RESPONSÁVEL FAMILIAR */}
         <section className="cadastro-section">
-          <h2>Responsavel Familiar</h2>
+          <h2>Responsável Familiar</h2>
           <div className="cadastro-grid">
             <label className="cadastro-field">
               <span>Nome Completo *</span>
@@ -265,7 +260,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               />
             </label>
             <label className="cadastro-field">
-              <span>Nome Social</span>
+              <span>Nome Social *</span>
               <input
                 type="text"
                 value={dados.responsavel.nomeSocial}
@@ -273,11 +268,51 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               />
             </label>
             <label className="cadastro-field">
-              <span>CPF *</span>
+              <span>Apelido *</span>
+              <input
+                type="text"
+                value={dados.responsavel.apelido}
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "apelido", e.target.value)}
+              />
+            </label>
+          </div>
+
+          <fieldset className="cadastro-opcoes">
+            <legend>Sexo</legend>
+            <div>
+              {[
+                { label: "Masculino", valor: "masculino" },
+                { label: "Feminino", valor: "feminino" },
+                { label: "Prefiro não responder", valor: "nao_informado" }
+              ].map((opcao) => (
+                <label key={opcao.valor}>
+                  <input
+                    type="radio"
+                    name="sexo-responsavel"
+                    checked={dados.responsavel.sexo === opcao.valor}
+                    onChange={() => mudarCampoSubObjeto("responsavel", "sexo", opcao.valor)}
+                  />
+                  {opcao.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <div className="cadastro-grid" style={{ marginTop: "15px" }}>
+            <label className="cadastro-field">
+              <span>CPF</span>
               <input
                 type="text"
                 value={dados.responsavel.cpf}
                 onChange={(e) => mudarCampoSubObjeto("responsavel", "cpf", e.target.value)}
+              />
+            </label>
+            <label className="cadastro-field">
+              <span>Renda</span>
+              <input
+                type="number"
+                value={dados.responsavel.renda}
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "renda", Number(e.target.value))}
               />
             </label>
             <label className="cadastro-field">
@@ -288,12 +323,33 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
                 onChange={(e) => mudarCampoSubObjeto("responsavel", "dataNascimento", e.target.value)}
               />
             </label>
+          </div>
+
+          <fieldset className="cadastro-opcoes">
+            <legend>Situação Ocupacional</legend>
+            <div>
+              {["Estudante", "Aposentado", "Autônomo", "Empregado"].map((opcao) => (
+                <label key={opcao}>
+                  <input
+                    type="radio"
+                    name="situacao-ocupacional"
+                    checked={dados.responsavel.profissao === opcao}
+                    onChange={() => mudarCampoSubObjeto("responsavel", "profissao", opcao)}
+                  />
+                  {opcao}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <div className="cadastro-grid" style={{ marginTop: "15px" }}>
             <label className="cadastro-field">
-              <span>Telefone / Contato *</span>
+              <span>Parentesco *</span>
               <input
                 type="text"
-                value={dados.responsavel.telefone}
-                onChange={(e) => mudarCampoSubObjeto("responsavel", "telefone", e.target.value)}
+                value={dados.responsavel.parentesco || ""}
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "parentesco", e.target.value)}
+                placeholder="Ex: Chefe da Família"
               />
             </label>
             <label className="cadastro-field">
@@ -304,29 +360,135 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
                 onChange={(e) => mudarCampoSubObjeto("responsavel", "escolaridade", e.target.value)}
               />
             </label>
+          </div>
+
+          <fieldset className="cadastro-opcoes">
+            <legend>Status de Vida</legend>
+            <div>
+              {[
+                { label: "Falecido", valor: "falecido" },
+                { label: "Vivo", valor: "ativo" },
+                { label: "Desaparecido", valor: "desaparecido" }
+              ].map((opcao) => (
+                <label key={opcao.valor}>
+                  <input
+                    type="radio"
+                    name="status-vida"
+                    checked={dados.responsavel.statusVida === opcao.valor}
+                    onChange={() => mudarCampoSubObjeto("responsavel", "statusVida", opcao.valor)}
+                  />
+                  {opcao.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <div className="cadastro-grid" style={{ marginTop: "15px" }}>
             <label className="cadastro-field">
-              <span>Renda Familiar (R$)</span>
+              <span>Telefone / Contato</span>
               <input
-                type="number"
-                value={dados.responsavel.renda}
-                onChange={(e) => mudarCampoSubObjeto("responsavel", "renda", Number(e.target.value))}
+                type="text"
+                value={dados.responsavel.telefone}
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "telefone", e.target.value)}
+              />
+            </label>
+            <label className="cadastro-field">
+              <span>E-mail</span>
+              <input
+                type="email"
+                value={dados.responsavel.email || ""}
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "email", e.target.value)}
+              />
+            </label>
+            <label className="cadastro-field">
+              <span>Telefone de Emergência</span>
+              <input
+                type="text"
+                value={dados.responsavel.telefoneEmergencia || ""}
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "telefoneEmergencia", e.target.value)}
+              />
+            </label>
+            <label className="cadastro-field">
+              <span>Nome da Mãe</span>
+              <input
+                type="text"
+                value={dados.responsavel.nomeMae || ""}
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "nomeMae", e.target.value)}
+              />
+            </label>
+            <label className="cadastro-field">
+              <span>Nome do Pai</span>
+              <input
+                type="text"
+                value={dados.responsavel.nomePai || ""}
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "nomePai", e.target.value)}
               />
             </label>
           </div>
 
-          {/* CHECKBOX SIMPLIFICADO PARA O SEXO */}
           <fieldset className="cadastro-opcoes">
-            <legend>Sexo *</legend>
+            <legend>Raça</legend>
             <div>
-              {["masculino", "feminino", "nao_informado"].map((opcao) => (
+              {["Pretos", "Pardos", "Brancos", "Indígenas", "Amarelos"].map((opcao) => {
+                const valorMapeado = opcao.toUpperCase().replace("OS", "").replace("AS", "");
+                return (
+                  <label key={opcao}>
+                    <input
+                      type="radio"
+                      name="raca-responsavel"
+                      checked={dados.responsavel.corRaca === valorMapeado}
+                      onChange={() => mudarCampoSubObjeto("responsavel", "corRaca", valorMapeado)}
+                    />
+                    {opcao}
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          <div className="cadastro-grid" style={{ marginTop: "15px" }}>
+            <label className="cadastro-field">
+              <span>NIS</span>
+              <input
+                type="text"
+                value={dados.responsavel.nis || ""}
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "nis", e.target.value)}
+              />
+            </label>
+          </div>
+
+          <fieldset className="cadastro-opcoes">
+            <legend>Estado Civil</legend>
+            <div>
+              {["Solteiro", "Casado", "Viúvo", "Divorciado"].map((opcao) => (
                 <label key={opcao}>
                   <input
                     type="radio"
-                    name="sexo-responsavel"
-                    checked={dados.responsavel.sexo === opcao}
-                    onChange={() => mudarCampoSubObjeto("responsavel", "sexo", opcao)}
+                    name="estado-civil"
+                    checked={dados.responsavel.estadoCivil === opcao.toLowerCase()}
+                    onChange={() => mudarCampoSubObjeto("responsavel", "estadoCivil", opcao.toLowerCase())}
                   />
-                  {opcao === "nao_informado" ? "Prefiro não responder" : opcao.charAt(0).toUpperCase() + opcao.slice(1)}
+                  {opcao}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset className="cadastro-opcoes">
+            <legend>Tem Veículo</legend>
+            <div>
+              {[
+                { label: "Sim", valor: "sim" },
+                { label: "Não", valor: "nao" }
+              ].map((opcao) => (
+                <label key={opcao.valor}>
+                  <input
+                    type="radio"
+                    name="possui-veiculo"
+                    checked={dados.responsavel.possuiVeiculo === opcao.valor}
+                    onChange={() => mudarCampoSubObjeto("responsavel", "possuiVeiculo", opcao.valor)}
+                  />
+                  {opcao.label}
                 </label>
               ))}
             </div>

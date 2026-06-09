@@ -59,6 +59,9 @@ export default function App() {
 
   const [tela, setTela] = useState<Tela>("login");
 
+  // ===================== ESTADO ESSENCIAL PARA A PONTE DE GESTOR =====================
+  const [usuarioSelecionado, setUsuarioSelecionado] = useState<any>(null);
+
   const [telaAgente, setTelaAgente] = useState<TelaAgente>(() => {
     const idProfissionalExistente = localStorage.getItem("profissional-id");
     const perfilSalvo = localStorage.getItem("user-profile");
@@ -72,9 +75,9 @@ export default function App() {
 
   const [codigoAcesso, setCodigoAcesso] = useState("");
 
-  const [indiceAnimalEditando, setIndiceAnimalEditando] = useState<
-    number | null
-  >(null);
+  // ===================== ESTADOS DE EDICÃO DO FLUXO DO AGENTE =====================
+  const [indiceAnimalEditando, setIndiceAnimalEditando] = useState<number | null>(null);
+  const [indiceMembroEditando, setIndiceMembroEditando] = useState<number | null>(null);
 
   const [cadastroDados, setCadastroDados] = useState({
     idProfissional: Number(localStorage.getItem("profissional-id")) || 1,
@@ -121,6 +124,18 @@ export default function App() {
       cpf: "",
       rg: "",
       telefone: "",
+      // ===================== NOVOS CAMPOS SOCIOECONÔMICOS INTEGRADOS (FIGMA) =====================
+      apelido: "",
+      profissao: "Estudante",      // Equivalente à Situação Ocupacional do Figma
+      statusVida: "ativo",         // Mapeia o Status de Vida ("Vivo", "Falecido")
+      email: "",
+      telefoneEmergencia: "",
+      nomeMae: "",
+      nomePai: "",
+      corRaca: "",                 // Mapeia o campo Raça ("Preto", "Pardo", etc.)
+      nis: "",
+      estadoCivil: "solteiro",
+      possuiVeiculo: "nao"         // Mapeia o campo "Tem Veículo" do final do formulário
     },
 
     membros: [] as any[],
@@ -128,9 +143,36 @@ export default function App() {
     fotos: [] as any[],
   });
 
+  // ===================== CORREÇÃO CENTRAL: IMPLEMENTAÇÃO DO GUARD DE ROTAS (TASK 1) =====================
+  useEffect(() => {
+    const verificarGuardDeRotas = () => {
+      const caminhoAtual = window.location.pathname;
+      const perfilSalvo = localStorage.getItem("user-profile");
+
+      // Se a URL contiver '/gestor' mas o operador ativo for um Agente de Campo, bloqueia
+      if (caminhoAtual.includes("/gestor") && perfilSalvo === "agente_campo") {
+        alert("Acesso negado! Seu perfil de Agente de Campo não possui permissões administrativas para acessar o painel do Gestor.");
+        
+        // Corrige e limpa o histórico forçando o navegador de volta ao escopo do agente
+        window.history.pushState({}, "", "/agente");
+        setFluxoAtivo("agente");
+        setTelaAgente("visaoGeral");
+      }
+    };
+
+    // Executa na montagem da tela e monitora cliques em botões de avançar/voltar do navegador
+    verificarGuardDeRotas();
+    window.addEventListener("popstate", verificarGuardDeRotas);
+
+    return () => {
+      window.removeEventListener("popstate", verificarGuardDeRotas);
+    };
+  }, [fluxoAtivo, telaAgente]);
+
   const lidarComEntrada = () => {
     if (codigoAcesso === "100") {
       localStorage.setItem("user-profile", "agente_campo");
+      window.history.pushState({}, "", "/agente");
       setFluxoAtivo("agente");
       setTelaAgente("identificacaoAgente");
       return;
@@ -167,9 +209,11 @@ export default function App() {
             setTelaAgente("login");
             setCodigoAcesso("");
             setIndiceAnimalEditando(null);
+            setIndiceMembroEditando(null);
           }}
           onNovoCadastro={() => {
             setIndiceAnimalEditando(null);
+            setIndiceMembroEditando(null);
             setTelaAgente("cadastroNovo");
           }}
           onFilaOffline={() => setTelaAgente("filaOffline")}
@@ -203,12 +247,16 @@ export default function App() {
           }
           onVoltar={() => setTelaAgente("cadastroNovo")}
           onProximo={() => setTelaAgente("fotos")}
-          onAdicionarMembro={() => setTelaAgente("adicionarMembro")}
-          onEditarMembro={() => setTelaAgente("editarMembro")}
+          onAdicionarMembro={() => {
+            setIndiceMembroEditando(null);
+            setTelaAgente("adicionarMembro");
+          }}
+          onEditarMembro={(indice?: number) => {
+            setIndiceMembroEditando(typeof indice === "number" ? indice : null);
+            setTelaAgente("editarMembro");
+          }}
           onEditarAnimal={(indice?: number) => {
-            setIndiceAnimalEditando(
-              typeof indice === "number" ? indice : null
-            );
+            setIndiceAnimalEditando(typeof indice === "number" ? indice : null);
             setTelaAgente("editarAnimal");
           }}
         />
@@ -216,11 +264,28 @@ export default function App() {
     }
 
     if (telaAgente === "adicionarMembro" || telaAgente === "editarMembro") {
+      const membroSelecionado =
+        indiceMembroEditando !== null
+          ? cadastroDados.membros[indiceMembroEditando]
+          : null;
+
       return (
         <EditarMembro
           modo={telaAgente === "adicionarMembro" ? "adicionar" : "editar"}
-          onCancelar={() => setTelaAgente("composicaoFamiliar")}
-          onSalvar={() => setTelaAgente("composicaoFamiliar")}
+          dados={cadastroDados}
+          membroEditando={membroSelecionado}
+          indiceMembroEditando={indiceMembroEditando}
+          onAtualizarDados={(novosDados: any) =>
+            setCadastroDados((prev) => ({ ...prev, ...novosDados }))
+          }
+          onCancelar={() => {
+            setIndiceMembroEditando(null);
+            setTelaAgente("composicaoFamiliar");
+          }}
+          onSalvar={() => {
+            setIndiceMembroEditando(null);
+            setTelaAgente("composicaoFamiliar");
+          }}
         />
       );
     }
@@ -261,6 +326,7 @@ export default function App() {
           onVoltar={() => setTelaAgente("composicaoFamiliar")}
           onConcluir={() => {
             setIndiceAnimalEditando(null);
+            setIndiceMembroEditando(null);
             setTelaAgente("visaoGeral");
           }}
         />
@@ -282,14 +348,27 @@ export default function App() {
             setTela("login");
             setCodigoAcesso("");
             setIndiceAnimalEditando(null);
+            setIndiceMembroEditando(null);
+            setUsuarioSelecionado(null);
           }}
-          onSelecionarUsuario={() => setTela("detalhes")}
+          onSelecionarUsuario={(usuarioCompleto) => {
+            setUsuarioSelecionado(usuarioCompleto);
+            setTela("detalhes");
+          }}
         />
       );
     }
 
     if (tela === "detalhes") {
-      return <DetalhesCadastro onVoltar={() => setTela("usuarios")} />;
+      return (
+        <DetalhesCadastro
+          usuario={usuarioSelecionado}
+          onVoltar={() => {
+            setUsuarioSelecionado(null);
+            setTela("usuarios");
+          }}
+        />
+      );
     }
   }
 
