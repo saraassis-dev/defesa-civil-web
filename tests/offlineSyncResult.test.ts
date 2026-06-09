@@ -72,3 +72,21 @@ test('[frontend offline][sincronizacao] processa resposta parcial com sucesso er
   assert.equal(cadastros.find((cadastro) => cadastro.offlineId === reutilizado)?.status, 'sincronizado');
   assert.equal(cadastros.find((cadastro) => cadastro.offlineId === reutilizado)?.idMoradia, '8');
 });
+
+test('[frontend offline][sincronizacao] rejeita resposta malformada sem resultados', () => {
+  assert.throws(
+    () =>
+      processarResultadoSincronizacao(
+        {
+          mensagem: 'Sincronizacao finalizada',
+          resultado: {
+            totalRecebidos: 1,
+            totalSucesso: 1,
+            totalFalhas: 0
+          }
+        } as unknown as ResultadoSincronizacao,
+        []
+      ),
+    /resultado\.resultados deve ser array/
+  );
+});

@@ -35,7 +35,11 @@ export function processarResultadoSincronizacao(
     reutilizados: 0
   };
 
-  const resultados = resposta.resultado?.resultados ?? [];
+  const resultados = resposta?.resultado?.resultados;
+
+  if (!Array.isArray(resultados)) {
+    throw new Error('Resposta invalida da sincronizacao offline: resultado.resultados deve ser array.');
+  }
 
   resultados.forEach((item) => {
     const cadastro = cadastrosEnviados[item.indice];
