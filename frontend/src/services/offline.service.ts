@@ -2,6 +2,7 @@ import api from "./api";
 import { validarCadastroParaOffline } from "../validators/familia.validator";
 import {
   marcarComoErro,
+  marcarComoPendente,
   marcarComoSincronizado,
   obterCadastrosOffline,
   obterComErro,
@@ -25,6 +26,7 @@ export type { ResultadoItem, ResultadoSincronizacao };
 
 export {
   marcarComoErro,
+  marcarComoPendente,
   marcarComoSincronizado,
   obterCadastrosOffline,
   obterComErro,
@@ -63,6 +65,7 @@ export const OfflineService = {
   obterComErro,
   marcarComoSincronizado,
   marcarComoErro,
+  marcarComoPendente,
   removerCadastro,
   obterEstatisticas,
   processarResultadoSincronizacao,

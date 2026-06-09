@@ -79,6 +79,15 @@ export function marcarComoErro(offlineId: string, erros: string[]): void {
   }));
 }
 
+export function marcarComoPendente(offlineId: string): void {
+  atualizarCadastro(offlineId, (cadastro) => ({
+    ...cadastro,
+    status: 'pendente',
+    dataErro: undefined,
+    erros: undefined
+  }));
+}
+
 export function removerCadastro(offlineId: string): void {
   const cadastros = obterCadastrosOffline().filter((cadastro) => cadastro.offlineId !== offlineId);
   salvarCadastrosOffline(cadastros);
@@ -100,6 +109,7 @@ export function salvarCadastrosOffline(cadastros: CadastroOffline[]): void {
   if (!storage) return;
 
   storage.setItem(CHAVE_CADASTROS_OFFLINE, JSON.stringify(cadastros));
+  notificarFilaAtualizada();
 }
 
 function atualizarCadastro(
@@ -157,4 +167,12 @@ function normalizarCadastroOffline(item: unknown): CadastroOffline | null {
 function obterLocalStorage(): StorageLike | null {
   const storage = (globalThis as { localStorage?: StorageLike }).localStorage;
   return storage ?? null;
+}
+
+function notificarFilaAtualizada(): void {
+  const windowLike = (globalThis as { window?: { dispatchEvent?: (event: Event) => void } }).window;
+
+  if (windowLike?.dispatchEvent && typeof Event !== 'undefined') {
+    windowLike.dispatchEvent(new Event('georisco:fila-offline-atualizada'));
+  }
 }

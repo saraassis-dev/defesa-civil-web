@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   CHAVE_CADASTROS_OFFLINE,
   marcarComoErro,
+  marcarComoPendente,
   marcarComoSincronizado,
   obterCadastrosOffline,
   obterEstatisticas,
@@ -77,6 +78,18 @@ test('[frontend offline][storage] obterPendentes filtra apenas status pendente',
   const pendentes = obterPendentes();
   assert.equal(pendentes.length, 1);
   assert.equal(pendentes[0].offlineId, pendente);
+});
+
+test('[frontend offline][storage] marcar como pendente reabre cadastro com erro para reenvio', () => {
+  const offlineId = salvarCadastroOffline({ nome: 'Cadastro local' });
+
+  marcarComoErro(offlineId, ['Falha individual']);
+  marcarComoPendente(offlineId);
+
+  const cadastro = obterCadastrosOffline()[0];
+  assert.equal(cadastro.status, 'pendente');
+  assert.equal(cadastro.erros, undefined);
+  assert.equal(cadastro.dataErro, undefined);
 });
 
 test('[frontend offline][storage] obterEstatisticas conta todos os status', () => {

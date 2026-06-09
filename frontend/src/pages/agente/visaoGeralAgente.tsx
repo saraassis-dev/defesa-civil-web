@@ -16,6 +16,7 @@ type CadastroRecente = {
 type VisaoGeralAgenteProps = {
   onVoltar?: () => void;
   onNovoCadastro?: () => void;
+  onFilaOffline?: () => void;
 };
 
 const cadastrosRecentes: CadastroRecente[] = [
@@ -33,7 +34,7 @@ const prioridadeLabel: Record<PrioridadeCadastro, string> = {
   baixa: "Baixa",
 };
 
-export default function VisaoGeralAgente({ onVoltar, onNovoCadastro }: VisaoGeralAgenteProps) {
+export default function VisaoGeralAgente({ onVoltar, onNovoCadastro, onFilaOffline }: VisaoGeralAgenteProps) {
   return (
     <main className="visao-agente-page">
       <header className="visao-agente-topbar">
@@ -60,6 +61,10 @@ export default function VisaoGeralAgente({ onVoltar, onNovoCadastro }: VisaoGera
       <button className="novo-cadastro-button" type="button" onClick={onNovoCadastro}>
         <span aria-hidden="true">+</span>
         Novo Cadastro de Familia
+      </button>
+
+      <button className="fila-offline-atalho-button" type="button" onClick={onFilaOffline}>
+        Fila Offline
       </button>
 
       <section className="busca-familia-section">

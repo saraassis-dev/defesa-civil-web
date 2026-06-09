@@ -3,6 +3,7 @@ import CadastroNovo from "./pages/agente/cadastroNovo";
 import ComposicaoFamiliar from "./pages/agente/composicaoFamiliar";
 import EditarAnimal from "./pages/agente/editarAnimal";
 import EditarMembro from "./pages/agente/editarMembro";
+import FilaOffline from "./pages/agente/filaOffline";
 import Fotos from "./pages/agente/fotos";
 import IdentificacaoAgente from "./pages/agente/identificacaoAgente";
 import VisaoGeralAgente from "./pages/agente/visaoGeralAgente";
@@ -22,7 +23,8 @@ type TelaAgente =
   | "adicionarMembro"
   | "editarAnimal"
   | "editarMembro"
-  | "fotos";
+  | "fotos"
+  | "filaOffline";
 
 export default function App() {
   useEffect(() => {
@@ -170,8 +172,13 @@ export default function App() {
             setIndiceAnimalEditando(null);
             setTelaAgente("cadastroNovo");
           }}
+          onFilaOffline={() => setTelaAgente("filaOffline")}
         />
       );
+    }
+
+    if (telaAgente === "filaOffline") {
+      return <FilaOffline onVoltar={() => setTelaAgente("visaoGeral")} />;
     }
 
     if (telaAgente === "cadastroNovo") {
