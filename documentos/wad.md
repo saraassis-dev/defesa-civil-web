@@ -4040,9 +4040,11 @@ A partir do feedback coletado com a Defesa Civil de Santo André durante a revie
 
 ## 6.1 Resumo Executivo
 
-*Preencher com até 300 palavras, sem necessidade de fonte*
+O projeto GeoRisco surgiu da necessidade de modernizar o processo de cadastramento e monitoramento das populações residentes em áreas de risco de Santo André. Atualmente, a Defesa Civil depende de registros físicos e bases de dados fragmentadas, o que dificulta a identificação rápida de famílias vulneráveis e compromete a tomada de decisão em situações de emergência.
+A oportunidade identificada está na digitalização e integração dessas informações em uma única plataforma, capaz de transformar dados dispersos em inteligência operacional. Com o aumento da frequência de eventos climáticos extremos e a crescente necessidade de respostas rápidas e coordenadas, existe uma demanda por ferramentas que apoiem a gestão preventiva e emergencial dos territórios vulneráveis.
+O GeoRisco diferencia-se por combinar cadastro georreferenciado, identificação de perfis prioritários de evacuação e filtros inteligentes de busca. Diferentemente de bases tradicionais, como levantamentos censitários que dependem de endereços formalizados, a solução permite mapear famílias localizadas em áreas sem nomenclatura oficial de ruas ou bairros, utilizando coordenadas GPS precisas. Além disso, o sistema cruza informações territoriais com indicadores de vulnerabilidade, como presença de idosos, crianças, gestantes, pessoas com deficiência e indivíduos com mobilidade reduzida.
+Como resultado, a Defesa Civil poderá localizar e priorizar rapidamente os grupos mais vulneráveis durante operações de evacuação, reduzindo o tempo de resposta, aumentando a eficiência do planejamento de contingência e fortalecendo a capacidade de prevenção e resposta a desastres. A longo prazo, a solução contribui para uma gestão pública mais orientada por dados, promovendo maior segurança da população e maior resiliência urbana frente aos desafios climáticos.
 
-*Apresente de forma clara e objetiva os principais destaques do projeto: oportunidades de mercado, diferenciais competitivos da aplicação web e os objetivos estratégicos pretendidos.*
 
 ## 6.2 Análise de Mercado
 
