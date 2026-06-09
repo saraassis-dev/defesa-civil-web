@@ -4041,6 +4041,43 @@ A partir do feedback coletado com a Defesa Civil de Santo André durante a revie
 
 &emsp;Os cinco casos prioritários do recorte da Laís serão detalhados na seguinte ordem: RN13 para resumo territorial, RN15 para mapa, RN10 para busca, RN10 para relatório e RN17 para cadastros desatualizados. Essa ordem acompanha o foco de decisão da gestora: consolidar território, visualizar espacialmente, filtrar famílias, exportar evidências e identificar registros que precisam de revisão.
 
+| CT | Unidade testada | Endpoint relacionado | RF | RN | Cenário unitário previsto | Resultado esperado |
+|---|---|---|---|---|---|---|
+| CT57 | `getTerritorySummary` | `GET /territorios/{id}/resumo` | RF012 | RN13 | Monta resumo com famílias retornadas pelo repository. | Retorna totais de famílias, pessoas, prioridades e perfis prioritários. |
+| CT58 | `calculateAgeGroups` | `GET /territorios/{id}/resumo` | RF012 | RN13 | Agrupa moradores nas faixas 0-5, 6-11, 12-17, 18-59 e 60+. | Todas as faixas são calculadas corretamente e aparecem no objeto de retorno. |
+| CT59 | `calculateAgeGroups` | `GET /territorios/{id}/resumo` | RF012 | RN13 | Recebe lista vazia de datas de nascimento. | Retorna todas as faixas etárias com valor zero. |
+| CT60 | `calculateAgeGroups` | `GET /territorios/{id}/resumo` | RF012 | RN13 | Recebe data inválida em um morador. | Mantém execução determinística e classifica a idade inválida como zero. |
+| CT61 | `getGroupedMapPoints` | `GET /familias/mapa` | RF006 | RN15 | Agrupa famílias com coordenadas válidas em pontos de mapa. | Retorna `totalPontos`, lista de pontos e dados de residência. |
+| CT62 | `getGroupedMapPoints` | `GET /familias/mapa` | RF006 | RN15 | Família sem coordenadas é retornada pelo repository. | Remove o item da lista de pontos e inclui alerta em `alertas.semCoordenadas`. |
+| CT63 | `getGroupedMapPoints` | `GET /familias/mapa` | RF006 | RN15 | Moradores com mobilidade reduzida ou acamados aparecem no agregado. | Inclui esses moradores em `perfisPrioritarios` do ponto. |
+| CT64 | `getGroupedMapPoints` | `GET /familias/mapa` | RF006 | RN15 | Nenhuma família é retornada para os filtros. | Retorna `totalPontos` igual a zero, arrays vazios e sem erro. |
+| CT65 | `searchFamilies` | `GET /familias/busca` | RF011, RF012 | RN10 | Busca retorna famílias com pontuações diferentes. | Ordena registros por maior `pontuacaoPrioridade`. |
+| CT66 | `searchFamilies` | `GET /familias/busca` | RF011, RF012 | RN10 | Busca retorna famílias com mesma pontuação e prioridades diferentes. | Usa peso de prioridade como critério secundário de ordenação. |
+| CT67 | `searchFamilies` | `GET /familias/busca` | RF011, RF012 | RN10 | Busca não encontra registros. | Retorna `total` zero e `registros` vazio. |
+| CT68 | `listFamilies` | `GET /familias` | RF010 | — | Lista famílias com paginação padrão. | Retorna página 1, limite 20 e recorte paginado dos registros. |
+| CT69 | `listFamilies` | `GET /familias` | RF010 | — | Recebe paginação fora dos limites esperados. | Normaliza página mínima 1 e limite máximo 100. |
+| CT70 | `generateReportCsv` | `GET /relatorios/exportar` | RF019 | RN10 | Perfil gestor solicita exportação. | Permite execução e retorna CSV com cabeçalho esperado. |
+| CT71 | `generateReportCsv` | `GET /relatorios/exportar` | RF019 | RN10 | Perfil analista solicita exportação. | Permite execução e retorna CSV sem bloquear perfil autorizado. |
+| CT72 | `generateReportCsv` | `GET /relatorios/exportar` | RF019 | RN10 | Perfil agente de campo solicita exportação. | Bloqueia a operação com erro de permissão. |
+| CT73 | `toCsv` | `GET /relatorios/exportar` | RF019 | RN10 | Dados possuem vírgulas, aspas ou valores nulos. | Escapa aspas, preserva vírgulas e serializa nulos como campo vazio. |
+| CT74 | `generateReportCsv` | `GET /relatorios/exportar` | RF019 | RN10 | Repository retorna lista vazia. | Retorna CSV apenas com cabeçalho. |
+| CT75 | `listOutdatedFamilies` | `GET /familias/desatualizadas` | RF020 | RN17 | Data de referência é informada ao service. | Calcula corte de 12 meses e retorna registros desatualizados. |
+| CT76 | `listOutdatedFamilies` | `GET /familias/desatualizadas` | RF020 | RN17 | Repository não encontra cadastros desatualizados. | Retorna `total` zero e lista vazia. |
+| CT77 | `listOutdatedFamilies` | `GET /familias/desatualizadas` | RF020 | RN17 | Data de referência fixa é usada no teste. | Garante resultado determinístico para cálculo de corte. |
+| CT78 | `getTerritorySummary` | `GET /territorios/{id}/resumo` | RF012 | RN13 | Território possui gestantes, lactantes, acamados e mobilidade reduzida. | Soma perfis prioritários corretamente no resumo. |
+| CT79 | `searchFamilies` | `GET /familias/busca` | RF011, RF012 | RN10 | Filtros operacionais são repassados ao repository. | Mantém critérios de busca por setor, vulnerabilidade e prioridade. |
+| CT80 | `getGroupedMapPoints` | `GET /familias/mapa` | RF006 | RN15 | Filtros de mapa são repassados ao repository. | Consulta respeita filtros de bairro, área de risco, risco e prioridade. |
+
+&emsp;Os CTs prioritários abaixo detalham os cinco pontos de maior impacto para a entrega da Laís. Eles foram escolhidos porque cobrem a tomada de decisão territorial da gestora, a visualização espacial, o controle de permissão dos fluxos gerenciais, a geração de relatório e a revisão de cadastros antigos.
+
+| CT prioritário | RN | Padrão AAA | Determinismo | Caminho de falha coberto |
+|---|---|---|---|---|
+| CT57 — resumo territorial | RN13 | **Arrange:** montar famílias mockadas com moradores em diferentes idades e prioridades. **Act:** chamar `getTerritorySummary(territoryId)`. **Assert:** conferir totais, faixas etárias e perfis prioritários. | Usa dados mockados e datas fixas para evitar dependência do relógio real. | Se o service não agregar moradores ou prioridades corretamente, o assert identifica divergência nos totais consolidados. |
+| CT61 — mapa georreferenciado | RN15 | **Arrange:** preparar famílias com coordenadas e perfis de vulnerabilidade. **Act:** chamar `getGroupedMapPoints(filters)`. **Assert:** validar ponto agrupado, total de moradores e perfis prioritários. | Não depende de API externa de mapa; testa apenas o objeto retornado pelo service. | Se uma família sem coordenada virar ponto ou se perfis prioritários forem omitidos, o teste falha. |
+| CT65 — busca operacional | RN10 | **Arrange:** mockar retorno do repository com pontuações e prioridades diferentes. **Act:** chamar `searchFamilies(filters)`. **Assert:** conferir total e ordenação por criticidade. | A ordem esperada vem de números fixos de pontuação e prioridade, sem dados residuais. | Se a busca não priorizar maior risco ou perder registros filtrados, a ordenação esperada não fecha. |
+| CT70 — relatório autorizado | RN10 | **Arrange:** preparar ator `gestor` ou `analista` e linhas de relatório. **Act:** chamar `generateReportCsv(filters, actor)`. **Assert:** validar cabeçalho e conteúdo CSV. | O CSV é gerado a partir de linhas mockadas, sem Supabase real nem ordem externa. | Se perfil autorizado for bloqueado ou cabeçalho RF019 mudar indevidamente, o teste acusa regressão. |
+| CT75 — cadastros desatualizados | RN17 | **Arrange:** definir data de referência fixa e mockar registros antigos. **Act:** chamar `listOutdatedFamilies(referenceDate)`. **Assert:** conferir data de corte de 12 meses, total e registros. | A data de referência é injetada no teste, eliminando dependência do dia atual. | Se o corte de 12 meses for calculado errado ou registros antigos não forem retornados, o resultado diverge. |
+
 ### 5.1.3. Testes de Integração de Endpoints (black-box)
 
 &emsp;A consolidação geral dos testes de integração será registrada nesta subseção, considerando para cada endpoint principal os cenários de sucesso, falha de validação, regra de negócio violada e recurso não encontrado quando aplicável.
