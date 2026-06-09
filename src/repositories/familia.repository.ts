@@ -802,6 +802,7 @@ function toResponsibleRow(dto: ResponsibleDto, idMoradia: string | number, idPes
 function toResponsiblePatchRow(dto: Partial<ResponsibleDto>): Row {
   return {
     nome_social: emptyToNull(dto.nomeSocial),
+    apelido: emptyToNull(dto.apelido),
     cpf: emptyToNull(dto.cpf),
     rg: emptyToNull(dto.rg),
     telefone: emptyToNull(dto.telefone),
@@ -881,6 +882,7 @@ function mapResponsible(person: Row, chefe: Row | null, vulnerability?: Vulnerab
   return {
     ...mapPersonBase(person),
     nomeSocial: chefe?.nome_social ?? null,
+    apelido: chefe?.apelido ?? null,
     cpf: chefe?.cpf ?? null,
     rg: chefe?.rg ?? null,
     telefone: chefe?.telefone ?? null,

@@ -140,6 +140,14 @@ function primeiraFotoAnimal(animal: any) {
   return primeiraFoto?.url ?? primeiraFoto?.fotoUrl ?? primeiraFoto?.base64;
 }
 
+function formatarNomeSocialApelido(responsavel: any) {
+  const partes = [responsavel.nomeSocial, responsavel.nome_social, responsavel.apelido]
+    .filter((valor) => typeof valor === "string" && valor.trim())
+    .map((valor) => valor.trim());
+
+  return partes.length ? partes.join(" / ") : "Não informado";
+}
+
 function mapearFamiliaParaCadastro(familia: any): Cadastro {
   // Ajuste atual: converte GET /familias/:id para o formato que a tela de detalhes ja renderiza.
   const responsavel = familia.responsavel ?? {};
@@ -148,7 +156,7 @@ function mapearFamiliaParaCadastro(familia: any): Cadastro {
 
   return {
     nomeCompleto: formatarValor(responsavel.nomeCompleto),
-    nomeSocial: formatarValor(responsavel.nomeSocial),
+    nomeSocial: formatarNomeSocialApelido(responsavel),
     cpf: formatarValor(responsavel.cpf),
     dataNascimento: formatarValor(responsavel.dataNascimento),
     telefone: formatarValor(responsavel.telefone),

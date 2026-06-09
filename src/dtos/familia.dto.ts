@@ -177,6 +177,7 @@ export function toCreateFamilyDto(payload: Record<string, any>): CreateFamilyDto
     responsavel: {
       ...normalizePerson(payload.responsavel),
       nomeSocial: payload.responsavel?.nomeSocial ?? payload.responsavel?.nome_social ?? null,
+      apelido: payload.responsavel?.apelido ?? null,
       cpf: payload.responsavel?.cpf ?? null,
       rg: payload.responsavel?.rg ?? null,
       telefone: payload.responsavel?.telefone ?? null,

@@ -177,6 +177,7 @@ CREATE TABLE IF NOT EXISTS "CHEFE_FAMILIA" (
     id_moradia BIGINT UNIQUE NOT NULL,
     id_pessoa BIGINT UNIQUE NOT NULL,
     nome_social VARCHAR(255),
+    apelido VARCHAR(100),
     cpf VARCHAR(14) UNIQUE,
     rg VARCHAR(20),
     telefone VARCHAR(20),
@@ -198,6 +199,9 @@ CREATE TABLE IF NOT EXISTS "CHEFE_FAMILIA" (
     CONSTRAINT chk_chefe_estado_civil
         CHECK (estado_civil IS NULL OR estado_civil IN ('solteiro', 'casado', 'divorciado', 'viuvo', 'uniao_estavel', 'outro'))
 );
+
+ALTER TABLE "CHEFE_FAMILIA"
+    ADD COLUMN IF NOT EXISTS apelido VARCHAR(100);
 
 CREATE TABLE IF NOT EXISTS "VULNERABILIDADE" (
     id BIGSERIAL PRIMARY KEY,

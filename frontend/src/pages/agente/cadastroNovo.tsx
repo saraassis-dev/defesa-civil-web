@@ -9,6 +9,7 @@ type CadastroNovoProps = {
   onAtualizarDados: (novosDados: any) => void;
   onCancelar?: () => void;
   onProximo?: () => void;
+  onIrFotos?: () => void;
 };
 
 function LogoTopo() {
@@ -50,7 +51,7 @@ function formatarCep(valor: string) {
   return `${digitos.slice(0, 5)}-${digitos.slice(5)}`;
 }
 
-export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onProximo }: CadastroNovoProps) {
+export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onProximo, onIrFotos }: CadastroNovoProps) {
   const [mensagemGps, setMensagemGps] = useState("Localização ainda não capturada.");
   const [capturandoGps, setCapturandoGps] = useState(false);
   const [modoManual, setModoManual] = useState(false);
@@ -170,7 +171,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
         <nav className="cadastro-etapas" aria-label="Etapas do cadastro">
           <button className="ativa" type="button">Residência</button>
           <button type="button" onClick={avancarParaFamilia}>Família</button>
-          <button type="button">Fotos</button>
+          <button type="button" onClick={onIrFotos}>Fotos</button>
         </nav>
       </header>
 
@@ -398,6 +399,15 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
                 value={dados.responsavel.nomeSocial}
                 placeholder="Maria"
                 onChange={(e) => mudarCampoSubObjeto("responsavel", "nomeSocial", e.target.value)}
+              />
+            </label>
+            <label className="cadastro-field">
+              <span>Apelido</span>
+              <input
+                type="text"
+                value={dados.responsavel.apelido ?? ""}
+                placeholder="Maria"
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "apelido", e.target.value)}
               />
             </label>
             <label className="cadastro-field">

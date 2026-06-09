@@ -125,6 +125,7 @@ function criarCadastroVazio(idProfissional: number) {
       escolaridade: "",
       statusVida: "ativo",
       nomeSocial: "",
+      apelido: "",
       cpf: "",
       rg: "",
       telefone: "",
@@ -248,6 +249,7 @@ export default function App() {
       escolaridade: "",
       statusVida: "ativo",
       nomeSocial: "",
+      apelido: "",
       cpf: "",
       rg: "",
       telefone: "",
@@ -379,6 +381,7 @@ export default function App() {
           }
           onCancelar={() => setTelaAgente("visaoGeral")}
           onProximo={() => setTelaAgente("composicaoFamiliar")}
+          onIrFotos={() => setTelaAgente("fotos")}
         />
       );
     }
@@ -469,6 +472,7 @@ export default function App() {
             setCadastroDados((prev) => ({ ...prev, ...novosDados }))
           }
           onVoltar={() => setTelaAgente("composicaoFamiliar")}
+          onIrResidencia={() => setTelaAgente("cadastroNovo")}
           onConcluir={() => {
             setIndiceAnimalEditando(null);
             setIndiceMembroEditando(null);
@@ -528,6 +532,7 @@ export default function App() {
           }
           onCancelar={() => setTela("detalhes")}
           onProximo={() => setTela("editarFamilia")}
+          onIrFotos={() => setTela("editarFotos")}
         />
       );
     }
@@ -555,6 +560,7 @@ export default function App() {
             setCadastroDados((prev) => ({ ...prev, ...novosDados }))
           }
           onVoltar={() => setTela("editarFamilia")}
+          onIrResidencia={() => setTela("editarCadastro")}
           onConcluir={() => setTela("detalhes")}
         />
       );

@@ -103,6 +103,15 @@
   text-align: center;
   font-size: 32px;
   font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.usuarios-subtitulo {
+  color: #6b7280;
+  text-align: center;
+  font-size: 16px;
+  font-style: italic;
+  font-weight: 500;
   margin: 0 0 32px;
 }
 
@@ -116,7 +125,7 @@
 
 .usuarios-grid {
   display: grid;
-  grid-template-columns: 1.1fr 1.2fr 0.8fr 1.4fr 1fr;
+  grid-template-columns: 1.4fr 0.9fr 0.7fr 1.1fr 0.9fr 0.9fr;
   gap: 22px;
   align-items: center;
 }

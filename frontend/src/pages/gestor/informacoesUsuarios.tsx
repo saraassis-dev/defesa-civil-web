@@ -18,6 +18,7 @@ type UsuarioResumo = {
   membros: number;
   regiao: string;
   status: StatusCadastro;
+  dataRegistro: string;
 };
 
 const prioridadeLabel: Record<Prioridade, string> = {
@@ -26,6 +27,15 @@ const prioridadeLabel: Record<Prioridade, string> = {
   media: "Média",
   baixa: "Baixa",
 };
+
+function formatarDataRegistro(valor: unknown): string {
+  if (!valor) return "Não informado";
+
+  const data = new Date(String(valor));
+  if (Number.isNaN(data.getTime())) return "Não informado";
+
+  return data.toLocaleDateString("pt-BR");
+}
 
 function FiltroPopup({
   onClose,
@@ -142,6 +152,7 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
           membros: Number(item.totalMoradores || item.membros?.length || item.moradores?.length || 0),
           regiao: item.endereco?.bairro || "Não informado",
           status: item.moradia?.status === "inativo" || item.status === "inativo" ? "Desativado" : "Ativo",
+          dataRegistro: formatarDataRegistro(item.dataAtualizacao || item.data_atualizacao || item.criadoEm || item.data_criacao),
         };
       }).filter((usuario: UsuarioResumo) => Boolean(usuario.idUnico));
 
@@ -203,15 +214,17 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
       </header>
 
       <main className="usuarios-main">
-        <h1>Informações dos usuários</h1>
+        <h1>Cadastros</h1>
+        <p className="usuarios-subtitulo">Selecione o cadastro para ver mais informações.</p>
 
         <section className="usuarios-card" aria-label="Tabela de usuários">
           <div className="usuarios-grid usuarios-grid-header">
-            <span>Nome</span>
+            <span>Nome do chefe de família</span>
             <span>Prioridade</span>
             <span>Membros</span>
             <span>Região</span>
             <span>Status</span>
+            <span>Data do registro</span>
           </div>
 
           <div className="usuarios-lista">
@@ -235,6 +248,7 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
                   <span className={usuario.status === "Ativo" ? "status ativo" : "status desativado"}>
                     {usuario.status}
                   </span>
+                  <span>{usuario.dataRegistro}</span>
                 </button>
               ))
             ) : null}

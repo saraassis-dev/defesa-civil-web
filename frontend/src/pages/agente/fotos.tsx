@@ -11,6 +11,7 @@ type FotosProps = {
   cadastroId?: string | null;
   onAtualizarDados?: (novosDados: any) => void;
   onVoltar?: () => void;
+  onIrResidencia?: () => void;
   onConcluir?: () => void;
 };
 
@@ -119,6 +120,7 @@ export default function Fotos({
   cadastroId,
   onAtualizarDados,
   onVoltar,
+  onIrResidencia,
   onConcluir,
 }: FotosProps) {
   const inputCameraRef = useRef<HTMLInputElement>(null);
@@ -357,7 +359,7 @@ export default function Fotos({
         <LogoTopo />
 
         <nav className="cadastro-etapas" aria-label="Etapas do cadastro">
-          <button type="button" onClick={onVoltar}>
+          <button type="button" onClick={onIrResidencia ?? onVoltar}>
             Residência
           </button>
 
