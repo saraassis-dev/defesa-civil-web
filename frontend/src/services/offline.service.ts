@@ -1,65 +1,179 @@
 import api from "./api";
+import { validarCadastroParaOffline } from "../validators/familia.validator";
+import {
+  marcarComoErro,
+  marcarComoPendente,
+  marcarComoSincronizado,
+  obterCadastrosOffline,
+  obterComErro,
+  obterEstatisticas,
+  obterPendentes,
+  obterSincronizados,
+  removerCadastro,
+  salvarCadastroOffline
+} from "../../../src/services/offline-storage.service";
+import type { CadastroOffline } from "../../../src/services/offline-storage.service";
+import {
+  processarResultadoSincronizacao
+} from "../../../src/services/offline-sync-result.service";
+import type {
+  ResultadoItem,
+  ResultadoSincronizacao
+} from "../../../src/services/offline-sync-result.service";
 
-const CHAVE_FILA_OFFLINE = "georisco_fila_cadastro";
+export type { CadastroOffline };
+export type { ResultadoItem, ResultadoSincronizacao };
+
+export {
+  marcarComoErro,
+  marcarComoPendente,
+  marcarComoSincronizado,
+  obterCadastrosOffline,
+  obterComErro,
+  obterEstatisticas,
+  obterPendentes,
+  obterSincronizados,
+  removerCadastro,
+  processarResultadoSincronizacao,
+  salvarCadastroOffline
+};
+
+let isSyncing = false;
+const MAX_TENTATIVAS = 3;
+let tentativasRestantes = MAX_TENTATIVAS;
+let delayAtual = 1000;
+
+function prepararCadastroParaSincronizacao(cadastro: CadastroOffline): Record<string, any> {
+  const {
+    status,
+    dataGravacao,
+    dataSincronizacao,
+    dataErro,
+    idMoradia,
+    erros,
+    ...payload
+  } = cadastro;
+
+  return payload;
+}
 
 export const OfflineService = {
-    // 1. Salva um cadastro na fila de espera se o Axios falhar por falta de rede
-    salvarNaFila(dadosCadastro: any) {
-        try {
-            const filaAtual = JSON.parse(localStorage.getItem(CHAVE_FILA_OFFLINE) || "[]");
+  salvarCadastroOffline,
+  obterCadastrosOffline,
+  obterPendentes,
+  obterSincronizados,
+  obterComErro,
+  marcarComoSincronizado,
+  marcarComoErro,
+  marcarComoPendente,
+  removerCadastro,
+  obterEstatisticas,
+  processarResultadoSincronizacao,
 
-            const novoItemFila = {
-                idTemporario: Date.now(),
-                dados: dadosCadastro,
-                salvoEm: new Date().toISOString()
-            };
+  // Salva um cadastro na fila de espera quando o dispositivo esta offline ou a rede falha.
+  salvarNaFila(dadosCadastro: any): string[] {
+    const errosValidacao = validarCadastroParaOffline(dadosCadastro);
 
-            filaAtual.push(novoItemFila);
-            localStorage.setItem(CHAVE_FILA_OFFLINE, JSON.stringify(filaAtual));
-
-            console.log("Fila Offline: Cadastro guardado localmente no LocalStorage do Frontend!");
-        } catch (error) {
-            console.error("Erro ao salvar dados na fila offline:", error);
-        }
-    },
-
-    // 2. Dispara os cadastros acumulados para o Supabase assim que detectar sinal
-    async sincronizarFilaPendente() {
-        if (!navigator.onLine) return;
-
-        const filaAtual = JSON.parse(localStorage.getItem(CHAVE_FILA_OFFLINE) || "[]");
-        if (filaAtual.length === 0) return;
-
-        console.log(`Fila Offline: Conexão reestabelecida! Sincronizando ${filaAtual.length} cadastro(s)...`);
-
-        const itensSucesso: number[] = [];
-
-        for (const item of filaAtual) {
-            try {
-                const resposta = await api.post("/familias", item.dados);
-
-                if (resposta.status === 201 || resposta.status === 200) {
-                    console.log(`Fila Offline: Item ${item.idTemporario} enviado ao Supabase.`);
-                    itensSucesso.push(item.idTemporario);
-                }
-            } catch (error) {
-                // Ajuste atual: 400 e erro permanente de validacao, entao sai da fila para nao bloquear os proximos.
-                if ((error as any)?.response?.status === 400) {
-                    console.error(`Fila Offline: Item ${item.idTemporario} rejeitado pela validacao do backend e removido da fila.`, (error as any)?.response?.data);
-                    itensSucesso.push(item.idTemporario);
-                    continue;
-                }
-
-                console.error(`Fila Offline: Erro ao subir item ${item.idTemporario}. Parando loop.`, error);
-                break;
-            }
-        }
-
-        const novaFila = filaAtual.filter((item: any) => !itensSucesso.includes(item.idTemporario));
-        localStorage.setItem(CHAVE_FILA_OFFLINE, JSON.stringify(novaFila));
-
-        if (itensSucesso.length > 0) {
-            alert(`${itensSucesso.length} cadastro(s) pendente(s) foram sincronizados automaticamente com o servidor!`);
-        }
+    if (errosValidacao.length > 0) {
+      console.warn("Fila Offline: cadastro invalido. Nada foi salvo localmente.", errosValidacao);
+      return errosValidacao;
     }
+
+    try {
+      const offlineId = salvarCadastroOffline(dadosCadastro);
+      console.log("Fila Offline: cadastro guardado localmente.", { offlineId });
+      return [];
+    } catch (error) {
+      console.error("Fila Offline: erro ao salvar dados na fila offline.", error);
+      return ["Nao foi possivel salvar o cadastro offline. Tente novamente."];
+    }
+  },
+
+  // Envia todos os cadastros pendentes em lote para POST /familias/sincronizar.
+  async sincronizarFilaPendente(): Promise<void> {
+    if (isSyncing) {
+      console.log("Fila Offline: sincronizacao ja em andamento, ignorando chamada.");
+      return;
+    }
+
+    isSyncing = true;
+    let retryAgendado = false;
+
+    try {
+      if (typeof navigator !== "undefined" && !navigator.onLine) {
+        console.log("Fila Offline: dispositivo offline. Sincronizacao adiada.");
+        return;
+      }
+
+      const itensPendentes = obterPendentes();
+
+      if (itensPendentes.length === 0) {
+        console.log("Fila Offline: nenhum cadastro pendente para sincronizar.");
+        return;
+      }
+
+      const cadastros = itensPendentes.map(prepararCadastroParaSincronizacao);
+
+      console.log(
+        `Fila Offline: enviando lote com ${cadastros.length} cadastro(s) para /familias/sincronizar.`,
+        cadastros
+      );
+
+      const resposta = await api.post<ResultadoSincronizacao>("/familias/sincronizar", {
+        cadastros
+      });
+
+      console.log("Fila Offline: resposta da sincronizacao em lote.", resposta.data);
+
+      const resumo = processarResultadoSincronizacao(resposta.data, itensPendentes);
+      const totalSucesso = resumo.sincronizados + resumo.reutilizados;
+      const totalFalhas = resumo.erros;
+
+      tentativasRestantes = MAX_TENTATIVAS;
+      delayAtual = 1000;
+
+      if (totalSucesso > 0) {
+        alert(`${totalSucesso} cadastro(s) pendente(s) foram sincronizados automaticamente.`);
+      }
+
+      if (totalFalhas > 0) {
+        alert(`${totalFalhas} cadastro(s) nao foram sincronizados. Verifique os erros salvos na fila offline.`);
+      }
+    } catch (error) {
+      console.error("Fila Offline: erro na sincronizacao.", error);
+
+      if (tentativasRestantes > 0) {
+        tentativasRestantes -= 1;
+        const tentativaAtual = MAX_TENTATIVAS - tentativasRestantes;
+        const delayDaTentativa = delayAtual;
+
+        console.log(
+          `Fila Offline: tentativa ${tentativaAtual} de ${MAX_TENTATIVAS} em ${delayDaTentativa / 1000}s.`
+        );
+
+        retryAgendado = true;
+        setTimeout(() => {
+          isSyncing = false;
+          delayAtual *= 2;
+          void OfflineService.sincronizarFilaPendente();
+        }, delayDaTentativa);
+
+        return;
+      }
+
+      console.error("Fila Offline: maximo de tentativas de sincronizacao atingido.");
+    } finally {
+      if (!retryAgendado) {
+        isSyncing = false;
+      }
+    }
+  }
 };
+
+if (typeof window !== "undefined") {
+  window.addEventListener("online", () => {
+    tentativasRestantes = MAX_TENTATIVAS;
+    delayAtual = 1000;
+    void OfflineService.sincronizarFilaPendente();
+  });
+}

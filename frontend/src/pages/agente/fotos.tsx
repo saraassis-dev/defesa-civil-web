@@ -160,6 +160,24 @@ export default function Fotos({
     });
   }
 
+  function salvarPayloadNaFilaOffline(payloadFinal: any, mensagemSucesso: string) {
+    const erros = OfflineService.salvarNaFila(payloadFinal);
+
+    if (erros.length > 0) {
+      const mensagemErro = `Nao foi possivel salvar o cadastro offline:\n${erros.join(
+        "\n"
+      )}`;
+
+      setErroFotos(erros.join(" "));
+      alert(mensagemErro);
+      return false;
+    }
+
+    setErroFotos("");
+    alert(mensagemSucesso);
+    return true;
+  }
+
   const lidarComSinalCheckbox = (sinal: string) => {
     const proximosSinais = sinaisSelecionados.includes(sinal)
       ? sinaisSelecionados.filter((s) => s !== sinal)
@@ -265,13 +283,16 @@ export default function Fotos({
         "Dispositivo offline detectado pelo navegador. Salvando na fila local..."
       );
 
-      OfflineService.salvarNaFila(payloadFinal);
-
-      alert(
+      const salvoOffline = salvarPayloadNaFilaOffline(
+        payloadFinal,
         "Você está sem internet! O cadastro foi salvo localmente e será enviado de forma automática assim que o sinal voltar."
       );
 
       setEnviando(false);
+
+      if (!salvoOffline) {
+        return;
+      }
 
       if (onConcluir) {
         onConcluir();
@@ -317,13 +338,12 @@ export default function Fotos({
         erro
       );
 
-      OfflineService.salvarNaFila(payloadFinal);
-
-      alert(
+      const salvoOffline = salvarPayloadNaFilaOffline(
+        payloadFinal,
         "Sinal instável detectado! O formulário foi armazenado com segurança no LocalStorage para sincronização futura."
       );
 
-      if (onConcluir) {
+      if (salvoOffline && onConcluir) {
         onConcluir();
       }
     } finally {

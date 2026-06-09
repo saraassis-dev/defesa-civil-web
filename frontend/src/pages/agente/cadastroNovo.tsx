@@ -218,6 +218,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               type="number"
               step="any"
               value={coordenadasManuais.latitude}
+              placeholder="-23.6638"
               onChange={(event) => atualizarLocalizacaoManual("latitude", event.target.value)}
             />
           </label>
@@ -227,6 +228,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               type="number"
               step="any"
               value={coordenadasManuais.longitude}
+              placeholder="-46.5383"
               onChange={(event) => atualizarLocalizacaoManual("longitude", event.target.value)}
             />
           </label>
@@ -244,6 +246,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               <input
                 type="text"
                 value={dados.endereco.rua}
+                placeholder="Rua Vianas"
                 onChange={(e) => mudarCampoSubObjeto("endereco", "rua", e.target.value)}
               />
             </label>
@@ -252,6 +255,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               <input
                 type="text"
                 value={dados.endereco.numero}
+                placeholder="123"
                 onChange={(e) => mudarCampoSubObjeto("endereco", "numero", e.target.value)}
               />
             </label>
@@ -260,6 +264,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               <input
                 type="text"
                 value={dados.endereco.complemento}
+                placeholder="Casa 2"
                 onChange={(e) => mudarCampoSubObjeto("endereco", "complemento", e.target.value)}
               />
             </label>
@@ -268,6 +273,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               <input
                 type="text"
                 value={dados.endereco.bairro}
+                placeholder="Vianas"
                 onChange={(e) => mudarCampoSubObjeto("endereco", "bairro", e.target.value)}
               />
             </label>
@@ -276,6 +282,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               <input
                 type="text"
                 value={dados.endereco.cidade}
+                placeholder="Santo André"
                 onChange={(e) => mudarCampoSubObjeto("endereco", "cidade", e.target.value)}
               />
             </label>
@@ -284,6 +291,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               <input
                 type="text"
                 value={dados.endereco.estado}
+                placeholder="São Paulo"
                 onChange={(e) => mudarCampoSubObjeto("endereco", "estado", e.target.value)}
               />
             </label>
@@ -292,6 +300,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               <input
                 type="text"
                 value={dados.endereco.pais}
+                placeholder="Brasil"
                 onChange={(e) => mudarCampoSubObjeto("endereco", "pais", e.target.value)}
               />
             </label>
@@ -311,6 +320,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               <input
                 type="text"
                 value={dados.endereco.referencia}
+                placeholder="Próximo à escola municipal"
                 onChange={(e) => mudarCampoSubObjeto("endereco", "referencia", e.target.value)}
               />
             </label>
@@ -333,6 +343,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               <input
                 type="text"
                 value={dados.construcao.tempoResidencia}
+                placeholder="5 anos"
                 onChange={(e) => mudarCampoSubObjeto("construcao", "tempoResidencia", e.target.value)}
               />
             </label>
@@ -376,6 +387,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               <input
                 type="text"
                 value={dados.responsavel.nomeCompleto}
+                placeholder="Maria Silva Santos"
                 onChange={(e) => mudarCampoSubObjeto("responsavel", "nomeCompleto", e.target.value)}
               />
             </label>
@@ -384,6 +396,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               <input
                 type="text"
                 value={dados.responsavel.nomeSocial}
+                placeholder="Maria"
                 onChange={(e) => mudarCampoSubObjeto("responsavel", "nomeSocial", e.target.value)}
               />
             </label>
@@ -433,6 +446,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               <input
                 type="email"
                 value={dados.responsavel.email}
+                placeholder="nome@email.com"
                 onChange={(e) => mudarCampoSubObjeto("responsavel", "email", e.target.value)}
               />
             </label>
@@ -457,6 +471,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
                 type="text"
                 inputMode="decimal"
                 value={dados.responsavel.renda}
+                placeholder="2500,00"
                 onChange={(e) => mudarCampoSubObjeto("responsavel", "renda", e.target.value)}
               />
             </label>
@@ -465,6 +480,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               <input
                 type="text"
                 value={dados.responsavel.nomeMae}
+                placeholder="Ana Silva Santos"
                 onChange={(e) => mudarCampoSubObjeto("responsavel", "nomeMae", e.target.value)}
               />
             </label>
@@ -473,6 +489,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               <input
                 type="text"
                 value={dados.responsavel.nomePai}
+                placeholder="José Silva Santos"
                 onChange={(e) => mudarCampoSubObjeto("responsavel", "nomePai", e.target.value)}
               />
             </label>
@@ -496,6 +513,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               <input
                 type="text"
                 value={dados.responsavel.nis}
+                placeholder="00000000000"
                 onChange={(e) => mudarCampoSubObjeto("responsavel", "nis", e.target.value)}
               />
             </label>
@@ -599,6 +617,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
                 <input
                   type="text"
                   value={dados.responsavel.vulnerabilidade?.periodoGestacional ?? ""}
+                  placeholder="20 semanas"
                   onChange={(e) => mudarCamposVulnerabilidade({ periodoGestacional: e.target.value })}
                 />
               </label>
@@ -610,6 +629,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
                 <input
                   type="text"
                   value={dados.responsavel.vulnerabilidade?.periodoAmamentacao ?? ""}
+                  placeholder="3 meses"
                   onChange={(e) => mudarCamposVulnerabilidade({ periodoAmamentacao: e.target.value })}
                 />
               </label>

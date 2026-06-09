@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useState, useEffect } from "react";
 import filtroIcone from "../../assets/filtro.svg";
 import iconeLogo from "../../assets/iconeLogoBranco.svg";
 import pesquisarIcone from "../../assets/pesquisar.svg";
@@ -12,32 +12,13 @@ type Prioridade = "maxima" | "alta" | "media" | "baixa";
 type StatusCadastro = "Ativo" | "Desativado";
 
 type UsuarioResumo = {
-  id: string;
+  idUnico: string;
   nome: string;
   prioridade: Prioridade;
   membros: number;
   regiao: string;
   status: StatusCadastro;
 };
-
-type Filtro = {
-  nome: string;
-  cor: string;
-  tamanho?: "grande" | "normal";
-};
-
-// Filtros visuais do prototipo; quando houver suporte na API, mapear cada filtro para query params.
-const filtros: Filtro[] = [
-  { nome: "Idosos", cor: "#109d47", tamanho: "grande" },
-  { nome: "Tipo de construção", cor: "#743814" },
-  { nome: "Crianças", cor: "#7628ae", tamanho: "grande" },
-  { nome: "Desativados", cor: "#000000" },
-  { nome: "PCD", cor: "#cb733f", tamanho: "grande" },
-  { nome: "Período", cor: "#858283", tamanho: "grande" },
-  { nome: "Mobilidade reduzida", cor: "#7a1c1c" },
-  { nome: "Gestante / Lactante", cor: "#c13c8c" },
-  { nome: "Chefe de Família", cor: "#c13c3e" },
-];
 
 const prioridadeLabel: Record<Prioridade, string> = {
   maxima: "Máxima",
@@ -46,19 +27,27 @@ const prioridadeLabel: Record<Prioridade, string> = {
   baixa: "Baixa",
 };
 
-function mapearFamiliaParaResumo(familia: any): UsuarioResumo {
-  // Ajuste atual: converte o agregado do backend no formato da tabela do gestor.
-  return {
-    id: String(familia.idMoradia ?? familia.id),
-    nome: familia.responsavel?.nomeCompleto ?? "Sem responsável",
-    prioridade: familia.prioridadeEvacuacao ?? "baixa",
-    membros: familia.totalMoradores ?? familia.moradores?.length ?? 0,
-    regiao: familia.endereco?.bairro ?? familia.moradia?.bairro ?? "Não informado",
-    status: familia.moradia?.status === "inativo" ? "Desativado" : "Ativo",
-  };
-}
+function FiltroPopup({
+  onClose,
+  filtrosAtivos,
+  onAlternarFiltro,
+}: {
+  onClose: () => void;
+  filtrosAtivos: Record<string, boolean>;
+  onAlternarFiltro: (nome: string) => void;
+}) {
+  const filtrosEstrutura = [
+    { nome: "Idosos", color: "#109d47", tamanho: "grande", chave: "idosos" },
+    { nome: "Tipo de construção", color: "#743814", chave: "construcao" },
+    { nome: "Crianças", color: "#7628ae", tamanho: "grande", chave: "criancas" },
+    { nome: "Desativados", color: "#000000", chave: "desativados" },
+    { nome: "PCD", color: "#cb733f", tamanho: "grande", chave: "pcd" },
+    { nome: "Período", color: "#858283", tamanho: "grande", chave: "periodo" },
+    { nome: "Mobilidade reduzida", color: "#7a1c1c", chave: "mobilidade" },
+    { nome: "Gestante / Lactante", color: "#c13c8c", chave: "gestante" },
+    { nome: "Chefe de Família", color: "#c13c3e", chave: "chefe" },
+  ];
 
-function FiltroPopup({ onClose }: { onClose: () => void }) {
   return (
     <div className="filtro-overlay" role="dialog" aria-modal="true" aria-labelledby="filtro-titulo">
       <section className="filtro-popup">
@@ -71,16 +60,24 @@ function FiltroPopup({ onClose }: { onClose: () => void }) {
         </div>
 
         <div className="filtro-grid">
-          {filtros.map((filtro) => (
-            <button
-              className={filtro.tamanho === "grande" ? "filtro-card grande" : "filtro-card"}
-              type="button"
-              key={filtro.nome}
-              style={{ borderLeftColor: filtro.cor, color: filtro.cor }}
-            >
-              {filtro.nome}
-            </button>
-          ))}
+          {filtrosEstrutura.map((filtro) => {
+            const isActive = filtrosAtivos[filtro.chave] || false;
+            return (
+              <button
+                className={`${filtro.tamanho === "grande" ? "filtro-card grande" : "filtro-card"} ${isActive ? "ativo" : ""}`}
+                type="button"
+                key={filtro.nome}
+                onClick={() => onAlternarFiltro(filtro.chave)}
+                style={{
+                  borderLeftColor: filtro.color,
+                  color: isActive ? "#ffffff" : filtro.color,
+                  backgroundColor: isActive ? filtro.color : "",
+                }}
+              >
+                {filtro.nome}
+              </button>
+            );
+          })}
         </div>
       </section>
     </div>
@@ -94,30 +91,72 @@ type InformacoesUsuariosProps = {
 
 export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: InformacoesUsuariosProps) {
   const [filtroAberto, setFiltroAberto] = useState(false);
-  const [usuarios, setUsuarios] = useState<UsuarioResumo[]>([]);
-  const [carregando, setCarregando] = useState(true);
+  const [listaUsuarios, setListaUsuarios] = useState<UsuarioResumo[]>([]);
+  const [carregando, setCarregando] = useState(false);
+  const [pesquisaNome, setPesquisaNome] = useState("");
   const [erro, setErro] = useState("");
+  const [filtrosAtivos, setFiltrosAtivos] = useState<Record<string, boolean>>({
+    idosos: false,
+    criancas: false,
+    pcd: false,
+    mobilidade: false,
+    gestante: false,
+    chefe: false,
+    desativados: false,
+  });
+
+  const alternarFiltro = (chave: string) => {
+    setFiltrosAtivos((prev) => ({ ...prev, [chave]: !prev[chave] }));
+  };
+
+  const buscarUsuariosFiltrados = async () => {
+    setCarregando(true);
+    setErro("");
+
+    try {
+      const params: any = {};
+
+      if (pesquisaNome.trim() !== "") params.nome = pesquisaNome.trim();
+      if (filtrosAtivos.idosos) params.idoso = "true";
+      if (filtrosAtivos.criancas) params.crianca = "true";
+      if (filtrosAtivos.gestante) params.gestante = "true";
+      if (filtrosAtivos.pcd) params.vulnerabilidade = "pcd";
+      if (filtrosAtivos.mobilidade) params.tipoMobilidade = "reduzida";
+      if (filtrosAtivos.desativados) params.incluirInativos = "true";
+
+      const resposta = await api.get("/familias/busca", { params });
+      const registrosBanco = resposta.data?.registros || [];
+
+      const usuariosMapeados: UsuarioResumo[] = registrosBanco.map((item: any) => {
+        let prioridadeTexto: Prioridade = "media";
+        const pOriginal = String(item.prioridadeEvacuacao || item.grauRisco || item.nivelPrioridade || "").toLowerCase().trim();
+
+        if (pOriginal === "maxima") prioridadeTexto = "maxima";
+        else if (pOriginal === "4" || pOriginal === "r4" || pOriginal === "alta") prioridadeTexto = "alta";
+        else if (pOriginal === "1" || pOriginal === "r1" || pOriginal === "baixa") prioridadeTexto = "baixa";
+
+        return {
+          idUnico: String(item.idMoradia || item.id_moradia || item.id || ""),
+          nome: item.responsavel?.nomeCompleto || item.responsavel?.nome_completo || "Não informado",
+          prioridade: prioridadeTexto,
+          membros: Number(item.totalMoradores || item.membros?.length || item.moradores?.length || 0),
+          regiao: item.endereco?.bairro || "Não informado",
+          status: item.moradia?.status === "inativo" || item.status === "inativo" ? "Desativado" : "Ativo",
+        };
+      }).filter((usuario: UsuarioResumo) => Boolean(usuario.idUnico));
+
+      setListaUsuarios(usuariosMapeados);
+    } catch (error) {
+      console.error("Erro ao buscar famílias com filtros:", error);
+      setErro("Não foi possível carregar os dados do banco.");
+    } finally {
+      setCarregando(false);
+    }
+  };
 
   useEffect(() => {
-    async function carregarFamilias() {
-      try {
-        setCarregando(true);
-        setErro("");
-        const resposta = await api.get("/familias", {
-          params: { limite: 100, incluir_inativos: true },
-        });
-
-        setUsuarios((resposta.data.registros ?? []).map(mapearFamiliaParaResumo));
-      } catch (error) {
-        console.error("Erro ao carregar famílias do banco:", error);
-        setErro("Não foi possível carregar os dados do banco.");
-      } finally {
-        setCarregando(false);
-      }
-    }
-
-    carregarFamilias();
-  }, []);
+    buscarUsuariosFiltrados();
+  }, [pesquisaNome, filtrosAtivos]);
 
   async function exportarUsuarios() {
     try {
@@ -143,7 +182,13 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
 
         <label className="usuarios-busca">
           <span className="sr-only">Buscar usuário</span>
-          <input type="search" aria-label="Buscar usuário" />
+          <input
+            type="search"
+            aria-label="Buscar usuário"
+            placeholder="Buscar por nome..."
+            value={pesquisaNome}
+            onChange={(e) => setPesquisaNome(e.target.value)}
+          />
           <img src={pesquisarIcone} alt="" aria-hidden="true" />
         </label>
 
@@ -170,28 +215,36 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
           </div>
 
           <div className="usuarios-lista">
-            {carregando ? <p>Carregando dados do banco...</p> : null}
+            {carregando ? <div style={{ textAlign: "center", padding: "20px", color: "#666" }}>Carregando dados da Defesa Civil...</div> : null}
             {erro ? <p>{erro}</p> : null}
-            {!carregando && !erro && usuarios.length === 0 ? <p>Nenhum cadastro encontrado.</p> : null}
 
-            {usuarios.map((usuario) => (
-              <button
-                className="usuarios-grid usuarios-linha"
-                type="button"
-                key={usuario.id}
-                onClick={() => onSelecionarUsuario?.(usuario.id)}
-              >
-                <strong>{usuario.nome}</strong>
-                <span className={`prioridade-badge ${usuario.prioridade}`}>
-                  {prioridadeLabel[usuario.prioridade]}
-                </span>
-                <span>{usuario.membros}</span>
-                <span>{usuario.regiao}</span>
-                <span className={usuario.status === "Ativo" ? "status ativo" : "status desativado"}>
-                  {usuario.status}
-                </span>
-              </button>
-            ))}
+            {!carregando && !erro && listaUsuarios.length > 0 ? (
+              listaUsuarios.map((usuario) => (
+                <button
+                  className="usuarios-grid usuarios-linha"
+                  type="button"
+                  key={usuario.idUnico}
+                  onClick={() => onSelecionarUsuario?.(usuario.idUnico)}
+                >
+                  <strong>{usuario.nome}</strong>
+                  <span className={`prioridade-badge ${usuario.prioridade}`}>
+                    {prioridadeLabel[usuario.prioridade]}
+                  </span>
+                  <span>{usuario.membros}</span>
+                  <span>{usuario.regiao}</span>
+                  <span className={usuario.status === "Ativo" ? "status ativo" : "status desativado"}>
+                    {usuario.status}
+                  </span>
+                </button>
+              ))
+            ) : null}
+
+            {!carregando && !erro && listaUsuarios.length === 0 ? (
+              <div style={{ textAlign: "center", padding: "30px", color: "#666", fontWeight: "500" }}>
+                Nenhuma família encontrada para os filtros aplicados.<br />
+                <span style={{ fontSize: "14px", color: "#999" }}>Tente ajustar os critérios de vulnerabilidade ou o termo digitado.</span>
+              </div>
+            ) : null}
           </div>
         </section>
       </main>
@@ -202,7 +255,13 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
         </button>
       </footer>
 
-      {filtroAberto ? <FiltroPopup onClose={() => setFiltroAberto(false)} /> : null}
+      {filtroAberto ? (
+        <FiltroPopup
+          onClose={() => setFiltroAberto(false)}
+          filtrosAtivos={filtrosAtivos}
+          onAlternarFiltro={alternarFiltro}
+        />
+      ) : null}
     </div>
   );
 }

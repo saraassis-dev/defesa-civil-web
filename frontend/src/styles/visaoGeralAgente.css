@@ -104,7 +104,7 @@
 .novo-cadastro-button {
   width: min(330px, calc(100% - 40px));
   height: 50px;
-  margin: 17px auto 56px;
+  margin: 17px auto 12px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -121,6 +121,22 @@
 .novo-cadastro-button span {
   font-size: 24px;
   line-height: 1;
+}
+
+.fila-offline-atalho-button {
+  width: min(330px, calc(100% - 40px));
+  height: 50px;
+  margin: 0 auto 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f7f7f6;
+  color: #004fa3;
+  border: 1px solid #004fa3;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .busca-familia-section {

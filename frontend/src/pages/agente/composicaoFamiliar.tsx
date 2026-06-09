@@ -1,6 +1,5 @@
-﻿import { useEffect } from "react";
+import { useState, useEffect } from "react";
 import iconeLogo from "../../assets/iconeLogoBranco.svg";
-import { aplicarEstadoVisualCampos } from "../../helpers/camposVisuais.helper";
 import "../../styles/composicaoFamiliar.css";
 
 type ComposicaoFamiliarProps = {
@@ -9,21 +8,12 @@ type ComposicaoFamiliarProps = {
   onVoltar?: () => void;
   onProximo?: () => void;
   onAdicionarMembro?: () => void;
-  onEditarMembro?: () => void;
+  onEditarMembro?: (indice?: number) => void;
   onEditarAnimal?: (indice?: number) => void;
 };
 
-const deficiencias = [
-  { label: "Motora", value: "motora" },
-  { label: "Visual", value: "visual" },
-  { label: "Auditiva", value: "auditiva" },
-  { label: "Intelectual", value: "intelectual" },
-];
-const mobilidades = [
-  { label: "Sem restrição", value: "normal" },
-  { label: "Mobilidade reduzida", value: "reduzida" },
-  { label: "Acamado", value: "acamado" },
-];
+const deficiencias = ["Motora", "Visual", "Auditiva", "Intelectual"];
+const mobilidades = ["Sem Restricao", "Mobilidade Reduzida", "Acamado"];
 
 function LogoTopo() {
   return (
@@ -61,11 +51,13 @@ export default function ComposicaoFamiliar({
   onEditarMembro,
   onEditarAnimal,
 }: ComposicaoFamiliarProps) {
-  useEffect(() => {
-    return aplicarEstadoVisualCampos(".composicao-page");
-  }, [dados]);
-
   const anoAtual = new Date().getFullYear();
+
+  // ===================== ESTADOS REATIVOS DA SEÇÃO DE SAÚDE DINÂMICA =====================
+  const [moradorSelecionadoId, setMoradorSelecionadoId] = useState("responsavel");
+  const [deficienciasMarcadas, setDeficienciasMarcadas] = useState<string[]>([]);
+  const [mobilidadeSelecionada, setMobilidadeSelecionada] = useState("Sem Restricao");
+  const [observacoesSaude, setObservacoesSaude] = useState("");
 
   const totalMembros =
     dados.membros.length + (dados.responsavel.nomeCompleto ? 1 : 0);
@@ -100,24 +92,96 @@ export default function ComposicaoFamiliar({
   });
 
   const resumoFamilia = [
-    { label: "Crianças (0 - 12)", valor: qtdCriancas },
+    { label: "Criancas (0 - 12)", valor: qtdCriancas },
     { label: "Idosos (60+)", valor: qtdIdosos },
     { label: "Gestantes", valor: 0 },
     { label: "Total", valor: totalMembros },
   ];
 
-  function mudarVulnerabilidadeResponsavel(campos: Record<string, any>) {
-    // Ajuste atual: mobilidade e deficiência ficam somente na aba Família e salvam no cadastro.
-    onAtualizarDados({
-      responsavel: {
-        ...dados.responsavel,
-        vulnerabilidade: {
-          ...dados.responsavel.vulnerabilidade,
-          ...campos,
-        },
-      },
-    });
-  }
+  // ===================== MONITOR DE TROCA DE MORADOR (DROPDOWN) =====================
+  useEffect(() => {
+    let moradorAtual: any = null;
+
+    if (moradorSelecionadoId === "responsavel") {
+      moradorAtual = dados.responsavel;
+    } else {
+      moradorAtual = dados.membros[Number(moradorSelecionadoId)];
+    }
+
+    if (moradorAtual) {
+      const vul = moradorAtual.vulnerabilidade || {};
+
+      // Traduz o formato do banco de volta para a exibição visual amigável do componente
+      const mobBanco = vul.tipoMobilidade || "sem_restricao";
+      if (mobBanco === "mobilidade_reduzida") setMobilidadeSelecionada("Mobilidade Reduzida");
+      else if (mobBanco === "acamado") setMobilidadeSelecionada("Acamado");
+      else setMobilidadeSelecionada("Sem Restricao");
+
+      setObservacoesSaude(vul.doencasCronicas || vul.observacoes || "");
+
+      // Traduz as deficiências vindas do banco de dados (ex: "motora,visual") para o estado do formulário
+      if (vul.tipoDeficiencia) {
+        const arrayBanco = vul.tipoDeficiencia.split(",");
+        const arrayFormatado = arrayBanco.map((d: string) => {
+          const termo = d.trim().toLowerCase();
+          if (termo === "motora") return "Motora";
+          if (termo === "visual") return "Visual";
+          if (termo === "auditiva") return "Auditiva";
+          if (termo === "intelectual") return "Intelectual";
+          return d;
+        });
+        setDeficienciasMarcadas(arrayFormatado);
+      } else {
+        setDeficienciasMarcadas([]);
+      }
+    }
+  }, [moradorSelecionadoId, dados.responsavel, dados.membros]);
+
+  // ===================== SALVAMENTO EM TEMPO REAL NO ESTADO GLOBAL COM MAPEAMENTO BACKEND =====================
+  const atualizarSaudeMorador = (tipoMobilidadeVisual: string, tipoDeficienciaArray: string[], observacoes: string) => {
+
+    // Converte o texto da tela para as chaves normalizadas aceitas pelo banco/API (Evita o erro de validação offline)
+    let mobilidadeMapeada = "sem_restricao";
+    if (tipoMobilidadeVisual === "Mobilidade Reduzida") {
+      mobilidadeMapeada = "mobilidade_reduzida";
+    } else if (tipoMobilidadeVisual === "Acamado") {
+      mobilidadeMapeada = "acamado";
+    }
+
+    const dadosVulnerabilidade = {
+      tipoMobilidade: mobilidadeMapeada,
+      tipoDeficiencia: tipoDeficienciaArray.filter(Boolean).join(",").toLowerCase(),
+      doencasCronicas: observacoes
+    };
+
+    if (moradorSelecionadoId === "responsavel") {
+      onAtualizarDados({
+        responsavel: {
+          ...dados.responsavel,
+          vulnerabilidade: dadosVulnerabilidade
+        }
+      });
+    } else {
+      const indexMembro = Number(moradorSelecionadoId);
+      const copiaMembros = [...dados.membros];
+      if (copiaMembros[indexMembro]) {
+        copiaMembros[indexMembro] = {
+          ...copiaMembros[indexMembro],
+          vulnerabilidade: dadosVulnerabilidade
+        };
+        onAtualizarDados({ membros: copiaMembros });
+      }
+    }
+  };
+
+  const lidarMudancaDeficiencia = (deficiencia: string) => {
+    const novasDeficiencias = deficienciasMarcadas.includes(deficiencia)
+      ? deficienciasMarcadas.filter(d => d !== deficiencia)
+      : [...deficienciasMarcadas, deficiencia];
+
+    setDeficienciasMarcadas(novasDeficiencias);
+    atualizarSaudeMorador(mobilidadeSelecionada, novasDeficiencias, observacoesSaude);
+  };
 
   return (
     <main className="composicao-page">
@@ -126,11 +190,11 @@ export default function ComposicaoFamiliar({
 
         <nav className="cadastro-etapas" aria-label="Etapas do cadastro">
           <button type="button" onClick={onVoltar}>
-            Residência
+            Residencia
           </button>
 
           <button className="ativa" type="button">
-            Família
+            Familia
           </button>
 
           <button type="button" onClick={onProximo}>
@@ -141,7 +205,7 @@ export default function ComposicaoFamiliar({
 
       <section className="composicao-section">
         <div className="composicao-section-header">
-          <h1>Composição Familiar</h1>
+          <h1>Composicao Familiar</h1>
 
           <button type="button" onClick={onAdicionarMembro}>
             <span aria-hidden="true">+</span> Adicionar Membro
@@ -170,27 +234,21 @@ export default function ComposicaoFamiliar({
           )}
 
           {dados.membros.length === 0 ? (
-            <p
-              style={{
-                color: "#7f8c8d",
-                fontStyle: "italic",
-                padding: "10px 0",
-              }}
-            >
+            <p style={{ color: "#7f8c8d", fontStyle: "italic", padding: "10px 0" }}>
               Nenhum membro adicional cadastrado.
             </p>
           ) : (
             dados.membros.map((membro: any, index: number) => (
               <article className="membro-card" key={index}>
                 <div>
-                  <strong>{membro.nome || "Não informado"}</strong>
+                  <strong>{membro.nomeCompleto || membro.nome || "Não informado"}</strong>
                   <span>{membro.parentesco || "Outro"}</span>
                   <span>{membro.dataNascimento}</span>
                 </div>
 
                 <span className="membro-status">Ativo</span>
 
-                <button type="button" onClick={onEditarMembro}>
+                <button type="button" onClick={() => onEditarMembro?.(index)}>
                   Editar
                 </button>
               </article>
@@ -208,43 +266,42 @@ export default function ComposicaoFamiliar({
         </div>
       </section>
 
+      {/* SEÇÃO INTEGRADA: Mapeamento de checkboxes e estados reativos sincronizados */}
       <section className="composicao-section">
-        <h2>Saúde, Deficiência e Mobilidade</h2>
+        <h2>Saude, Deficiencia e Mobilidade</h2>
 
         <div className="saude-card">
           <label>
             Selecione o morador
-            <select defaultValue={dados.responsavel.nomeCompleto || "padrao"}>
+            <select
+              value={moradorSelecionadoId}
+              onChange={(e) => setMoradorSelecionadoId(e.target.value)}
+            >
               {dados.responsavel.nomeCompleto && (
-                <option value={dados.responsavel.nomeCompleto}>
+                <option value="responsavel">
                   {dados.responsavel.nomeCompleto} (Resp.)
                 </option>
               )}
 
               {dados.membros.map((membro: any, index: number) => (
-                <option key={index} value={membro.nome}>
-                  {membro.nome}
+                <option key={index} value={String(index)}>
+                  {membro.nomeCompleto || membro.nome || `Morador ${index + 1}`}
                 </option>
               ))}
             </select>
           </label>
 
           <fieldset>
-            <legend>Tipo de Deficiência (PCD)</legend>
+            <legend>Tipo de Deficiencia (PCD)</legend>
 
             <div className="checkbox-grid">
               {deficiencias.map((deficiencia) => (
-                <label key={deficiencia.value}>
+                <label key={deficiencia}>
                   <input
                     type="checkbox"
-                    checked={dados.responsavel.vulnerabilidade?.tipoDeficiencia === deficiencia.value}
-                    onChange={(event) =>
-                      mudarVulnerabilidadeResponsavel({
-                        tipoDeficiencia: event.target.checked ? deficiencia.value : "nenhuma",
-                      })
-                    }
-                  />{" "}
-                  {deficiencia.label}
+                    checked={deficienciasMarcadas.includes(deficiencia)}
+                    onChange={() => lidarMudancaDeficiencia(deficiencia)}
+                  /> {deficiencia}
                 </label>
               ))}
             </div>
@@ -255,29 +312,40 @@ export default function ComposicaoFamiliar({
 
             <div className="radio-list">
               {mobilidades.map((mobilidade) => (
-                <label key={mobilidade.value}>
+                <label key={mobilidade}>
                   <input
                     type="radio"
-                    name="mobilidade"
-                    checked={(dados.responsavel.vulnerabilidade?.tipoMobilidade ?? "normal") === mobilidade.value}
-                    onChange={() => mudarVulnerabilidadeResponsavel({ tipoMobilidade: mobilidade.value })}
+                    name="mobilidade-dinamica"
+                    value={mobilidade}
+                    checked={mobilidadeSelecionada === mobilidade}
+                    onChange={(e) => {
+                      setMobilidadeSelecionada(e.target.value);
+                      atualizarSaudeMorador(e.target.value, deficienciasMarcadas, observacoesSaude);
+                    }}
                   />{" "}
-                  {mobilidade.label}
+                  {mobilidade}
                 </label>
               ))}
             </div>
           </fieldset>
 
           <label>
-            Doenças Crônicas / Observações
-            <textarea placeholder="Ex: Diabetes, Hipertensão, uso de cadeira de rodas..." />
+            Doencas Cronicas / Observacoes
+            <textarea
+              placeholder="Ex: Diabetes, Hipertensão, uso de cadeira de rodas..."
+              value={observacoesSaude}
+              onChange={(e) => {
+                setObservacoesSaude(e.target.value);
+                atualizarSaudeMorador(mobilidadeSelecionada, deficienciasMarcadas, e.target.value);
+              }}
+            />
           </label>
         </div>
       </section>
 
       <section className="composicao-section">
         <div className="composicao-section-header">
-          <h2>Animais Domésticos</h2>
+          <h2>Animais Domesticos</h2>
 
           <button type="button" onClick={() => onEditarAnimal?.()}>
             <span aria-hidden="true">+</span> Adicionar Animal
@@ -286,21 +354,12 @@ export default function ComposicaoFamiliar({
 
         <div className="animais-lista">
           {dados.animais.length === 0 ? (
-            <p
-              style={{
-                color: "#7f8c8d",
-                fontStyle: "italic",
-                padding: "10px 0",
-              }}
-            >
+            <p style={{ color: "#7f8c8d", fontStyle: "italic", padding: "10px 0" }}>
               Nenhum animal registrado para esta residência.
             </p>
           ) : (
             dados.animais.map((animal: any, index: number) => (
-              <article
-                className="animal-composicao-card"
-                key={animal.id ?? index}
-              >
+              <article className="animal-composicao-card" key={animal.id ?? index}>
                 <div>
                   <strong>
                     {formatarEspecie(
@@ -329,11 +388,9 @@ export default function ComposicaoFamiliar({
         </button>
 
         <button type="button" onClick={onProximo}>
-          Próximo
+          Proximo
         </button>
       </footer>
     </main>
   );
 }
-
-
