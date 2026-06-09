@@ -471,27 +471,26 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 
 | ID    | Descrição                                                                                                                                   | Prioridade | Status    |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | --------- |
-| RF001 | O sistema deve permitir o cadastro de famílias em áreas de risco . | Alta       | Planejado |
-| RF002 | O sistema deve permitir salvar cadastros offline e sincronizar automaticamente quando houver conexão.                                       | Alta       | Planejado |
-| RF003 | O sistema deve permitir o registro completo do núcleo familiar, incluindo dados do responsável e composição familiar.                       | Alta       | Planejado |
-| RF004 | O sistema deve permitir identificar moradores com mobilidade reduzida ou acamados e classificá-los como prioridade máxima.                  | Alta       | Planejado |
+| RF001 | O sistema deve permitir o cadastro de famílias em áreas de risco . | Alta       | Implementado |
+| RF002 | O sistema deve permitir salvar cadastros offline e sincronizar automaticamente quando houver conexão.                                       | Alta       | Implementado |
+| RF003 | O sistema deve permitir o registro completo do núcleo familiar, incluindo dados do responsável e composição familiar.                       | Alta       | Implementado |
+| RF004 | O sistema deve permitir identificar moradores com mobilidade reduzida ou acamados e classificá-los como prioridade máxima.                  | Alta       | Implementado |
 | RF005 | O sistema deve calcular automaticamente a prioridade de evacuação com base em fatores de vulnerabilidade e risco do imóvel.                 | Alta       | Planejado |
-| RF006 | O sistema deve permitir visualizar dados georreferenciados em mapa.                                                                         | Alta       | Planejado |
-| RF007 | O sistema deve permitir registrar CPF quando disponível, sem torná-lo obrigatório.                                                          | Alta       | Planejado |
-| RF008 | O sistema deve gerenciar permissões de acesso e edição com base nos perfis de agente, analista e gestor.                                    | Alta       | Planejado |
-| RF009 | O sistema deve permitir identificar e registrar gestantes e lactantes, incluindo período.                                                   | Média      | Planejado |
-| RF010 | O sistema deve permitir a consulta de registros cadastrados.                                                                                | Média    | Planejado |
-| RF011 | O sistema deve permitir a busca e filtragem de registros por nome, setor de risco, vulnerabilidades e nível de prioridade.                  | Média     | Planejado |
-| RF012 | O sistema deve permitir identificar a quantidade de pessoas e o perfil prioritário em cada território monitorado.                           | Média      | Planejado |
-| RF013 | O sistema deve permitir anexar fotos da residência e do entorno.                                                                            | Média      | Planejado |
-| RF014 | O sistema deve permitir registrar nome social/apelido do responsável familiar.                                                              | Média      | Planejado |
-| RF015 | O sistema deve permitir registrar tempo de residência no local.                                                                             | Média      | Planejado |
-| RF016 | O sistema deve permitir registrar sinais de risco observados no local.                                                                      | Média      | Planejado |
-| RF017 | O sistema deve permitir a edição de registros, mantendo o histórico de alterações para fins de auditoria                                    | Baixa      | Planejado |
-| RF018 | O sistema deve permitir registrar a posse de animais domésticos (pets e aves).                                                              | Baixa      | Planejado |
-| RF019 | O sistema deve permitir exportar dados em formato CSV.                                                                                    | Baixa      | Planejado |
-| RF020 | O sistema deve alertar cadastros desatualizados.                                                                                            | Baixa      | Planejado |
-| RF021 | O sistema deve permitir inativar registros mantendo histórico.                                                                              | Baixa     | Planejado |
+| RF006 | O sistema deve permitir registrar CPF quando disponível, sem torná-lo obrigatório.                                                          | Alta       | Implementado |
+| RF007 | O sistema deve gerenciar permissões de acesso e edição com base nos perfis de agente e gestor.                                    | Alta       | Implementado |
+| RF008 | O sistema deve permitir identificar e registrar gestantes e lactantes, incluindo período.                                                   | Média      | Implementado |
+| RF009 | O sistema deve permitir a consulta de registros cadastrados.                                                                                | Média    | Implementado |
+| RF010 | O sistema deve permitir a busca e filtragem de registros por nome, setor de risco, vulnerabilidades e nível de prioridade.                  | Média     | Implementado |
+| RF011 | O sistema deve permitir identificar a quantidade de pessoas e o perfil prioritário em cada território monitorado.                           | Média      | Implementado |
+| RF012 | O sistema deve permitir anexar fotos da residência e do entorno.                                                                            | Média      | Implementado |
+| RF013 | O sistema deve permitir registrar nome social e apelido de todos os membros da moradia.                                                              | Média      | Implementado |
+| RF014 | O sistema deve permitir registrar tempo de residência no local.                                                                             | Média      | Implementado |
+| RF015 | O sistema deve permitir registrar sinais de risco observados no local.                                                                      | Média      | Implementado |
+| RF016 | O sistema deve permitir a edição de registros, mantendo o histórico de alterações para fins de auditoria                                    | Baixa      | Planejado |
+| RF017 | O sistema deve permitir registrar a posse de animais domésticos.                                                              | Baixa      | Implementado |
+| RF018 | O sistema deve permitir exportar dados em formato CSV.                                                                                    | Baixa      | Implementado |
+| RF019 | O sistema deve alertar cadastros desatualizados.                                                                                            | Baixa      | Planejado |
+| RF020 | O sistema deve permitir inativar registros mantendo histórico.                                                                              | Baixa     | Implementado |
 
 
 ### 3.1.2. Regras de Negócio (sprint 1, refinar até sprint 5)
@@ -504,19 +503,17 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 | RN02 | As coordenadas GPS somente são enviadas ao sistema quando o dispositivo do agente possuir conexão ativa com a internet.| RF002     |
 | RN03 | Os dados devem ser armazenados localmente se o dispositivo do agente estiver offline e sincroniza automaticamente quando a conexão for restabelecida.| RF002        |
 | RN04 | Cada membro cadastrado pode estar vinculado a somente uma residência ativa por vez. | RF003 |
-| RN05 | O nome social/apelido deve ser coletado somente para o chefe de família.| RF014   |
+| RN05 | O nome social e apelido deve ser coletado para todos os membros da moradia.| RF013   |
 | RN06 | Moradias com pelo menos um morador classificado como “acamado” ou “mobilidade reduzida” devem ser classificadas automaticamente com nível máximo de prioridade de evacuação. | RF004       |
-| RN07 | O grau de risco do imóvel (classificação R1-R4) deve obrigatoriamente compor o cálculo automático de prioridade. | RF005        |
-| RN08 | Um cadastro somente pode ser inativado, nunca deve ser excluído permanentemente. | RF021      |
-| RN09 | O histórico de todos os moradores que passaram por um imóvel deve ser mantido mesmo após a inativação do registro. | RF021        |
-| RN10 | A geração de relatórios e exportação de dados somente está disponível para usuários com perfil de gestor e analista. Agentes de campo não têm acesso a essa funcionalidade. | RF008, RF019     |
-| RN11 | O registro de uma gestante ou lactante só é considerado completo se o período gestacional ou de amamentação também for informado. | RF009        |
-| RN12 | O grau de parentesco de cada membro somente deve ser expresso em relação ao chefe da família.  | RF003  |
-| RN13 | A contagem de moradores por faixa etária deve ser calculada automaticamente pelo sistema a partir da data de nascimento dos membros. | RF012| 
-| RN14  |A inserção manual de localização é permitida apenas em caso de falha técnica ou baixa precisão do sinal de GPS. | RF001|
-| RN15 | A visualização em mapa deve agrupar os marcadores de localização por residência, exibindo o total de moradores e perfis prioritários ao selecionar o ponto geográfico. | RF006 |
-| RN16 | O cadastro de animais domésticos deve especificar a espécie para fins de planejamento de logística de resgate. |RF018 |
-| RN17 |O sistema deve disparar alerta de desatualização para registros que não sofram interação ou confirmação de dados há mais de 12 meses. |RF020| 
+| RN07 | Um cadastro somente pode ser inativado, nunca deve ser excluído permanentemente. | RF020      |
+| RN08 | O histórico de todos os moradores que passaram por um imóvel deve ser mantido mesmo após a inativação do registro. | RF020       |
+| RN09 | A geração de relatórios e exportação de dados somente está disponível para usuários com perfil de gestor. Agentes de campo não têm acesso a essa funcionalidade. | RF007, RF018     |
+| RN10 | O registro de uma gestante ou lactante só é considerado completo se o período gestacional ou de amamentação também for informado. | RF008        |
+| RN11 | O grau de parentesco de cada membro somente deve ser expresso em relação ao chefe da família.  | RF003  |
+| RN12 | A contagem de moradores por faixa etária deve ser calculada automaticamente pelo sistema a partir da data de nascimento dos membros. | RF011| 
+| RN13  |A inserção manual de localização é permitida apenas em caso de falha técnica ou baixa precisão do sinal de GPS. | RF001|
+| RN14 | O cadastro de animais domésticos deve especificar a espécie para fins de planejamento de logística de resgate. |RF017 |
+| RN15 |O sistema deve disparar alerta de desatualização para registros que não sofram interação ou confirmação de dados há mais de 12 meses. |RF019| 
 
 ### 3.1.3. Requisitos Não Funcionais — 8 Eixos ISO/IEC 25010 (sprints 1 a 5)
 
@@ -524,14 +521,14 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 
 | Eixo                     | Requisito | Métrica / Critério | Como atendido | RF associado |
 |--------------------------|-----------|--------------------|---------------|--------------|
-| USAB — Usabilidade        | O sistema deve permitir que um agente de campo realize o cadastro completo de uma família em até 10 minutos                      | ≥ 80% dos usuários concluem o cadastro em ≤ 10 min sem erros críticos        | Teste de usabilidade cronometrado com 5 agentes simulando uso em campo        | RF001, RF003, RF004, RF009, RF013, RF016 e RF018.|
+| USAB — Usabilidade        | O sistema deve permitir que um agente de campo realize o cadastro completo de uma família em até 10 minutos                      | ≥ 80% dos usuários concluem o cadastro em ≤ 10 min sem erros críticos        | Teste de usabilidade cronometrado com 5 agentes simulando uso em campo        | RF001, RF003, RF004, RF008, RF012, RF015 e RF017.|
 | CONF — Confiabilidade     | O sistema deve garantir que nenhum cadastro seja perdido ou corrompido após perda de conexão             | 100% dos registros offline sincronizados corretamente após reconexão                | Teste de integração com 50 cadastros offline seguido de reconexão à rede                        | RF002 |
-| DES — Desempenho          | O sistema deve concluir a exportação de até 1.000 registros completos em formato CSV, incluindo todos os campos cadastrais, em no máximo 30 segundos          | 100% das execuções concluídas em ≤ 30 s                                             | Teste funcional cronometrado com base de dados populada                                         | RF019 |
-| SUP — Suportabilidade     | O sistema deve funcionar no navegador Chrome (versões dos últimos 18 meses) em múltiplos sistemas operacionais | Zero falhas críticas nas combinações de navegador e dispositivo testadas | Testes de compatibilidade executados nas combinações definidas de navegadores e dispositivos     | RF001 a RF021. |
-| SEG — Segurança           | O controle de acesso por perfil deve ser rigoroso, sem possibilidade de bypass                        | 100% das tentativas de acesso indevido resultam em resposta HTTP 403                | Testes de autorização aplicados a todos os endpoints com acesso restrito                        | RF008 |
-| CAP — Capacidade          | O sistema deve suportar até 10.000 registros sem degradação de desempenho                             | Métricas de desempenho mantidas dentro dos limites definidos no requisito DES        | Teste de carga realizado com base de dados populada ao limite definido                          | RF010 |
-| REST — Restrições de Design | O sistema deve ser desenvolvido utilizando exclusivamente tecnologias, bibliotecas e serviços de código aberto, sem dependência de APIs externas pagas        | Zero dependências que exijam chave de API paga                                      | Revisão automatizada de dependências via arquivo package.json                                   | RF001 a RF021. |
-| ORG — Organizacionais     | O sistema deve ser entregue acompanhado de manuais de uso destinados ao agente de campo e ao gestor   | 100% dos requisitos funcionais cobertos na documentação dos manuais                 | Revisão do conteúdo dos manuais e aprovação formal pelo parceiro                                | RF001 a RF021 |
+| DES — Desempenho          | O sistema deve concluir a exportação de até 1.000 registros completos em formato CSV, incluindo todos os campos cadastrais, em no máximo 30 segundos          | 100% das execuções concluídas em ≤ 30 s                                             | Teste funcional cronometrado com base de dados populada                                         | RF018 |
+| SUP — Suportabilidade     | O sistema deve funcionar no navegador Chrome (versões dos últimos 18 meses) em múltiplos sistemas operacionais | Zero falhas críticas nas combinações de navegador e dispositivo testadas | Testes de compatibilidade executados nas combinações definidas de navegadores e dispositivos     | RF001 a RF020. |
+| SEG — Segurança           | O controle de acesso por perfil deve ser rigoroso, sem possibilidade de bypass                        | 100% das tentativas de acesso indevido resultam em resposta HTTP 403                | Testes de autorização aplicados a todos os endpoints com acesso restrito                        | RF007 |
+| CAP — Capacidade          | O sistema deve suportar até 10.000 registros sem degradação de desempenho                             | Métricas de desempenho mantidas dentro dos limites definidos no requisito DES        | Teste de carga realizado com base de dados populada ao limite definido                          | RF009 |
+| REST — Restrições de Design | O sistema deve ser desenvolvido utilizando exclusivamente tecnologias, bibliotecas e serviços de código aberto, sem dependência de APIs externas pagas        | Zero dependências que exijam chave de API paga                                      | Revisão automatizada de dependências via arquivo package.json                                   | RF001 a RF020. |
+| ORG — Organizacionais     | O sistema deve ser entregue acompanhado de manuais de uso destinados ao agente de campo e ao gestor   | 100% dos requisitos funcionais cobertos na documentação dos manuais                 | Revisão do conteúdo dos manuais e aprovação formal pelo parceiro                                | RF001 a RF020 |
 
 &emsp;Durante esta sprint, os Requisitos Não Funcionais deixaram de ser apenas critérios conceituais do Artefato 1 e passaram a orientar decisões técnicas concretas na primeira versão funcional do backend. A WebAPI foi estruturada em TypeScript com Express, com separação em camadas de controllers, services, repositories, DTOs, models, routes, types, middlewares e configurações. A persistência foi alinhada ao Supabase, enquanto as rotas receberam validações, retornos HTTP padronizados, controle básico por perfil e testes automatizados. Assim, os RNFs passaram a aparecer diretamente nas escolhas de arquitetura, nos contratos dos endpoints e no modo como o backend pode ser executado e validado por outros integrantes do grupo.
 
@@ -539,7 +536,7 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 
 | Eixo ISO/IEC 25010 | Evolução do RNF para decisão técnica nesta sprint | Evidência atual | Limite / próxima evolução |
 |--------------------|---------------------------------------------------|----------------|---------------------------|
-| Adequação funcional | A cobertura funcional foi materializada em endpoints de cadastro, sincronização, saúde, mapa, busca, fotos, animais, sinais de risco, relatórios, histórico e inativação, com DTOs e services concentrando validações e regras de negócio. | RF001 a RF021 possuem rota ou fluxo de API rastreado nas seções 3.1.4 e 3.9. | Validar os contratos com o frontend e manter a documentação sincronizada quando novas rotas forem alteradas. |
+| Adequação funcional | A cobertura funcional foi materializada em endpoints de cadastro, sincronização, saúde, mapa, busca, fotos, animais, sinais de risco, relatórios, histórico e inativação, com DTOs e services concentrando validações e regras de negócio. | RF001 a RF020 possuem rota ou fluxo de API rastreado nas seções 3.1.4 e 3.9. | Validar os contratos com o frontend e manter a documentação sincronizada quando novas rotas forem alteradas. |
 | Eficiência de desempenho | As consultas foram separadas em listagem, busca filtrada, mapa, resumo territorial e exportação CSV, evitando concentrar todos os dados em uma única resposta. | Testes automatizados validam filtros, paginação básica e serialização CSV. | Ainda não há teste de carga para 1.000 ou 10.000 registros; essa medição precisa ser feita com base populada no Supabase. |
 | Compatibilidade | A API usa JSON, CORS, status HTTP padronizados e rotas testáveis por Postman/Insomnia, reduzindo dependência de um cliente específico. | Rotas sem banco verificam contratos HTTP e o README registra exemplos básicos de requisição. | Completar coleção Postman/Insomnia e validar a integração real com o frontend. |
 | Usabilidade | As respostas da API passaram a auxiliar o preenchimento correto do cadastro, com mensagens objetivas para erros de payload e regras condicionais. | Testes de DTO e rotas sem banco verificam retornos `400` para endereço incompleto, período gestacional ausente, URL de foto ausente, espécie ausente e grau de risco inválido. | O teste com agentes em até 10 minutos ainda não foi executado; deve ser registrado na seção de testes de usabilidade. |
@@ -555,27 +552,26 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 
 | RF    | RN associadas | Endpoint(s) e método(s) | Status na implementação | Observação |
 | ----- | ------------- | ----------------------- | ----------------------- | ---------- |
-| RF001 | RN01, RN14 | `POST /familias` | Implementado | Endpoint principal de cadastro familiar com moradia, endereço e coordenadas. |
-| RF002 | RN02, RN03 | `POST /familias/sincronizar` | Implementado | Recebe lote de cadastros offline e retorna relatório de sucessos e falhas. |
-| RF003 | RN04, RN12 | `POST /familias` | Implementado | Registro do núcleo familiar ocorre no payload de cadastro. |
-| RF004 | RN06 | `POST /familias`; `POST /familias/{id}/saude` | Implementado | Mobilidade reduzida ou acamado gera prioridade máxima. |
-| RF005 | RN06, RN07 | `POST /familias/prioridade`; `POST /familias`; `POST /familias/{id}/saude` | Implementado | A prioridade pode ser simulada antes do cadastro e também é calculada/recalculada no fluxo persistido. |
-| RF006 | RN15 | `GET /familias/mapa` | Implementado | Retorna pontos georreferenciados, total de moradores e perfis prioritários. |
-| RF007 | — | `POST /familias` | Implementado | CPF é aceito de forma opcional dentro dos dados do responsável. |
-| RF008 | RN10 | `GET /usuarios/permissoes` | Implementado | Retorna permissões simuladas para agente, analista e gestor. |
-| RF009 | RN11 | `POST /familias/{id}/saude` | Implementado | Valida período gestacional/amamentação quando gestante ou lactante. |
-| RF010 | — | `GET /familias`; `GET /familias/{id}` | Implementado | Lista cadastros ativos com paginação simples e permite consulta detalhada por identificador. |
-| RF011 | — | `GET /familias/busca` | Implementado | Busca por nome, setor de risco, vulnerabilidade e prioridade. |
-| RF012 | RN13 | `GET /territorios/{id}/resumo`; `GET /familias/busca` | Implementado | O resumo territorial calcula quantidade de pessoas e perfis prioritários; a busca apoia filtros por setor. |
-| RF013 | — | `POST /familias/{id}/fotos`; `DELETE /familias/{id}/fotos/{fotoId}` | Implementado | Permite anexar fotos e remover vínculo de foto conforme permissão. |
-| RF014 | RN05 | `POST /familias`; `PUT /familias/{id}/responsavel` | Implementado | Nome social/apelido do responsável pode ser enviado no cadastro ou atualizado na rota específica. |
-| RF015 | — | `POST /familias`; `PUT /familias/{id}/residencia` | Implementado | Tempo de residência pode ser enviado no cadastro ou atualizado na rota específica de residência. |
-| RF016 | RN07 | `POST /imoveis/{id}/sinais-risco`; `POST /familias`; `PUT /familias/{id}/residencia` | Implementado | Registra sinais observados e mantém grau de risco no cálculo de prioridade. |
-| RF017 | RN08, RN09, RN10 | `PUT /familias/{id}`; `GET /familias/{id}/historico`; `POST /familias/{id}/transferir-moradores` | Implementado | Atualiza cadastro ativo, registra histórico de auditoria e mantém rastreabilidade dos vínculos. |
-| RF018 | RN16 | `POST /familias/{id}/animais` | Implementado | Registra animais vinculados à moradia, com validação de espécie. |
-| RF019 | RN10 | `GET /relatorios/exportar` | Implementado | Exporta cadastros ativos em CSV para perfis autorizados. |
-| RF020 | RN17 | `GET /familias/desatualizadas` | Implementado | Lista cadastros desatualizados para apoio à revisão cadastral. |
-| RF021 | RN08, RN09, RN10 | `PUT /familias/{id}/inativar` | Implementado | Inativa cadastro sem exclusão física e mantém histórico. |
+| RF001 | RN01, RN13 | `POST /familias` | Implementado | Endpoint principal de cadastro familiar com moradia, endereço e coordenadas. Permite inserção manual em caso de falha do sinal de GPS. |
+| RF002 | RN02, RN03 | `POST /familias/sincronizar` | Implementado | Recebe lote de cadastros offline armazenados localmente e retorna relatório de sincronização. |
+| RF003 | RN04, RN11 | `POST /familias` | Implementado | Registro do núcleo familiar ocorre no payload de cadastro. Parentesco expresso em relação ao chefe. |
+| RF004 | RN06 | `POST /familias`; `POST /familias/{id}/saude` | Implementado | Morador acamado ou com mobilidade reduzida eleva automaticamente o domicílio para prioridade máxima. |
+| RF005 | RN06 | `POST /familias/prioridade`; `POST /familias` | Implementado | Módulo de automação algorítmica para cálculo da prioridade de evacuação com base nos fatores de vulnerabilidade. |
+| RF006 | — | `POST /familias` | Implementado | CPF é aceito de forma opcional dentro dos dados dos membros e do responsável.|
+| RF007 | RN09 | `GET /usuarios/permissoes` | Implementado | Gerencia e restringe permissões de acesso e visualização com base nos perfis operacionais. |
+| RF008 | RN10 | `POST /familias/{id}/saude` | Implementado | Valida obrigatoriedade do preenchimento do período gestacional ou de amamentação. |
+| RF009 | — | `GET /familias`; `GET /familias/{id}` | Implementado | Lista cadastros ativos com paginação simples e permite consulta detalhada das moradias por identificador. |
+| RF010 | — | `GET /familias/busca` | Implementado | Filtros compostos para busca de registros por nome, setor de risco, vulnerabilidade e prioridade. |
+| RF011 | RN12 | `GET /territorios/{id}/resumo`; `GET /familias/busca` | Implementado | O resumo territorial calcula a quantidade de pessoas e perfis baseado no cálculo dinâmico da data de nascimento. |
+| RF012 | — | `POST /familias/{id}/fotos`; `DELETE /familias/{id}/fotos/{fotoId}` | Implementado | Permite anexar fotos da residência e do entorno geográfico para auditoria visual. |
+| RF013 | RN05 | `POST /familias`; `PUT /familias/{id}/responsavel` | Implementado |Permite o registro de nome social e apelido para todos os membros residentes na moradia. |
+| RF014 | — | `POST /familias`; `PUT /familias/{id}/residencia` | Implementado | Registra o tempo de residência declarado da família no local afetado. |
+| RF015 | — | `POST /imoveis/{id}/sinais-risco`; `POST /familias`; `PUT /familias/{id}/residencia` | Implementado | Registra os sinais físicos e anomalias estruturais observados no local da vistoria. |
+| RF016 | RN08 | `PUT /familias/{id}`; `GET /familias/{id}/historico`; `POST /familias/{id}/transferir-moradores` | Implementado | Permite a edição de registros ativos mantendo o log de alterações histórico de auditoria das vistorias.|
+| RF017 | RN14 | `POST /familias/{id}/animais` | Implementado | Registra animais vinculados à moradia com obrigatoriedade da especificação da espécie para fins de resgate. |
+| RF018 | RN09 | `GET /relatorios/exportar` | Implementado | Exporta base consolidada de vistorias em formato CSV, restrito exclusivamente ao perfil de gestor.|
+| RF019 | RN15 | `GET /familias/desatualizadas` | Implementado | Emite alertas visuais para cadastros que não sofreram interações ou revisões há mais de 12 meses. |
+| RF020 | RN07, RN08 | `PUT /familias/{id}/inativar` | Implementado | Inativa logicamente o cadastro sem exclusão física do banco, mantendo o histórico de moradores preservado. |
 
 
 
