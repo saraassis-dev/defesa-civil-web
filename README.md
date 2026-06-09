@@ -153,19 +153,10 @@ A descrição completa do problema, dos requisitos, da arquitetura, da modelagem
 ## 🗃 Histórico de lançamentos
 
 - **1.0 - 30/04/2026**
-  - Versão 1.
-
 - **2.0 - 15/05/2026**
-  - Versão 2.
-
 - **3.0 - 29/05/2026**
-  - Versão 3.
-
 - **4.0 - 12/06/2026**
-  - Versão 4.
-
 - **5.0 - 26/06/2026**
-  - Versão 5.
 
 ## 📖 Referência
 
@@ -173,4 +164,11 @@ GAROTAS DO ENIAC. **GeoRisco Santo André: aplicação web georreferenciada para
 
 ## 📋 Licença
 
-GeoRisco Santo André © 2026, por Inteli, Ana Célia Augusta Santos do Amaral, Beatriz da Silva Queiroz, Isabella Cristhini Ferreira de Assis, Laís Victoria Lopes de Araújo, Ligia Mendes Correa, Mell Carneiro Aguiar, Sara Nunes de Assis e Yasmin Mineiro de Pinho, está licenciado sob a <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br">Licença Creative Commons Atribuição 4.0 Internacional</a>. <img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="Creative Commons" style="max-width:1em;max-height:1em;margin-left:.2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="Atribuição" style="max-width:1em;max-height:1em;margin-left:.2em;">
+GeoRisco Santo André © 2026, por Inteli, Ana Célia Augusta Santos do Amaral, Beatriz da Silva Queiroz, Isabella Cristhini Ferreira de Assis, Laís Victoria Lopes de Araújo, Ligia Mendes Correa, Mell Carneiro Aguiar, Sara Nunes de Assis e Yasmin Mineiro de Pinho, está licenciado sob a [Licença Creative Commons Atribuição 4.0 Internacional](https://creativecommons.org/licenses/by/4.0/deed.pt-br).
+
+<p>
+  <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br">
+    <img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="Creative Commons" width="22" height="22">
+    <img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="Atribuição" width="22" height="22">
+  </a>
+</p>
