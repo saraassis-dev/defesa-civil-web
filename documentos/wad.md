@@ -3999,7 +3999,40 @@ A partir do feedback coletado com a Defesa Civil de Santo André durante a revie
 
 ## 4.2. Segunda versão da aplicação web (sprint 4)
 
-*Descreva e ilustre aqui o desenvolvimento da segunda versão do sistema web, com foco no que foi consolidado entre a primeira versão funcional e o sistema operacional integrado. Utilize prints de tela para ilustrar. Indique obrigatoriamente: (a) o que foi implementado, (b) o que não foi concluído, (c) dificuldades técnicas enfrentadas e próximos passos.*
+### O que foi implementado
+
+Durante a Sprint 4, as atividades concentraram-se na integração dos componentes da aplicação, conectando a interface (frontend), a API (backend) e o banco de dados (Supabase) para consolidar o fluxo operacional do sistema. As principais entregas foram:
+
+**Ajustes de Escopo e Regras de Negócio:** Em conformidade com as diretrizes alinhadas junto à Defesa Civil de Santo André, alterou-se a abordagem analítica do sistema; descontinuou-se a avaliação do risco do imóvel para focar na determinação do grau de vulnerabilidade de cada família, com base nas condições de saúde, mobilidade e idade dos indivíduos. Adicionalmente, o formulário foi adaptado para viabilizar o registro de nome social e apelido para todos os membros residentes na moradia.
+
+**Integridade Operacional de Persistência:** Todos os 19 requisitos funcionais do escopo encontram-se salvando as informações diretamente no banco de dados. Implementou-se uma rotina de controle no backend para que, diante de qualquer inconsistência no registro dos moradores, o sistema cancele automaticamente a operação de cadastro da moradia e do endereço, impedindo a persistência de dados fragmentados ou incompletos na base.
+
+**Gerenciamento de Ciclo de Vida de Formulários:** Corrigiu-se o comportamento do formulário de cadastro para que, a cada nova inicialização ou conclusão de fluxo, os estados e campos sejam redefinidos, evitando a permanência de dados residuais na tela. Estabeleceu-se também a captura dinâmica do ID do profissional logado no dispositivo e adicionou-se a sanitização automática do campo de renda, substituindo vírgulas por pontos para prevenir falhas de tipagem numérica no servidor.
+
+**Busca Composta e Desduplicação Visual:** Desenvolveu-se a interface de busca avançada do perfil de gestão, permitindo a realização de pesquisas por meio de filtros combinados (como nome, bairro e vulnerabilidades). Paralelamente, solucionou-se uma inconsistência visual no painel do agente onde os registros recentes apareciam duplicados em decorrência de oscilações na conectividade; a falha foi corrigida com a implementação de um mecanismo de filtragem ativa no código para impedir a renderização repetida do mesmo cadastro.
+
+### O que não foi concluído
+
+Finalizou-se com sucesso o desenvolvimento e a integração de todos os 19 requisitos funcionais planejados para o núcleo do sistema web, englobando os fluxos completos de cadastro estruturado, painel de filtros georreferenciados e o mecanismo de inativação lógica de registros. Não há pendências complexas ou grandes módulos em aberto deixados para a próxima iteração.
+
+### Dificuldades técnicas enfrentadas
+
+**Sincronização de Fluxos Offline:** Identificou-se uma barreira técnica relacionada ao tempo de resposta necessário para transferir os dados armazenados localmente no dispositivo para o banco de dados após a restauração da conectividade. Devido à latência de milissegundos no processamento do servidor, o registro enviado permanecia visível temporariamente na lista de pendências locais, gerando ambiguidade para o agente de campo. O problema foi mitigado através da criação de uma lógica de transição em memória no frontend, ocultando o card de forma imediata assim que o processo de sincronização é iniciado.
+
+**Alinhamento entre as Estruturas de Dados e Componentes Visuais:** Assim como observado no início do desenvolvimento do backend, a conciliação entre os tipos de dados validados pelos DTOs no servidor e os campos capturados pelos componentes de formulário no frontend exigiu sessões adicionais de revisão. Mapear corretamente propriedades complexas, como as listas de membros familiares e condições de saúde para que correspondessem perfeitamente aos contratos de API esperados, demandou um esforço de nivelamento e padronização entre os integrantes da equipe antes de estabilizar a integração.
+
+### Alinhamento com o Parceiro
+
+Foi consolidado junto à Defesa Civil de Santo André duas diretrizes mandatórias para o comportamento do sistema:
+
+**Soberania do Julgamento Humano na Classificação:** Ratificou-se que a classificação automatizada do nível de prioridade executada pelo sistema deve atuar estritamente como uma sugestão inicial. O gestor deve dispor de total autonomia na interface para alterar e subscrever a prioridade de forma manual, baseando-se em critérios técnicos subjetivos observados em campo.
+
+**Restrição de Identificação de Espécie Animal:** Confirmou-se a obrigatoriedade da regra que impede o salvamento de animais domésticos sem a especificação de sua espécie. Esta restrição é considerada indispensável pela equipe da Defesa Civil para viabilizar o correto dimensionamento logístico e de insumos para transporte em cenários de evacuação e emergência.
+
+### Próximos passos
+
+**Refinamentos de Interface:** Concluir pequenos ajustes de layout nas telas e aprimorar as mensagens de feedback visual exibidas aos usuários após o envio de lotes offline.
+
 
 ## 4.3. Versão final da aplicação web (sprint 5)
 
