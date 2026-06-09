@@ -103,6 +103,15 @@
   text-align: center;
   font-size: 32px;
   font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.usuarios-subtitulo {
+  color: #6b7280;
+  text-align: center;
+  font-size: 16px;
+  font-style: italic;
+  font-weight: 500;
   margin: 0 0 32px;
 }
 
@@ -116,7 +125,7 @@
 
 .usuarios-grid {
   display: grid;
-  grid-template-columns: 1.1fr 1.2fr 0.8fr 1.4fr 1fr;
+  grid-template-columns: 1.4fr 0.9fr 0.7fr 1.1fr 0.9fr 0.9fr;
   gap: 22px;
   align-items: center;
 }
@@ -172,6 +181,13 @@
 .prioridade-badge.alta {
   background: rgba(173, 12, 12, 0.88);
   border: 1px solid rgba(255, 0, 0, 0.5);
+}
+
+.prioridade-badge.maxima {
+  /* Ajuste atual: prioridade maxima no gestor fica com fundo vermelho e texto branco. */
+  background: #a92f2f;
+  color: #ffffff;
+  border: 1px solid #ffdddd;
 }
 
 .prioridade-badge.media {

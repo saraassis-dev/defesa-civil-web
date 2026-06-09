@@ -47,6 +47,9 @@ ALTER TABLE "MORADIA"
     ADD COLUMN IF NOT EXISTS ultima_mutacao_cliente VARCHAR(100);
 
 ALTER TABLE "MORADIA"
+    ADD COLUMN IF NOT EXISTS possui_veiculo BOOLEAN;
+
+ALTER TABLE "MORADIA"
     ALTER COLUMN data_atualizacao SET DEFAULT CURRENT_TIMESTAMP;
 
 CREATE OR REPLACE FUNCTION atualizar_metadados_moradia()
@@ -104,6 +107,7 @@ CREATE TABLE IF NOT EXISTS "ENDERECO" (
     complemento TEXT,
     cidade VARCHAR(150) DEFAULT 'Santo Andre',
     cep VARCHAR(9),
+    pais VARCHAR(80) DEFAULT 'Brasil',
     referencia TEXT,
     coordenadas POINT,
     estado VARCHAR(2) DEFAULT 'SP',
@@ -173,6 +177,7 @@ CREATE TABLE IF NOT EXISTS "CHEFE_FAMILIA" (
     id_moradia BIGINT UNIQUE NOT NULL,
     id_pessoa BIGINT UNIQUE NOT NULL,
     nome_social VARCHAR(255),
+    apelido VARCHAR(100),
     cpf VARCHAR(14) UNIQUE,
     rg VARCHAR(20),
     telefone VARCHAR(20),
@@ -194,6 +199,9 @@ CREATE TABLE IF NOT EXISTS "CHEFE_FAMILIA" (
     CONSTRAINT chk_chefe_estado_civil
         CHECK (estado_civil IS NULL OR estado_civil IN ('solteiro', 'casado', 'divorciado', 'viuvo', 'uniao_estavel', 'outro'))
 );
+
+ALTER TABLE "CHEFE_FAMILIA"
+    ADD COLUMN IF NOT EXISTS apelido VARCHAR(100);
 
 CREATE TABLE IF NOT EXISTS "VULNERABILIDADE" (
     id BIGSERIAL PRIMARY KEY,
@@ -226,6 +234,7 @@ CREATE TABLE IF NOT EXISTS "ANIMAL" (
     especie VARCHAR(100) NOT NULL,
     quantidade INTEGER DEFAULT 1,
     observacoes TEXT,
+    fotos JSONB,
     CONSTRAINT fk_animal_moradia
         FOREIGN KEY (id_moradia) REFERENCES "MORADIA"(id) ON DELETE CASCADE,
     CONSTRAINT chk_animal_especie
@@ -235,6 +244,12 @@ CREATE TABLE IF NOT EXISTS "ANIMAL" (
     CONSTRAINT chk_animal_quantidade
         CHECK (quantidade > 0)
 );
+
+ALTER TABLE "ANIMAL"
+    ADD COLUMN IF NOT EXISTS fotos JSONB;
+
+ALTER TABLE "ENDERECO"
+    ADD COLUMN IF NOT EXISTS pais VARCHAR(80) DEFAULT 'Brasil';
 
 CREATE TABLE IF NOT EXISTS "FOTO" (
     id BIGSERIAL PRIMARY KEY,

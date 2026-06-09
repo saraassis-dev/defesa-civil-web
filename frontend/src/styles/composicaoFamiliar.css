@@ -75,7 +75,7 @@
 
 .composicao-section h1,
 .composicao-section h2 {
-  color: #00336a;
+  color: #00264f;
   font-size: 32px;
   font-weight: 700;
   margin: 0 0 16px;
@@ -200,9 +200,10 @@
   border: 0;
   border-radius: 8px;
   padding: 12px;
-  color: #00336a;
+  color: #00264f;
   font-size: 14px;
   font-weight: 700;
+  min-inline-size: 0;
 }
 
 .saude-card select,
@@ -217,13 +218,33 @@
   padding: 10px;
 }
 
+.saude-card select {
+  padding: 10px 44px 10px 10px;
+}
+
 .saude-card textarea {
   min-height: 160px;
   resize: vertical;
 }
 
 .saude-card legend {
+  color: #00264f;
+  display: block;
+  float: left;
+  width: 100%;
+  padding: 0;
   margin-bottom: 8px;
+  line-height: 1.2;
+}
+
+.checkbox-grid,
+.radio-list {
+  clear: both;
+}
+
+.membros-lista > p,
+.animais-lista > p {
+  text-align: center;
 }
 
 .checkbox-grid {

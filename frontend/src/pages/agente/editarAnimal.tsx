@@ -1,5 +1,6 @@
-import { useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import iconeLogo from "../../assets/iconeLogoBranco.svg";
+import { aplicarEstadoVisualCampos } from "../../helpers/camposVisuais.helper";
 import "../../styles/editarAnimal.css";
 
 type EditarAnimalProps = {
@@ -40,9 +41,10 @@ const especies = [
 
 const portes = [
   { label: "Pequeno", value: "pequeno" },
-  { label: "Medio", value: "medio" },
+  { label: "Médio", value: "medio" },
   { label: "Grande", value: "grande" },
-  { label: "Nao se aplica", value: "nao_se_aplica" },
+  // Ajuste atual: usa o mesmo literal aceito pelo backend e pelo banco.
+  { label: "Não se aplica", value: "nao_aplicavel" },
 ];
 
 const formatosPermitidos = ["image/jpeg", "image/png"];
@@ -75,7 +77,7 @@ function arquivoParaDataUrl(arquivo: File): Promise<string> {
     const leitor = new FileReader();
 
     leitor.onload = () => resolve(String(leitor.result));
-    leitor.onerror = () => reject(new Error("Nao foi possivel ler a imagem."));
+    leitor.onerror = () => reject(new Error("Não foi possível ler a imagem."));
 
     leitor.readAsDataURL(arquivo);
   });
@@ -109,7 +111,7 @@ function normalizarEspecieInicial(valor?: string) {
 
 function normalizarPorteInicial(valor?: string) {
   if (!valor) {
-    return "nao_se_aplica";
+    return "nao_aplicavel";
   }
 
   const valorNormalizado = valor.toLowerCase();
@@ -126,7 +128,7 @@ function normalizarPorteInicial(valor?: string) {
     return "grande";
   }
 
-  return "nao_se_aplica";
+  return "nao_aplicavel";
 }
 
 export default function EditarAnimal({
@@ -162,6 +164,10 @@ export default function EditarAnimal({
 
   const [erro, setErro] = useState("");
 
+  useEffect(() => {
+    return aplicarEstadoVisualCampos(".editar-animal-page");
+  }, [especie, porte, quantidade, observacoes]);
+
   async function lidarComSelecaoDeFoto(event: ChangeEvent<HTMLInputElement>) {
     const arquivos = Array.from(event.target.files ?? []);
 
@@ -176,7 +182,7 @@ export default function EditarAnimal({
     );
 
     if (arquivosInvalidos.length > 0) {
-      setErro("Formato invalido. Selecione apenas imagens JPG ou PNG.");
+      setErro("Formato inválido. Selecione apenas imagens JPG ou PNG.");
       return;
     }
 
@@ -193,7 +199,7 @@ export default function EditarAnimal({
       setFotos((fotosAtuais) => [...fotosAtuais, ...novasFotos]);
       setErro("");
     } catch {
-      setErro("Nao foi possivel anexar a foto do animal. Tente novamente.");
+      setErro("Não foi possível anexar a foto do animal. Tente novamente.");
     }
   }
 
@@ -205,12 +211,12 @@ export default function EditarAnimal({
     const quantidadeNumerica = Number(quantidade);
 
     if (!especie) {
-      setErro("O campo especie e obrigatorio.");
+      setErro("O campo espécie é obrigatório.");
       return;
     }
 
     if (!Number.isFinite(quantidadeNumerica) || quantidadeNumerica <= 0) {
-      setErro("Informe uma quantidade valida maior que zero.");
+      setErro("Informe uma quantidade válida maior que zero.");
       return;
     }
 
@@ -256,10 +262,10 @@ export default function EditarAnimal({
         <LogoTopo />
 
         <nav className="editar-animal-etapas" aria-label="Etapas do cadastro">
-          <button type="button">Residencia</button>
+          <button type="button">Residência</button>
 
           <button className="ativa" type="button">
-            Familia
+            Família
           </button>
 
           <button type="button">Fotos</button>
@@ -270,7 +276,7 @@ export default function EditarAnimal({
         <h1>{animalEditando ? "Editar animal" : "Adicionar animal"}</h1>
 
         <label className="editar-animal-field">
-          <span>Especie *</span>
+          <span>Espécie *</span>
 
           <select
             value={especie}
@@ -279,7 +285,7 @@ export default function EditarAnimal({
               setErro("");
             }}
           >
-            <option value="">Selecione a especie</option>
+            <option value="">Selecione a espécie</option>
 
             {especies.map((item) => (
               <option key={item.value} value={item.value}>
@@ -323,7 +329,7 @@ export default function EditarAnimal({
         </label>
 
         <label className="editar-animal-field">
-          <span>Observacoes</span>
+          <span>Observações</span>
 
           <textarea
             value={observacoes}
