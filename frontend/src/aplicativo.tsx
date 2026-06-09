@@ -59,7 +59,6 @@ export default function App() {
 
   const [tela, setTela] = useState<Tela>("login");
 
-  // ===================== ESTADO ESSENCIAL PARA A PONTE DE GESTOR =====================
   const [usuarioSelecionado, setUsuarioSelecionado] = useState<any>(null);
 
   const [telaAgente, setTelaAgente] = useState<TelaAgente>(() => {
@@ -75,7 +74,6 @@ export default function App() {
 
   const [codigoAcesso, setCodigoAcesso] = useState("");
 
-  // ===================== ESTADOS DE EDICÃO DO FLUXO DO AGENTE =====================
   const [indiceAnimalEditando, setIndiceAnimalEditando] = useState<number | null>(null);
   const [indiceMembroEditando, setIndiceMembroEditando] = useState<number | null>(null);
 
@@ -124,18 +122,17 @@ export default function App() {
       cpf: "",
       rg: "",
       telefone: "",
-      // ===================== NOVOS CAMPOS SOCIOECONÔMICOS INTEGRADOS (FIGMA) =====================
       apelido: "",
-      profissao: "Estudante",      // Equivalente à Situação Ocupacional do Figma
-      statusVida: "ativo",         // Mapeia o Status de Vida ("Vivo", "Falecido")
+      profissao: "Estudante",      
+      statusVida: "ativo",         
       email: "",
       telefoneEmergencia: "",
       nomeMae: "",
       nomePai: "",
-      corRaca: "",                 // Mapeia o campo Raça ("Preto", "Pardo", etc.)
+      corRaca: "",                 
       nis: "",
       estadoCivil: "solteiro",
-      possuiVeiculo: "nao"         // Mapeia o campo "Tem Veículo" do final do formulário
+      possuiVeiculo: "nao"         
     },
 
     membros: [] as any[],
@@ -143,24 +140,20 @@ export default function App() {
     fotos: [] as any[],
   });
 
-  // ===================== CORREÇÃO CENTRAL: IMPLEMENTAÇÃO DO GUARD DE ROTAS (TASK 1) =====================
   useEffect(() => {
     const verificarGuardDeRotas = () => {
       const caminhoAtual = window.location.pathname;
       const perfilSalvo = localStorage.getItem("user-profile");
 
-      // Se a URL contiver '/gestor' mas o operador ativo for um Agente de Campo, bloqueia
       if (caminhoAtual.includes("/gestor") && perfilSalvo === "agente_campo") {
         alert("Acesso negado! Seu perfil de Agente de Campo não possui permissões administrativas para acessar o painel do Gestor.");
         
-        // Corrige e limpa o histórico forçando o navegador de volta ao escopo do agente
         window.history.pushState({}, "", "/agente");
         setFluxoAtivo("agente");
         setTelaAgente("visaoGeral");
       }
     };
 
-    // Executa na montagem da tela e monitora cliques em botões de avançar/voltar do navegador
     verificarGuardDeRotas();
     window.addEventListener("popstate", verificarGuardDeRotas);
 
@@ -214,6 +207,20 @@ export default function App() {
           onNovoCadastro={() => {
             setIndiceAnimalEditando(null);
             setIndiceMembroEditando(null);
+            
+            const idAgenteReal = Number(localStorage.getItem("profissional-id")) || 1;
+            setCadastroDados({
+              idProfissional: idAgenteReal,
+              moradia: { status: "ativo", destinoEvacuacao: "", meioRecebimentoAlerta: "" },
+              endereco: { rua: "", numero: "", bairro: "", complemento: "", cidade: "Santo André", cep: "", referencia: "", coordenadas: null },
+              construcao: { numeroPavimentos: "1", tipoConstrucao: "alvenaria", usoImovel: "residencial", condicaoOcupacao: "proprio", tempoResidencia: "", grauRisco: "R1" },
+              avaliacaoRisco: { observacoes: "", historicoOcorrencias: "", areaRisco: "" },
+              responsavel: { nomeCompleto: "", dataNascimento: "", sexo: "nao_informado", renda: 0, escolaridade: "", nomeSocial: "", cpf: "", rg: "", telefone: "", apelido: "", profissao: "Estudante", statusVida: "ativo", email: "", telefoneEmergencia: "", nomeMae: "", nomePai: "", corRaca: "", nis: "", estadoCivil: "solteiro", possuiVeiculo: "nao" },
+              membros: [],
+              animais: [],
+              fotos: []
+            });
+
             setTelaAgente("cadastroNovo");
           }}
           onFilaOffline={() => setTelaAgente("filaOffline")}
@@ -327,6 +334,20 @@ export default function App() {
           onConcluir={() => {
             setIndiceAnimalEditando(null);
             setIndiceMembroEditando(null);
+            
+            const idAgenteReal = Number(localStorage.getItem("profissional-id")) || 1;
+            setCadastroDados({
+              idProfissional: idAgenteReal,
+              moradia: { status: "ativo", destinoEvacuacao: "", meioRecebimentoAlerta: "" },
+              endereco: { rua: "", numero: "", bairro: "", complemento: "", cidade: "Santo André", cep: "", referencia: "", coordenadas: null },
+              construcao: { numeroPavimentos: "1", tipoConstrucao: "alvenaria", usoImovel: "residencial", condicaoOcupacao: "proprio", tempoResidencia: "", grauRisco: "R1" },
+              avaliacaoRisco: { observacoes: "", historicoOcorrencias: "", areaRisco: "" },
+              responsavel: { nomeCompleto: "", dataNascimento: "", sexo: "nao_informado", renda: 0, escolaridade: "", nomeSocial: "", cpf: "", rg: "", telefone: "", apelido: "", profissao: "Estudante", statusVida: "ativo", email: "", telefoneEmergencia: "", nomeMae: "", nomePai: "", corRaca: "", nis: "", estadoCivil: "solteiro", possuiVeiculo: "nao" },
+              membros: [],
+              animais: [],
+              fotos: []
+            });
+
             setTelaAgente("visaoGeral");
           }}
         />

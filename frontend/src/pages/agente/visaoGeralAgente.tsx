@@ -170,12 +170,12 @@ export default function VisaoGeralAgente({ onVoltar, onNovoCadastro, onFilaOffli
         <h1>Buscar família</h1>
         <label className="busca-familia-input">
           <span className="sr-only">Buscar família por região</span>
-          <input 
-            type="search" 
+          <input
+            type="search"
             value={pesquisaRegiao}
             onChange={(e) => setPesquisaRegiao(e.target.value)}
-            placeholder="Digite o nome do bairro ou região..." 
-            aria-label="Buscar família por região" 
+            placeholder="Digite o nome do bairro ou região..."
+            aria-label="Buscar família por região"
           />
           <img src={pesquisarIcone} alt="" aria-hidden="true" />
         </label>

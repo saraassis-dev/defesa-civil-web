@@ -218,7 +218,9 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               <input
                 type="text"
                 value={dados.endereco.bairro}
-                onChange={(e) => mudarCampoSubObjeto("endereco", "bairro", e.target.value)}
+                onChange={(e) => {
+                  const valorTratado = e.target.value.replace(",", "."); mudarCampoSubObjeto("responsavel", "renda", Number(valorTratado) || 0);
+                }}
               />
             </label>
             <label className="cadastro-field">
