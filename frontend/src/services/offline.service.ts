@@ -1,5 +1,6 @@
 import api from "./api";
 import { garantirOfflineIdNoCadastro } from "../../../src/utils/offline-id.util";
+import { validarCadastroParaOffline } from "../validators/familia.validator";
 
 const CHAVE_FILA_OFFLINE = "georisco_fila_cadastro";
 
@@ -61,7 +62,14 @@ function garantirOfflineId(item: ItemFilaOffline) {
 
 export const OfflineService = {
   // Salva um cadastro na fila de espera quando o dispositivo esta offline ou a rede falha.
-  salvarNaFila(dadosCadastro: any) {
+  salvarNaFila(dadosCadastro: any): string[] {
+    const errosValidacao = validarCadastroParaOffline(dadosCadastro);
+
+    if (errosValidacao.length > 0) {
+      console.warn("Fila Offline: cadastro invalido. Nada foi salvo localmente.", errosValidacao);
+      return errosValidacao;
+    }
+
     try {
       const filaAtual = carregarFilaOffline();
 
@@ -77,8 +85,10 @@ export const OfflineService = {
       salvarFilaOffline(filaAtual);
 
       console.log("Fila Offline: cadastro guardado localmente.", novoItemFila);
+      return [];
     } catch (error) {
       console.error("Fila Offline: erro ao salvar dados na fila offline.", error);
+      return ["Não foi possível salvar o cadastro offline. Tente novamente."];
     }
   },
 
