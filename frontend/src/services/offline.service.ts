@@ -12,8 +12,16 @@ import {
   salvarCadastroOffline
 } from "../../../src/services/offline-storage.service";
 import type { CadastroOffline } from "../../../src/services/offline-storage.service";
+import {
+  processarResultadoSincronizacao
+} from "../../../src/services/offline-sync-result.service";
+import type {
+  ResultadoItem,
+  ResultadoSincronizacao
+} from "../../../src/services/offline-sync-result.service";
 
 export type { CadastroOffline };
+export type { ResultadoItem, ResultadoSincronizacao };
 
 export {
   marcarComoErro,
@@ -24,31 +32,11 @@ export {
   obterPendentes,
   obterSincronizados,
   removerCadastro,
+  processarResultadoSincronizacao,
   salvarCadastroOffline
 };
 
 let isSyncing = false;
-
-type ResultadoSincronizacaoCadastro = {
-  indice: number;
-  offlineId?: string;
-  sucesso: boolean;
-  status?: "sincronizado" | "reutilizado" | "erro";
-  reutilizado?: boolean;
-  idMoradia?: string;
-  prioridadeEvacuacao?: string;
-  erros?: string[];
-};
-
-type RespostaSincronizacaoOffline = {
-  mensagem: string;
-  resultado: {
-    totalRecebidos: number;
-    totalSucesso: number;
-    totalFalhas: number;
-    resultados: ResultadoSincronizacaoCadastro[];
-  };
-};
 
 function prepararCadastroParaSincronizacao(cadastro: CadastroOffline): Record<string, any> {
   const {
@@ -74,6 +62,7 @@ export const OfflineService = {
   marcarComoErro,
   removerCadastro,
   obterEstatisticas,
+  processarResultadoSincronizacao,
 
   // Salva um cadastro na fila de espera quando o dispositivo esta offline ou a rede falha.
   salvarNaFila(dadosCadastro: any): string[] {
@@ -124,43 +113,15 @@ export const OfflineService = {
       );
 
       try {
-        const resposta = await api.post<RespostaSincronizacaoOffline>("/familias/sincronizar", {
+        const resposta = await api.post<ResultadoSincronizacao>("/familias/sincronizar", {
           cadastros
         });
 
         console.log("Fila Offline: resposta da sincronizacao em lote.", resposta.data);
 
-        const resultados = resposta.data?.resultado?.resultados ?? [];
-
-        resultados.forEach((resultado: ResultadoSincronizacaoCadastro) => {
-          const item = itensPendentes[resultado.indice];
-
-          if (!item) {
-            console.warn(
-              `Fila Offline: resultado com indice ${resultado.indice} nao corresponde a nenhum item pendente.`
-            );
-            return;
-          }
-
-          if (resultado.sucesso) {
-            marcarComoSincronizado(item.offlineId, resultado.idMoradia ?? item.idMoradia ?? "");
-
-            console.log(
-              `Fila Offline: item ${item.offlineId} sincronizado. ` +
-                `idMoradia=${resultado.idMoradia ?? "n/a"} reutilizado=${Boolean(resultado.reutilizado)}`
-            );
-
-            return;
-          }
-
-          const erros = resultado.erros ?? ["Erro desconhecido ao sincronizar cadastro offline."];
-          marcarComoErro(item.offlineId, erros);
-
-          console.warn(`Fila Offline: item ${item.offlineId} falhou na sincronizacao.`, erros);
-        });
-
-        const totalSucesso = resposta.data.resultado.totalSucesso;
-        const totalFalhas = resposta.data.resultado.totalFalhas;
+        const resumo = processarResultadoSincronizacao(resposta.data, itensPendentes);
+        const totalSucesso = resumo.sincronizados + resumo.reutilizados;
+        const totalFalhas = resumo.erros;
 
         if (totalSucesso > 0) {
           alert(`${totalSucesso} cadastro(s) pendente(s) foram sincronizados automaticamente.`);
