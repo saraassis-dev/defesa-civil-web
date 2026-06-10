@@ -1,8 +1,8 @@
 ﻿import { useEffect, useState } from "react";
-import iconeLogo from "../../assets/iconeLogoBranco.svg";
 import { getCurrentLocation } from "../../helpers/geolocation.helper";
 import { aplicarEstadoVisualCampos } from "../../helpers/camposVisuais.helper";
 import "../../styles/cadastroNovo.css";
+import logoSecundaria from "../../../../assets/logosecundaria.svg";
 
 type CadastroNovoProps = {
   dados: any;
@@ -12,12 +12,15 @@ type CadastroNovoProps = {
   onIrFotos?: () => void;
 };
 
+// ALTERADO APENAS AQUI: Adaptação estrutural para a logo unificada global
 function LogoTopo() {
   return (
-    <div className="cadastro-logo" aria-label="GeoRisc">
-      <span className="cadastro-logo-geo">GEO</span>
-      <img className="cadastro-logo-icon" src={iconeLogo} alt="" aria-hidden="true" />
-      <span className="cadastro-logo-risc">RISC</span>
+    <div className="visao-agente-logo-container">
+      <img
+        className="visao-agente-logo-nova"
+        src={logoSecundaria}
+        alt="Logo GeoRisco"
+      />
     </div>
   );
 }
@@ -64,7 +67,6 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
     return aplicarEstadoVisualCampos(".cadastro-novo-page");
   }, [dados, modoManual, coordenadasManuais]);
 
-  // Função utilitária para atualizar sub-objetos da prancheta global (ex: endereco ou responsavel)
   const mudarCampoSubObjeto = (subObjeto: "endereco" | "responsavel" | "construcao" | "moradia", campo: string, valor: any) => {
     onAtualizarDados({
       [subObjeto]: {
@@ -97,7 +99,6 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
     try {
       const location = await getCurrentLocation();
 
-      // Injeta os dados do GPS direto no Super Estado
       onAtualizarDados({
         endereco: {
           ...dados.endereco,
@@ -655,4 +656,3 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
     </main>
   );
 }
-

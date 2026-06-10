@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import iconeLogo from "../../assets/iconeLogoBranco.svg";
 import { aplicarEstadoVisualCampos } from "../../helpers/camposVisuais.helper";
 import api from "../../services/api";
 import { OfflineService } from "../../services/offline.service";
 import "../../styles/fotos.css";
+import logoSecundaria from "../../../../assets/logosecundaria.svg";
 
 type FotosProps = {
   dados: any;
@@ -49,17 +49,15 @@ const sinaisRisco = [
   "Vegetação solta",
 ];
 
+// ALTERADO APENAS AQUI: Ajuste estrutural focado na logo unificada
 function LogoTopo() {
   return (
-    <div className="fotos-logo" aria-label="GeoRisc">
-      <span className="fotos-logo-geo">GEO</span>
+    <div className="visao-agente-logo-container">
       <img
-        className="cadastro-logo-icon"
-        src={iconeLogo}
-        alt=""
-        aria-hidden="true"
+        className="visao-agente-logo-nova"
+        src={logoSecundaria}
+        alt="Logo GeoRisco"
       />
-      <span className="fotos-logo-risc">RISC</span>
     </div>
   );
 }

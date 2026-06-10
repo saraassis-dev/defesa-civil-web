@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import iconeLogo from "../../assets/iconeLogoBranco.svg";
 import "../../styles/composicaoFamiliar.css";
+import logoSecundaria from "../../../../assets/logosecundaria.svg";
 
 type ComposicaoFamiliarProps = {
   dados: any;
@@ -15,17 +15,15 @@ type ComposicaoFamiliarProps = {
 const deficiencias = ["Motora", "Visual", "Auditiva", "Intelectual"];
 const mobilidades = ["Sem restrição", "Mobilidade reduzida", "Acamado"];
 
+// ALTERADO APENAS AQUI: Ajuste estrutural focado na logo unificada global
 function LogoTopo() {
   return (
-    <div className="composicao-logo" aria-label="GeoRisc">
-      <span className="composicao-logo-geo">GEO</span>
+    <div className="visao-agente-logo-container">
       <img
-        className="composicao-logo-icon"
-        src={iconeLogo}
-        alt=""
-        aria-hidden="true"
+        className="visao-agente-logo-nova"
+        src={logoSecundaria}
+        alt="Logo GeoRisco"
       />
-      <span className="composicao-logo-risc">RISC</span>
     </div>
   );
 }
@@ -266,7 +264,6 @@ export default function ComposicaoFamiliar({
         </div>
       </section>
 
-      {/* SEÇÃO INTEGRADA: Mapeamento de checkboxes e estados reativos sincronizados */}
       <section className="composicao-section">
         <h2>Saúde, Deficiência e Mobilidade</h2>
 

@@ -206,7 +206,7 @@
   filter: brightness(0.97);
 }
 
-.usuarios-linha > span:not(.prioridade-badge):not(.status) {
+.usuarios-linha>span:not(.prioridade-badge):not(.status) {
   font-weight: 500;
 }
 
@@ -228,7 +228,6 @@
 }
 
 .prioridade-badge.maxima {
-  /* Ajuste atual: prioridade maxima no gestor fica com fundo vermelho e texto branco. */
   background: #a92f2f;
   color: #ffffff;
   border: 1px solid #ffdddd;
@@ -364,6 +363,70 @@
   font-size: 24px;
 }
 
+/* ================= ALVO ESPECÍFICO: FILTRO PERÍODO DE CADASTRO ================= */
+
+/* Garante que o botão do período tenha um tamanho de fonte controlado */
+.filtro-card.filtro-periodo-unico {
+  font-size: 15px !important;
+  padding: 12px 14px !important;
+}
+
+/* CORREÇÃO: Ajusta a caixa para ficar MENOR e perfeitamente centralizada dentro do espaço */
+.filtro-calendario-container {
+  width: 100% !important;
+  /* Fica menor que a largura do botão, criando o recuo desejado */
+  margin: 0 auto !important;
+  /* Centraliza perfeitamente o quadrado menor */
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px !important;
+  padding: 5px !important;
+  /* Padding interno reduzido para não estufar */
+  background: #f1f5f9 !important;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1 !important;
+}
+
+/* Ajusta as labels "Início" e "Fim" */
+.filtro-calendario-container label {
+  color: #475569 !important;
+  font-size: 10px !important;
+  /* Fonte ligeiramente menor para harmonizar */
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Corrige os inputs de data para se adaptarem ao tamanho reduzido */
+.filtro-calendario-container input[type="date"] {
+  width: 100% !important;
+  height: 30px !important;
+  /* Altura ideal reduzida para não estourar os limites */
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 4px !important;
+  color: #0f172a !important;
+  font-family: inherit;
+  font-weight: 500;
+  background-color: #ffffff !important;
+  padding: 4px 6px !important;
+  outline: none;
+  cursor: pointer;
+  box-sizing: border-box;
+  font-size: 11px !important;
+  /* Diminui a fonte do texto interno do input */
+}
+
+.filtro-calendario-container input[type="date"]:focus {
+  border-color: #858283 !important;
+  box-shadow: 0 0 0 2px rgba(133, 130, 131, 0.2) !important;
+}
+
+/* =============================================================================== */
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -434,5 +497,9 @@
 
   .filtro-grid {
     grid-template-columns: 1fr;
+  }
+
+  .filtro-wrapper {
+    width: 100% !important;
   }
 }

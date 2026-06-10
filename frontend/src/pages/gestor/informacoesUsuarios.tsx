@@ -41,10 +41,18 @@ function FiltroPopup({
   onClose,
   filtrosAtivos,
   onAlternarFiltro,
+  dataInicio,
+  setDataInicio,
+  dataFim,
+  setDataFim,
 }: {
   onClose: () => void;
   filtrosAtivos: Record<string, boolean>;
   onAlternarFiltro: (nome: string) => void;
+  dataInicio: string;
+  setDataInicio: (data: string) => void;
+  dataFim: string;
+  setDataFim: (data: string) => void;
 }) {
   const filtrosEstrutura = [
     { nome: "Idosos", color: "#109d47", tamanho: "grande", chave: "idosos" },
@@ -52,7 +60,7 @@ function FiltroPopup({
     { nome: "Crianças", color: "#7628ae", tamanho: "grande", chave: "criancas" },
     { nome: "Desativados", color: "#000000", chave: "desativados" },
     { nome: "PCD", color: "#cb733f", tamanho: "grande", chave: "pcd" },
-    { nome: "Período", color: "#858283", tamanho: "grande", chave: "periodo" },
+    { nome: "Período de Cadastro", color: "#858283", tamanho: "grande", chave: "periodo" },
     { nome: "Mobilidade reduzida", color: "#7a1c1c", chave: "mobilidade" },
     { nome: "Gestante / Lactante", color: "#c13c8c", chave: "gestante" },
     { nome: "Chefe de Família", color: "#c13c3e", chave: "chefe" },
@@ -72,20 +80,63 @@ function FiltroPopup({
         <div className="filtro-grid">
           {filtrosEstrutura.map((filtro) => {
             const isActive = filtrosAtivos[filtro.chave] || false;
+            const isPeriodo = filtro.chave === "periodo";
+
             return (
-              <button
-                className={`${filtro.tamanho === "grande" ? "filtro-card grande" : "filtro-card"} ${isActive ? "ativo" : ""}`}
-                type="button"
+              <div
                 key={filtro.nome}
-                onClick={() => onAlternarFiltro(filtro.chave)}
-                style={{
-                  borderLeftColor: filtro.color,
-                  color: isActive ? "#ffffff" : filtro.color,
-                  backgroundColor: isActive ? filtro.color : "",
-                }}
+                className={filtro.tamanho === "grande" ? "filtro-wrapper grande" : "filtro-wrapper"}
+                style={{ display: "flex", flexDirection: "column", gap: "8px" }}
               >
-                {filtro.nome}
-              </button>
+                <button
+                  className={`filtro-card ${filtro.tamanho === "grande" ? "grande" : ""} ${isActive ? "ativo" : ""} ${isPeriodo ? "filtro-periodo-unico" : ""}`}
+                  type="button"
+                  onClick={() => onAlternarFiltro(filtro.chave)}
+                  style={{
+                    width: "100%",
+                    borderLeftColor: filtro.color,
+                    color: isActive ? "#ffffff" : filtro.color,
+                    backgroundColor: isActive ? filtro.color : "",
+                  }}
+                >
+                  {filtro.nome}
+                </button>
+
+                {isPeriodo && isActive && (
+                  <div
+                    className="filtro-calendario-container"
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "1fr 1fr",
+                      gap: "8px",
+                      padding: "8px",
+                      background: "#f0f0f0",
+                      borderRadius: "8px",
+                      border: `1px solid ${filtro.color}`
+                    }}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <label style={{ display: "flex", flexDirection: "column", fontSize: "11px", color: "#333", fontWeight: "bold" }}>
+                      Início
+                      <input
+                        type="date"
+                        value={dataInicio}
+                        onChange={(e) => setDataInicio(e.target.value)}
+                        style={{ width: "100%", height: "30px", border: "1px solid #ccc", borderRadius: "4px", padding: "2px 4px", fontSize: "12px" }}
+                      />
+                    </label>
+                    <label style={{ display: "flex", flexDirection: "column", fontSize: "11px", color: "#333", fontWeight: "bold" }}>
+                      Fim
+                      <input
+                        type="date"
+                        value={dataFim}
+                        onChange={(e) => setDataFim(e.target.value)}
+                        style={{ width: "100%", height: "30px", border: "1px solid #ccc", borderRadius: "4px", padding: "2px 4px", fontSize: "12px" }}
+                      />
+                    </label>
+                  </div>
+                )}
+              </div>
             );
           })}
         </div>
@@ -107,6 +158,10 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
   const [pesquisaNome, setPesquisaNome] = useState("");
   const [erro, setErro] = useState("");
   const [feedback, setFeedback] = useState<{ tipo: "info" | "sucesso" | "erro"; texto: string } | null>(null);
+
+  const [dataInicio, setDataInicio] = useState("");
+  const [dataFim, setDataFim] = useState("");
+
   const [filtrosAtivos, setFiltrosAtivos] = useState<Record<string, boolean>>({
     idosos: false,
     criancas: false,
@@ -115,10 +170,18 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
     gestante: false,
     chefe: false,
     desativados: false,
+    periodo: false,
   });
 
   const alternarFiltro = (chave: string) => {
-    setFiltrosAtivos((prev) => ({ ...prev, [chave]: !prev[chave] }));
+    setFiltrosAtivos((prev) => {
+      const novoEstado = { ...prev, [chave]: !prev[chave] };
+      if (chave === "periodo" && prev.periodo === true) {
+        setDataInicio("");
+        setDataFim("");
+      }
+      return novoEstado;
+    });
   };
 
   const buscarUsuariosFiltrados = async () => {
@@ -136,6 +199,9 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
       if (filtrosAtivos.pcd) params.vulnerabilidade = "pcd";
       if (filtrosAtivos.mobilidade) params.tipoMobilidade = "reduzida";
       if (filtrosAtivos.desativados) params.incluirInativos = "true";
+
+      if (filtrosAtivos.periodo && dataInicio) params.dataInicio = dataInicio;
+      if (filtrosAtivos.periodo && dataFim) params.dataFim = dataFim;
 
       const resposta = await api.get("/familias/busca", { params });
       const registrosBanco = resposta.data?.registros || [];
@@ -177,7 +243,7 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
 
   useEffect(() => {
     buscarUsuariosFiltrados();
-  }, [pesquisaNome, filtrosAtivos]);
+  }, [pesquisaNome, filtrosAtivos, dataInicio, dataFim]);
 
   async function exportarUsuarios() {
     setExportando(true);
@@ -197,6 +263,7 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
   return (
     <div className="usuarios-page">
       <header className="usuarios-topbar">
+        {/* RETORNADO EXATAMENTE COMO ESTAVA ORIGINALMENTE PARA USAR O iconeLogo COMPILADO */}
         <div className="usuarios-logo" aria-label="GeoRisc">
           <span className="usuarios-logo-geo">GEO</span>
           <img className="usuarios-logo-icon" src={iconeLogo} alt="" aria-hidden="true" />
@@ -296,6 +363,10 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
           onClose={() => setFiltroAberto(false)}
           filtrosAtivos={filtrosAtivos}
           onAlternarFiltro={alternarFiltro}
+          dataInicio={dataInicio}
+          setDataInicio={setDataInicio}
+          dataFim={dataFim}
+          setDataFim={setDataFim}
         />
       ) : null}
     </div>
