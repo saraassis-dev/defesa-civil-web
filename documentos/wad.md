@@ -4084,7 +4084,50 @@ A partir do feedback coletado com a Defesa Civil de Santo André durante a revie
 
 ### 5.1.4. Evidências de Execução
 
-&emsp;As evidências de execução serão registradas ao final da organização dos CTs, incluindo o output de `npm test`, o relatório de cobertura gerado por `npm test -- --coverage` e a tabela CT -> RN -> RF. Para o recorte da Laís, o mapeamento deverá permanecer coerente com a Matriz RF -> RN -> Endpoint da seção 3.1.4 e com a RTM da seção 3.9, especialmente nos vínculos RF006/RN15, RF012/RN13, RF019/RN10, RF011/RN10 e RF020/RN17.
+&emsp;As evidências abaixo registram a execução local da suíte automatizada usada como base para o recorte da Laís. A execução foi feita com a branch `docs/art11-lais-testes-consulta-mapa-relatorios`, após a inclusão do levantamento de rastreabilidade e dos CT57-CT80.
+
+**Output resumido de `npm test`:**
+
+```txt
+> georisco-backend@1.0.0 test
+> node -r ts-node/register --test tests/*.test.ts
+
+tests 150
+suites 0
+pass 139
+fail 0
+cancelled 0
+skipped 11
+todo 0
+duration_ms 17257.4557
+```
+
+&emsp;Os 11 testes pulados correspondem aos cenários de integração real com Supabase e aparecem com a mensagem `Defina RUN_SUPABASE_TESTS=true para executar testes contra o Supabase real`. Como o objetivo desta evidência é validar a suíte executável localmente sem dependência de rede externa, esses testes permanecem condicionais.
+
+**Output resumido de `npm test -- --coverage`:**
+
+```txt
+> georisco-backend@1.0.0 test
+> node -r ts-node/register --test tests/*.test.ts --coverage
+
+tests 150
+suites 0
+pass 139
+fail 0
+cancelled 0
+skipped 11
+todo 0
+duration_ms 11454.3795
+```
+
+&emsp;O comando solicitado para cobertura foi executado com sucesso, porém o projeto ainda não possui Jest configurado nem script dedicado de coverage por camada. O `package.json` atual executa o runner nativo do Node.js (`node --test`) e não gerou diretório `coverage/` nem tabela percentual por Service, Controller e Repository. Assim, a evidência disponível nesta etapa comprova que a suíte passa sem falhas, enquanto a medição percentual por camada depende da inclusão posterior de configuração de cobertura compatível com Jest, `c8` ou o recurso experimental de coverage do Node.
+
+| Evidência | Resultado | Observação |
+|---|---|---|
+| `npm test` | 139 passando, 0 falhando, 11 pulados | Testes condicionais dependem de `RUN_SUPABASE_TESTS=true`. |
+| `npm test -- --coverage` | 139 passando, 0 falhando, 11 pulados | Executa a suíte, mas não gera relatório percentual no setup atual. |
+| Diretório `coverage/` | Não gerado | Não há Jest/coverage reporter configurado no `package.json`. |
+| Recorte da Laís exercitado nos testes existentes | Parcialmente coberto | Há testes para filtros, permissões de relatório, CSV, faixas etárias e endpoints sem banco; a tabela CT -> RN -> RF consolidada fica registrada na etapa final. |
 
 ## 5.2. Testes de usabilidade (sprint 5)
 
