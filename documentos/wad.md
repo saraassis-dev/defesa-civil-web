@@ -475,7 +475,7 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 | RF002 | O sistema deve permitir salvar cadastros offline e sincronizar automaticamente quando houver conexão.                                       | Alta       | Implementado |
 | RF003 | O sistema deve permitir o registro completo do núcleo familiar, incluindo dados do responsável e composição familiar.                       | Alta       | Implementado |
 | RF004 | O sistema deve permitir identificar moradores com mobilidade reduzida ou acamados e classificá-los como prioridade máxima.                  | Alta       | Implementado |
-| RF005 | O sistema deve calcular automaticamente a prioridade de evacuação com base em fatores de vulnerabilidade e risco do imóvel.                 | Alta       | Planejado |
+| RF005 | O sistema deve calcular automaticamente a prioridade de evacuação com base em fatores de vulnerabilidade.                 | Alta       | Implementado|
 | RF006 | O sistema deve permitir registrar CPF quando disponível, sem torná-lo obrigatório.                                                          | Alta       | Implementado |
 | RF007 | O sistema deve gerenciar permissões de acesso e edição com base nos perfis de agente e gestor.                                    | Alta       | Implementado |
 | RF008 | O sistema deve permitir identificar e registrar gestantes e lactantes, incluindo período.                                                   | Média      | Implementado |
@@ -486,7 +486,7 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 | RF013 | O sistema deve permitir registrar nome social e apelido de todos os membros da moradia.                                                              | Média      | Implementado |
 | RF014 | O sistema deve permitir registrar tempo de residência no local.                                                                             | Média      | Implementado |
 | RF015 | O sistema deve permitir registrar sinais de risco observados no local.                                                                      | Média      | Implementado |
-| RF016 | O sistema deve permitir a edição de registros, mantendo o histórico de alterações para fins de auditoria                                    | Baixa      | Planejado |
+| RF016 | O sistema deve permitir a edição de registros, mantendo o histórico de alterações para fins de auditoria                                    | Baixa      | Implementado |
 | RF017 | O sistema deve permitir registrar a posse de animais domésticos.                                                              | Baixa      | Implementado |
 | RF018 | O sistema deve permitir exportar dados em formato CSV.                                                                                    | Baixa      | Implementado |
 | RF019 | O sistema deve permitir inativar registros mantendo histórico.                                                                              | Baixa     | Implementado |
@@ -4020,6 +4020,12 @@ Finalizou-se com sucesso o desenvolvimento e a integração de todos os 19 requi
 **Sincronização de Fluxos Offline:** Identificou-se uma barreira técnica relacionada ao tempo de resposta necessário para transferir os dados armazenados localmente no dispositivo para o banco de dados após a restauração da conectividade. Devido à latência de milissegundos no processamento do servidor, o registro enviado permanecia visível temporariamente na lista de pendências locais, gerando ambiguidade para o agente de campo. O problema foi mitigado através da criação de uma lógica de transição em memória no frontend, ocultando o card de forma imediata assim que o processo de sincronização é iniciado.
 
 **Alinhamento entre as Estruturas de Dados e Componentes Visuais:** Assim como observado no início do desenvolvimento do backend, a conciliação entre os tipos de dados validados pelos DTOs no servidor e os campos capturados pelos componentes de formulário no frontend exigiu sessões adicionais de revisão. Mapear corretamente propriedades complexas, como as listas de membros familiares e condições de saúde para que correspondessem perfeitamente aos contratos de API esperados, demandou um esforço de nivelamento e padronização entre os integrantes da equipe antes de estabilizar a integração.
+
+**Geolocalização Nativa e Precisão de Dados:** A implementação da captura de coordenadas via API nativa do navegador trouxe desafios no controle de latência e variações de precisão. A confiabilidade dos dados coletados mostrou-se altamente dependente do hardware do dispositivo (existência de GPS dedicado) e da infraestrutura de rede local (triangulação via redes Wi-Fi).
+
+**Migração para TypeScript e Ajustes Visuais:** A refatoração de componentes legados de JavaScript para TypeScript exigiu esforço extra na definição estrita da tipagem de estados e propriedades (props). Paralelamente, demandou-se tempo para ajustar, redimensionar e posicionar elementos gráficos (SVG e PNG) para garantir a responsividade do layout.
+
+**Modelagem de Regras de Negócio Públicas:** Houve dificuldade na tradução de requisitos governamentais subjetivos e legais em restrições técnicas e campos objetivos para o banco de dados. O fluxo demandou revisões constantes para alinhar o sistema ao foco da Defesa Civil, distanciando-se de visões comerciais tradicionais de mercado.
 
 ### Alinhamento com o Parceiro
 
