@@ -4120,6 +4120,14 @@ Localmente, a dimensão da demanda foi quantificada a partir das atualizações 
 
 Contudo, observou-se que a permanência de habitações em setores de monitoramento contínuo justifica a necessidade de uma ferramenta estruturada de cadastro. Identificou-se que o desafio central migrou da mera identificação do perigo imediato para a exigência de atualização, acompanhamento e organização permanente dos dados socioestruturais das famílias residentes em territórios vulneráveis. Assim, consolidou-se um mercado expansivo que demanda a articulação direta entre a Defesa Civil, programas de regularização fundiária e a produção de Habitações de Interesse Social (HIS), nos quais o GeoRisco atuará como base analítica atualizada.
 
+*c) Tendências de Mercado*
+Identificaram-se macrotendências tecnológicas e mercadológicas com impacto direto na adoção e sustentabilidade do projeto GeoRisco. A primeira tendência consiste no emprego intensivo de inteligência artificial, sensoriamento remoto e imageamento por satélite de alta resolução voltados à modelagem preditiva e gestão de crises climáticas, estabelecendo um horizonte para futuras expansões modulares da plataforma em análises de cenários.
+
+A segunda tendência mapeada refere-se à digitalização e unificação de ecossistemas de dados governamentais, amparada pelas diretrizes nacionais de governo digital. Esse movimento valida o escopo inicial da aplicação, focado na substituição de processos analógicos manuais pela centralização em uma base única, estruturada e compartilhável entre secretarias.
+
+A terceira tendência relevante envolve o desenvolvimento de soluções móveis orientadas pelo conceito offline-first. Foi constatado que a capacidade de coletar dados estruturados e registros fotográficos em campo sem dependência de conectividade contínua é um diferencial crítico para operações em áreas periféricas ou encostas com instabilidade crônica de sinal de rede.
+
+Por fim, observou-se uma crescente exigência por mecanismos rigorosos de governança, anonimização e segurança da informação aplicados a populações vulneráveis, reforçando a necessidade de conformidade nativa com a LGPD. Concluiu-se que as tendências validadas validam a relevância do escopo atual do produto e indicam caminhos consolidados para sua evolução tecnológica de longo prazo.
 
 
 ## 6.3 Análise da Concorrência
