@@ -603,7 +603,7 @@ Abaixo são descritas as responsabilidades de cada uma das camadas principais qu
 O diagrama de casos de uso a seguir ilustra as principais interações entre os atores e o Módulo de Mapeamento Socioestrutural Georreferenciado (Campo) do sistema GeoRisco Santo André. Ele mapeia visualmente as funcionalidades de ponta a ponta, demonstrando como o Agente de Campo realiza a coleta de dados e registros em campo via dispositivo móvel, como o Sistema GPS interage automaticamente para fornecer a geolocalização, e como o Gestor da Defesa Civil acessa essas informações no painel para aplicar filtros operacionais, visualizar mapas e gerar relatórios, definindo assim o escopo estrutural desta sprint.
 
 <div align="center">
-<sub>Figura 7 - casos de uso - Defesa cívil</sub>
+<sub>Figura 8 - casos de uso - Defesa cívil</sub>
 <img src="./assets/casosdeUso.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -1440,7 +1440,7 @@ Profissional "1" --> "0..*" VinculoMoradiaPessoa : realiza
 
 
 <div align="center">
-<sub>Figura 07 - Diagrama de Arquitetura em Camadas — GeoRisco Defesa Civil</sub>
+<sub>Figura 9 - Diagrama de Arquitetura em Camadas — GeoRisco Defesa Civil</sub>
 </div>
 
 ```mermaid
@@ -2611,7 +2611,7 @@ A seguir, são apresentados os principais fluxos de navegação do sistema, ilus
 **Tela de acesso:**
 Interface simples e objetiva, desenvolvida para permitir autenticação rápida por meio de código de identificação.
 
-<p align="center"><em>Figura 08 - WireFrame tela de acesso</em></p>
+<p align="center"><em>Figura 10 - WireFrame tela de acesso</em></p>
 
 <p align="center">
   <img src="../assets/wireframeAcessoGeral.png" alt="Wireframe Tela de Acesso">
@@ -2679,7 +2679,7 @@ O fluxo principal de navegação foi estruturado para garantir agilidade tanto n
 
 A partir deste painel, o gestor pode utilizar o campo de busca para localizar registros específicos ou acionar o ícone de filtros, que abre um pop-up com opções de filtragem avançada. Ao selecionar um dos cadastros listados, o usuário é direcionado à tela de Detalhes do Cadastro, onde pode visualizar informações completas do núcleo familiar, como foto, etiquetas de prioridade e demais dados associados. Nessa tela, também é possível executar ações administrativas, como editar, arquivar e exportar o registro. Ao retornar ao painel principal, o usuário pode continuar a navegação aplicando novas buscas ou filtros conforme a necessidade.
 
-<p align="center"><em>Figura 09 - WireFrame Painel do Gestor</em></p>
+<p align="center"><em>Figura 11 - WireFrame Painel do Gestor</em></p>
 
 
 <p align="center">
@@ -2700,7 +2700,7 @@ A partir deste painel, o agente pode iniciar rapidamente um novo cadastro de fam
 
 Ao selecionar a opção de novo cadastro, o agente é conduzido a um formulário em etapas que orienta o preenchimento das informações de localização, composição familiar e registro visual dos riscos observados. Caso opte pela busca ou pelos registros recentes, o usuário é direcionado à tela de Detalhes do Cadastro, onde pode visualizar todas as informações consolidadas da família e, se necessário, realizar edições. Ao retornar ao painel principal, o agente pode continuar a navegação iniciando novos registros ou consultando outros cadastros conforme a demanda da operação.
 
-<p align="center"><em>Figura 10 - WireFrame Painel do Agente</em></p>
+<p align="center"><em>Figura 12 - WireFrame Painel do Agente</em></p>
 
 <p align="center">
   <img src="../assets/wireframesAgente.png" alt="Wireframe Painel do Agente">
@@ -2735,7 +2735,7 @@ Os filtros de prioridade comunicam o grau de risco de cada família. O vermelho 
 Os filtros de grupos vulneráveis identificam características específicas dos moradores. O rosa #CF3765 representa mobilidade reduzida, o roxo #663D98 identifica idosos e crianças, o rosa #C13C8C sinaliza gestantes e lactantes, o amarelo #D2B43C marca pessoas com deficiência (PCD) e o cinza #858283 é reservado para filtros de período e data.
 As cores de interface estruturam os elementos visuais da aplicação. O azul escuro #00336A é usado como fundo de popups, barras superiores e inferiores, cabeçalho de tabelas e fundo de botões com texto branco #FFFFFF sobre ele. O azul claro #EAF4F6 preenche inputs, selects e as linhas ímpares da tabela de resultado. O #C2CFDC aparece nas linhas pares da mesma tabela. O #F7F7F6 é o background geral da tela. O preto #000000 é usado no contorno do campo de busca.
 
-<p align="center"><em>Figura 11 - Paleta de cores</em></p>
+<p align="center"><em>Figura 13 - Paleta de cores</em></p>
 
 <p align="center">
   <img src="assets/Paletacores.png" alt="Paleta de Cores guia de estilos">
@@ -2747,7 +2747,7 @@ As cores de interface estruturam os elementos visuais da aplicação. O azul esc
 
 A tipografia padroniza a hierarquia visual dos textos da aplicação, definindo qual fonte, peso e tamanho usar em cada contexto. No GeoRisco, a fonte Inter é utilizada em todos os elementos, variando em peso e tamanho conforme a função do texto. Títulos principais usam Inter Bold em 32px, títulos de campos usam Inter Medium em 24px, textos de botões usam Inter SemiBold entre 20 e 24px e textos de corpo seguem Inter Regular em 14px. Essa hierarquia garante que o usuário identifique rapidamente o que é título, o que é campo e o que é ação, sem depender apenas da posição dos elementos na tela.
 
-<p align="center"><em>Figura 12 - Tipografia</em></p>
+<p align="center"><em>Figura 14 - Tipografia</em></p>
 
 <p align="center">
   <img src="assets/Tipografia.png" alt="Paleta de Cores guia de estilos">
@@ -2771,7 +2771,7 @@ A câmera representa o registro fotográfico da residência e do entorno, aciona
 
 O ícone de mais (`+`) representa ações de adição ou criação de novos itens no sistema. Ele é usado em botões e recursos relacionados a inserir informações, como adicionar um novo cadastro, incluir moradores, registrar fotos, animais ou outros dados complementares.
 
-<p align="center"><em>Figura 13 - Iconografia </em></p>
+<p align="center"><em>Figura 15 - Iconografia </em></p>
 
 <p align="center">
   <img src="assets/Iconografia.png" alt="Iconografia guia de estilos">
@@ -2785,7 +2785,7 @@ O espaçamento define as distâncias entre os elementos da tela, organizando a l
 
 A barra superior guarda 7px até o nome, mantendo o texto próximo ao topo sem comprimir a leitura. Entre o label de um campo e o input correspondente a distância é de 4px, associando visualmente a etiqueta ao seu campo sem afastamento desnecessário. Entre blocos de campos distintos o espaço aumenta para 15px, criando uma separação clara entre seções sem romper a continuidade do formulário. O último bloco de campos guarda 26px até o fim da tela, assim como a tabela de resultados em relação ao botão de exportar, garantindo respiro visual antes da borda inferior. O padding lateral é de 18px em ambos os lados, delimitando a área de conteúdo e evitando que os elementos toquem as bordas da tela. Entre botões o espaço é de 20px, diferenciando as ações sem dispersá-las. O campo superior guarda 46px até o último botão, assim como o último botão até o fim da tela, criando uma zona de conforto consistente nas extremidades do fluxo de ação. Entre cards a distância é de apenas 5px, mantendo os itens da lista agrupados e facilitando a leitura sequencial.
 
-<p align="center"><em>Figura 14 - Espaçamento </em></p>
+<p align="center"><em>Figura 16 - Espaçamento </em></p>
 
 <p align="center">
   <img src="assets/Espaçamento.png" alt="Espaçamento guia de estilos">
@@ -2810,7 +2810,7 @@ O **desativado** tem fundo e texto em cinza com opacidade de 40%, sinalizando qu
 
 O **ativo** representa uma ação que está selecionada, aplicada ou em execução na interface. Esse estado indica ao usuário qual recurso está ativo naquele momento, como um filtro aplicado, uma etapa selecionada do cadastro ou uma opção marcada em um conjunto de ações.
 
-<p align="center"><em>Figura 15 - Botões e Recursos</em></p>
+<p align="center"><em>Figura 17 - Botões e Recursos</em></p>
 
 <p align="center">
   <img src="assets/Botões.png" alt="Botões guia de estilo">
@@ -2822,7 +2822,7 @@ O **ativo** representa uma ação que está selecionada, aplicada ou em execuç�
 
 Os badges comunicam de forma imediata o grau de prioridade e as características dos moradores cadastrados. As tags de prioridade são definidas a partir das informações registradas sobre os usuários, como condição de mobilidade, presença de idosos, crianças, gestantes, lactantes, pessoas com deficiência e grau de risco da moradia. A prioridade alta indica cadastros que exigem atenção imediata da Defesa Civil, por reunirem maior vulnerabilidade ou risco operacional. A prioridade média representa situações que demandam acompanhamento, mas sem o mesmo nível de urgência da prioridade alta. A prioridade baixa identifica cadastros com menor criticidade, ainda relevantes para monitoramento e planejamento preventivo. Visualmente, os badges seguem uma escala semântica de cores: vermelho #A92F2F para prioridade alta, laranja #CB733F para prioridade média e verde #109D47 para prioridade baixa. Os badges de grupos vulneráveis identificam características específicas dos moradores: rosa #CF3765 para mobilidade reduzida, roxo #663D98 para idosos e crianças, rosa #C13C8C para gestantes e lactantes e amarelo #D2B43C para pessoas com deficiência. Todos os badges utilizam texto branco, fonte Inter SemiBold e raio de canto de 20px, garantindo legibilidade mesmo em telas de menor resolução ou uso em campo.
 
-<p align="center"><em>Figura 16 - Badges e prioridade</em></p>
+<p align="center"><em>Figura 18 - Badges e prioridade</em></p>
 
 <p align="center">
   <img src="assets/Badges.png" alt="Badges e prioridade guia de estilo">
@@ -2836,7 +2836,7 @@ Os badges comunicam de forma imediata o grau de prioridade e as características
 O raio de canto define o nível de suavidade das bordas dos elementos e contribui para a identidade visual da aplicação. No GeoRisco, cards utilizam 8px de raio, conferindo um aspecto moderno sem perder a seriedade exigida por um sistema de órgão público. Os botões, tags de filtro e badges de grupo vulnerável utilizam 20px, tornando-os visualmente distintos dos botões e facilitando a identificação rápida na interface.
 
 
-<p align="center"><em>Figura 16 - Border Radius</em></p>
+<p align="center"><em>Figura 19 - Border Radius</em></p>
 
 <p align="center">
   <img src="assets/BorderRadius.png" alt="Border Radius guia de estilo">
@@ -2858,7 +2858,7 @@ Em ambas as versões, o ícone de pin com o triângulo de alerta funciona como s
 
 As restrições de uso são: não redimensionar de forma desproporcional, não aplicar sobre fundos que comprometam a legibilidade, não separar os elementos entre si e não alterar as cores institucionais.
 
-<p align="center"><em>Figura 17 - Logo </em></p>
+<p align="center"><em>Figura 20 - Logo </em></p>
 
 <p align="center">
   <img src="assets/Logo.png" alt="Logo guia de estilo">
@@ -2871,7 +2871,7 @@ As restrições de uso são: não redimensionar de forma desproporcional, não a
 Este guia reúne as decisões visuais que orientam o desenvolvimento do GeoRisco: paleta de cores, tipografia, espaçamentos, componentes, iconografia e logo. Cada escolha responde a um contexto real de uso em campo, onde agentes da Defesa Civil operam sob pressão e com conectividade instável.
 Portanto, guia decisões importantes que facilitaram o acesso dos agentes de campo.
 
-<p align="center"><em>Figura 17 - Guia de Esilos</em></p>
+<p align="center"><em>Figura 21 - Guia de Esilos</em></p>
 
 <p align="center">
   <img src="assets/GuiaDeEstilos.jpg" alt="Guia de Estilos">
@@ -2886,14 +2886,14 @@ Portanto, guia decisões importantes que facilitaram o acesso dos agentes de cam
 
 
 <div align="center">
-<sub>Figura 8 - Protótipo Telas do perfil Gestor</sub>
+<sub>Figura 22 - Protótipo Telas do perfil Gestor</sub>
 
 ![Tela Gestor](./assets/telaDoGestor.png)
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
 <div align="center">
-<sub>Figura 9 - Protótipo Telas do perfil Agente de Campo</sub>
+<sub>Figura 23 - Protótipo Telas do perfil Agente de Campo</sub>
 ![Tela Agente](./assets/telaAgente.png)
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -2911,21 +2911,21 @@ O Modelo Entidade-Relacionamento (MER) estabelece a arquitetura de persistência
 
 
 <div align="center">
-<sub>Figura 18 - Modelo de Entidade - Relacionamento (MER)</sub>
+<sub>Figura 24 - Modelo de Entidade - Relacionamento (MER)</sub>
 <img src="./assets/modeloEntidade.png"  width="700">
 
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
 <div align="center">
-<sub>Figura 19 - Modelo de Entidade - Relacionamento (MER)</sub>
+<sub>Figura 25 - Modelo de Entidade - Relacionamento (MER)</sub>
 <img src="./assets/mer1.png"  width="700">
 
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
 <div align="center">
-<sub>Figura 20 - Modelo de Entidade - Relacionamento (MER)</sub>
+<sub>Figura 26 - Modelo de Entidade - Relacionamento (MER)</sub>
 <img src="./assets/mer2.png"  width="700">
 
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
@@ -2933,7 +2933,7 @@ O Modelo Entidade-Relacionamento (MER) estabelece a arquitetura de persistência
 
 
 <div align="center">
-<sub>Figura 21 - Modelo de Entidade - Relacionamento (MER)</sub>
+<sub>Figura 27 - Modelo de Entidade - Relacionamento (MER)</sub>
 <img src="./assets/mer3.png"  width="700">
 
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
@@ -3053,7 +3053,7 @@ processamento offline.
 &emsp;O DER (Diagrama Entidade-Relacionamento) é uma representação visual utilizada na modelagem de bancos de dados para organizar e estruturar informações de um sistema. Ele mostra quais são as entidades do projeto, seus atributos e como elas se relacionam entre si. O objetivo principal do DER é facilitar o planejamento do banco de dados antes da implementação, garantindo maior organização, consistência e integridade das informações.
 
 <div align="center">
-<sub>Figura 21 - Diagrama entidade-relacionamento - Defesa Civil</sub>
+<sub>Figura 28 - Diagrama entidade-relacionamento - Defesa Civil</sub>
 <img src="./assets/DER-Diagrama-ER.png">
 <sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
 </div>
@@ -3095,7 +3095,7 @@ O modelo é composto por 11 tabelas organizadas em torno da entidade central MOR
 **3.6.3.1.2 Esquema Detalhado por Tabela**
  
 <div align="center">
-<sub>Figura 22 - Modelo Relacional - Defesa Civil</sub>
+<sub>Figura 29 - Modelo Relacional - Defesa Civil</sub>
 <img src="./assets/modelo_relacional.png">
 <sup>Fonte: Equipe 5 
 Faculdade Inteli 2026</sup>
@@ -3297,7 +3297,7 @@ As migrations estão numeradas com prefixo sequencial (01 a 11) e devem ser exec
 **Migration 01 - profissional**
  
 <div align="center">
-<sub>Figura 0x - Migration 1 - Defesa Civil</sub>
+<sub>Figura 30 - Migration 1 - Defesa Civil</sub>
 <img src="./assets/profissional.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -3321,7 +3321,7 @@ CREATE INDEX IF NOT EXISTS idx_profissional_cargo ON "PROFISSIONAL" (cargo);
 **Migration 02 - moradia**
  
 <div align="center">
-<sub>Figura 0x - Migration 2 - Defesa Civil</sub>
+<sub>Figura 31 - Migration 2 - Defesa Civil</sub>
 <img src="./assets/moradia.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -3353,7 +3353,7 @@ CREATE INDEX IF NOT EXISTS idx_moradia_data_criacao  ON "MORADIA" (data_criacao)
 **Migration 03 - endereco**
  
 <div align="center">
-<sub>Figura 0x - Migration 3 - Defesa Civil</sub>
+<sub>Figura 32 - Migration 3 - Defesa Civil</sub>
 <img src="./assets/endereco.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -3391,7 +3391,7 @@ CREATE INDEX IF NOT EXISTS idx_endereco_coords  ON "ENDERECO" USING GIST (coorde
 **Migration 04 - informacoes\_construcao**
  
 <div align="center">
-<sub>Figura 0x - Migration 4 - Defesa Civil</sub>
+<sub>Figura 33 - Migration 4 - Defesa Civil</sub>
 <img src="./assets/construcao.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -3428,7 +3428,7 @@ CREATE INDEX IF NOT EXISTS idx_construcao_grau_risco ON "INFORMACOES_CONSTRUCAO"
 **Migration 05 - avaliacao\_risco**
  
 <div align="center">
-<sub>Figura 0x - Migration 5 - Defesa Civil</sub>
+<sub>Figura 34 - Migration 5 - Defesa Civil</sub>
 <img src="./assets/avaliacaorisco.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -3451,7 +3451,7 @@ CREATE INDEX IF NOT EXISTS idx_avaliacao_area_risco ON "AVALIACAO_RISCO" (area_r
 **Migration 06 - pessoa**
  
 <div align="center">
-<sub>Figura 0x - Migration 6 - Defesa Civil</sub>
+<sub>Figura 35 - Migration 6 - Defesa Civil</sub>
 <img src="./assets/pessoa.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -3505,7 +3505,7 @@ CREATE INDEX IF NOT EXISTS idx_pessoa_situacao_operacional  ON "PESSOA" (situaca
 **Migration 07 - chefe\_familia**
  
 <div align="center">
-<sub>Figura 0x - Migration 7 - Defesa Civil</sub>
+<sub>Figura 36 - Migration 7 - Defesa Civil</sub>
 <img src="./assets/chefeFamilia.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -3554,7 +3554,7 @@ CREATE INDEX IF NOT EXISTS idx_chefe_cpf     ON "CHEFE_FAMILIA" (cpf);
 **Migration 08 - vulnerabilidade**
  
 <div align="center">
-<sub>Figura 0x - Migration 8 - Defesa Civil</sub>
+<sub>Figura 37 - Migration 8 - Defesa Civil</sub>
 <img src="./assets/vulnerabilidade.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -3604,7 +3604,7 @@ CREATE INDEX IF NOT EXISTS idx_vulnerabilidade_deficiencia ON "VULNERABILIDADE" 
 **Migration 09 - animal**
  
 <div align="center">
-<sub>Figura 0x - Migration 9 - Defesa Civil</sub>
+<sub>Figura 38 - Migration 9 - Defesa Civil</sub>
 <img src="./assets/animal.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -3634,7 +3634,7 @@ CREATE INDEX IF NOT EXISTS idx_animal_especie ON "ANIMAL" (especie);
 **Migration 10 - foto**
  
 <div align="center">
-<sub>Figura 0x - Migration 10 - Defesa Civil</sub>
+<sub>Figura 39 - Migration 10 - Defesa Civil</sub>
 <img src="./assets/foto.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -3660,7 +3660,7 @@ CREATE INDEX IF NOT EXISTS idx_foto_tipo     ON "FOTO" (tipo);
 **Migration 11 - vinculo\_moradia\_pessoa**
  
 <div align="center">
-<sub>Figura 0x - Migration 11 - Defesa Civil</sub>
+<sub>Figura 40 - Migration 11 - Defesa Civil</sub>
 <img src="./assets/moradiapessoa.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -4011,6 +4011,24 @@ Durante a Sprint 4, as atividades concentraram-se na integração dos componente
 
 **Busca Composta e Desduplicação Visual:** Desenvolveu-se a interface de busca avançada do perfil de gestão, permitindo a realização de pesquisas por meio de filtros combinados (como nome, bairro e vulnerabilidades). Paralelamente, solucionou-se uma inconsistência visual no painel do agente onde os registros recentes apareciam duplicados em decorrência de oscilações na conectividade; a falha foi corrigida com a implementação de um mecanismo de filtragem ativa no código para impedir a renderização repetida do mesmo cadastro.
 
+<div align="center">
+<sub>Figura 41 - Painel de gestão com listagem estruturada de famílias cadastradas.</sub>
+<img src="assets/visaoGeralGestor.jpeg">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+<div align="center">
+<sub>Figura 42 - Interface de busca composta com filtros.</sub>
+<img src="assets/filtros.jpeg">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+<div align="center">
+<sub>Figura 43 - Campo de inclusão de nome social e apelido.</sub>
+<img src="assets/nomeSocial.jpeg">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
 ### O que não foi concluído
 
 Finalizou-se com sucesso o desenvolvimento e a integração de todos os 19 requisitos funcionais planejados para o núcleo do sistema web, englobando os fluxos completos de cadastro estruturado, painel de filtros georreferenciados e o mecanismo de inativação lógica de registros. Não há pendências complexas ou grandes módulos em aberto deixados para a próxima iteração.
@@ -4023,6 +4041,12 @@ Finalizou-se com sucesso o desenvolvimento e a integração de todos os 19 requi
 
 **Geolocalização Nativa e Precisão de Dados:** A implementação da captura de coordenadas via API nativa do navegador trouxe desafios no controle de latência e variações de precisão. A confiabilidade dos dados coletados mostrou-se altamente dependente do hardware do dispositivo (existência de GPS dedicado) e da infraestrutura de rede local (triangulação via redes Wi-Fi).
 
+<div align="center">
+<sub>Figura 44 - Componente de captura e exibição de coordenadas geográficas nativas do dispositivo. </sub>
+<img src="assets/capturaGPS.jpeg">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
 **Migração para TypeScript e Ajustes Visuais:** A refatoração de componentes legados de JavaScript para TypeScript exigiu esforço extra na definição estrita da tipagem de estados e propriedades (props). Paralelamente, demandou-se tempo para ajustar, redimensionar e posicionar elementos gráficos (SVG e PNG) para garantir a responsividade do layout.
 
 **Modelagem de Regras de Negócio Públicas:** Houve dificuldade na tradução de requisitos governamentais subjetivos e legais em restrições técnicas e campos objetivos para o banco de dados. O fluxo demandou revisões constantes para alinhar o sistema ao foco da Defesa Civil, distanciando-se de visões comerciais tradicionais de mercado.
@@ -4034,6 +4058,13 @@ Foi consolidado junto à Defesa Civil de Santo André duas diretrizes mandatóri
 **Soberania do Julgamento Humano na Classificação:** Ratificou-se que a classificação automatizada do nível de prioridade executada pelo sistema deve atuar estritamente como uma sugestão inicial. O gestor deve dispor de total autonomia na interface para alterar e subscrever a prioridade de forma manual, baseando-se em critérios técnicos subjetivos observados em campo.
 
 **Restrição de Identificação de Espécie Animal:** Confirmou-se a obrigatoriedade da regra que impede o salvamento de animais domésticos sem a especificação de sua espécie. Esta restrição é considerada indispensável pela equipe da Defesa Civil para viabilizar o correto dimensionamento logístico e de insumos para transporte em cenários de evacuação e emergência.
+
+
+<div align="center">
+<sub>Figura 44 - Validação mandatória para especificação da espécie de animais domésticos. </sub>
+<img src="assets/especieAnimal.jpeg">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
 
 ### Próximos passos
 
