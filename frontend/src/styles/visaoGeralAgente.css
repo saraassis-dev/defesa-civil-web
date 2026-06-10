@@ -1,0 +1,323 @@
+.visao-agente-page {
+  width: 100%;
+  max-width: 744px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding-bottom: 32px;
+  background: #f7f7f6;
+  overflow-x: hidden;
+}
+
+.visao-agente-topbar {
+  height: 90px;
+  background: #00336a;
+  display: flex;
+  align-items: center;
+  justify-content: space-between; /* Empurra a logo para a esquerda e o botão para a direita */
+  padding: 0 24px;
+}
+
+/* Container flexível para alinhar a imagem unificada verticalmente */
+.visao-agente-logo-container {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+/* Garante a altura ideal para a logo interna sem deixar o layout torto */
+.visao-agente-logo-nova {
+  height: 60px; /* Altura ajustada com presença */
+  width: auto;  /* Mantém a proporção perfeita do vetor do Figma */
+  object-fit: contain;
+}
+
+.visao-agente-voltar {
+  width: 61px;
+  height: 57px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: #00336a;
+  border: 1px solid #ffffff;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.visao-agente-voltar img {
+  width: 61px;
+  height: 57px;
+  display: block;
+}
+
+.gps-card {
+  min-height: 70px;
+  margin: 15px 20px 0;
+  padding: 8px 8px 8px 14px;
+  background: #8495a6;
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+}
+
+.gps-card h2 {
+  color: #00336a;
+  font-size: 14px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.gps-card p {
+  color: #000000;
+  font-size: 18px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.gps-card .gps-card-mensagem {
+  color: #000000;
+  font-size: 18px;
+  font-weight: 500;
+  font-style: normal;
+}
+
+.gps-card-coordenadas {
+  display: grid;
+  gap: 4px;
+}
+
+.gps-card-coordenadas p {
+  font-size: 16px;
+}
+
+.gps-card button {
+  width: 109px;
+  height: 40px;
+  background: #f7f7f6;
+  color: #004fa3;
+  border: 1px solid #004fa3;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.gps-card button:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.novo-cadastro-button {
+  width: min(330px, calc(100% - 40px));
+  height: 50px;
+  margin: 17px auto 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: #00336a;
+  color: #ffffff;
+  border: 1px solid #ffffff;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.novo-cadastro-button span {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.fila-offline-atalho-button {
+  width: min(330px, calc(100% - 40px));
+  height: 50px;
+  margin: 0 auto 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f7f7f6;
+  color: #004fa3;
+  border: 1px solid #004fa3;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.busca-familia-section {
+  padding: 0 20px;
+}
+
+.busca-familia-section h1,
+.cadastros-recentes-section h2 {
+  color: #00336a;
+  font-size: 32px;
+  font-weight: 700;
+  margin: 0 0 18px;
+}
+
+.busca-familia-input {
+  position: relative;
+  display: block;
+}
+
+.busca-familia-input input {
+  width: 100%;
+  height: 53px;
+  background: #eaf4f6;
+  border: 1px solid #000000;
+  border-radius: 8px;
+  padding: 0 62px 0 24px;
+  color: #000000;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.busca-familia-input img {
+  width: 31px;
+  height: 31px;
+  position: absolute;
+  top: 11px;
+  right: 16px;
+  pointer-events: none;
+}
+
+.buscar-familia-button {
+  width: 200px;
+  height: 50px;
+  margin: 15px auto 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: #00336a;
+  color: #ffffff;
+  border: 1px solid #ffffff;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.buscar-familia-button img {
+  width: 19px;
+  height: 19px;
+  filter: brightness(0) invert(1);
+}
+
+.cadastros-recentes-section {
+  padding: 0 20px;
+}
+
+/* ================= ESTRUTURA REVISADA DA TABELA DE RECENTES ================= */
+
+.cadastros-recentes-card {
+  background: #00336a;
+  border-radius: 10px;
+  padding: 12px 2px 4px;
+}
+
+/* Controla o alinhamento das colunas de dados */
+.cadastros-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 0.8fr 1.2fr 0.9fr;
+  gap: 10px;
+  align-items: center;
+  text-align: center;
+}
+
+.cadastros-header {
+  min-height: 46px;
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 600;
+  padding: 0 8px;
+}
+
+.cadastros-lista {
+  display: grid;
+  gap: 6px;
+}
+
+.cadastros-linha {
+  min-height: 56px;
+  padding: 10px 8px;
+  background: #eaf4f6;
+  border-radius: 8px;
+  color: #000000;
+  font-size: 15px;
+}
+
+/* Efeito zebra nas linhas intercaladas */
+.cadastros-linha:nth-child(even) {
+  background: #c2cfdc;
+}
+
+.cadastros-linha strong {
+  font-weight: 600;
+  color: #00336a;
+}
+
+/* Badges de prioridade interna */
+.cadastro-prioridade {
+  width: 100%;
+  max-width: 90px;
+  min-height: 32px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  margin: 0 auto;
+}
+
+.cadastro-prioridade.alta {
+  background: rgba(173, 12, 12, 0.9);
+  border: 1px solid rgba(255, 0, 0, 0.5);
+}
+
+.cadastro-prioridade.media {
+  background: rgba(224, 192, 16, 0.85);
+  border: 1px solid #c3a600;
+  color: #000000;
+}
+
+.cadastro-prioridade.baixa {
+  background: #609300;
+  border: 1px solid #4a7000;
+}
+
+.cadastro-status {
+  width: 100%;
+  max-width: 100px;
+  min-height: 32px;
+  border-radius: 8px;
+  background: rgba(102, 61, 152, 0.15);
+  color: #663d98;
+  border: 1px solid rgba(102, 61, 152, 0.4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0 auto;
+}
+
+/* Responsividade da Grid */
+@media (max-width: 640px) {
+  .visao-agente-topbar {
+    gap: 20px;
+  }
+
+  .cadastros-recentes-card {
+    overflow-x: auto;
+  }
+
+  .cadastros-grid {
+    min-width: 600px;
+  }
+}

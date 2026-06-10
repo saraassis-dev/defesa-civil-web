@@ -1,0 +1,119 @@
+.tela-inicial {
+  width: 100vw;
+  /* Garante 100% da largura da janela */
+  height: 100vh;
+  /* Garante 100% da altura da janela */
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  box-sizing: border-box;
+  overflow: hidden;
+  /* MÁGICA: Elimina de vez qualquer barra de rolagem */
+  background:
+    linear-gradient(rgba(247, 247, 246, 0.35), rgba(247, 247, 246, 0.35)),
+    url("../assets/imagemFundoInicial.png") center / cover no-repeat;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 450px;
+  /* Tamanho ideal para caber em Tablets e telas de Note */
+  height: min(650px, 90vh);
+  /* Adapta a altura proporcionalmente ao tamanho do navegador */
+  position: relative;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid #004fa3;
+  border-radius: 30px;
+  /* Mantém o raio de canto de 30px do design original */
+  box-shadow: 0 10px 4px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  box-sizing: border-box;
+  
+  /* Flexbox para empilhar o conteúdo de forma previsível e linear */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 30px;
+}
+
+/* NOVO: Container para centralizar perfeitamente a imagem unificada exportada do Figma */
+.login-logo-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin-top: 10px;
+  margin-bottom: 40px; /* Espaço seguro até o campo de código */
+}
+
+/* NOVO: Define e blinda o tamanho da logo integrada sem distorcer o contorno do mapa */
+.login-logo-nova {
+  width: 280px; /* Tamanho ótimo para preencher o centro do topo do card */
+  height: auto; /* Mantém a proporção exata do vetor com a tipografia */
+}
+
+.codigo-field {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: #00336a;
+  text-align: center;
+  font-size: 26px;
+  font-weight: 700;
+  margin-bottom: 45px; /* Espaçamento controlado até o botão */
+}
+
+.codigo-field input {
+  width: 100%;
+  height: 55px;
+  /* Altura mais confortável para inputs de sistema */
+  background: #c2cfdc;
+  border: 2px solid #00336a;
+  border-radius: 8px;
+  color: #000000;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 400;
+  box-sizing: border-box;
+}
+
+.entrar-button {
+  width: 100%;
+  height: 50px;
+  background: #f7f7f6;
+  color: #00336a;
+  border: 1px solid #00336a;
+  border-radius: 10px;
+  font-size: 18px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.entrar-button:hover {
+  background: #eaf4f6;
+  /* Pequeno feedback de hover para o usuário */
+}
+
+/* Ajustes finos de escala para telas mobile */
+@media (max-width: 480px) {
+  .login-card {
+    border-radius: 15px;
+    height: auto;
+    padding: 30px 20px;
+  }
+
+  .login-logo-nova {
+    width: 220px; /* Encolhe suavemente a logo em celulares pequenos */
+  }
+
+  .login-logo-container {
+    margin-bottom: 25px;
+  }
+
+  .codigo-field {
+    font-size: 22px;
+    margin-bottom: 30px;
+  }
+}

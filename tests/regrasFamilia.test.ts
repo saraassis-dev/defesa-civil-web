@@ -6,6 +6,7 @@ import {
   toFamilyFilters,
   toHealthDto,
   toPhotoDto,
+  toSyncOperationsDto,
   toUpdateFamilyDto,
   validateAnimalDto,
   validateFamilyFilters,
@@ -13,6 +14,7 @@ import {
   validateHealthDto,
   validatePhotoDto,
   validateSyncFamiliesDto,
+  validateSyncOperationsDto,
   validateUpdateFamilyDto
 } from '../src/dtos/familia.dto';
 import {
@@ -192,6 +194,32 @@ test('[POST /familias/sincronizar][RF002/RN03] exige ao menos um cadastro', () =
 
 test('[POST /familias/sincronizar][RF002/RN03] aceita lote de cadastros', () => {
   assert.deepEqual(validateSyncFamiliesDto({ cadastros: [validFamily()] }), []);
+});
+
+test('[POST /familias/sincronizar-operacoes][RF002/sincronizacao offline] exige operacoes como array', () => {
+  assert.deepEqual(validateSyncOperationsDto({ operacoes: 'x' }), ['operacoes deve ser um array']);
+});
+
+test('[POST /familias/sincronizar-operacoes][RF002/sincronizacao offline] exige ao menos uma operacao', () => {
+  assert.deepEqual(validateSyncOperationsDto({ operacoes: [] }), ['operacoes deve conter pelo menos um item']);
+});
+
+test('[POST /familias/sincronizar-operacoes][RF002/sincronizacao offline] normaliza aliases da fila offline', () => {
+  const dto = toSyncOperationsDto({
+    operacoes: [{
+      client_mutation_id: 'op-001',
+      tipo: 'atualizar_residencia',
+      id_moradia: 10,
+      base_version: '3',
+      payload: { endereco: { rua: 'Rua Atualizada' } }
+    }]
+  });
+
+  assert.equal(dto.operacoes[0].clientMutationId, 'op-001');
+  assert.equal(dto.operacoes[0].tipo, 'atualizar_residencia');
+  assert.equal(dto.operacoes[0].idMoradia, '10');
+  assert.equal(dto.operacoes[0].baseVersion, 3);
+  assert.deepEqual(dto.operacoes[0].payload, { endereco: { rua: 'Rua Atualizada' } });
 });
 
 test('[POST /familias/prioridade][RF005/RN06] normaliza mobilidade_reduzida para reduzida', () => {
@@ -417,9 +445,23 @@ test('[GET /familias/busca][RF011/RF012] normaliza filtros operacionais', () => 
 });
 
 test('[PUT /familias/:id][RF017/RN09] normaliza payload de atualizacao', () => {
-  const dto = toUpdateFamilyDto({ id_profissional: '3', motivo_alteracao: 'correcao', avaliacao_risco: { areaRisco: 'A2' }, moradores: [{ id: '10' }] });
+  const dto = toUpdateFamilyDto({
+    id_profissional: '3',
+    motivo_alteracao: 'correcao',
+    base_version: '7',
+    client_mutation_id: 'mutacao-local-001',
+    avaliacao_risco: { areaRisco: 'A2' },
+    moradores: [{ id: '10' }]
+  });
   assert.equal(dto.idProfissional, 3);
   assert.equal(dto.motivoAlteracao, 'correcao');
+  assert.equal(dto.baseVersion, 7);
+  assert.equal(dto.clientMutationId, 'mutacao-local-001');
   assert.deepEqual(dto.avaliacaoRisco, { areaRisco: 'A2' });
   assert.deepEqual(dto.membros, [{ id: '10' }]);
+});
+
+test('[PUT /familias/:id][offline conflitos] valida baseVersion positivo quando informado', () => {
+  const errors = validateUpdateFamilyDto({ baseVersion: 0, clientMutationId: 'mutacao-local-001' });
+  assert.ok(errors.includes('baseVersion deve ser um numero inteiro positivo'));
 });

@@ -177,6 +177,21 @@ test('[database DER] migration usa VINCULO_MORADIA_PESSOA para vinculo e histori
   assert.equal(migrationSql.includes('CREATE TABLE IF NOT EXISTS "HISTORICO_ALTERACAO"'), false);
 });
 
+test('[database offline] migration adiciona metadados de versionamento em MORADIA', () => {
+  assert.ok(migrationSql.includes('versao INTEGER NOT NULL DEFAULT 1'));
+  assert.ok(migrationSql.includes('ADD COLUMN IF NOT EXISTS versao INTEGER NOT NULL DEFAULT 1'));
+  assert.ok(migrationSql.includes('ultima_mutacao_cliente VARCHAR(100)'));
+  assert.ok(migrationSql.includes('ADD COLUMN IF NOT EXISTS ultima_mutacao_cliente VARCHAR(100)'));
+});
+
+test('[database offline] migration cria trigger idempotente para atualizar versao da MORADIA', () => {
+  assert.ok(migrationSql.includes('CREATE OR REPLACE FUNCTION atualizar_metadados_moradia()'));
+  assert.ok(migrationSql.includes('NEW.data_atualizacao = CURRENT_TIMESTAMP'));
+  assert.ok(migrationSql.includes('NEW.versao = COALESCE(OLD.versao, 1) + 1'));
+  assert.ok(migrationSql.includes("tgname = 'trg_moradia_atualizar_metadados'"));
+  assert.ok(migrationSql.includes('CREATE TRIGGER trg_moradia_atualizar_metadados'));
+});
+
 test('[GET /usuarios/permissoes][RF008/RN10] perfil gestor tem permissoes administrativas', () => {
   const result = getPermissions('gestor');
   assert.equal(result.perfil, 'gestor');

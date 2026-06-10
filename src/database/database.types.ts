@@ -30,7 +30,7 @@ type Tabela<Row, Insert = Partial<Row>, Update = Partial<Row>> = {
 // Tipos de insercao removem campos gerados pelo banco, como ids e timestamps.
 type NovoUsuario = Omit<UsuarioModel, 'id' | 'criado_em'>;
 type NovoProfissional = Omit<ProfissionalModel, 'id' | 'criado_em'>;
-type NovaMoradia = Omit<MoradiaModel, 'id' | 'data_criacao' | 'data_atualizacao' | 'data_ultima_confirmacao'>;
+type NovaMoradia = Omit<MoradiaModel, 'id' | 'data_criacao' | 'data_atualizacao' | 'data_ultima_confirmacao' | 'versao' | 'ultima_mutacao_cliente'>;
 type NovoEndereco = Omit<EnderecoModel, 'id'>;
 type NovaConstrucao = Omit<InformacoesConstrucaoModel, 'id'>;
 type NovaAvaliacao = Omit<AvaliacaoRiscoModel, 'id'>;
