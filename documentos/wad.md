@@ -1438,7 +1438,6 @@ Profissional "1" --> "0..*" VinculoMoradiaPessoa : realiza
 
 ### 3.2.3.1 Diagrama de Classes Arquitetural
 
-
 &emsp;O Diagrama de Arquitetura representa a estrutura do sistema GeoRisco Santo André em quatro camadas: **Controller**, **Service**, **Repository** e **Model**. Cada camada possui responsabilidades específicas e se comunica apenas com a camada adjacente, garantindo separação de responsabilidades e baixo acoplamento.
 
 &emsp;A camada **Model** contém as 12 entidades de domínio com seus métodos de negócio (atributos e enumerações detalhados na seção 3.2.3). A camada **Repository** define as interfaces de acesso a dados (padrão Repository, seção 3.2.7). A camada **Service** implementa as regras de negócio RN01–RN17. A camada **Controller** expõe os endpoints REST conforme a Matriz RF → RN → Endpoint (seção 3.1.4).
@@ -2576,8 +2575,6 @@ Fluxo alternativo cadastro já inativo (FE01)
 
 ### 3.2.7. Padrões de Projeto Aplicados (sprints 3 a 5)
 
-O **Repository Pattern** foi utilizado para isolar o acesso ao banco de dados Supabase/PostgreSQL. Os repositories concentram operações de leitura, escrita, atualização e busca em tabelas como moradia, endereço, pessoa, vulnerabilidade, fotos e animais. Esse padrão foi adotado porque o sistema possui um modelo relacional com várias entidades conectadas. Centralizar o acesso ao banco reduz o acoplamento, facilita manutenção e evita que consultas ou detalhes do Supabase fiquem espalhados pelos controllers e services.
-
 No desenvolvimento do backend do GeoRisco, foram adotados padrões de projeto com o objetivo de organizar a estrutura da aplicação, separar responsabilidades e facilitar a manutenção do código. A API foi construída em Node.js com TypeScript e Express, seguindo uma arquitetura em camadas composta por `routes`, `controllers`, `services`, `repositories`, `dtos`, `middlewares`, `config` e `database`.
 
 O principal padrão adotado foi a **Arquitetura em Camadas**, que separa o fluxo da aplicação de acordo com a responsabilidade de cada parte do sistema. As requisições entram pelas rotas, são encaminhadas aos controllers, processadas pelos services e, quando necessário, acessam o banco de dados por meio dos repositories. Essa organização foi necessária porque o GeoRisco possui regras de negócio relevantes, como cálculo de prioridade de evacuação, controle de permissões, sincronização offline, validação de cadastros familiares e registro de histórico de alterações.
@@ -2600,16 +2597,13 @@ Por fim, há uso de **Data Mapper**, por meio de funções que convertem dados d
 
 Em relação aos princípios **SOLID**, o projeto aplica principalmente o **Single Responsibility Principle**, pois cada camada possui uma responsabilidade bem definida: controllers lidam com HTTP, services com regras de negócio, repositories com persistência, DTOs com validação e transformação de dados, e middlewares com comportamentos transversais.
 
-Também há aplicação do **Open/Closed Principle**, já que a estrutura em camadas permite adicionar novos endpoints, filtros ou regras sem alterar profundamente o funcionamento existente. Além disso, o projeto aplica parcialmente o **Dependency Inversion Principle**, pois os controllers dependem dos services e os services dependem dos repositories, evitando acesso direto dos controllers ao banco de dados.
+Também há aplicação do **Open/Closed Principle**, já que a estrutura em camadas permite adicionar novos endpoints, filtros ou regras sem alterar profundamente o funcionamento existente. Além disso, O fluxo principal aplica parcialmente o **Dependency Inversion Principle**, pois os controllers de família, relatório e território dependem de services, e estes dependem de repositories. Entretanto, identificarAgente, em usuario.controller.ts, instancia e consulta diretamente o cliente Supabase. Portanto, o isolamento da persistência por repositories é predominante, mas ainda não integral, evitando acesso direto dos controllers ao banco de dados.
+
+É importante destacar que alguns componentes presentes no projeto ainda não estão integrados ao fluxo principal da aplicação. Os módulos offline-storage.service.ts e offline-sync-result.service.ts implementam, respectivamente, o armazenamento de dados no localStorage do navegador e o processamento dos resultados retornados pela sincronização. Atualmente, esses módulos são exercitados diretamente por testes automatizados e não estão conectados às rotas ou aos controllers da API Express. Da mesma forma, a função renderSupabasePanel() e o arquivo usuario.repository.ts estão presentes no código, mas ainda não participam do fluxo HTTP atual. Portanto, esses componentes representam estruturas disponíveis para futuras integrações, mas não devem ser considerados parte efetiva do funcionamento atual da API.
 
 Dessa forma, os padrões adotados contribuem para um backend mais organizado, coeso e preparado para evolução. Essa estrutura atende às necessidades reais do GeoRisco, especialmente por se tratar de um sistema com cadastros complexos, regras de prioridade, controle de perfis, auditoria, sincronização offline e integração com Supabase/PostgreSQL.
 
-
 ## 3.3 Wireframes (sprint 2)
-
-
-## 3.3 Wireframes (sprint 2)
-
 
 Nesta subseção, são apresentados os wireframes elaborados para representar a concepção inicial da interface da aplicação. Esses wireframes consistem em representações visuais simplificadas da interface que auxiliam no planejamento da estrutura do sistema, na organização dos elementos em tela e na definição do fluxo de navegação entre as páginas, antes do início do desenvolvimento definitivo. Seu propósito é evidenciar as principais funcionalidades da solução e a forma como as informações estão organizadas visualmente.
 
