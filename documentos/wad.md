@@ -4056,6 +4056,14 @@ A aplicação permite o cadastro georreferenciado de famílias, associando a loc
 &ensp;Além de reduzir a dependência de registros físicos e processos manuais, o sistema centraliza dados que antes estavam distribuídos em diferentes formulários e planilhas, proporcionando maior confiabilidade das informações e maior eficiência operacional. O uso de filtros inteligentes e consultas geográficas permite que a Defesa Civil identifique padrões territoriais, planeje ações preventivas e otimize a alocação de recursos humanos e logísticos.
 &ensp;Ao conectar geolocalização, vulnerabilidade social e gestão de risco em uma única solução, o GeoRisco contribui para fortalecer a capacidade de resposta da instituição, reduzir o tempo de reação em emergências e apoiar uma gestão pública baseada em dados. Como resultado, a população recebe um atendimento mais rápido, direcionado e eficiente, aumentando a proteção das pessoas mais vulneráveis e contribuindo para a redução dos impactos humanos e sociais causados por desastres e situações de risco.
 
+### 4.2  Posicionamento e Diferenciação 
+
+&ensp;O GeoRisco posiciona-se como uma ferramenta de inteligência geográfica voltada à gestão de riscos e à proteção de populações vulneráveis. A aplicação busca ser percebida como uma solução estratégica para a Defesa Civil, capaz de transformar dados territoriais em ações mais rápidas, eficientes e orientadas por evidências.
+Entre os concorrentes indiretos estão planilhas eletrônicas, formulários físicos, sistemas isolados de cadastro e plataformas de monitoramento climático que fornecem alertas, mas não realizam o cruzamento entre localização, composição familiar e vulnerabilidades sociais. Como concorrentes diretos, podem ser consideradas soluções de gestão territorial e georreferenciamento utilizadas por órgãos públicos, embora muitas delas não sejam adaptadas às necessidades operacionais da Defesa Civil municipal.
+&ensp;O principal diferencial do GeoRisco é a integração entre cadastro georreferenciado, classificação de vulnerabilidades e mecanismos de priorização para evacuação. Diferentemente de bases convencionais que dependem de endereços formalizados, o sistema permite mapear famílias em áreas sem infraestrutura urbana consolidada por meio de coordenadas GPS, ampliando a cobertura territorial da Defesa Civil.
+&ensp;A identidade da marca está associada à inovação, confiabilidade, prevenção e proteção da vida. A percepção de valor desejada é a de uma solução que não apenas organiza informações, mas que apoia decisões críticas em momentos de crise, reduzindo o tempo de resposta e aumentando a eficiência das operações. Dessa forma, o GeoRisco consolida-se como um instrumento de inteligência pública voltado à construção de cidades mais resilientes e seguras.
+
+
 
 ## 6.2 Análise de Mercado
 
