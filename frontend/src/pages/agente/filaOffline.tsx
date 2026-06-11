@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import iconeLogo from "../../assets/iconeLogoBranco.svg";
 import setaIcone from "../../assets/seta.svg";
+import logoSecundaria from "../../../../assets/logosecundaria.svg";
 import {
   OfflineService,
   type CadastroOffline

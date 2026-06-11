@@ -216,6 +216,7 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onArq
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
   const [processandoAcao, setProcessandoAcao] = useState("");
+  const [feedbackAcao, setFeedbackAcao] = useState<{ tipo: "info" | "sucesso" | "erro"; texto: string } | null>(null);
 
   useEffect(() => {
     async function carregarDetalhes() {
@@ -228,10 +229,13 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onArq
       try {
         setCarregando(true);
         setErro("");
+        setFeedbackAcao({ tipo: "info", texto: "Carregando detalhes do cadastro..." });
         const resposta = await api.get(`/familias/${cadastroId}`);
         setCadastro(mapearFamiliaParaCadastro(resposta.data.familia));
+        setFeedbackAcao(null);
       } catch (error) {
         console.error("Erro ao carregar detalhe do cadastro:", error);
+        setFeedbackAcao({ tipo: "erro", texto: "Não foi possível carregar o detalhe do cadastro." });
         setErro("Não foi possível carregar o detalhe do cadastro.");
       } finally {
         setCarregando(false);
@@ -253,14 +257,15 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onArq
 
     try {
       setProcessandoAcao("arquivar");
+      setFeedbackAcao({ tipo: "info", texto: "Arquivando cadastro. Aguarde..." });
       await api.put(`/familias/${cadastroId}/inativar`, {
         motivoAlteracao: "Cadastro arquivado pelo gestor",
       });
-      alert("Cadastro arquivado com sucesso.");
-      onArquivado?.();
+      setFeedbackAcao({ tipo: "sucesso", texto: "Cadastro arquivado com sucesso." });
+      window.setTimeout(() => onArquivado?.(), 900);
     } catch (error: any) {
       console.error("Erro ao arquivar cadastro:", error);
-      alert(error?.response?.data?.erro || "Não foi possível arquivar o cadastro.");
+      setFeedbackAcao({ tipo: "erro", texto: error?.response?.data?.erro || "Não foi possível arquivar o cadastro." });
     } finally {
       setProcessandoAcao("");
     }
@@ -271,10 +276,12 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onArq
 
     try {
       setProcessandoAcao("exportar");
+      setFeedbackAcao({ tipo: "info", texto: "Gerando relatório. Aguarde..." });
       await baixarRelatorioCsv("relatorio-familias.csv");
+      setFeedbackAcao({ tipo: "sucesso", texto: "Relatório exportado com sucesso." });
     } catch (error) {
       console.error("Erro ao exportar relatório:", error);
-      alert("Não foi possível exportar o relatório.");
+      setFeedbackAcao({ tipo: "erro", texto: "Não foi possível exportar o relatório." });
     } finally {
       setProcessandoAcao("");
     }
@@ -296,6 +303,12 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onArq
 
       <main className="detalhes-container">
         <h1>Detalhes do cadastro</h1>
+
+        {feedbackAcao ? (
+          <p className={`detalhes-feedback ${feedbackAcao.tipo}`} role="status">
+            {feedbackAcao.texto}
+          </p>
+        ) : null}
 
         {carregando ? <p>Carregando dados do banco...</p> : null}
         {erro ? <p>{erro}</p> : null}

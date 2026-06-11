@@ -28,63 +28,32 @@
   box-shadow: 0 10px 4px rgba(0, 0, 0, 0.25);
   overflow: hidden;
   box-sizing: border-box;
+  
+  /* Flexbox para empilhar o conteúdo de forma previsível e linear */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 30px;
 }
 
-.login-logo-vetor {
-  width: 70%;
-  /* Passa a encolher e crescer proporcionalmente ao card */
-  height: auto;
-  position: absolute;
-  top: 30px;
-  left: 10%;
-  z-index: 1;
-  pointer-events: none;
+/* NOVO: Container para centralizar perfeitamente a imagem unificada exportada do Figma */
+.login-logo-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin-top: 10px;
+  margin-bottom: 40px; /* Espaço seguro até o campo de código */
 }
 
-.login-logo {
-  width: auto;
-  position: absolute;
-  top: 50px;
-  left: 30%;
-  z-index: 2;
-  color: #00336a;
-  font-size: 80px;
-  /* Reduzido um pouco para caber no card menor sem quebrar linha */
-  font-style: italic;
-  font-weight: 900;
-  line-height: 0.8;
-}
-
-.login-logo span {
-  display: block;
-}
-
-.login-logo-geo {
-  color: #004fa3;
-}
-
-.login-logo-risc {
-  color: #00336a;
-}
-
-.login-logo-icon {
-  width: 60px;
-  height: auto;
-  position: absolute;
-  top: 130px;
-  right: 15%;
-  z-index: 3;
-  pointer-events: none;
+/* NOVO: Define e blinda o tamanho da logo integrada sem distorcer o contorno do mapa */
+.login-logo-nova {
+  width: 280px; /* Tamanho ótimo para preencher o centro do topo do card */
+  height: auto; /* Mantém a proporção exata do vetor com a tipografia */
 }
 
 .codigo-field {
-  width: calc(100% - 60px);
-  /* Garante espaçamento nas laterais internas do card */
-  position: absolute;
-  top: 360px;
-  /* Posicionado mais para cima para ajustar à nova altura */
-  left: 30px;
-  z-index: 1;
+  width: 100%;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -92,6 +61,7 @@
   text-align: center;
   font-size: 26px;
   font-weight: 700;
+  margin-bottom: 45px; /* Espaçamento controlado até o botão */
 }
 
 .codigo-field input {
@@ -109,14 +79,8 @@
 }
 
 .entrar-button {
-  width: calc(100% - 60px);
-  /* Botão largo e fácil de clicar em telas touch/Tablets */
+  width: 100%;
   height: 50px;
-  position: absolute;
-  top: 500px;
-  /* Ajustado em relação ao input acima */
-  left: 30px;
-  z-index: 1;
   background: #f7f7f6;
   color: #00336a;
   border: 1px solid #00336a;
@@ -132,23 +96,24 @@
   /* Pequeno feedback de hover para o usuário */
 }
 
-/* Mantemos a sua Media Query para celulares menores se adaptarem ainda mais */
+/* Ajustes finos de escala para telas mobile */
 @media (max-width: 480px) {
   .login-card {
     border-radius: 15px;
-    height: 580px;
+    height: auto;
+    padding: 30px 20px;
   }
 
-  .login-logo {
-    font-size: 60px;
+  .login-logo-nova {
+    width: 220px; /* Encolhe suavemente a logo em celulares pequenos */
+  }
+
+  .login-logo-container {
+    margin-bottom: 25px;
   }
 
   .codigo-field {
-    top: 320px;
     font-size: 22px;
-  }
-
-  .entrar-button {
-    top: 450px;
+    margin-bottom: 30px;
   }
 }

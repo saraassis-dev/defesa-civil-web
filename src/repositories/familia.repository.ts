@@ -58,7 +58,7 @@ export async function createFamilyAggregate(dto: CreateFamilyDto): Promise<Famil
   await insertSingle(client, TABLES.avaliacaoRisco, toRiskAssessmentRow(dto.avaliacaoRisco, idMoradia), 'criar avaliacao de risco');
 
   const responsiblePerson = await insertSingle(client, TABLES.pessoa, toPersonRow(dto.responsavel, idMoradia), 'criar pessoa responsavel');
-  await insertSingle(client, TABLES.chefe, toResponsibleRow(dto.responsavel, idMoradia, responsiblePerson.id), 'criar chefe de familia');
+  await insertResponsibleRow(client, dto.responsavel, idMoradia, responsiblePerson.id);
   await insertPersonLink(idMoradia, responsiblePerson.id, dto.idProfissional, 'Cadastro do chefe de familia');
   await upsertVulnerability(responsiblePerson.id, dto.responsavel.vulnerabilidade);
 
@@ -232,7 +232,12 @@ export async function updatePessoa(pessoaId: string, dto: Partial<ResponsibleDto
 // Atualiza campos especificos do chefe de familia.
 export async function updateChefe(chefeId: string, dto: Partial<ResponsibleDto>): Promise<void> {
   const client: any = getSupabaseClient();
-  await updateRows(client, TABLES.chefe, { id: chefeId }, cleanRow(toResponsiblePatchRow(dto)), 'atualizar chefe de familia');
+  try {
+    await updateRows(client, TABLES.chefe, { id: chefeId }, cleanRow(toResponsiblePatchRow(dto)), 'atualizar chefe de familia');
+  } catch (error) {
+    if (!isMissingColumnMessage(error) || !('apelido' in dto)) throw error;
+    await updateRows(client, TABLES.chefe, { id: chefeId }, withoutColumn(cleanRow(toResponsiblePatchRow(dto)), 'apelido'), 'atualizar chefe de familia');
+  }
 }
 
 // Atualiza o endereco da moradia, convertendo coordenadas para o formato aceito pelo banco.
@@ -799,6 +804,17 @@ function toResponsibleRow(dto: ResponsibleDto, idMoradia: string | number, idPes
   };
 }
 
+async function insertResponsibleRow(client: any, dto: ResponsibleDto, idMoradia: string | number, idPessoa: string | number): Promise<Row> {
+  const row = toResponsibleRow(dto, idMoradia, idPessoa);
+
+  try {
+    return await insertSingle(client, TABLES.chefe, row, 'criar chefe de familia');
+  } catch (error) {
+    if (!isMissingColumnMessage(error) || !('apelido' in row)) throw error;
+    return insertSingle(client, TABLES.chefe, withoutColumn(row, 'apelido'), 'criar chefe de familia');
+  }
+}
+
 function toResponsiblePatchRow(dto: Partial<ResponsibleDto>): Row {
   return {
     nome_social: emptyToNull(dto.nomeSocial),
@@ -1043,6 +1059,11 @@ function cleanRow(row: Row): Row {
   return Object.fromEntries(Object.entries(row).filter(([, value]) => value !== undefined));
 }
 
+function withoutColumn(row: Row, column: string): Row {
+  const { [column]: _removed, ...rest } = row;
+  return rest;
+}
+
 function emptyToNull(value: unknown): string | null {
   if (value === null || value === undefined) return null;
   const normalized = String(value).trim();
@@ -1068,9 +1089,9 @@ function toRepositoryError(action: string, error: SupabaseError): Error {
 }
 
 function isMissingColumnError(error: SupabaseError): boolean {
-  return error.code === '42703' || error.message?.includes('offline_id') || error.message?.includes('sincronizado_em') || error.message?.includes('possui_veiculo') || error.message?.includes('fotos') || error.message?.includes('pais');
+  return error.code === '42703' || error.message?.includes('offline_id') || error.message?.includes('sincronizado_em') || error.message?.includes('possui_veiculo') || error.message?.includes('fotos') || error.message?.includes('pais') || error.message?.includes('apelido');
 }
 
 function isMissingColumnMessage(error: unknown): boolean {
-  return error instanceof Error && (error.message.includes('offline_id') || error.message.includes('sincronizado_em') || error.message.includes('possui_veiculo') || error.message.includes('fotos') || error.message.includes('pais'));
+  return error instanceof Error && (error.message.includes('offline_id') || error.message.includes('sincronizado_em') || error.message.includes('possui_veiculo') || error.message.includes('fotos') || error.message.includes('pais') || error.message.includes('apelido'));
 }

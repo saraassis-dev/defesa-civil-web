@@ -273,14 +273,35 @@
   font-size: 14px;
 }
 
-.fotos-erro {
+.fotos-erro,
+.fotos-feedback {
   width: 330px;
   max-width: calc(100% - 40px);
   margin: 0 auto 16px;
-  color: #b00020;
+  border-radius: 8px;
+  padding: 10px 12px;
   font-size: 14px;
   font-weight: 700;
   text-align: center;
+}
+
+.fotos-erro,
+.fotos-feedback.erro {
+  background: #fbe7eb;
+  color: #b00020;
+  border: 1px solid #d94a64;
+}
+
+.fotos-feedback.sucesso {
+  background: #e4f5ea;
+  color: #176b36;
+  border: 1px solid #58a86f;
+}
+
+.fotos-feedback.info {
+  background: #e8f0f8;
+  color: #00336a;
+  border: 1px solid #8495a6;
 }
 
 .fotos-vazio {

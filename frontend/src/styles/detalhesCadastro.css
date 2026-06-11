@@ -81,6 +81,34 @@
   margin: 0 0 24px;
 }
 
+.detalhes-feedback {
+  max-width: 760px;
+  margin: 0 auto 18px;
+  border-radius: 8px;
+  padding: 12px 16px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.detalhes-feedback.info {
+  background: #e8f0f8;
+  color: #00336a;
+  border: 1px solid #8495a6;
+}
+
+.detalhes-feedback.sucesso {
+  background: #e4f5ea;
+  color: #176b36;
+  border: 1px solid #58a86f;
+}
+
+.detalhes-feedback.erro {
+  background: #fbe7eb;
+  color: #b00020;
+  border: 1px solid #d94a64;
+}
+
 .cadastro-card {
   background: var(--azul-principal);
   border-radius: 10px;
