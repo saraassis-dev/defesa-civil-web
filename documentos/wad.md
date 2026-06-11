@@ -1793,6 +1793,8 @@ Profissional "1" --> "0..*" HistoricoAlteracao : realiza
 &emsp;O Diagrama de Sequência UML é um diagrama comportamental utilizado para representar a interação entre os componentes de um sistema durante a execução de um fluxo específico. Ele demonstra, de forma cronológica, a troca de mensagens entre atores e camadas da aplicação, permitindo visualizar como as informações percorrem a arquitetura do sistema.
 &emsp;No projeto, os diagramas foram utilizados para representar a comunicação entre as camadas Frontend, Controller, Service, Repository e Banco de Dados, evidenciando o funcionamento dos fluxos principais da aplicação e a aplicação das regras de negócio definidas no WAD.
 
+&emsp;Para padronizar a leitura dos diagramas, os fluxos desta seção seguem a mesma lógica arquitetural: o **Frontend** inicia a interação, o **Controller** recebe a requisição HTTP e valida o formato inicial, o **Service** aplica regras de negócio e permissões, o **Repository** abstrai a persistência e o **Banco de Dados** confirma ou rejeita a operação. Os cenários alternativos foram descritos considerando três classes principais de exceção: erro de validação (`HTTP 400`), ausência de permissão (`HTTP 403`) e falha ou ausência de dados na persistência (`HTTP 404`, `HTTP 409` ou `HTTP 500`, conforme o caso).
+
 #### 3.2.4.1 Fluxo 1 - Cadastro de Família em Área de Risco
 &emsp;O primeiro fluxo modelado corresponde ao CSU01 - Cadastro de Família em Área de Risco, associado ao endpoint POST /familias. Esse fluxo foi priorizado por representar uma das funcionalidades centrais do sistema GeoRisco, sendo responsável pelo registro das famílias atendidas pela Defesa Civil em campo.
 &emsp;A modelagem desse fluxo permite representar o funcionamento principal da arquitetura da aplicação, incluindo o envio das informações pelo Frontend, o processamento das regras de negócio na camada Service, a persistência dos dados no Banco de Dados e o retorno da operação ao usuário.
@@ -1800,7 +1802,7 @@ Profissional "1" --> "0..*" HistoricoAlteracao : realiza
 
 ##### Exceções previstas
 
-&emsp;Caso o payload do cadastro esteja incompleto, o Controller retorna `HTTP 400`. Se a localização for inserida manualmente sem justificativa, a validação aplica a RN14 e bloqueia o cadastro. Quando o agente está offline, o Frontend salva localmente e sincroniza posteriormente pelo endpoint `POST /familias/sincronizar`, que retorna um resumo assíncrono com cadastros aceitos e rejeitados.
+&emsp;Caso o payload do cadastro esteja incompleto ou fora do formato esperado, o Controller retorna `HTTP 400` com indicação dos campos inválidos. Se a localização for inserida manualmente sem justificativa, a validação aplica a RN14 e bloqueia o cadastro. Quando o agente está offline, o Frontend salva localmente e sincroniza posteriormente pelo endpoint `POST /familias/sincronizar`, que retorna um resumo assíncrono com cadastros aceitos e rejeitados. Se ocorrer falha de persistência no Supabase/PostgreSQL, o Repository repassa o erro para Service e Controller, e a API retorna `HTTP 500` com mensagem padronizada.
 
 ```mermaid
 sequenceDiagram
@@ -2111,7 +2113,7 @@ sequenceDiagram
 
 ##### Exceções previstas
 
-&emsp;Caso o corpo da requisição não envie `animais` como array, o Controller retorna `HTTP 400`. Caso algum item não informe `especie`, o Service retorna `HTTP 400` conforme RN16. Caso o cadastro esteja inativo, o Service retorna `HTTP 403`, impedindo novos vínculos.
+&emsp;Caso o corpo da requisição não envie `animais` como array, o Controller retorna `HTTP 400`. Caso algum item não informe `especie`, o Service retorna `HTTP 400` conforme RN16. Caso o cadastro esteja inativo ou o perfil não possua autorização para alterar o registro, o Service retorna `HTTP 403`, impedindo novos vínculos. Se a moradia não existir, a resposta esperada é `HTTP 404`; se a gravação no banco falhar, o erro é tratado como `HTTP 500`.
 
 ```mermaid
 sequenceDiagram
@@ -2162,7 +2164,7 @@ O CSU06 - Registrar Caracterização do Imóvel e Sinais de Risco permite que o 
 
 ##### Fluxo alternativo setor não informado (FE01)
 
- Caso o setor ou área de risco não seja informado, o Frontend bloqueia o avanço antes do envio ou o backend retorna `HTTP 400` quando o payload estiver inválido. Caso o identificador do imóvel/família não exista, o Service retorna `HTTP 404`. Se a foto opcional estiver sem `tipo` ou `url`, a validação do DTO de foto também retorna `HTTP 400`.
+ Caso o setor, área de risco ou grau de risco esteja ausente ou fora do domínio esperado, o Frontend bloqueia o avanço antes do envio ou o backend retorna `HTTP 400` quando o payload estiver inválido. Caso o identificador do imóvel/família não exista, o Service retorna `HTTP 404`. Se a foto opcional estiver sem `tipo` ou `url`, a validação do DTO de foto também retorna `HTTP 400`. Falhas de escrita em avaliação de risco ou fotos são propagadas como `HTTP 500`, preservando o padrão de erro da API.
 
 ```mermaid
 sequenceDiagram
@@ -2258,7 +2260,7 @@ O CSU06 demonstra a integração entre avaliação estrutural do imóvel e prior
 
 ##### Exceções previstas
 
-&emsp;Caso o usuário não possua permissão de edição, o Service retorna `HTTP 403`. Caso o cadastro não exista, retorna `HTTP 404`. Caso a alteração precise registrar histórico e não seja informado `idProfissional`, o Service retorna `HTTP 400`, pois a auditoria depende da identificação do responsável.
+&emsp;Caso o usuário não possua permissão de edição, o Service retorna `HTTP 403`. Caso o cadastro não exista, retorna `HTTP 404`. Caso a alteração precise registrar histórico e não seja informado `idProfissional` ou o payload esteja fora do contrato esperado, o Service retorna `HTTP 400`, pois a auditoria depende da identificação do responsável. Se a atualização ou o registro de histórico falhar no banco, o Repository propaga a falha e o Controller retorna `HTTP 500`.
 
 <div align="center">
 <sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
@@ -2284,10 +2286,17 @@ sequenceDiagram
 
 
     Service->>Service: 4. assertCanEdit() - RN10
-    Service->>Repository: 5. consultarStatusCadastro(id)
-    Repository->>DB: 6. SELECT status
-    DB-->>Repository: 7. statusCadastro
-    Repository-->>Service: 8. retorno assincrono status
+
+    alt perfil sem permissao
+        Service-->>Controller: 5a. HTTP 403 Forbidden
+        Controller-->>Frontend: 6a. HTTP 403 Forbidden
+        Frontend-->>Gestor: 7a. Exibir acesso negado
+    else perfil autorizado
+        Service->>Repository: 5. consultarStatusCadastro(id)
+        Repository->>DB: 6. SELECT status
+        DB-->>Repository: 7. statusCadastro
+        Repository-->>Service: 8. retorno assincrono status
+    end
 
 
     alt cadastro ativo
@@ -2312,12 +2321,17 @@ sequenceDiagram
         Service-->>Controller: 9a. edicaoNaoPermitida
         Controller-->>Frontend: 10a. HTTP 403 - edição bloqueada
         Frontend-->>Gestor: 11a. Opção de edição desabilitada
+    else falha de persistencia
+        Repository-->>Service: 9b. erroPersistencia
+        Service-->>Controller: 10b. HTTP 500 Internal Server Error
+        Controller-->>Frontend: 11b. HTTP 500
+        Frontend-->>Gestor: 12b. Informar falha ao atualizar
     end
 ```
 
 
 
-&emsp;Os três fluxos modelados nesta seção: Fluxo 1 (Cadastrar Família), Fluxo 2 (Filtrar Famílias por Vulnerabilidade e Prioridade) e Fluxo 3 (Editar Cadastro Existente) cobrem o ciclo completo de vida dos dados cadastrais no GeoRisco: criação, consulta e manutenção.
+&emsp;Os fluxos modelados nesta seção cobrem o ciclo operacional do GeoRisco: cadastro de famílias, registro de vulnerabilidades, fotos, animais, caracterização do imóvel, consulta de histórico, edição, filtros operacionais, visualização georreferenciada, geração de relatório consolidado e inativação de cadastro.
 
 &emsp;Em conjunto, os diagramas evidenciam a aplicação consistente da arquitetura em camadas adotada pelo projeto — Frontend → Controller → Service → Repository → Banco de Dados com clara separação de responsabilidades e aplicação das regras de negócio na camada apropriada. A modelagem serviu não apenas como artefato de documentação, mas como ferramenta de validação arquitetural, permitindo alinhar a equipe quanto ao comportamento esperado do sistema antes da implementação.
 
@@ -2335,9 +2349,9 @@ sequenceDiagram
 
 &emsp;O Gestor aciona a visualização. O FrontEnd dispara `GET /familias/mapa`, o Controller delega ao Service via `buscarPontosGeo()`, que consulta o Repository com `SELECT coords`. As coordenadas retornam pela cadeia. Repository devolve retorno coords ao Service, que repassa ao Controller via retorno coords, que responde ao FrontEnd com `HTTP 200 OK`. Cadastros sem GPS são sinalizados como alertas laterais (FE01).
 
-##### Extensão opcional CSU10 (Gerar Relatório Consolidado)
+##### Extensão opcional CSU10 (Atalho para exportação de relatório)
 
-&emsp;O Gestor aciona a exportação. O FrontEnd dispara `GET /relatorios/exportar`, o `RelatorioController` delega ao `RelatorioService` via `generateReportCsv(filtros, perfil)`, que valida RN10 e consulta o `RelatorioRepository`. O banco retorna os dados, o Repository devolve ao Service de forma assíncrona, o Service gera o CSV e repassa ao Controller. O FrontEnd recebe `HTTP 200 OK` com o arquivo e apresenta o download.
+&emsp;A partir dos filtros já aplicados, o Gestor pode acionar um atalho para exportação. Esse trecho aparece como extensão do fluxo de filtros porque reutiliza os mesmos critérios operacionais, mas o fluxo principal e completo de geração de relatório é descrito separadamente no **Fluxo 10 - Gerar Relatório Consolidado**, evitando duplicidade conceitual.
 
 ##### Fluxo alternativo sem resultados (FA01)
 
@@ -2345,7 +2359,7 @@ sequenceDiagram
 
 ##### Exceções previstas
 
-&emsp;A busca operacional retorna `HTTP 200` mesmo sem resultados, com lista vazia. A extensão de relatório usa `GET /relatorios/exportar` e pode retornar `HTTP 403` caso o perfil não seja gestor ou analista, conforme RN10. A extensão de mapa mantém registros sem coordenadas como alertas, sem interromper a resposta.
+&emsp;A busca operacional retorna `HTTP 200` mesmo sem resultados, com lista vazia. Filtros em formato inválido retornam `HTTP 400`. Se houver falha de persistência ou consulta ao banco, o Repository propaga a falha e a API retorna `HTTP 500`. A extensão de relatório usa `GET /relatorios/exportar` e pode retornar `HTTP 403` caso o perfil não seja gestor ou analista, conforme RN10. A extensão de mapa mantém registros sem coordenadas como alertas, sem interromper a resposta.
 
 
 ```mermaid
@@ -2376,7 +2390,7 @@ sequenceDiagram
     Frontend-->>Gestor: 12. Exibe mapa agrupado<br/>e resultados prioritários
 
     rect rgb(230, 245, 230)
-        Note over Gestor,DB: CSU10 - Gerar relatorio consolidado
+        Note over Gestor,DB: Atalho para CSU10 - Gerar relatorio consolidado
 
         Gestor->>Frontend: 13. Acionar exportação de relatório
         Frontend->>ReportController: 14. GET /relatorios/exportar
@@ -2407,13 +2421,13 @@ sequenceDiagram
 ```
 
 
-#### 3.2.4.9 Fluxo 9 - Gerar Relatório Consolidado
+#### 3.2.4.9 Fluxo 9 - Visualizar Dados Georreferenciados no Mapa
 
 &emsp;O CSU09 - Visualizar Dados Georreferenciados em Mapa permite que o Gestor visualize os cadastros filtrados em um mapa operacional. O endpoint implementado para esse fluxo é `GET /familias/mapa`, exposto pelo `FamilyController`. O Service consulta os pontos georreferenciados, agrupa os dados por residência conforme RN15 e devolve também uma lista de alertas para cadastros sem coordenadas.
 
 ##### Exceções previstas
 
-&emsp;Cadastros sem coordenadas não impedem a renderização do mapa. Eles são retornados em `alertas.semCoordenadas` para revisão posterior. Caso nenhum ponto possua coordenada, o endpoint ainda retorna `HTTP 200`, com `totalPontos` igual a zero e a lista de alertas preenchida.
+&emsp;Cadastros sem coordenadas não impedem a renderização do mapa. Eles são retornados em `alertas.semCoordenadas` para revisão posterior. Caso nenhum ponto possua coordenada, o endpoint ainda retorna `HTTP 200`, com `totalPontos` igual a zero e a lista de alertas preenchida. Filtros inválidos retornam `HTTP 400`, e falhas de consulta ou persistência no banco retornam `HTTP 500`.
 
 ```mermaid
 sequenceDiagram
@@ -2427,20 +2441,32 @@ sequenceDiagram
     Gestor->>Frontend: 1. Acionar visualizacao em mapa
     Frontend->>Controller: 2. GET /familias/mapa
     Controller->>Service: 3. getGroupedMapPoints(filtros)
-    Service->>Repository: 4. findMapPoints(filtros)
-    Repository->>DB: 5. SELECT familias com coordenadas e filtros
-    DB-->>Repository: 6. registrosMapa
-    Repository-->>Service: 7. retorno assincrono registros
-    Service->>Service: 8. agruparMarcadoresPorResidencia() - RN15
-    Service->>Service: 9. separarAlertasSemCoordenadas()
-    Service-->>Controller: 10. pontos e alertas
-    Controller-->>Frontend: 11. HTTP 200 OK
 
-    alt existem pontos com coordenadas
-        Frontend->>Frontend: 12. renderizarMapa(pontos)
-        Frontend-->>Gestor: 13. Exibir mapa e pontos agrupados
-    else nenhum ponto com coordenada
-        Frontend-->>Gestor: 12a. Exibir alertas sem coordenadas
+    alt filtros invalidos
+        Service-->>Controller: 4a. HTTP 400 Bad Request
+        Controller-->>Frontend: 5a. HTTP 400
+        Frontend-->>Gestor: 6a. Exibir ajuste necessario nos filtros
+    else filtros validos
+        Service->>Repository: 4. findMapPoints(filtros)
+        Repository->>DB: 5. SELECT familias com coordenadas e filtros
+        DB-->>Repository: 6. registrosMapa
+        Repository-->>Service: 7. retorno assincrono registros
+        Service->>Service: 8. agruparMarcadoresPorResidencia() - RN15
+        Service->>Service: 9. separarAlertasSemCoordenadas()
+        Service-->>Controller: 10. pontos e alertas
+        Controller-->>Frontend: 11. HTTP 200 OK
+
+        alt existem pontos com coordenadas
+            Frontend->>Frontend: 12. renderizarMapa(pontos)
+            Frontend-->>Gestor: 13. Exibir mapa e pontos agrupados
+        else nenhum ponto com coordenada
+            Frontend-->>Gestor: 12a. Exibir alertas sem coordenadas
+        else falha de persistencia
+            Repository-->>Service: 12b. erroPersistencia
+            Service-->>Controller: 13b. HTTP 500 Internal Server Error
+            Controller-->>Frontend: 14b. HTTP 500
+            Frontend-->>Gestor: 15b. Informar falha ao carregar mapa
+        end
     end
 ```
 
@@ -2451,7 +2477,7 @@ sequenceDiagram
 
 ##### Exceções previstas
 
-&emsp;Caso o perfil seja `agente_campo`, o Service retorna `HTTP 403`, pois a exportação é restrita a gestores e analistas. Como a implementação atual exporta CSV, não há seleção de formato no endpoint; filtros inválidos ou ausentes são tratados como filtros vazios, mantendo a resposta em CSV.
+&emsp;Caso o perfil seja `agente_campo`, o Service retorna `HTTP 403`, pois a exportação é restrita a gestores e analistas. Como a implementação atual exporta CSV, não há seleção de formato no endpoint; filtros ausentes são tratados como filtros vazios, mantendo a resposta em CSV. Filtros em formato inválido retornam `HTTP 400`, e falhas de consulta ou geração do arquivo retornam `HTTP 500`.
 
 ```mermaid
 sequenceDiagram
@@ -2471,6 +2497,10 @@ sequenceDiagram
         Service-->>Controller: 5a. HTTP 403 Forbidden
         Controller-->>Frontend: 6a. HTTP 403 Forbidden
         Frontend-->>Usuario: 7a. Exibir acesso negado
+    else filtros invalidos
+        Service-->>Controller: 5b. HTTP 400 Bad Request
+        Controller-->>Frontend: 6b. HTTP 400
+        Frontend-->>Usuario: 7b. Exibir correção dos filtros
     else perfil autorizado
         Service->>Repository: 5. consultarDadosRelatorio(filtros)
         Repository->>DB: 6. SELECT familias filtradas
@@ -2480,6 +2510,11 @@ sequenceDiagram
         Service-->>Controller: 10. csv
         Controller-->>Frontend: 11. HTTP 200 OK text/csv
         Frontend-->>Usuario: 12. Disponibilizar download
+    else falha de persistencia
+        Repository-->>Service: 5c. erroPersistencia
+        Service-->>Controller: 6c. HTTP 500 Internal Server Error
+        Controller-->>Frontend: 7c. HTTP 500
+        Frontend-->>Usuario: 8c. Informar falha na exportação
     end
 ```
 
@@ -2489,6 +2524,10 @@ sequenceDiagram
  O CSU11 - Inativar Cadastro permite que o Gestor da Defesa Civil altere o status de um cadastro para inativo, preservando todo o histórico da família no sistema. O caso de uso estende o CSU04 (Consultar Cadastro) e possui como pré-condição a localização de um cadastro ativo. Como pós-condição, o cadastro torna-se oculto nas buscas padrão, permanecendo armazenado no banco de dados conforme a RN09.
 
  O fluxo inicia quando o gestor aciona a opção de inativação na tela de consulta. O FrontEnd solicita confirmação da operação e, após a confirmação do usuário, envia `PUT /familias/{id}/inativar` ao `FamilyController`, endpoint implementado no backend. O Controller delega a requisição ao `FamilyService` por meio de `inactivateFamily(id, actor, motivo)`, aplicando a RN10 relacionada ao controle de acesso. O Service consulta o status do cadastro, valida se ainda está ativo, atualiza a moradia para `inativo` e registra o histórico da inativação. O retorno da atualização e do registro de histórico é assíncrono, e a resposta final devolve a família atualizada e o histórico gerado.
+
+##### Exceções previstas
+
+&emsp;Caso o usuário não tenha perfil de gestor ou analista, o Service retorna `HTTP 403`. Caso o cadastro já esteja inativo, a resposta é `HTTP 409 Conflict`. Caso o cadastro não exista, o retorno esperado é `HTTP 404`. Se faltar justificativa ou identificador do profissional responsável pela auditoria, o backend retorna `HTTP 400`. Falhas na atualização da moradia ou na gravação do histórico são tratadas como `HTTP 500`.
 
 
 
@@ -2528,10 +2567,18 @@ sequenceDiagram
         FS-->>FC: 7a. HTTP 403 Forbidden
         FC-->>FE: 8a. HTTP 403 Forbidden
         FE-->>G: 9a. Exibir acesso negado
+    else dados de auditoria invalidos
+        FS-->>FC: 7b. HTTP 400 Bad Request
+        FC-->>FE: 8b. HTTP 400 Bad Request
+        FE-->>G: 9b. Solicitar justificativa e profissional responsavel
+    else cadastro nao encontrado
+        FS-->>FC: 7c. HTTP 404 Not Found
+        FC-->>FE: 8c. HTTP 404 Not Found
+        FE-->>G: 9c. Informar cadastro inexistente
     else cadastro ja inativo
-        FS-->>FC: 7b. HTTP 409 Conflict
-        FC-->>FE: 8b. HTTP 409 Conflict
-        FE-->>G: 9b. Informar cadastro ja inativo
+        FS-->>FC: 7d. HTTP 409 Conflict
+        FC-->>FE: 8d. HTTP 409 Conflict
+        FE-->>G: 9d. Informar cadastro ja inativo
     else cadastro ativo
         FS->>FS: validarInativacao() - RN08 / RN09
 
@@ -2560,6 +2607,11 @@ sequenceDiagram
         FC-->>FE: 10. HTTP 200 OK
 
         FE-->>G: 11. exibir confirmacao de inativacao
+    else falha de persistencia
+        FR-->>FS: 7e. erroPersistencia
+        FS-->>FC: 8e. HTTP 500 Internal Server Error
+        FC-->>FE: 9e. HTTP 500
+        FE-->>G: 10e. Informar falha na inativacao
     end
 
     Note over G,DB: Pos-condicoes: cadastro inativo e historico preservado
