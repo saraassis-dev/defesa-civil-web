@@ -2576,6 +2576,8 @@ Fluxo alternativo cadastro já inativo (FE01)
 
 ### 3.2.7. Padrões de Projeto Aplicados (sprints 3 a 5)
 
+O **Repository Pattern** foi utilizado para isolar o acesso ao banco de dados Supabase/PostgreSQL. Os repositories concentram operações de leitura, escrita, atualização e busca em tabelas como moradia, endereço, pessoa, vulnerabilidade, fotos e animais. Esse padrão foi adotado porque o sistema possui um modelo relacional com várias entidades conectadas. Centralizar o acesso ao banco reduz o acoplamento, facilita manutenção e evita que consultas ou detalhes do Supabase fiquem espalhados pelos controllers e services.
+
 No desenvolvimento do backend do GeoRisco, foram adotados padrões de projeto com o objetivo de organizar a estrutura da aplicação, separar responsabilidades e facilitar a manutenção do código. A API foi construída em Node.js com TypeScript e Express, seguindo uma arquitetura em camadas composta por `routes`, `controllers`, `services`, `repositories`, `dtos`, `middlewares`, `config` e `database`.
 
 O principal padrão adotado foi a **Arquitetura em Camadas**, que separa o fluxo da aplicação de acordo com a responsabilidade de cada parte do sistema. As requisições entram pelas rotas, são encaminhadas aos controllers, processadas pelos services e, quando necessário, acessam o banco de dados por meio dos repositories. Essa organização foi necessária porque o GeoRisco possui regras de negócio relevantes, como cálculo de prioridade de evacuação, controle de permissões, sincronização offline, validação de cadastros familiares e registro de histórico de alterações.
