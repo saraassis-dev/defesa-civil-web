@@ -117,6 +117,77 @@ function validarCamposObrigatoriosCadastro(dados: any) {
   return camposFaltando;
 }
 
+function validarFormatosCadastro(dados: any) {
+  const erros: string[] = [];
+  const endereco = dados.endereco ?? {};
+  const responsavel = dados.responsavel ?? {};
+
+  if (preenchido(endereco.estado) && !/^[A-Z]{2}$/.test(String(endereco.estado).trim())) {
+    erros.push("Estado deve usar sigla com 2 letras maiúsculas. Exemplo: SP.");
+  }
+
+  if (preenchido(endereco.cep) && !/^\d{5}-\d{3}$/.test(String(endereco.cep).trim())) {
+    erros.push("CEP deve seguir o formato 00000-000.");
+  }
+
+  if (preenchido(responsavel.cpf) && !/^\d{3}\.\d{3}\.\d{3}-\d{2}$/.test(String(responsavel.cpf).trim())) {
+    erros.push("CPF deve seguir o formato 000.000.000-00.");
+  }
+
+  if (preenchido(responsavel.telefone) && !/^\(\d{2}\) \d{5}-\d{4}$/.test(String(responsavel.telefone).trim())) {
+    erros.push("Telefone deve seguir o formato (00) 00000-0000.");
+  }
+
+  if (preenchido(responsavel.telefoneEmergencia) && !/^\(\d{2}\) \d{5}-\d{4}$/.test(String(responsavel.telefoneEmergencia).trim())) {
+    erros.push("Telefone de emergência deve seguir o formato (00) 00000-0000.");
+  }
+
+  if (preenchido(responsavel.email) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(responsavel.email).trim())) {
+    erros.push("Email deve seguir o formato nome@email.com.");
+  }
+
+  if (preenchido(responsavel.renda) && !rendaEmFormatoValido(responsavel.renda)) {
+    erros.push("Renda Bruta Mensal deve usar apenas números e vírgula para centavos. Exemplo: 1200,00.");
+  }
+
+  (dados.membros ?? []).forEach((membro: any, index: number) => {
+    if (preenchido(membro.renda) && !rendaEmFormatoValido(membro.renda)) {
+      erros.push(`Renda do membro ${index + 1} deve usar apenas números e vírgula para centavos. Exemplo: 1200,00.`);
+    }
+  });
+
+  return erros;
+}
+
+function preenchido(valor: unknown) {
+  return String(valor ?? "").trim().length > 0;
+}
+
+function rendaEmFormatoValido(valor: unknown) {
+  if (typeof valor === "number") return Number.isFinite(valor);
+  return /^\d+(,\d{1,2})?$/.test(String(valor ?? "").trim());
+}
+
+function normalizarRendaParaBanco(valor: unknown) {
+  if (!preenchido(valor)) return null;
+  if (typeof valor === "number") return valor;
+  return Number(String(valor).trim().replace(",", "."));
+}
+
+function normalizarCadastroParaEnvio(dados: any) {
+  return {
+    ...dados,
+    responsavel: {
+      ...dados.responsavel,
+      renda: normalizarRendaParaBanco(dados.responsavel?.renda),
+    },
+    membros: (dados.membros ?? []).map((membro: any) => ({
+      ...membro,
+      renda: normalizarRendaParaBanco(membro.renda),
+    })),
+  };
+}
+
 export default function Fotos({
   dados,
   modo = "criar",
@@ -254,6 +325,15 @@ export default function Fotos({
       return;
     }
 
+    const errosFormato = validarFormatosCadastro(dados);
+    if (errosFormato.length > 0) {
+      setFeedbackFotos({
+        tipo: "erro",
+        texto: `Corrija os campos fora do formato antes de concluir: ${errosFormato.join(" ")}`,
+      });
+      return;
+    }
+
     if (modo !== "editar" && fotos.length === 0) {
       setFeedbackFotos({
         tipo: "erro",
@@ -265,17 +345,19 @@ export default function Fotos({
     setEnviando(true);
     setFeedbackFotos({ tipo: "info", texto: "Enviando cadastro. Aguarde..." });
 
+    const dadosNormalizados = normalizarCadastroParaEnvio(dados);
+
     const payloadFinal = {
-      ...dados,
+      ...dadosNormalizados,
       idProfissional: Number(localStorage.getItem("profissional-id")) || 1,
       construcao: {
-        ...dados.construcao,
-        condicaoOcupacao: dados.construcao?.condicaoOcupacao || "proprio",
+        ...dadosNormalizados.construcao,
+        condicaoOcupacao: dadosNormalizados.construcao?.condicaoOcupacao || "proprio",
       },
       avaliacaoRisco: {
         observacoes: observacoes,
         historicoOcorrencias: sinaisSelecionados.join(", "),
-        areaRisco: dados.endereco?.bairro || "Zona de Risco Geral",
+        areaRisco: dadosNormalizados.endereco?.bairro || "Zona de Risco Geral",
       },
       fotos: prepararFotosParaPayload(fotos),
     };

@@ -38,6 +38,13 @@ function LogoTopo() {
   );
 }
 
+function formatarRenda(valor: string) {
+  const limpo = valor.replace(/[^\d,]/g, "");
+  const [inteiro, decimal = ""] = limpo.split(",");
+  const temVirgula = limpo.includes(",");
+  return temVirgula ? `${inteiro},${decimal.slice(0, 2)}` : inteiro;
+}
+
 export default function EditarMembro({
   modo = "editar",
   dados,
@@ -70,7 +77,7 @@ export default function EditarMembro({
       setNomeSocial(membroEditando.nomeSocial || membroEditando.nome_social || "");
       setApelido(membroEditando.apelido || "");
       setCpf(membroEditando.cpf || "");
-      setRenda(membroEditando.renda ? String(membroEditando.renda) : "");
+      setRenda(membroEditando.renda ? String(membroEditando.renda).replace(".", ",") : "");
       setDataNascimento(membroEditando.dataNascimento || membroEditando.data_nascimento || "");
       setParentesco(membroEditando.parentesco || "");
       setEscolaridade(membroEditando.escolaridade || "");
@@ -203,7 +210,7 @@ export default function EditarMembro({
 
         <label className="editar-membro-field">
           <span>Renda</span>
-          <input type="text" inputMode="decimal" value={renda} onChange={(e) => setRenda(e.target.value)} placeholder="2500,00" />
+          <input type="text" inputMode="decimal" value={renda} onChange={(e) => setRenda(formatarRenda(e.target.value))} placeholder="2500,00" />
         </label>
 
         <label className="editar-membro-field">
