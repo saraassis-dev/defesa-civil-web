@@ -930,17 +930,24 @@ async function insertEnderecoRow(client: any, values: Row, action: string): Prom
 }
 
 async function insertMoradiaRow(client: any, values: Row, action: string): Promise<Row> {
-  // Ajuste atual: evita falha em bancos que ainda nao aplicaram a coluna possui_veiculo.
-  try {
-    return await insertSingle(client, TABLES.moradia, values, action);
-  } catch (error) {
-    if (!isMissingColumnMessage(error)) throw error;
-    const fallback = { ...values };
-    delete fallback.possui_veiculo;
-    delete fallback.offline_id;
-    delete fallback.sincronizado_em;
-    return insertSingle(client, TABLES.moradia, fallback, action);
+  // Ajuste atual: evita falha em bancos que ainda nao aplicaram colunas opcionais novas.
+  const optionalColumns = ['possui_veiculo', 'offline_id', 'sincronizado_em'];
+  const fallback = { ...values };
+
+  // Remove uma coluna por vez para nao perder offline_id quando apenas outra coluna opcional faltar.
+  // Isso preserva a idempotencia da sincronizacao offline em bancos parcialmente migrados.
+  for (let attempt = 0; attempt <= optionalColumns.length; attempt += 1) {
+    try {
+      return await insertSingle(client, TABLES.moradia, fallback, action);
+    } catch (error) {
+      if (!isMissingColumnMessage(error)) throw error;
+      const missingColumn = optionalColumns.find((column) => error instanceof Error && error.message.includes(column));
+      if (!missingColumn || !(missingColumn in fallback)) throw error;
+      delete fallback[missingColumn];
+    }
   }
+
+  throw new Error(`Erro ao ${action} no Supabase: colunas opcionais incompativeis`);
 }
 
 function toHistoryRow(entry: HistoryEntry): Row {
