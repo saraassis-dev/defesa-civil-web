@@ -73,7 +73,7 @@
   min-height: 70px;
   margin: 18px 20px 0;
   padding: 8px 8px 8px 18px;
-  background: #c2cfdc;
+  background: #8495a6;
   border-radius: 8px;
   display: flex;
   justify-content: space-between;
@@ -204,9 +204,35 @@
   grid-column: span 1;
 }
 
-.cadastro-field strong {
+.cadastro-field strong,
+.cadastro-required {
   color: #e11111;
   font-weight: 500;
+}
+
+.cadastro-required-text {
+  display: inline-flex;
+  align-items: center;
+  color: #e11111;
+  font-size: 14px;
+  font-weight: 600;
+  margin-left: 6px;
+}
+
+.cadastro-field > span:has(.cadastro-required-text),
+.cadastro-opcoes legend:has(.cadastro-required-text) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.telefone-field > span {
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  font-size: 24px;
+  line-height: 1.15;
 }
 
 .cadastro-field input {
@@ -219,6 +245,18 @@
   font-size: 18px;
   font-weight: 500;
   padding: 0 10px;
+}
+
+.cadastro-field select {
+  width: 100%;
+  height: 50px;
+  background: #c2cfdc;
+  border: 0;
+  border-radius: 8px;
+  color: #000000;
+  font-size: 18px;
+  font-weight: 500;
+  padding: 0 44px 0 10px;
 }
 
 .cadastro-opcoes {

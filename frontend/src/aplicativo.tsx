@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import CadastroNovo from "./pages/agente/cadastroNovo";
 import ComposicaoFamiliar from "./pages/agente/composicaoFamiliar";
 import EditarAnimal from "./pages/agente/editarAnimal";
@@ -10,9 +10,10 @@ import VisaoGeralAgente from "./pages/agente/visaoGeralAgente";
 import DetalhesCadastro from "./pages/gestor/detalhesCadastro";
 import InformacoesUsuarios from "./pages/gestor/informacoesUsuarios";
 import TelaInicial from "./pages/gestor/telaInicial";
+import api from "./services/api";
 import { OfflineService } from "./services/offline.service";
 
-type Tela = "login" | "usuarios" | "detalhes";
+type Tela = "login" | "usuarios" | "detalhes" | "editarCadastro" | "editarFamilia" | "editarFotos";
 
 type TelaAgente =
   | "login"
@@ -25,6 +26,132 @@ type TelaAgente =
   | "editarMembro"
   | "fotos"
   | "filaOffline";
+
+function mapearFamiliaParaFormulario(familia: any, base: any) {
+  const responsavel = familia.responsavel ?? {};
+  const vulnerabilidade = responsavel.vulnerabilidade ?? {};
+
+  return {
+    ...base,
+    idProfissional: Number(localStorage.getItem("profissional-id")) || Number(familia.idProfissional) || base.idProfissional,
+    moradia: {
+      ...base.moradia,
+      ...(familia.moradia ?? {}),
+    },
+    endereco: {
+      ...base.endereco,
+      ...(familia.endereco ?? {}),
+    },
+    construcao: {
+      ...base.construcao,
+      ...(familia.construcao ?? {}),
+    },
+    avaliacaoRisco: {
+      ...base.avaliacaoRisco,
+      ...(familia.avaliacaoRisco ?? {}),
+    },
+    responsavel: {
+      ...base.responsavel,
+      ...responsavel,
+      vulnerabilidade: {
+        ...base.responsavel.vulnerabilidade,
+        ...vulnerabilidade,
+      },
+    },
+    membros: (familia.membros ?? []).map((membro: any) => ({
+      ...membro,
+      vulnerabilidade: {
+        tipoMobilidade: "normal",
+        tipoDeficiencia: "nenhuma",
+        observacao: "",
+        ...(membro.vulnerabilidade ?? {}),
+      },
+    })),
+    animais: (familia.animais ?? []).map((animal: any) => ({
+      ...animal,
+      tipo: animal.tipo ?? animal.especie ?? "",
+      fotos: Array.isArray(animal.fotos) ? animal.fotos : [],
+    })),
+    fotos: (familia.fotos ?? []).map((foto: any) => ({
+      id: foto.id ?? `${Date.now()}-${Math.random()}`,
+      tipo: foto.tipo ?? "outro",
+      nomeArquivo: foto.nomeArquivo ?? "foto-anexada.png",
+      url: foto.url,
+      sinaisRisco: foto.sinaisRisco ?? [],
+      anexadaEm: foto.anexadaEm ?? new Date().toISOString(),
+    })).filter((foto: any) => Boolean(foto.url)),
+  };
+}
+
+function criarCadastroVazio(idProfissional: number) {
+  return {
+    idProfissional,
+    moradia: {
+      status: "ativo",
+      destinoEvacuacao: "",
+      meioRecebimentoAlerta: "",
+      possuiVeiculo: null as boolean | null,
+    },
+    endereco: {
+      rua: "",
+      numero: "",
+      bairro: "",
+      complemento: "",
+      cidade: "",
+      cep: "",
+      estado: "",
+      pais: "",
+      referencia: "",
+      coordenadas: null,
+    },
+    construcao: {
+      numeroPavimentos: "1",
+      tipoConstrucao: "",
+      usoImovel: "residencial",
+      condicaoOcupacao: "",
+      tempoResidencia: "",
+      grauRisco: "R1",
+    },
+    avaliacaoRisco: {
+      observacoes: "",
+      historicoOcorrencias: "",
+      areaRisco: "",
+    },
+    responsavel: {
+      nomeCompleto: "",
+      dataNascimento: "",
+      sexo: "nao_informado",
+      renda: "",
+      escolaridade: "",
+      statusVida: "ativo",
+      nomeSocial: "",
+      apelido: "",
+      cpf: "",
+      rg: "",
+      telefone: "",
+      telefoneEmergencia: "",
+      email: "",
+      nis: "",
+      corRaca: "nao_informado",
+      estadoCivil: "outro",
+      nomePai: "",
+      nomeMae: "",
+      profissao: "",
+      vulnerabilidade: {
+        tipoMobilidade: "normal",
+        tipoDeficiencia: "nenhuma",
+        observacao: "",
+        gestante: false,
+        periodoGestacional: "",
+        lactante: false,
+        periodoAmamentacao: "",
+      },
+    },
+    membros: [] as any[],
+    animais: [] as any[],
+    fotos: [] as any[],
+  };
+}
 
 export default function App() {
   useEffect(() => {
@@ -71,10 +198,10 @@ export default function App() {
   });
 
   const [codigoAcesso, setCodigoAcesso] = useState("");
+  const [cadastroGestorSelecionadoId, setCadastroGestorSelecionadoId] = useState<string | null>(null);
 
-  const [indiceAnimalEditando, setIndiceAnimalEditando] = useState<
-    number | null
-  >(null);
+  const [indiceAnimalEditando, setIndiceAnimalEditando] = useState<number | null>(null);
+  const [indiceMembroEditando, setIndiceMembroEditando] = useState<number | null>(null);
 
   const [cadastroDados, setCadastroDados] = useState({
     idProfissional: Number(localStorage.getItem("profissional-id")) || 1,
@@ -83,6 +210,7 @@ export default function App() {
       status: "ativo",
       destinoEvacuacao: "",
       meioRecebimentoAlerta: "",
+      possuiVeiculo: null as boolean | null,
     },
 
     endereco: {
@@ -90,17 +218,19 @@ export default function App() {
       numero: "",
       bairro: "",
       complemento: "",
-      cidade: "Santo André",
+      cidade: "",
       cep: "",
+      estado: "",
+      pais: "",
       referencia: "",
       coordenadas: null,
     },
 
     construcao: {
       numeroPavimentos: "1",
-      tipoConstrucao: "alvenaria",
+      tipoConstrucao: "",
       usoImovel: "residencial",
-      condicaoOcupacao: "proprio",
+      condicaoOcupacao: "",
       tempoResidencia: "",
       grauRisco: "R1",
     },
@@ -115,12 +245,31 @@ export default function App() {
       nomeCompleto: "",
       dataNascimento: "",
       sexo: "nao_informado",
-      renda: 0,
+      renda: "",
       escolaridade: "",
+      statusVida: "ativo",
       nomeSocial: "",
+      apelido: "",
       cpf: "",
       rg: "",
       telefone: "",
+      telefoneEmergencia: "",
+      email: "",
+      nis: "",
+      corRaca: "nao_informado",
+      estadoCivil: "outro",
+      nomePai: "",
+      nomeMae: "",
+      profissao: "",
+      vulnerabilidade: {
+        tipoMobilidade: "normal",
+        tipoDeficiencia: "nenhuma",
+        observacao: "",
+        gestante: false,
+        periodoGestacional: "",
+        lactante: false,
+        periodoAmamentacao: "",
+      },
     },
 
     membros: [] as any[],
@@ -128,9 +277,32 @@ export default function App() {
     fotos: [] as any[],
   });
 
+  useEffect(() => {
+    const verificarGuardDeRotas = () => {
+      const caminhoAtual = window.location.pathname;
+      const perfilSalvo = localStorage.getItem("user-profile");
+
+      if (caminhoAtual.includes("/gestor") && perfilSalvo === "agente_campo") {
+        alert("Acesso negado! Seu perfil de Agente de Campo nÃ£o possui permissÃµes administrativas para acessar o painel do Gestor.");
+        
+        window.history.pushState({}, "", "/agente");
+        setFluxoAtivo("agente");
+        setTelaAgente("visaoGeral");
+      }
+    };
+
+    verificarGuardDeRotas();
+    window.addEventListener("popstate", verificarGuardDeRotas);
+
+    return () => {
+      window.removeEventListener("popstate", verificarGuardDeRotas);
+    };
+  }, [fluxoAtivo, telaAgente]);
+
   const lidarComEntrada = () => {
     if (codigoAcesso === "100") {
       localStorage.setItem("user-profile", "agente_campo");
+      window.history.pushState({}, "", "/agente");
       setFluxoAtivo("agente");
       setTelaAgente("identificacaoAgente");
       return;
@@ -145,8 +317,21 @@ export default function App() {
       return;
     }
 
-    alert("Código não reconhecido! Use '100' para Agente ou '001' para Gestor.");
+    alert("CÃ³digo nÃ£o reconhecido! Use '100' para Agente ou '001' para Gestor.");
   };
+
+  async function iniciarEdicaoGestor(id: string) {
+    try {
+      const resposta = await api.get(`/familias/${id}`);
+      setCadastroDados((prev) => mapearFamiliaParaFormulario(resposta.data.familia, prev));
+      setCadastroGestorSelecionadoId(id);
+      setIndiceAnimalEditando(null);
+      setTela("editarCadastro");
+    } catch (error) {
+      console.error("Erro ao carregar cadastro para ediÃ§Ã£o:", error);
+      alert("NÃ£o foi possÃ­vel carregar o cadastro para ediÃ§Ã£o.");
+    }
+  }
 
   if (fluxoAtivo === "agente") {
     if (telaAgente === "identificacaoAgente") {
@@ -167,9 +352,15 @@ export default function App() {
             setTelaAgente("login");
             setCodigoAcesso("");
             setIndiceAnimalEditando(null);
+            setIndiceMembroEditando(null);
           }}
           onNovoCadastro={() => {
             setIndiceAnimalEditando(null);
+            setIndiceMembroEditando(null);
+            
+            const idAgenteReal = Number(localStorage.getItem("profissional-id")) || 1;
+            setCadastroDados(criarCadastroVazio(idAgenteReal));
+
             setTelaAgente("cadastroNovo");
           }}
           onFilaOffline={() => setTelaAgente("filaOffline")}
@@ -190,6 +381,7 @@ export default function App() {
           }
           onCancelar={() => setTelaAgente("visaoGeral")}
           onProximo={() => setTelaAgente("composicaoFamiliar")}
+          onIrFotos={() => setTelaAgente("fotos")}
         />
       );
     }
@@ -203,12 +395,16 @@ export default function App() {
           }
           onVoltar={() => setTelaAgente("cadastroNovo")}
           onProximo={() => setTelaAgente("fotos")}
-          onAdicionarMembro={() => setTelaAgente("adicionarMembro")}
-          onEditarMembro={() => setTelaAgente("editarMembro")}
+          onAdicionarMembro={() => {
+            setIndiceMembroEditando(null);
+            setTelaAgente("adicionarMembro");
+          }}
+          onEditarMembro={(indice?: number) => {
+            setIndiceMembroEditando(typeof indice === "number" ? indice : null);
+            setTelaAgente("editarMembro");
+          }}
           onEditarAnimal={(indice?: number) => {
-            setIndiceAnimalEditando(
-              typeof indice === "number" ? indice : null
-            );
+            setIndiceAnimalEditando(typeof indice === "number" ? indice : null);
             setTelaAgente("editarAnimal");
           }}
         />
@@ -216,11 +412,28 @@ export default function App() {
     }
 
     if (telaAgente === "adicionarMembro" || telaAgente === "editarMembro") {
+      const membroSelecionado =
+        indiceMembroEditando !== null
+          ? cadastroDados.membros[indiceMembroEditando]
+          : null;
+
       return (
         <EditarMembro
           modo={telaAgente === "adicionarMembro" ? "adicionar" : "editar"}
-          onCancelar={() => setTelaAgente("composicaoFamiliar")}
-          onSalvar={() => setTelaAgente("composicaoFamiliar")}
+          dados={cadastroDados}
+          membroEditando={membroSelecionado}
+          indiceMembroEditando={indiceMembroEditando}
+          onAtualizarDados={(novosDados: any) =>
+            setCadastroDados((prev) => ({ ...prev, ...novosDados }))
+          }
+          onCancelar={() => {
+            setIndiceMembroEditando(null);
+            setTelaAgente("composicaoFamiliar");
+          }}
+          onSalvar={() => {
+            setIndiceMembroEditando(null);
+            setTelaAgente("composicaoFamiliar");
+          }}
         />
       );
     }
@@ -259,8 +472,14 @@ export default function App() {
             setCadastroDados((prev) => ({ ...prev, ...novosDados }))
           }
           onVoltar={() => setTelaAgente("composicaoFamiliar")}
+          onIrResidencia={() => setTelaAgente("cadastroNovo")}
           onConcluir={() => {
             setIndiceAnimalEditando(null);
+            setIndiceMembroEditando(null);
+            
+            const idAgenteReal = Number(localStorage.getItem("profissional-id")) || 1;
+            setCadastroDados(criarCadastroVazio(idAgenteReal));
+
             setTelaAgente("visaoGeral");
           }}
         />
@@ -282,14 +501,69 @@ export default function App() {
             setTela("login");
             setCodigoAcesso("");
             setIndiceAnimalEditando(null);
+            setIndiceMembroEditando(null);
           }}
-          onSelecionarUsuario={() => setTela("detalhes")}
+          onSelecionarUsuario={(id) => {
+            // Ajuste atual: guarda o id real da familia para buscar GET /familias/:id no detalhe.
+            setCadastroGestorSelecionadoId(id);
+            setTela("detalhes");
+          }}
         />
       );
     }
 
     if (tela === "detalhes") {
-      return <DetalhesCadastro onVoltar={() => setTela("usuarios")} />;
+      return (
+        <DetalhesCadastro
+          cadastroId={cadastroGestorSelecionadoId}
+          onVoltar={() => setTela("usuarios")}
+          onEditar={(id) => iniciarEdicaoGestor(id)}
+          onArquivado={() => setTela("usuarios")}
+        />
+      );
+    }
+
+    if (tela === "editarCadastro") {
+      return (
+        <CadastroNovo
+          dados={cadastroDados}
+          onAtualizarDados={(novosDados: any) =>
+            setCadastroDados((prev) => ({ ...prev, ...novosDados }))
+          }
+          onCancelar={() => setTela("detalhes")}
+          onProximo={() => setTela("editarFamilia")}
+          onIrFotos={() => setTela("editarFotos")}
+        />
+      );
+    }
+
+    if (tela === "editarFamilia") {
+      return (
+        <ComposicaoFamiliar
+          dados={cadastroDados}
+          onAtualizarDados={(novosDados: any) =>
+            setCadastroDados((prev) => ({ ...prev, ...novosDados }))
+          }
+          onVoltar={() => setTela("editarCadastro")}
+          onProximo={() => setTela("editarFotos")}
+        />
+      );
+    }
+
+    if (tela === "editarFotos") {
+      return (
+        <Fotos
+          dados={cadastroDados}
+          modo="editar"
+          cadastroId={cadastroGestorSelecionadoId}
+          onAtualizarDados={(novosDados: any) =>
+            setCadastroDados((prev) => ({ ...prev, ...novosDados }))
+          }
+          onVoltar={() => setTela("editarFamilia")}
+          onIrResidencia={() => setTela("editarCadastro")}
+          onConcluir={() => setTela("detalhes")}
+        />
+      );
     }
   }
 
@@ -301,3 +575,5 @@ export default function App() {
     />
   );
 }
+
+

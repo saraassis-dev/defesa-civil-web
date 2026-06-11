@@ -71,6 +71,7 @@ export interface PersonDto {
 
 export interface ResponsibleDto extends PersonDto {
   nomeSocial?: string | null;
+  apelido?: string | null;
   cpf?: string | null;
   rg?: string | null;
   telefone?: string | null;
@@ -94,6 +95,7 @@ export interface HousingDto {
   status?: FamilyStatus;
   destinoEvacuacao?: string | null;
   meioRecebimentoAlerta?: string | null;
+  possuiVeiculo?: boolean | null;
 }
 
 export interface AddressDto {
@@ -103,6 +105,7 @@ export interface AddressDto {
   complemento?: string | null;
   cidade?: string;
   cep?: string | null;
+  pais?: string | null;
   referencia?: string | null;
   estado?: string;
   coordenadas?: Coordinates | null;
@@ -135,6 +138,7 @@ export interface AnimalDto {
   porte?: AnimalSize | null;
   quantidade?: number;
   observacoes?: string | null;
+  fotos?: Array<{ url: string; nomeArquivo?: string; anexadaEm?: string }>;
 }
 
 export interface CreateFamilyDto {
