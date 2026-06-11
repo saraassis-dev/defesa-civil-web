@@ -71,6 +71,7 @@ export interface PersonDto {
 
 export interface ResponsibleDto extends PersonDto {
   nomeSocial?: string | null;
+  apelido?: string | null;
   cpf?: string | null;
   rg?: string | null;
   telefone?: string | null;
@@ -94,6 +95,7 @@ export interface HousingDto {
   status?: FamilyStatus;
   destinoEvacuacao?: string | null;
   meioRecebimentoAlerta?: string | null;
+  possuiVeiculo?: boolean | null;
 }
 
 export interface AddressDto {
@@ -103,6 +105,7 @@ export interface AddressDto {
   complemento?: string | null;
   cidade?: string;
   cep?: string | null;
+  pais?: string | null;
   referencia?: string | null;
   estado?: string;
   coordenadas?: Coordinates | null;
@@ -135,6 +138,7 @@ export interface AnimalDto {
   porte?: AnimalSize | null;
   quantidade?: number;
   observacoes?: string | null;
+  fotos?: Array<{ url: string; nomeArquivo?: string; anexadaEm?: string }>;
 }
 
 export interface CreateFamilyDto {
@@ -176,6 +180,16 @@ export interface FamilyAggregate {
   totalMoradores: number;
   criadoEm: string;
   sincronizadoEm?: string | null;
+  versao?: number;
+  dataAtualizacao?: string | null;
+  ultimaMutacaoCliente?: string | null;
+}
+
+export interface FamilySyncMetadata {
+  idMoradia: string;
+  versao: number;
+  dataAtualizacao: string | null;
+  ultimaMutacaoCliente: string | null;
 }
 
 export interface HealthDto extends VulnerabilityDto {
@@ -220,22 +234,95 @@ export interface FamilyFilters {
   tipoDeficiencia?: string;
   gestante?: boolean;
   lactante?: boolean;
+  crianca?: boolean;
+  idoso?: boolean;
+  chefeFamilia?: string;
+  dataAlteracao?: string;
+  status?: FamilyStatus;
   prioridade?: Priority;
 }
 
 export interface UpdateFamilyDto {
   idProfissional?: number;
   motivoAlteracao?: string;
+  baseVersion?: number;
+  clientMutationId?: string;
   moradia?: Partial<HousingDto>;
   endereco?: Partial<AddressDto>;
   construcao?: Partial<ConstructionDto>;
   avaliacaoRisco?: Partial<RiskAssessmentDto>;
   responsavel?: Partial<ResponsibleDto & { vulnerabilidade: Partial<VulnerabilityDto> }>;
   membros?: Array<Partial<MemberDto & { id: string; vulnerabilidade: Partial<VulnerabilityDto> }>>;
+  fotos?: PhotoDto[];
+  animais?: AnimalDto[];
 }
 
 export interface SyncFamiliesDto {
   cadastros: CreateFamilyDto[];
+}
+
+export type SyncFamilyStatus = 'sincronizado' | 'reutilizado' | 'erro';
+
+export interface SyncFamilyResult {
+  indice: number;
+  offlineId?: string;
+  sucesso: boolean;
+  status: SyncFamilyStatus;
+  reutilizado?: boolean;
+  idMoradia?: string;
+  prioridadeEvacuacao?: Priority;
+  erros: string[];
+}
+
+export interface SyncFamiliesResult {
+  totalRecebidos: number;
+  totalSucesso: number;
+  totalFalhas: number;
+  resultados: SyncFamilyResult[];
+}
+
+export type OfflineOperationType =
+  | 'atualizar_residencia'
+  | 'atualizar_responsavel'
+  | 'atualizar_familia'
+  | 'registrar_saude'
+  | 'adicionar_animais'
+  | 'adicionar_foto'
+  | 'registrar_sinais_risco'
+  | 'transferir_moradores'
+  | 'inativar_familia';
+
+export type SyncOperationStatus = 'sincronizado' | 'conflito' | 'erro' | 'revisao_manual' | 'nao_suportado';
+
+export interface OfflineOperationDto {
+  clientMutationId?: string;
+  tipo?: OfflineOperationType | string;
+  idMoradia?: string;
+  baseVersion?: number;
+  payload: Record<string, any>;
+}
+
+export interface SyncOperationsDto {
+  operacoes: OfflineOperationDto[];
+}
+
+export interface SyncOperationResult {
+  indice: number;
+  clientMutationId?: string;
+  tipo?: string;
+  sucesso: boolean;
+  status: SyncOperationStatus;
+  idMoradia?: string;
+  versaoServidor?: number;
+  erros: string[];
+}
+
+export interface SyncOperationsResult {
+  totalRecebidos: number;
+  totalSucesso: number;
+  totalFalhas: number;
+  totalConflitos: number;
+  resultados: SyncOperationResult[];
 }
 
 export interface ReportRow {

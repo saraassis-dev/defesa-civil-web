@@ -1,0 +1,617 @@
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { aplicarEstadoVisualCampos } from "../../helpers/camposVisuais.helper";
+import api from "../../services/api";
+import { OfflineService } from "../../services/offline.service";
+import "../../styles/fotos.css";
+import logoSecundaria from "../../../../assets/logosecundaria.svg";
+
+type FotosProps = {
+  dados: any;
+  modo?: "criar" | "editar";
+  cadastroId?: string | null;
+  onAtualizarDados?: (novosDados: any) => void;
+  onVoltar?: () => void;
+  onIrResidencia?: () => void;
+  onConcluir?: () => void;
+};
+
+type TipoFoto = "fachada" | "entorno" | "interior" | "sinal_risco" | "outro";
+
+type FotoLocal = {
+  id: string;
+  tipo: TipoFoto;
+  nomeArquivo: string;
+  url: string;
+  sinaisRisco: string[];
+  anexadaEm: string;
+};
+
+type FeedbackFotos = {
+  tipo: "erro" | "sucesso" | "info";
+  texto: string;
+};
+
+const tiposFoto: { label: string; value: TipoFoto }[] = [
+  { label: "Fachada", value: "fachada" },
+  { label: "Entorno", value: "entorno" },
+  { label: "Interior", value: "interior" },
+  { label: "Sinal de risco", value: "sinal_risco" },
+  { label: "Outro", value: "outro" },
+];
+
+const formatosPermitidos = ["image/jpeg", "image/png"];
+
+const sinaisRisco = [
+  "Rachaduras",
+  "Encosta instável",
+  "Erosão",
+  "Alagamento Recorrente",
+  "Vegetação solta",
+];
+
+// ALTERADO APENAS AQUI: Ajuste estrutural focado na logo unificada
+function LogoTopo() {
+  return (
+    <div className="visao-agente-logo-container">
+      <img
+        className="visao-agente-logo-nova"
+        src={logoSecundaria}
+        alt="Logo GeoRisco"
+      />
+    </div>
+  );
+}
+
+function arquivoParaDataUrl(arquivo: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const leitor = new FileReader();
+
+    leitor.onload = () => resolve(String(leitor.result));
+    leitor.onerror = () => reject(new Error("Não foi possível ler a imagem."));
+
+    leitor.readAsDataURL(arquivo);
+  });
+}
+
+function gerarIdFoto() {
+  if (crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
+
+  return `${Date.now()}-${Math.random()}`;
+}
+
+function normalizarFotosIniciais(fotosRecebidas: any[] = []): FotoLocal[] {
+  return fotosRecebidas.map((foto) => ({
+    id: foto.id ?? gerarIdFoto(),
+    tipo: foto.tipo ?? "outro",
+    nomeArquivo: foto.nomeArquivo ?? "foto-anexada.png",
+    url: foto.url,
+    sinaisRisco: foto.sinaisRisco ?? [],
+    anexadaEm: foto.anexadaEm ?? new Date().toISOString(),
+  }));
+}
+
+function obterMensagemErroCadastro(erro: any) {
+  // Ajuste atual: erro 400 e validacao do backend, nao instabilidade de rede.
+  const detalhes = erro?.response?.data?.detalhes;
+  if (Array.isArray(detalhes) && detalhes.length > 0) {
+    return detalhes.join("\n");
+  }
+
+  return erro?.response?.data?.erro || "Dados inválidos para cadastro.";
+}
+
+function validarCamposObrigatoriosCadastro(dados: any) {
+  // Ajuste atual: permite navegar entre etapas e exige obrigatorios apenas ao concluir.
+  const camposFaltando: string[] = [];
+
+  if (!dados.endereco?.coordenadas) camposFaltando.push("sincronizar ou inserir manualmente o GPS");
+  if (!dados.endereco?.bairro?.trim()) camposFaltando.push("bairro/região");
+  if (!dados.construcao?.tipoConstrucao) camposFaltando.push("tipo de construção");
+  if (!dados.responsavel?.nomeCompleto?.trim()) camposFaltando.push("nome completo do chefe de família");
+  if (!dados.responsavel?.dataNascimento) camposFaltando.push("data de nascimento");
+  if (!dados.responsavel?.telefone?.trim()) camposFaltando.push("telefone do chefe de família");
+  if (!dados.responsavel?.sexo) camposFaltando.push("sexo");
+
+  return camposFaltando;
+}
+
+function validarFormatosCadastro(dados: any) {
+  const erros: string[] = [];
+  const endereco = dados.endereco ?? {};
+  const responsavel = dados.responsavel ?? {};
+
+  if (preenchido(endereco.estado) && !/^[A-Z]{2}$/.test(String(endereco.estado).trim())) {
+    erros.push("Estado deve usar sigla com 2 letras maiúsculas. Exemplo: SP.");
+  }
+
+  if (preenchido(endereco.cep) && !/^\d{5}-\d{3}$/.test(String(endereco.cep).trim())) {
+    erros.push("CEP deve seguir o formato 00000-000.");
+  }
+
+  if (preenchido(responsavel.cpf) && !/^\d{3}\.\d{3}\.\d{3}-\d{2}$/.test(String(responsavel.cpf).trim())) {
+    erros.push("CPF deve seguir o formato 000.000.000-00.");
+  }
+
+  if (preenchido(responsavel.telefone) && !/^\(\d{2}\) \d{5}-\d{4}$/.test(String(responsavel.telefone).trim())) {
+    erros.push("Telefone deve seguir o formato (00) 00000-0000.");
+  }
+
+  if (preenchido(responsavel.telefoneEmergencia) && !/^\(\d{2}\) \d{5}-\d{4}$/.test(String(responsavel.telefoneEmergencia).trim())) {
+    erros.push("Telefone de emergência deve seguir o formato (00) 00000-0000.");
+  }
+
+  if (preenchido(responsavel.email) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(responsavel.email).trim())) {
+    erros.push("Email deve seguir o formato nome@email.com.");
+  }
+
+  if (preenchido(responsavel.renda) && !rendaEmFormatoValido(responsavel.renda)) {
+    erros.push("Renda Bruta Mensal deve usar apenas números e vírgula para centavos. Exemplo: 1200,00.");
+  }
+
+  (dados.membros ?? []).forEach((membro: any, index: number) => {
+    if (preenchido(membro.renda) && !rendaEmFormatoValido(membro.renda)) {
+      erros.push(`Renda do membro ${index + 1} deve usar apenas números e vírgula para centavos. Exemplo: 1200,00.`);
+    }
+  });
+
+  return erros;
+}
+
+function preenchido(valor: unknown) {
+  return String(valor ?? "").trim().length > 0;
+}
+
+function rendaEmFormatoValido(valor: unknown) {
+  if (typeof valor === "number") return Number.isFinite(valor);
+  return /^\d+(,\d{1,2})?$/.test(String(valor ?? "").trim());
+}
+
+function normalizarRendaParaBanco(valor: unknown) {
+  if (!preenchido(valor)) return null;
+  if (typeof valor === "number") return valor;
+  return Number(String(valor).trim().replace(",", "."));
+}
+
+function normalizarCadastroParaEnvio(dados: any) {
+  return {
+    ...dados,
+    responsavel: {
+      ...dados.responsavel,
+      renda: normalizarRendaParaBanco(dados.responsavel?.renda),
+    },
+    membros: (dados.membros ?? []).map((membro: any) => ({
+      ...membro,
+      renda: normalizarRendaParaBanco(membro.renda),
+    })),
+  };
+}
+
+export default function Fotos({
+  dados,
+  modo = "criar",
+  cadastroId,
+  onAtualizarDados,
+  onVoltar,
+  onIrResidencia,
+  onConcluir,
+}: FotosProps) {
+  const inputCameraRef = useRef<HTMLInputElement>(null);
+  const inputGaleriaRef = useRef<HTMLInputElement>(null);
+
+  const [enviando, setEnviando] = useState(false);
+  const [observacoes, setObservacoes] = useState("");
+  const [sinaisSelecionados, setSinaisSelecionados] = useState<string[]>([]);
+  const [tipoFotoSelecionado, setTipoFotoSelecionado] =
+    useState<TipoFoto>("fachada");
+  const [fotos, setFotos] = useState<FotoLocal[]>(
+    normalizarFotosIniciais(dados.fotos ?? [])
+  );
+  const [feedbackFotos, setFeedbackFotos] = useState<FeedbackFotos | null>(null);
+
+  useEffect(() => {
+    return aplicarEstadoVisualCampos(".fotos-page");
+  }, [tipoFotoSelecionado, observacoes]);
+
+  function prepararFotosParaPayload(
+    listaFotos: FotoLocal[],
+    sinais = sinaisSelecionados
+  ) {
+    return listaFotos.map((foto) => ({
+      tipo: foto.tipo,
+      url: foto.url,
+      nomeArquivo: foto.nomeArquivo,
+      sinaisRisco: sinais,
+      anexadaEm: foto.anexadaEm,
+    }));
+  }
+
+  function salvarFotosNoCadastro(
+    listaFotos: FotoLocal[],
+    sinais = sinaisSelecionados
+  ) {
+    onAtualizarDados?.({
+      fotos: prepararFotosParaPayload(listaFotos, sinais),
+    });
+  }
+
+  function salvarPayloadNaFilaOffline(payloadFinal: any, mensagemSucesso: string) {
+    const erros = OfflineService.salvarNaFila(payloadFinal);
+
+    if (erros.length > 0) {
+      const mensagemErro = `Nao foi possivel salvar o cadastro offline:\n${erros.join(
+        "\n"
+      )}`;
+
+      setFeedbackFotos({ tipo: "erro", texto: mensagemErro.replace(/\n/g, " ") });
+      return false;
+    }
+
+    setFeedbackFotos({ tipo: "sucesso", texto: mensagemSucesso });
+    return true;
+  }
+
+  const lidarComSinalCheckbox = (sinal: string) => {
+    const proximosSinais = sinaisSelecionados.includes(sinal)
+      ? sinaisSelecionados.filter((s) => s !== sinal)
+      : [...sinaisSelecionados, sinal];
+
+    setSinaisSelecionados(proximosSinais);
+    salvarFotosNoCadastro(fotos, proximosSinais);
+  };
+
+  async function lidarComSelecaoDeArquivos(
+    event: ChangeEvent<HTMLInputElement>
+  ) {
+    const arquivos = Array.from(event.target.files ?? []);
+
+    event.target.value = "";
+
+    if (arquivos.length === 0) {
+      return;
+    }
+
+    const arquivosInvalidos = arquivos.filter(
+      (arquivo) => !formatosPermitidos.includes(arquivo.type)
+    );
+
+    if (arquivosInvalidos.length > 0) {
+      setFeedbackFotos({ tipo: "erro", texto: "Formato inválido. Selecione apenas imagens JPG ou PNG." });
+      return;
+    }
+
+    try {
+      const novasFotos: FotoLocal[] = await Promise.all(
+        arquivos.map(async (arquivo) => ({
+          id: gerarIdFoto(),
+          tipo: tipoFotoSelecionado,
+          nomeArquivo: arquivo.name,
+          url: await arquivoParaDataUrl(arquivo),
+          sinaisRisco: sinaisSelecionados,
+          anexadaEm: new Date().toISOString(),
+        }))
+      );
+
+      const fotosAtualizadas = [...fotos, ...novasFotos];
+
+      setFotos(fotosAtualizadas);
+      salvarFotosNoCadastro(fotosAtualizadas);
+      setFeedbackFotos({ tipo: "sucesso", texto: `${novasFotos.length} foto(s) anexada(s) com sucesso.` });
+    } catch {
+      setFeedbackFotos({ tipo: "erro", texto: "Não foi possível anexar a imagem. Tente novamente." });
+    }
+  }
+
+  function excluirFoto(id: string) {
+    const fotosAtualizadas = fotos.filter((foto) => foto.id !== id);
+
+    setFotos(fotosAtualizadas);
+    salvarFotosNoCadastro(fotosAtualizadas);
+
+    setFeedbackFotos({
+      tipo: "info",
+      texto: fotosAtualizadas.length > 0 ? "Foto removida do cadastro." : "Todas as fotos foram removidas.",
+    });
+  }
+
+  const lidarComConclusao = async () => {
+    const camposFaltando = validarCamposObrigatoriosCadastro(dados);
+    if (camposFaltando.length > 0) {
+      setFeedbackFotos({
+        tipo: "erro",
+        texto: `Preencha os campos obrigatórios antes de concluir: ${camposFaltando.join(", ")}.`,
+      });
+      return;
+    }
+
+    const errosFormato = validarFormatosCadastro(dados);
+    if (errosFormato.length > 0) {
+      setFeedbackFotos({
+        tipo: "erro",
+        texto: `Corrija os campos fora do formato antes de concluir: ${errosFormato.join(" ")}`,
+      });
+      return;
+    }
+
+    if (modo !== "editar" && fotos.length === 0) {
+      setFeedbackFotos({
+        tipo: "erro",
+        texto: "Anexe ao menos uma foto da residência ou do entorno antes de concluir.",
+      });
+      return;
+    }
+
+    setEnviando(true);
+    setFeedbackFotos({ tipo: "info", texto: "Enviando cadastro. Aguarde..." });
+
+    const dadosNormalizados = normalizarCadastroParaEnvio(dados);
+
+    const payloadFinal = {
+      ...dadosNormalizados,
+      idProfissional: Number(localStorage.getItem("profissional-id")) || 1,
+      construcao: {
+        ...dadosNormalizados.construcao,
+        condicaoOcupacao: dadosNormalizados.construcao?.condicaoOcupacao || "proprio",
+      },
+      avaliacaoRisco: {
+        observacoes: observacoes,
+        historicoOcorrencias: sinaisSelecionados.join(", "),
+        areaRisco: dadosNormalizados.endereco?.bairro || "Zona de Risco Geral",
+      },
+      fotos: prepararFotosParaPayload(fotos),
+    };
+
+    onAtualizarDados?.({
+      avaliacaoRisco: payloadFinal.avaliacaoRisco,
+      fotos: payloadFinal.fotos,
+    });
+
+    if (modo === "editar" && !cadastroId) {
+      setFeedbackFotos({ tipo: "erro", texto: "Nenhum cadastro selecionado para edição." });
+      setEnviando(false);
+      return;
+    }
+
+    if (modo !== "editar" && !navigator.onLine) {
+      console.warn(
+        "Dispositivo offline detectado pelo navegador. Salvando na fila local..."
+      );
+
+      const salvoOffline = salvarPayloadNaFilaOffline(
+        payloadFinal,
+        "Você está sem internet! O cadastro foi salvo localmente e será enviado de forma automática assim que o sinal voltar."
+      );
+
+      setEnviando(false);
+
+      if (!salvoOffline) {
+        return;
+      }
+
+      if (onConcluir) {
+        onConcluir();
+      }
+
+      return;
+    }
+
+    try {
+      console.log("Tentando enviar JSON estruturado para o backend...", payloadFinal);
+
+      const resposta = modo === "editar"
+        ? await api.put(`/familias/${cadastroId}`, {
+          ...payloadFinal,
+          motivoAlteracao: "Cadastro atualizado pelo gestor",
+        })
+        : await api.post("/familias", payloadFinal);
+
+      if (resposta.status === 201 || resposta.status === 200) {
+        console.log("Cadastro enviado com sucesso para o backend.", resposta.data);
+        setFeedbackFotos({
+          tipo: "sucesso",
+          texto: modo === "editar" ? "Cadastro atualizado com sucesso." : "Cadastro de família realizado com sucesso.",
+        });
+
+        if (onConcluir) {
+          window.setTimeout(onConcluir, 900);
+        }
+      }
+    } catch (erro: any) {
+      if (erro?.response?.status === 400) {
+        const mensagem = obterMensagemErroCadastro(erro);
+        console.error("Cadastro rejeitado pela validacao do backend:", mensagem);
+        setFeedbackFotos({ tipo: "erro", texto: `Revise o cadastro antes de enviar: ${mensagem}` });
+        return;
+      }
+
+      if (modo === "editar") {
+        console.error("Erro ao atualizar cadastro:", erro);
+        setFeedbackFotos({ tipo: "erro", texto: "Não foi possível atualizar o cadastro." });
+        return;
+      }
+
+      console.error(
+        "Erro ou instabilidade na rede detectada. Redirecionando payload para fila offline:",
+        erro
+      );
+
+      const salvoOffline = salvarPayloadNaFilaOffline(
+        payloadFinal,
+        "Sinal instável detectado! O formulário foi armazenado com segurança no LocalStorage para sincronização futura."
+      );
+
+      if (salvoOffline && onConcluir) {
+        window.setTimeout(onConcluir, 900);
+      }
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  return (
+    <main className="fotos-page">
+      <header className="fotos-topbar">
+        <LogoTopo />
+
+        <nav className="cadastro-etapas" aria-label="Etapas do cadastro">
+          <button type="button" onClick={onIrResidencia ?? onVoltar}>
+            Residência
+          </button>
+
+          <button type="button" onClick={onVoltar}>
+            Família
+          </button>
+
+          <button className="ativa" type="button">
+            Fotos
+          </button>
+        </nav>
+      </header>
+
+      <section className="fotos-section">
+        <h1>Fotos da Residência e Entorno</h1>
+
+        <div className="camera-card" aria-label="Captura de foto">
+          <div className="camera-icon" aria-hidden="true" />
+        </div>
+
+        <label className="tipo-foto-field">
+          Tipo da foto
+          <select
+            value={tipoFotoSelecionado}
+            onChange={(event) =>
+              setTipoFotoSelecionado(event.target.value as TipoFoto)
+            }
+          >
+            {tiposFoto.map((tipo) => (
+              <option key={tipo.value} value={tipo.value}>
+                {tipo.label}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <input
+          ref={inputCameraRef}
+          className="fotos-input-arquivo"
+          type="file"
+          accept="image/jpeg,image/png"
+          capture="environment"
+          multiple
+          onChange={lidarComSelecaoDeArquivos}
+        />
+
+        <input
+          ref={inputGaleriaRef}
+          className="fotos-input-arquivo"
+          type="file"
+          accept="image/jpeg,image/png"
+          multiple
+          onChange={lidarComSelecaoDeArquivos}
+        />
+
+        <div className="fotos-upload-actions">
+          <button
+            className="tirar-foto-button"
+            type="button"
+            onClick={() => inputCameraRef.current?.click()}
+          >
+            Tirar Foto
+          </button>
+
+          <button
+            className="galeria-button"
+            type="button"
+            onClick={() => inputGaleriaRef.current?.click()}
+          >
+            Selecionar da Galeria
+          </button>
+        </div>
+
+        {feedbackFotos ? (
+          <p className={`fotos-feedback ${feedbackFotos.tipo}`} role="status">
+            {feedbackFotos.texto}
+          </p>
+        ) : null}
+
+        <div className="fotos-grid">
+          {fotos.length === 0 ? (
+            <p className="fotos-vazio">
+              Nenhuma foto anexada ainda. Adicione ao menos uma imagem da
+              residência ou do entorno.
+            </p>
+          ) : (
+            fotos.map((foto) => (
+              <article className="foto-card" key={foto.id}>
+                <button type="button" onClick={() => excluirFoto(foto.id)}>
+                  Excluir
+                </button>
+
+                <img
+                  className="foto-preview preenchida"
+                  src={foto.url}
+                  alt={`Foto anexada: ${foto.nomeArquivo}`}
+                />
+
+                <strong>
+                  {tiposFoto.find((tipo) => tipo.value === foto.tipo)?.label ??
+                    "Foto"}
+                </strong>
+
+                <span className="foto-nome">{foto.nomeArquivo}</span>
+              </article>
+            ))
+          )}
+        </div>
+      </section>
+
+      <section className="fotos-section">
+        <h2>Sinais de risco observados</h2>
+
+        <div className="sinais-risco-lista">
+          {sinaisRisco.map((sinal) => (
+            <label key={sinal}>
+              <input
+                type="checkbox"
+                checked={sinaisSelecionados.includes(sinal)}
+                onChange={() => lidarComSinalCheckbox(sinal)}
+              />{" "}
+              {sinal}
+            </label>
+          ))}
+        </div>
+      </section>
+
+      <section className="fotos-section">
+        <label className="observacoes-fotos-field">
+          Observações adicionais
+          <textarea
+            value={observacoes}
+            onChange={(e) => setObservacoes(e.target.value)}
+            placeholder="Descreva detalhes visuais relevantes da área de risco..."
+          />
+        </label>
+      </section>
+
+      <footer className="fotos-actions">
+        <button type="button" onClick={onVoltar} disabled={enviando}>
+          Voltar
+        </button>
+
+        <button
+          type="button"
+          onClick={lidarComConclusao}
+          disabled={enviando}
+          style={{
+            backgroundColor: enviando ? "#bdc3c7" : "#00336a",
+            color: "white",
+            fontWeight: "bold",
+          }}
+        >
+          {enviando ? "Enviando..." : modo === "editar" ? "Salvar alterações" : "Concluir"}
+        </button>
+      </footer>
+    </main>
+  );
+}

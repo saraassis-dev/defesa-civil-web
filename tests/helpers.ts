@@ -22,6 +22,7 @@ export function validFamily(overrides: Record<string, any> = {}): Record<string,
       dataNascimento: '1980-05-10',
       sexo: 'feminino',
       cpf: '123.456.789-00',
+      telefone: '(11) 99999-0000',
       vulnerabilidade: { tipoMobilidade: 'normal' }
     },
     moradia: {

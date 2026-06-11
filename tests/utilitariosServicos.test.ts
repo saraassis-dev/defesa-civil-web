@@ -6,6 +6,7 @@ import { calculateAge, calculateAgeGroups, emptyAgeGroups, getAgeGroup } from '.
 import { csvValue, toCsv } from '../src/utils/csv.util';
 import { createHttpError } from '../src/utils/http.util';
 import { getDatabaseConfig } from '../src/config/banco.config';
+import { toReportFilters, validateReportFilters } from '../src/dtos/relatorio.dto';
 import { assertCanEdit, assertCanExport, assertCanInactivate, getPermissions } from '../src/services/usuario.service';
 
 // Migration e utilitarios puros entram nesta suite para proteger regras sem subir banco.
@@ -67,7 +68,46 @@ test('[utils csv][RF019] serializa nulo como vazio', () => {
 
 test('[utils csv][RF019] monta cabecalho e linhas', () => {
   const csv = toCsv([{ id: '1', nome: 'Maria' }], [{ key: 'id', header: 'id' }, { key: 'nome', header: 'nome' }]);
-  assert.equal(csv, 'id,nome\n"1","Maria"');
+  assert.equal(csv, '"id";"nome"\n"1";"Maria"');
+});
+
+test('[GET /relatorios/exportar][RF019] filtros ignoram paginacao', () => {
+  const filters = toReportFilters({
+    nome: 'Maria',
+    bairro: 'Centro',
+    area_risco: 'Area 1',
+    setor_risco: 'Setor 1',
+    grau_risco: 'R4',
+    vulnerabilidade: 'visual',
+    tipo_mobilidade: 'acamado',
+    tipo_deficiencia: 'motora',
+    gestante: 'true',
+    lactante: 'false',
+    crianca: 'true',
+    idoso: 'false',
+    chefe_familia: 'Maria',
+    data_alteracao: '2026-06-02',
+    status: 'ativo',
+    prioridade: 'alta',
+    incluir_inativos: 'true',
+    pagina: 'abc',
+    limite: '1'
+  });
+
+  assert.deepEqual(filters, {
+    bairro: 'Centro',
+    vulnerabilidade: 'visual',
+    crianca: true,
+    idoso: false,
+    chefeFamilia: 'Maria',
+    dataAlteracao: '2026-06-02',
+    status: 'ativo',
+    incluirInativos: true
+  });
+  assert.deepEqual(validateReportFilters({ pagina: 'abc', limite: '0' }), []);
+  assert.deepEqual(validateReportFilters({ area_risco: 'x', setor_risco: 'y', grau_risco: 'R9', tipo_mobilidade: 'x', gestante: 'sim', prioridade: 'urgente' }), []);
+  assert.deepEqual(validateReportFilters({ crianca: 'sim', idoso: 'nao' }), ['crianca deve ser true ou false', 'idoso deve ser true ou false']);
+  assert.deepEqual(validateReportFilters({ data_alteracao: 'data-invalida', status: 'arquivado' }), ['data_alteracao deve ser uma data valida', 'status deve ser ativo ou inativo']);
 });
 
 test('[utils auditoria][RN09] achata objeto simples', () => {
@@ -135,6 +175,21 @@ test('[database DER] migration usa CHEFE_FAMILIA do DER novo', () => {
 test('[database DER] migration usa VINCULO_MORADIA_PESSOA para vinculo e historico', () => {
   assert.ok(migrationSql.includes('CREATE TABLE IF NOT EXISTS "VINCULO_MORADIA_PESSOA"'));
   assert.equal(migrationSql.includes('CREATE TABLE IF NOT EXISTS "HISTORICO_ALTERACAO"'), false);
+});
+
+test('[database offline] migration adiciona metadados de versionamento em MORADIA', () => {
+  assert.ok(migrationSql.includes('versao INTEGER NOT NULL DEFAULT 1'));
+  assert.ok(migrationSql.includes('ADD COLUMN IF NOT EXISTS versao INTEGER NOT NULL DEFAULT 1'));
+  assert.ok(migrationSql.includes('ultima_mutacao_cliente VARCHAR(100)'));
+  assert.ok(migrationSql.includes('ADD COLUMN IF NOT EXISTS ultima_mutacao_cliente VARCHAR(100)'));
+});
+
+test('[database offline] migration cria trigger idempotente para atualizar versao da MORADIA', () => {
+  assert.ok(migrationSql.includes('CREATE OR REPLACE FUNCTION atualizar_metadados_moradia()'));
+  assert.ok(migrationSql.includes('NEW.data_atualizacao = CURRENT_TIMESTAMP'));
+  assert.ok(migrationSql.includes('NEW.versao = COALESCE(OLD.versao, 1) + 1'));
+  assert.ok(migrationSql.includes("tgname = 'trg_moradia_atualizar_metadados'"));
+  assert.ok(migrationSql.includes('CREATE TRIGGER trg_moradia_atualizar_metadados'));
 });
 
 test('[GET /usuarios/permissoes][RF008/RN10] perfil gestor tem permissoes administrativas', () => {

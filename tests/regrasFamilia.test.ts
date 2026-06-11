@@ -6,6 +6,7 @@ import {
   toFamilyFilters,
   toHealthDto,
   toPhotoDto,
+  toSyncOperationsDto,
   toUpdateFamilyDto,
   validateAnimalDto,
   validateFamilyFilters,
@@ -13,6 +14,7 @@ import {
   validateHealthDto,
   validatePhotoDto,
   validateSyncFamiliesDto,
+  validateSyncOperationsDto,
   validateUpdateFamilyDto
 } from '../src/dtos/familia.dto';
 import {
@@ -52,11 +54,10 @@ test('[POST /familias][RF001/RN01] exige endereco para iniciar cadastro', () => 
   assert.ok(errors.includes('endereco e obrigatorio para iniciar o cadastro (RN01)'));
 });
 
-test('[POST /familias][RF001] exige rua numero e bairro do endereco', () => {
-  const payload = validFamily({ endereco: { rua: '', numero: '', bairro: '' } });
+test('[POST /familias][RF001] exige coordenadas e bairro do endereco', () => {
+  const payload = validFamily({ endereco: { bairro: '', coordenadas: null } });
   const errors = validateCreateFamilyDto(payload);
-  assert.ok(errors.includes('endereco.rua e obrigatorio'));
-  assert.ok(errors.includes('endereco.numero e obrigatorio'));
+  assert.ok(errors.includes('endereco.coordenadas deve ser informado por GPS ou insercao manual'));
   assert.ok(errors.includes('endereco.bairro e obrigatorio'));
 });
 
@@ -91,10 +92,10 @@ test('[POST /familias][RF016/RN07] valida grau de risco R1-R4', () => {
   assert.ok(errors.some((error) => error.includes('RN07')));
 });
 
-test('[POST /familias][RF016/RN07] exige area de risco', () => {
-  const payload = validFamily({ avaliacaoRisco: { areaRisco: '' } });
-  delete payload.moradia.setorRisco;
-  assert.ok(validateCreateFamilyDto(payload).includes('avaliacaoRisco.areaRisco e obrigatorio'));
+test('[POST /familias][RF016/RN07] aceita area de risco opcional no cadastro inicial', () => {
+  const payload = validFamily();
+  delete payload.avaliacaoRisco;
+  assert.deepEqual(validateCreateFamilyDto(payload), []);
 });
 
 test('[POST /familias][RF014] exige dados basicos do responsavel', () => {
@@ -106,9 +107,9 @@ test('[POST /familias][RF014] exige dados basicos do responsavel', () => {
   assert.ok(errors.includes('responsavel.sexo deve ser masculino, feminino ou nao_informado'));
 });
 
-test('[POST /familias][RN12] exige parentesco dos membros', () => {
+test('[POST /familias][RN12] aceita parentesco ausente dos membros', () => {
   const errors = validateCreateFamilyDto(validFamily({ moradores: [{ nomeCompleto: 'Ana', dataNascimento: '2010-01-01', sexo: 'feminino' }] }));
-  assert.ok(errors.includes('membros[0].parentesco e obrigatorio (RN12)'));
+  assert.deepEqual(errors, []);
 });
 
 test('[POST /familias][RN12] valida parentesco dos membros', () => {
@@ -192,6 +193,32 @@ test('[POST /familias/sincronizar][RF002/RN03] exige ao menos um cadastro', () =
 
 test('[POST /familias/sincronizar][RF002/RN03] aceita lote de cadastros', () => {
   assert.deepEqual(validateSyncFamiliesDto({ cadastros: [validFamily()] }), []);
+});
+
+test('[POST /familias/sincronizar-operacoes][RF002/sincronizacao offline] exige operacoes como array', () => {
+  assert.deepEqual(validateSyncOperationsDto({ operacoes: 'x' }), ['operacoes deve ser um array']);
+});
+
+test('[POST /familias/sincronizar-operacoes][RF002/sincronizacao offline] exige ao menos uma operacao', () => {
+  assert.deepEqual(validateSyncOperationsDto({ operacoes: [] }), ['operacoes deve conter pelo menos um item']);
+});
+
+test('[POST /familias/sincronizar-operacoes][RF002/sincronizacao offline] normaliza aliases da fila offline', () => {
+  const dto = toSyncOperationsDto({
+    operacoes: [{
+      client_mutation_id: 'op-001',
+      tipo: 'atualizar_residencia',
+      id_moradia: 10,
+      base_version: '3',
+      payload: { endereco: { rua: 'Rua Atualizada' } }
+    }]
+  });
+
+  assert.equal(dto.operacoes[0].clientMutationId, 'op-001');
+  assert.equal(dto.operacoes[0].tipo, 'atualizar_residencia');
+  assert.equal(dto.operacoes[0].idMoradia, '10');
+  assert.equal(dto.operacoes[0].baseVersion, 3);
+  assert.deepEqual(dto.operacoes[0].payload, { endereco: { rua: 'Rua Atualizada' } });
 });
 
 test('[POST /familias/prioridade][RF005/RN06] normaliza mobilidade_reduzida para reduzida', () => {
@@ -377,7 +404,7 @@ test('[POST /familias/:id/fotos][RF013] mapeia foto DTO', () => {
 });
 
 test('[POST /familias/:id/animais][RF018/RN16] mapeia quantidade padrao', () => {
-  assert.deepEqual(toAnimalDto({ especie: 'cao' }), { especie: 'cao', porte: null, quantidade: 1, observacoes: null });
+  assert.deepEqual(toAnimalDto({ especie: 'cao' }), { especie: 'cao', porte: null, quantidade: 1, observacoes: null, fotos: [] });
 });
 
 test('[POST /familias/:id/animais][RF018/RN16] mapeia campos completos', () => {
@@ -385,7 +412,8 @@ test('[POST /familias/:id/animais][RF018/RN16] mapeia campos completos', () => {
     especie: 'gato',
     porte: 'pequeno',
     quantidade: 2,
-    observacoes: 'medroso'
+    observacoes: 'medroso',
+    fotos: []
   });
 });
 
@@ -417,9 +445,23 @@ test('[GET /familias/busca][RF011/RF012] normaliza filtros operacionais', () => 
 });
 
 test('[PUT /familias/:id][RF017/RN09] normaliza payload de atualizacao', () => {
-  const dto = toUpdateFamilyDto({ id_profissional: '3', motivo_alteracao: 'correcao', avaliacao_risco: { areaRisco: 'A2' }, moradores: [{ id: '10' }] });
+  const dto = toUpdateFamilyDto({
+    id_profissional: '3',
+    motivo_alteracao: 'correcao',
+    base_version: '7',
+    client_mutation_id: 'mutacao-local-001',
+    avaliacao_risco: { areaRisco: 'A2' },
+    moradores: [{ id: '10' }]
+  });
   assert.equal(dto.idProfissional, 3);
   assert.equal(dto.motivoAlteracao, 'correcao');
+  assert.equal(dto.baseVersion, 7);
+  assert.equal(dto.clientMutationId, 'mutacao-local-001');
   assert.deepEqual(dto.avaliacaoRisco, { areaRisco: 'A2' });
   assert.deepEqual(dto.membros, [{ id: '10' }]);
+});
+
+test('[PUT /familias/:id][offline conflitos] valida baseVersion positivo quando informado', () => {
+  const errors = validateUpdateFamilyDto({ baseVersion: 0, clientMutationId: 'mutacao-local-001' });
+  assert.ok(errors.includes('baseVersion deve ser um numero inteiro positivo'));
 });

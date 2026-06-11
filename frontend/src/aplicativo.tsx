@@ -1,0 +1,644 @@
+﻿import { useEffect, useState } from "react";
+import CadastroNovo from "./pages/agente/cadastroNovo";
+import ComposicaoFamiliar from "./pages/agente/composicaoFamiliar";
+import EditarAnimal from "./pages/agente/editarAnimal";
+import EditarMembro from "./pages/agente/editarMembro";
+import FilaOffline from "./pages/agente/filaOffline";
+import Fotos from "./pages/agente/fotos";
+import IdentificacaoAgente from "./pages/agente/identificacaoAgente";
+import VisaoGeralAgente from "./pages/agente/visaoGeralAgente";
+import DetalhesCadastro from "./pages/gestor/detalhesCadastro";
+import InformacoesUsuarios from "./pages/gestor/informacoesUsuarios";
+import TelaInicial from "./pages/gestor/telaInicial";
+import api from "./services/api";
+import { OfflineService } from "./services/offline.service";
+
+type Tela = "login" | "usuarios" | "detalhes" | "editarCadastro" | "editarFamilia" | "editarMembro" | "editarAnimal" | "editarFotos";
+
+type TelaAgente =
+  | "login"
+  | "identificacaoAgente"
+  | "visaoGeral"
+  | "cadastroNovo"
+  | "composicaoFamiliar"
+  | "adicionarMembro"
+  | "editarAnimal"
+  | "editarMembro"
+  | "fotos"
+  | "filaOffline";
+
+function mapearFamiliaParaFormulario(familia: any, base: any) {
+  const responsavel = familia.responsavel ?? {};
+  const vulnerabilidade = responsavel.vulnerabilidade ?? {};
+
+  return {
+    ...base,
+    idProfissional: Number(localStorage.getItem("profissional-id")) || Number(familia.idProfissional) || base.idProfissional,
+    moradia: {
+      ...base.moradia,
+      ...(familia.moradia ?? {}),
+    },
+    endereco: {
+      ...base.endereco,
+      ...(familia.endereco ?? {}),
+    },
+    construcao: {
+      ...base.construcao,
+      ...(familia.construcao ?? {}),
+    },
+    avaliacaoRisco: {
+      ...base.avaliacaoRisco,
+      ...(familia.avaliacaoRisco ?? {}),
+    },
+    responsavel: {
+      ...base.responsavel,
+      ...responsavel,
+      vulnerabilidade: {
+        ...base.responsavel.vulnerabilidade,
+        ...vulnerabilidade,
+      },
+    },
+    membros: (familia.membros ?? []).map((membro: any) => ({
+      ...membro,
+      vulnerabilidade: {
+        tipoMobilidade: "normal",
+        tipoDeficiencia: "nenhuma",
+        observacao: "",
+        ...(membro.vulnerabilidade ?? {}),
+      },
+    })),
+    animais: (familia.animais ?? []).map((animal: any) => ({
+      ...animal,
+      tipo: animal.tipo ?? animal.especie ?? "",
+      fotos: Array.isArray(animal.fotos) ? animal.fotos : [],
+    })),
+    fotos: (familia.fotos ?? []).map((foto: any) => ({
+      id: foto.id ?? `${Date.now()}-${Math.random()}`,
+      tipo: foto.tipo ?? "outro",
+      nomeArquivo: foto.nomeArquivo ?? "foto-anexada.png",
+      url: foto.url,
+      sinaisRisco: foto.sinaisRisco ?? [],
+      anexadaEm: foto.anexadaEm ?? new Date().toISOString(),
+    })).filter((foto: any) => Boolean(foto.url)),
+  };
+}
+
+function criarCadastroVazio(idProfissional: number) {
+  return {
+    idProfissional,
+    moradia: {
+      status: "ativo",
+      destinoEvacuacao: "",
+      meioRecebimentoAlerta: "",
+      possuiVeiculo: null as boolean | null,
+    },
+    endereco: {
+      rua: "",
+      numero: "",
+      bairro: "",
+      complemento: "",
+      cidade: "",
+      cep: "",
+      estado: "",
+      pais: "",
+      referencia: "",
+      coordenadas: null,
+    },
+    construcao: {
+      numeroPavimentos: "1",
+      tipoConstrucao: "",
+      usoImovel: "residencial",
+      condicaoOcupacao: "",
+      tempoResidencia: "",
+      grauRisco: "R1",
+    },
+    avaliacaoRisco: {
+      observacoes: "",
+      historicoOcorrencias: "",
+      areaRisco: "",
+    },
+    responsavel: {
+      nomeCompleto: "",
+      dataNascimento: "",
+      sexo: "nao_informado",
+      renda: "",
+      escolaridade: "",
+      statusVida: "ativo",
+      nomeSocial: "",
+      apelido: "",
+      cpf: "",
+      rg: "",
+      telefone: "",
+      telefoneEmergencia: "",
+      email: "",
+      nis: "",
+      corRaca: "nao_informado",
+      estadoCivil: "outro",
+      nomePai: "",
+      nomeMae: "",
+      profissao: "",
+      vulnerabilidade: {
+        tipoMobilidade: "normal",
+        tipoDeficiencia: "nenhuma",
+        observacao: "",
+        gestante: false,
+        periodoGestacional: "",
+        lactante: false,
+        periodoAmamentacao: "",
+      },
+    },
+    membros: [] as any[],
+    animais: [] as any[],
+    fotos: [] as any[],
+  };
+}
+
+export default function App() {
+  useEffect(() => {
+    OfflineService.sincronizarFilaPendente();
+
+    const lidarComRedeAtiva = () => {
+      OfflineService.sincronizarFilaPendente();
+    };
+
+    window.addEventListener("online", lidarComRedeAtiva);
+
+    return () => {
+      window.removeEventListener("online", lidarComRedeAtiva);
+    };
+  }, []);
+
+  const [fluxoAtivo, setFluxoAtivo] = useState<"login" | "agente" | "gestor">(
+    () => {
+      const perfilSalvo = localStorage.getItem("user-profile");
+
+      if (perfilSalvo === "agente_campo") {
+        return "agente";
+      }
+
+      if (perfilSalvo === "gestor") {
+        return "gestor";
+      }
+
+      return "login";
+    }
+  );
+
+  const [tela, setTela] = useState<Tela>("login");
+
+  const [telaAgente, setTelaAgente] = useState<TelaAgente>(() => {
+    const idProfissionalExistente = localStorage.getItem("profissional-id");
+    const perfilSalvo = localStorage.getItem("user-profile");
+
+    if (perfilSalvo === "agente_campo") {
+      return idProfissionalExistente ? "visaoGeral" : "identificacaoAgente";
+    }
+
+    return "login";
+  });
+
+  const [codigoAcesso, setCodigoAcesso] = useState("");
+  const [cadastroGestorSelecionadoId, setCadastroGestorSelecionadoId] = useState<string | null>(null);
+
+  const [indiceAnimalEditando, setIndiceAnimalEditando] = useState<number | null>(null);
+  const [indiceMembroEditando, setIndiceMembroEditando] = useState<number | null>(null);
+
+  const [cadastroDados, setCadastroDados] = useState({
+    idProfissional: Number(localStorage.getItem("profissional-id")) || 1,
+
+    moradia: {
+      status: "ativo",
+      destinoEvacuacao: "",
+      meioRecebimentoAlerta: "",
+      possuiVeiculo: null as boolean | null,
+    },
+
+    endereco: {
+      rua: "",
+      numero: "",
+      bairro: "",
+      complemento: "",
+      cidade: "",
+      cep: "",
+      estado: "",
+      pais: "",
+      referencia: "",
+      coordenadas: null,
+    },
+
+    construcao: {
+      numeroPavimentos: "1",
+      tipoConstrucao: "",
+      usoImovel: "residencial",
+      condicaoOcupacao: "",
+      tempoResidencia: "",
+      grauRisco: "R1",
+    },
+
+    avaliacaoRisco: {
+      observacoes: "",
+      historicoOcorrencias: "",
+      areaRisco: "",
+    },
+
+    responsavel: {
+      nomeCompleto: "",
+      dataNascimento: "",
+      sexo: "nao_informado",
+      renda: "",
+      escolaridade: "",
+      statusVida: "ativo",
+      nomeSocial: "",
+      apelido: "",
+      cpf: "",
+      rg: "",
+      telefone: "",
+      telefoneEmergencia: "",
+      email: "",
+      nis: "",
+      corRaca: "nao_informado",
+      estadoCivil: "outro",
+      nomePai: "",
+      nomeMae: "",
+      profissao: "",
+      vulnerabilidade: {
+        tipoMobilidade: "normal",
+        tipoDeficiencia: "nenhuma",
+        observacao: "",
+        gestante: false,
+        periodoGestacional: "",
+        lactante: false,
+        periodoAmamentacao: "",
+      },
+    },
+
+    membros: [] as any[],
+    animais: [] as any[],
+    fotos: [] as any[],
+  });
+
+  useEffect(() => {
+    const verificarGuardDeRotas = () => {
+      const caminhoAtual = window.location.pathname;
+      const perfilSalvo = localStorage.getItem("user-profile");
+
+      if (caminhoAtual.includes("/gestor") && perfilSalvo === "agente_campo") {
+        alert("Acesso negado! Seu perfil de Agente de Campo nÃ£o possui permissÃµes administrativas para acessar o painel do Gestor.");
+        
+        window.history.pushState({}, "", "/agente");
+        setFluxoAtivo("agente");
+        setTelaAgente("visaoGeral");
+      }
+    };
+
+    verificarGuardDeRotas();
+    window.addEventListener("popstate", verificarGuardDeRotas);
+
+    return () => {
+      window.removeEventListener("popstate", verificarGuardDeRotas);
+    };
+  }, [fluxoAtivo, telaAgente]);
+
+  const lidarComEntrada = () => {
+    if (codigoAcesso === "100") {
+      localStorage.setItem("user-profile", "agente_campo");
+      window.history.pushState({}, "", "/agente");
+      setFluxoAtivo("agente");
+      setTelaAgente("identificacaoAgente");
+      return;
+    }
+
+    if (codigoAcesso === "001") {
+      localStorage.setItem("user-profile", "gestor");
+      localStorage.setItem("profissional-id", "2");
+      window.history.pushState({}, "", "/gestor");
+      setFluxoAtivo("gestor");
+      setTela("usuarios");
+      return;
+    }
+
+    alert("CÃ³digo nÃ£o reconhecido! Use '100' para Agente ou '001' para Gestor.");
+  };
+
+  async function iniciarEdicaoGestor(id: string) {
+    try {
+      const resposta = await api.get(`/familias/${id}`);
+      setCadastroDados((prev) => mapearFamiliaParaFormulario(resposta.data.familia, prev));
+      setCadastroGestorSelecionadoId(id);
+      setIndiceAnimalEditando(null);
+      setTela("editarCadastro");
+    } catch (error) {
+      console.error("Erro ao carregar cadastro para ediÃ§Ã£o:", error);
+      alert("NÃ£o foi possÃ­vel carregar o cadastro para ediÃ§Ã£o.");
+    }
+  }
+
+  if (fluxoAtivo === "agente") {
+    if (telaAgente === "identificacaoAgente") {
+      return <IdentificacaoAgente />;
+    }
+
+    if (telaAgente === "visaoGeral") {
+      return (
+        <VisaoGeralAgente
+          onVoltar={() => {
+            localStorage.removeItem("user-profile");
+            localStorage.removeItem("profissional-id");
+            localStorage.removeItem("profissional-nome");
+
+            window.history.pushState({}, "", "/");
+
+            setFluxoAtivo("login");
+            setTelaAgente("login");
+            setCodigoAcesso("");
+            setIndiceAnimalEditando(null);
+            setIndiceMembroEditando(null);
+          }}
+          onNovoCadastro={() => {
+            setIndiceAnimalEditando(null);
+            setIndiceMembroEditando(null);
+            
+            const idAgenteReal = Number(localStorage.getItem("profissional-id")) || 1;
+            setCadastroDados(criarCadastroVazio(idAgenteReal));
+
+            setTelaAgente("cadastroNovo");
+          }}
+          onFilaOffline={() => setTelaAgente("filaOffline")}
+        />
+      );
+    }
+
+    if (telaAgente === "filaOffline") {
+      return <FilaOffline onVoltar={() => setTelaAgente("visaoGeral")} />;
+    }
+
+    if (telaAgente === "cadastroNovo") {
+      return (
+        <CadastroNovo
+          dados={cadastroDados}
+          onAtualizarDados={(novosDados: any) =>
+            setCadastroDados((prev) => ({ ...prev, ...novosDados }))
+          }
+          onCancelar={() => setTelaAgente("visaoGeral")}
+          onProximo={() => setTelaAgente("composicaoFamiliar")}
+          onIrFotos={() => setTelaAgente("fotos")}
+        />
+      );
+    }
+
+    if (telaAgente === "composicaoFamiliar") {
+      return (
+        <ComposicaoFamiliar
+          dados={cadastroDados}
+          onAtualizarDados={(novosDados: any) =>
+            setCadastroDados((prev) => ({ ...prev, ...novosDados }))
+          }
+          onVoltar={() => setTelaAgente("cadastroNovo")}
+          onProximo={() => setTelaAgente("fotos")}
+          onAdicionarMembro={() => {
+            setIndiceMembroEditando(null);
+            setTelaAgente("adicionarMembro");
+          }}
+          onEditarMembro={(indice?: number) => {
+            setIndiceMembroEditando(typeof indice === "number" ? indice : null);
+            setTelaAgente("editarMembro");
+          }}
+          onEditarAnimal={(indice?: number) => {
+            setIndiceAnimalEditando(typeof indice === "number" ? indice : null);
+            setTelaAgente("editarAnimal");
+          }}
+        />
+      );
+    }
+
+    if (telaAgente === "adicionarMembro" || telaAgente === "editarMembro") {
+      const membroSelecionado =
+        indiceMembroEditando !== null
+          ? cadastroDados.membros[indiceMembroEditando]
+          : null;
+
+      return (
+        <EditarMembro
+          modo={telaAgente === "adicionarMembro" ? "adicionar" : "editar"}
+          dados={cadastroDados}
+          membroEditando={membroSelecionado}
+          indiceMembroEditando={indiceMembroEditando}
+          onAtualizarDados={(novosDados: any) =>
+            setCadastroDados((prev) => ({ ...prev, ...novosDados }))
+          }
+          onCancelar={() => {
+            setIndiceMembroEditando(null);
+            setTelaAgente("composicaoFamiliar");
+          }}
+          onSalvar={() => {
+            setIndiceMembroEditando(null);
+            setTelaAgente("composicaoFamiliar");
+          }}
+        />
+      );
+    }
+
+    if (telaAgente === "editarAnimal") {
+      const animalSelecionado =
+        indiceAnimalEditando !== null
+          ? cadastroDados.animais[indiceAnimalEditando]
+          : null;
+
+      return (
+        <EditarAnimal
+          dados={cadastroDados}
+          animalEditando={animalSelecionado}
+          indiceAnimalEditando={indiceAnimalEditando}
+          onAtualizarDados={(novosDados: any) =>
+            setCadastroDados((prev) => ({ ...prev, ...novosDados }))
+          }
+          onCancelar={() => {
+            setIndiceAnimalEditando(null);
+            setTelaAgente("composicaoFamiliar");
+          }}
+          onSalvar={() => {
+            setIndiceAnimalEditando(null);
+            setTelaAgente("composicaoFamiliar");
+          }}
+        />
+      );
+    }
+
+    if (telaAgente === "fotos") {
+      return (
+        <Fotos
+          dados={cadastroDados}
+          onAtualizarDados={(novosDados: any) =>
+            setCadastroDados((prev) => ({ ...prev, ...novosDados }))
+          }
+          onVoltar={() => setTelaAgente("composicaoFamiliar")}
+          onIrResidencia={() => setTelaAgente("cadastroNovo")}
+          onConcluir={() => {
+            setIndiceAnimalEditando(null);
+            setIndiceMembroEditando(null);
+            
+            const idAgenteReal = Number(localStorage.getItem("profissional-id")) || 1;
+            setCadastroDados(criarCadastroVazio(idAgenteReal));
+
+            setTelaAgente("visaoGeral");
+          }}
+        />
+      );
+    }
+  }
+
+  if (fluxoAtivo === "gestor") {
+    if (tela === "usuarios") {
+      return (
+        <InformacoesUsuarios
+          onVoltar={() => {
+            localStorage.removeItem("user-profile");
+            localStorage.removeItem("profissional-id");
+
+            window.history.pushState({}, "", "/");
+
+            setFluxoAtivo("login");
+            setTela("login");
+            setCodigoAcesso("");
+            setIndiceAnimalEditando(null);
+            setIndiceMembroEditando(null);
+          }}
+          onSelecionarUsuario={(id) => {
+            // Ajuste atual: guarda o id real da familia para buscar GET /familias/:id no detalhe.
+            setCadastroGestorSelecionadoId(id);
+            setTela("detalhes");
+          }}
+        />
+      );
+    }
+
+    if (tela === "detalhes") {
+      return (
+        <DetalhesCadastro
+          cadastroId={cadastroGestorSelecionadoId}
+          onVoltar={() => setTela("usuarios")}
+          onEditar={(id) => iniciarEdicaoGestor(id)}
+          onArquivado={() => setTela("usuarios")}
+        />
+      );
+    }
+
+    if (tela === "editarCadastro") {
+      return (
+        <CadastroNovo
+          dados={cadastroDados}
+          onAtualizarDados={(novosDados: any) =>
+            setCadastroDados((prev) => ({ ...prev, ...novosDados }))
+          }
+          onCancelar={() => setTela("detalhes")}
+          onProximo={() => setTela("editarFamilia")}
+          onIrFotos={() => setTela("editarFotos")}
+        />
+      );
+    }
+
+    if (tela === "editarFamilia") {
+      return (
+        <ComposicaoFamiliar
+          dados={cadastroDados}
+          onAtualizarDados={(novosDados: any) =>
+            setCadastroDados((prev) => ({ ...prev, ...novosDados }))
+          }
+          onVoltar={() => setTela("editarCadastro")}
+          onProximo={() => setTela("editarFotos")}
+          onAdicionarMembro={() => {
+            setIndiceMembroEditando(null);
+            setTela("editarMembro");
+          }}
+          onEditarMembro={(indice?: number) => {
+            setIndiceMembroEditando(typeof indice === "number" ? indice : null);
+            setTela("editarMembro");
+          }}
+          onEditarAnimal={(indice?: number) => {
+            setIndiceAnimalEditando(typeof indice === "number" ? indice : null);
+            setTela("editarAnimal");
+          }}
+        />
+      );
+    }
+
+    if (tela === "editarMembro") {
+      const membroSelecionado =
+        indiceMembroEditando !== null
+          ? cadastroDados.membros[indiceMembroEditando]
+          : null;
+
+      return (
+        <EditarMembro
+          modo={indiceMembroEditando === null ? "adicionar" : "editar"}
+          dados={cadastroDados}
+          membroEditando={membroSelecionado}
+          indiceMembroEditando={indiceMembroEditando}
+          onAtualizarDados={(novosDados: any) =>
+            setCadastroDados((prev) => ({ ...prev, ...novosDados }))
+          }
+          onCancelar={() => {
+            setIndiceMembroEditando(null);
+            setTela("editarFamilia");
+          }}
+          onSalvar={() => {
+            setIndiceMembroEditando(null);
+            setTela("editarFamilia");
+          }}
+        />
+      );
+    }
+
+    if (tela === "editarAnimal") {
+      const animalSelecionado =
+        indiceAnimalEditando !== null
+          ? cadastroDados.animais[indiceAnimalEditando]
+          : null;
+
+      return (
+        <EditarAnimal
+          dados={cadastroDados}
+          animalEditando={animalSelecionado}
+          indiceAnimalEditando={indiceAnimalEditando}
+          onAtualizarDados={(novosDados: any) =>
+            setCadastroDados((prev) => ({ ...prev, ...novosDados }))
+          }
+          onCancelar={() => {
+            setIndiceAnimalEditando(null);
+            setTela("editarFamilia");
+          }}
+          onSalvar={() => {
+            setIndiceAnimalEditando(null);
+            setTela("editarFamilia");
+          }}
+        />
+      );
+    }
+
+    if (tela === "editarFotos") {
+      return (
+        <Fotos
+          dados={cadastroDados}
+          modo="editar"
+          cadastroId={cadastroGestorSelecionadoId}
+          onAtualizarDados={(novosDados: any) =>
+            setCadastroDados((prev) => ({ ...prev, ...novosDados }))
+          }
+          onVoltar={() => setTela("editarFamilia")}
+          onIrResidencia={() => setTela("editarCadastro")}
+          onConcluir={() => setTela("detalhes")}
+        />
+      );
+    }
+  }
+
+  return (
+    <TelaInicial
+      value={codigoAcesso}
+      onChange={(e: any) => setCodigoAcesso(e.target.value)}
+      onEntrar={lidarComEntrada}
+    />
+  );
+}
+
+
