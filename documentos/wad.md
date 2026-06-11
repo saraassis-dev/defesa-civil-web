@@ -583,7 +583,7 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 
 ### 3.2.1. Diagrama de Arquitetura (sprints 3 e 4)
 
-&ensp;A arquitetura do sistema foi desenvolvida seguindo o padrão de Arquitetura em Camadas (Layered Architecture), utilizando TypeScript no ambiente Node.js. Essa abordagem garante a separação de responsabilidades, facilitando a manutenção do código, a criação de testes automatizados e a escalabilidade do projeto.
+&ensp;A arquitetura do sistema foi desenvolvida seguindo o padrão de Arquitetura em Camadas (Layered Architecture), utilizando TypeScript no ambiente Node.js. Essa abordagem garante separação de responsabilidades, facilita a manutenção do código, favorece a criação de testes automatizados e permite a evolução modular da solução. A estrutura real do projeto confirma essa organização por meio de diretórios específicos para `controllers`, `services`, `repositories`, `middlewares`, `dtos`, `routes`, `docs`, `utils`, `types` e `views`.
 
 <p align="center"><sub>Figura 7 - Arquitetura em Camadas</sub></p>
 
@@ -594,15 +594,21 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 
 Abaixo são descritas as responsabilidades de cada uma das camadas principais que compõem a solução:
 
-* **Frontend / Interface Web:** Camada externa composta por telas HTML, CSS e JavaScript (formulários de campo, mapas e dashboards). Comunica-se com o backend exclusivamente por meio de requisições HTTP, trafegando dados no formato JSON.
-* **Camada Controller (`src/controllers`):** Ponto de entrada das requisições na API. Sua única responsabilidade é receber os dados da interface, validar o formato básico da requisição e encaminhar a demanda para a camada de negócio, retornando a resposta adequada (status HTTP e dados) para o cliente. 
+* **Frontend / Interface Web:** Camada externa composta pelas telas React, estilos CSS e serviços de comunicação HTTP. É responsável pela experiência do agente de campo e da gestora, incluindo formulários de cadastro, captura de GPS, upload de fotos, filtros, visualização de cadastros e exportação de relatórios. Comunica-se com o backend por requisições HTTP em JSON.
+* **Camada Routes (`src/routes`):** Define os caminhos da API e conecta cada endpoint ao controller correspondente. Essa camada organiza rotas como famílias, usuários, relatórios, saúde, território e visualização, mantendo a entrada HTTP separada da lógica de negócio.
+* **Camada Controller (`src/controllers`):** Ponto de entrada das requisições na API. Recebe os dados da interface, aciona DTOs e validações iniciais, chama os serviços adequados e retorna a resposta HTTP ao cliente.
   * *Exemplos:* `usuario.controller.ts`, `familia.controller.ts`, `territorio.controller.ts`, `saude.controller.ts`, `relatorio.controller.ts`.
-* **Camada Service (`src/services`):** Onde ficam isoladas todas as regras de negócio e validações complexas. É nesta camada que ocorrem as lógicas de consistência de dados, o cruzamento de vínculos de dependentes em relação ao chefe de família e a triagem de indicadores operacionais.
-  * *Exemplos:* `familia.service.ts`, `relatorio.service.ts`.
-* **Camada Model (`src/models`):** Responsável pela tipagem e representação lógica das entidades do sistema. Centralizada no arquivo `georisco.model.ts`, ela espelha fielmente a estrutura do banco de dados (como as interfaces `MoradiaModel`, `PessoaModel` e `VulnerabilidadeModel`), garantindo consistência e tipagem forte em todo o fluxo de dados.
-* **Camada Repository (`src/repositories`):** Camada de prevenção e abstração de dados encarregada de realizar a comunicação direta com o provedor de banco de dados. Ela isola as consultas, inserções e atualizações, permitindo que as regras de negócio não dependam de detalhes de infraestrutura.
+* **Camada DTO (`src/dtos`):** Centraliza a validação, normalização e transformação dos dados recebidos pela API. Essa camada reduz ambiguidades entre o formato enviado pelo frontend e o contrato interno utilizado pelos serviços.
+* **Camada Service (`src/services`):** Concentra as regras de negócio e validações complexas. É nela que ficam regras como permissões por perfil, sincronização offline, cálculo de prioridade, consistência de cadastros, geração de relatórios e registro de histórico operacional.
+  * *Exemplos:* `familia.service.ts`, `usuario.service.ts`, `relatorio.service.ts`.
+* **Camada Repository (`src/repositories`):** Abstrai o acesso ao Supabase/PostgreSQL. Os repositories executam consultas, inserções, atualizações e exclusões nas tabelas, evitando que controllers e services dependam diretamente dos detalhes de persistência.
   * *Exemplos:* `usuario.repository.ts`, `familia.repository.ts`, `territorio.repository.ts`, `relatorio.repository.ts`.
-* **Persistência (Supabase / PostgreSQL):** Camada final de armazenamento físico, estruturada através de tabelas relacionais em caixa alta (como `MORADIA`, `PESSOA`, `VULNERABILIDADE`), garantindo a integridade referencial dos cadastros sociohabitacionais e georreferenciados coletados em campo.
+* **Camada Model / Representação de Domínio (`src/database/models`, `src/database/database.types.ts`, `src/types`):** O diagrama arquitetural mantém a camada **Model** para representar as entidades do domínio e a direção das dependências (`Controller → Service → Repository → Model`). No código, porém, o projeto não utiliza uma camada Model tradicional com classes de negócio ativas. Essa responsabilidade é representada por interfaces e tipos TypeScript, como `georisco.model.ts`, `database.types.ts` e `dominio.types.ts`, além dos DTOs que transportam dados entre as camadas. Essa decisão evita ambiguidade: os “models” funcionam como contratos tipados de domínio e persistência, garantindo consistência estrutural sem concentrar regras de negócio fora da camada Service.
+* **Middlewares (`src/middlewares`):** Executam tratamento transversal, como autenticação simulada por perfil, manipulação assíncrona e padronização de erros, mantendo essas preocupações fora dos controllers.
+* **Utils, Docs e Views (`src/utils`, `src/docs`, `src/views`):** Reúnem funções auxiliares, documentação OpenAPI e páginas de apoio/documentação. Esses módulos complementam a arquitetura sem assumir responsabilidades de regra de negócio.
+* **Persistência (Supabase / PostgreSQL):** Camada final de armazenamento físico, estruturada por tabelas relacionais em caixa alta, como `MORADIA`, `PESSOA`, `VULNERABILIDADE`, `PROFISSIONAL` e `VINCULO_MORADIA_PESSOA`, garantindo integridade referencial dos cadastros sociohabitacionais e georreferenciados coletados em campo.
+
+&ensp;Assim, o diagrama contempla as camadas Controller, Service, Repository e Model e indica corretamente a direção das dependências. A documentação também explicita que a camada Service concentra as regras de negócio, enquanto Repository concentra o acesso aos dados. A principal particularidade do projeto é que a camada Model aparece na implementação como representação tipada do domínio e do banco de dados, e não como uma camada tradicional de classes com métodos de negócio.
 
 
 ### 3.2.2. Diagrama de Casos de Uso 
