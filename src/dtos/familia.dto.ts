@@ -413,7 +413,9 @@ export function toUpdateFamilyDto(payload: Record<string, any>): UpdateFamilyDto
     construcao: payload.construcao,
     avaliacaoRisco: payload.avaliacaoRisco ?? payload.avaliacao_risco,
     responsavel: payload.responsavel,
-    membros: payload.membros ?? payload.moradores
+    membros: payload.membros ?? payload.moradores,
+    fotos: Array.isArray(payload.fotos) ? payload.fotos.map(toPhotoDto) : undefined,
+    animais: Array.isArray(payload.animais) ? payload.animais.map(toAnimalDto) : undefined
   };
 }
 

@@ -253,6 +253,8 @@ export interface UpdateFamilyDto {
   avaliacaoRisco?: Partial<RiskAssessmentDto>;
   responsavel?: Partial<ResponsibleDto & { vulnerabilidade: Partial<VulnerabilityDto> }>;
   membros?: Array<Partial<MemberDto & { id: string; vulnerabilidade: Partial<VulnerabilityDto> }>>;
+  fotos?: PhotoDto[];
+  animais?: AnimalDto[];
 }
 
 export interface SyncFamiliesDto {
