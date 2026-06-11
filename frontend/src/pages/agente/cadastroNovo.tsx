@@ -54,6 +54,22 @@ function formatarCep(valor: string) {
   return `${digitos.slice(0, 5)}-${digitos.slice(5)}`;
 }
 
+function formatarRenda(valor: string) {
+  const limpo = valor.replace(/[^\d,]/g, "");
+  const [inteiro, decimal = ""] = limpo.split(",");
+  const temVirgula = limpo.includes(",");
+  return temVirgula ? `${inteiro},${decimal.slice(0, 2)}` : inteiro;
+}
+
+function formatarEstado(valor: string) {
+  return valor
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z]/g, "")
+    .slice(0, 2)
+    .toUpperCase();
+}
+
 export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onProximo, onIrFotos }: CadastroNovoProps) {
   const [mensagemGps, setMensagemGps] = useState("Localização ainda não capturada.");
   const [capturandoGps, setCapturandoGps] = useState(false);
@@ -293,8 +309,9 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               <input
                 type="text"
                 value={dados.endereco.estado}
-                placeholder="São Paulo"
-                onChange={(e) => mudarCampoSubObjeto("endereco", "estado", e.target.value)}
+                maxLength={2}
+                placeholder="SP"
+                onChange={(e) => mudarCampoSubObjeto("endereco", "estado", formatarEstado(e.target.value))}
               />
             </label>
             <label className="cadastro-field meio">
@@ -483,7 +500,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
                 inputMode="decimal"
                 value={dados.responsavel.renda}
                 placeholder="2500,00"
-                onChange={(e) => mudarCampoSubObjeto("responsavel", "renda", e.target.value)}
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "renda", formatarRenda(e.target.value))}
               />
             </label>
             <label className="cadastro-field">
