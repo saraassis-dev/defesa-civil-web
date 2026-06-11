@@ -164,7 +164,7 @@ export function toCreateFamilyDto(payload: Record<string, any>): CreateFamilyDto
       numeroPavimentos: payload.construcao.numeroPavimentos ?? payload.construcao.numero_pavimentos ?? '1',
       tipoConstrucao: payload.construcao.tipoConstrucao ?? payload.construcao.tipo_construcao,
       usoImovel: payload.construcao.usoImovel ?? payload.construcao.uso_imovel ?? 'residencial',
-      condicaoOcupacao: payload.construcao.condicaoOcupacao ?? payload.construcao.condicao_ocupacao ?? 'proprio',
+      condicaoOcupacao: payload.construcao.condicaoOcupacao || payload.construcao.condicao_ocupacao || 'proprio',
       tempoResidencia: payload.construcao.tempoResidencia ?? payload.construcao.tempo_residencia ?? null,
       grauRisco: payload.construcao.grauRisco ?? payload.construcao.grau_risco ?? 'R1'
     },
@@ -413,7 +413,9 @@ export function toUpdateFamilyDto(payload: Record<string, any>): UpdateFamilyDto
     construcao: payload.construcao,
     avaliacaoRisco: payload.avaliacaoRisco ?? payload.avaliacao_risco,
     responsavel: payload.responsavel,
-    membros: payload.membros ?? payload.moradores
+    membros: payload.membros ?? payload.moradores,
+    fotos: Array.isArray(payload.fotos) ? payload.fotos.map(toPhotoDto) : undefined,
+    animais: Array.isArray(payload.animais) ? payload.animais.map(toAnimalDto) : undefined
   };
 }
 

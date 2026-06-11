@@ -1,8 +1,6 @@
-import iconeLogo from "../../assets/iconeLogo.svg";
-import vetorLogo from "../../assets/vetor.svg";
+import logoCompleta from "../../../../assets/logooficial.svg"; // 1. Importa a nova logo unificada
 import "../../styles/telaInicial.css";
 
-// 1. Atualizamos os tipos para receber as ferramentas do aplicativo.tsx
 type TelaInicialProps = {
   value: string;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -13,16 +11,14 @@ export default function TelaInicial({ value, onChange, onEntrar }: TelaInicialPr
   return (
     <main className="tela-inicial">
       <section className="login-card" aria-labelledby="login-titulo">
-        <img className="login-logo-vetor" src={vetorLogo} alt="" aria-hidden="true" />
-        <div className="login-logo" aria-label="GeoRisc">
-          <span className="login-logo-geo">GEO</span>
-          <span className="login-logo-risc">RISC</span>
+        
+        {/* 2. Substituímos as 3 tags soltas antigas por uma única div contendo a logo integrada */}
+        <div className="login-logo-container">
+          <img className="login-logo-nova" src={logoCompleta} alt="Logo GeoRisco" />
         </div>
-        <img className="login-logo-icon" src={iconeLogo} alt="" aria-hidden="true" />
 
         <label className="codigo-field" htmlFor="codigo-acesso">
-          <span id="login-titulo">Insira seu codigo:</span>
-          {/* 2. CONECTAMOS O INPUT: Agora ele escuta e escreve na memória global */}
+          <span id="login-titulo">Insira seu código:</span>
           <input 
             id="codigo-acesso" 
             type="text" 
@@ -32,7 +28,6 @@ export default function TelaInicial({ value, onChange, onEntrar }: TelaInicialPr
           />
         </label>
 
-        {/* 3. O botão agora dispara a validação do 001/100 */}
         <button className="entrar-button" type="button" onClick={onEntrar}>
           Entrar
         </button>

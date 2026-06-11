@@ -1,8 +1,8 @@
 ﻿import { useEffect, useState } from "react";
-import iconeLogo from "../../assets/iconeLogoBranco.svg";
 import { getCurrentLocation } from "../../helpers/geolocation.helper";
 import { aplicarEstadoVisualCampos } from "../../helpers/camposVisuais.helper";
 import "../../styles/cadastroNovo.css";
+import logoSecundaria from "../../../../assets/logosecundaria.svg";
 
 type CadastroNovoProps = {
   dados: any;
@@ -12,12 +12,15 @@ type CadastroNovoProps = {
   onIrFotos?: () => void;
 };
 
+// ALTERADO APENAS AQUI: Adaptação estrutural para a logo unificada global
 function LogoTopo() {
   return (
-    <div className="cadastro-logo" aria-label="GeoRisc">
-      <span className="cadastro-logo-geo">GEO</span>
-      <img className="cadastro-logo-icon" src={iconeLogo} alt="" aria-hidden="true" />
-      <span className="cadastro-logo-risc">RISC</span>
+    <div className="visao-agente-logo-container">
+      <img
+        className="visao-agente-logo-nova"
+        src={logoSecundaria}
+        alt="Logo GeoRisco"
+      />
     </div>
   );
 }
@@ -51,6 +54,22 @@ function formatarCep(valor: string) {
   return `${digitos.slice(0, 5)}-${digitos.slice(5)}`;
 }
 
+function formatarRenda(valor: string) {
+  const limpo = valor.replace(/[^\d,]/g, "");
+  const [inteiro, decimal = ""] = limpo.split(",");
+  const temVirgula = limpo.includes(",");
+  return temVirgula ? `${inteiro},${decimal.slice(0, 2)}` : inteiro;
+}
+
+function formatarEstado(valor: string) {
+  return valor
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z]/g, "")
+    .slice(0, 2)
+    .toUpperCase();
+}
+
 export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onProximo, onIrFotos }: CadastroNovoProps) {
   const [mensagemGps, setMensagemGps] = useState("Localização ainda não capturada.");
   const [capturandoGps, setCapturandoGps] = useState(false);
@@ -64,7 +83,6 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
     return aplicarEstadoVisualCampos(".cadastro-novo-page");
   }, [dados, modoManual, coordenadasManuais]);
 
-  // Função utilitária para atualizar sub-objetos da prancheta global (ex: endereco ou responsavel)
   const mudarCampoSubObjeto = (subObjeto: "endereco" | "responsavel" | "construcao" | "moradia", campo: string, valor: any) => {
     onAtualizarDados({
       [subObjeto]: {
@@ -97,7 +115,6 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
     try {
       const location = await getCurrentLocation();
 
-      // Injeta os dados do GPS direto no Super Estado
       onAtualizarDados({
         endereco: {
           ...dados.endereco,
@@ -292,8 +309,9 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               <input
                 type="text"
                 value={dados.endereco.estado}
-                placeholder="São Paulo"
-                onChange={(e) => mudarCampoSubObjeto("endereco", "estado", e.target.value)}
+                maxLength={2}
+                placeholder="SP"
+                onChange={(e) => mudarCampoSubObjeto("endereco", "estado", formatarEstado(e.target.value))}
               />
             </label>
             <label className="cadastro-field meio">
@@ -482,7 +500,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
                 inputMode="decimal"
                 value={dados.responsavel.renda}
                 placeholder="2500,00"
-                onChange={(e) => mudarCampoSubObjeto("responsavel", "renda", e.target.value)}
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "renda", formatarRenda(e.target.value))}
               />
             </label>
             <label className="cadastro-field">
@@ -655,4 +673,3 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
     </main>
   );
 }
-

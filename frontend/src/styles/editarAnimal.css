@@ -6,6 +6,7 @@
   padding-bottom: 40px;
   background: #f7f7f6;
   overflow-x: hidden;
+  box-sizing: border-box;
 }
 
 .editar-animal-topbar {
@@ -13,36 +14,16 @@
   background: #00336a;
   display: flex;
   align-items: center;
-  gap: 40px;
+  justify-content: space-between; /* Ajustado para distribuir melhor o espaço entre menu e logo */
   padding: 14px 20px;
+  box-sizing: border-box;
 }
 
-.editar-animal-logo {
-  width: 120px;
-  position: relative;
+/* NOVO: Reaproveita a estrutura flexível global para alinhar a logo unificada */
+.visao-agente-logo-container {
   display: flex;
-  flex-direction: column;
-  font-size: 32px;
-  font-style: italic;
-  font-weight: 900;
-  line-height: 0.8;
-}
-
-.editar-animal-logo-geo {
-  color: #c2cfdc;
-}
-
-.editar-animal-logo-risc {
-  color: #ffffff;
-}
-
-.editar-animal-logo-icon {
-  width: 26px;
-  height: 31px;
-  position: absolute;
-  left: 72px;
-  top: 30px;
-  pointer-events: none;
+  align-items: center;
+  height: 100%;
 }
 
 .editar-animal-etapas {

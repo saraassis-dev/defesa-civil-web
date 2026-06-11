@@ -5,6 +5,7 @@ import setaIcone from "../../assets/seta.svg";
 import api from "../../services/api";
 import { getCurrentLocation } from "../../helpers/geolocation.helper";
 import "../../styles/visaoGeralAgente.css";
+import logoSecundaria from "../../../../assets/logosecundaria.svg";
 
 type PrioridadeCadastro = "alta" | "media" | "baixa";
 
@@ -129,10 +130,8 @@ export default function VisaoGeralAgente({ onVoltar, onNovoCadastro, onFilaOffli
   return (
     <main className="visao-agente-page">
       <header className="visao-agente-topbar">
-        <div className="visao-agente-logo" aria-label="GeoRisc">
-          <span className="visao-agente-logo-geo">GEO</span>
-          <img className="visao-agente-logo-icon" src={iconeLogo} alt="" aria-hidden="true" />
-          <span className="visao-agente-logo-risc">RISC</span>
+        <div className="visao-agente-logo-container">
+          <img className="visao-agente-logo-nova" src={logoSecundaria} alt="GeoRisco" />
         </div>
 
         <button className="visao-agente-voltar" type="button" onClick={onVoltar} aria-label="Voltar">
@@ -193,7 +192,7 @@ export default function VisaoGeralAgente({ onVoltar, onNovoCadastro, onFilaOffli
 
         <div className="cadastros-recentes-card">
           <div className="cadastros-grid cadastros-header">
-            <span>Nome</span>
+            <span>Nome do chefe de família</span>
             <span>Prioridade</span>
             <span>Membros</span>
             <span>Região</span>

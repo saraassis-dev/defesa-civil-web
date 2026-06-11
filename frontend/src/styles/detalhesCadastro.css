@@ -81,6 +81,34 @@
   margin: 0 0 24px;
 }
 
+.detalhes-feedback {
+  max-width: 760px;
+  margin: 0 auto 18px;
+  border-radius: 8px;
+  padding: 12px 16px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.detalhes-feedback.info {
+  background: #e8f0f8;
+  color: #00336a;
+  border: 1px solid #8495a6;
+}
+
+.detalhes-feedback.sucesso {
+  background: #e4f5ea;
+  color: #176b36;
+  border: 1px solid #58a86f;
+}
+
+.detalhes-feedback.erro {
+  background: #fbe7eb;
+  color: #b00020;
+  border: 1px solid #d94a64;
+}
+
 .cadastro-card {
   background: var(--azul-principal);
   border-radius: 10px;
@@ -228,6 +256,39 @@ img.animal-placeholder {
   object-fit: cover;
 }
 
+.detalhes-galeria {
+  width: 100%;
+}
+
+.detalhes-galeria-controles {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.detalhes-galeria-controles button {
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--azul-principal);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--azul-principal);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.detalhes-galeria-controles span {
+  min-width: 48px;
+  color: var(--azul-principal);
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+
 .familia-section,
 .animais-section {
   margin-top: 32px;
@@ -266,11 +327,17 @@ img.animal-placeholder {
   width: min(443px, 100%);
   min-height: 316px;
   background: var(--azul-claro);
+  border: 1px solid transparent;
   border-radius: 8px;
   padding: 16px;
   color: var(--azul-principal);
   font-size: 16px;
   font-weight: 600;
+}
+
+.animal-card:focus,
+.animal-card:hover {
+  border-color: var(--azul-principal);
 }
 
 .animal-placeholder {

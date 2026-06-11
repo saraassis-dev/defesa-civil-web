@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
-import iconeLogo from "../../assets/iconeLogoBranco.svg";
 import { aplicarEstadoVisualCampos } from "../../helpers/camposVisuais.helper";
 import "../../styles/editarMembro.css";
+import logoSecundaria from "../../../../assets/logosecundaria.svg";
 
 type GrupoOpcoes = {
   titulo: string;
@@ -12,8 +12,8 @@ type GrupoOpcoes = {
 type EditarMembroProps = {
   modo?: "adicionar" | "editar";
   dados: any;
-  membroEditando?: any; 
-  indiceMembroEditando?: number | null; 
+  membroEditando?: any;
+  indiceMembroEditando?: number | null;
   onCancelar?: () => void;
   onSalvar?: () => void;
   onAtualizarDados: (novosDados: any) => void;
@@ -25,26 +25,36 @@ const gruposOpcoes: GrupoOpcoes[] = [
   { titulo: "Status de Vida", opcoes: ["Falecido", "Vivo", "Desaparecido"], chave: "statusVida" },
 ];
 
+// ALTERADO APENAS AQUI: Ajuste estrutural focado na logo unificada global
 function LogoTopo() {
   return (
-    <div className="editar-membro-logo" aria-label="GeoRisc">
-      <span className="editar-membro-logo-geo">GEO</span>
-      <img className="editar-membro-logo-icon" src={iconeLogo} alt="" aria-hidden="true" />
-      <span className="editar-membro-logo-risc">RISC</span>
+    <div className="visao-agente-logo-container">
+      <img
+        className="visao-agente-logo-nova"
+        src={logoSecundaria}
+        alt="Logo GeoRisco"
+      />
     </div>
   );
 }
 
-export default function EditarMembro({ 
-  modo = "editar", 
-  dados, 
-  membroEditando, 
-  indiceMembroEditando, 
-  onCancelar, 
-  onSalvar, 
-  onAtualizarDados 
+function formatarRenda(valor: string) {
+  const limpo = valor.replace(/[^\d,]/g, "");
+  const [inteiro, decimal = ""] = limpo.split(",");
+  const temVirgula = limpo.includes(",");
+  return temVirgula ? `${inteiro},${decimal.slice(0, 2)}` : inteiro;
+}
+
+export default function EditarMembro({
+  modo = "editar",
+  dados,
+  membroEditando,
+  indiceMembroEditando,
+  onCancelar,
+  onSalvar,
+  onAtualizarDados
 }: EditarMembroProps) {
-  
+
   // Estados reais estruturados em camelCase para bater com o banco de dados
   const [nomeCompleto, setNomeCompleto] = useState("");
   const [nomeSocial, setNomeSocial] = useState("");
@@ -60,23 +70,23 @@ export default function EditarMembro({
   const [situacaoOcupacional, setSituacaoOcupacional] = useState("Estudante");
   const [statusVida, setStatusVida] = useState("Vivo");
 
-  // ===================== EFEITO COLATERAL DE CARREGAMENTO (MOLDA EDICÃO) =====================
+  // ===================== EFEITO COLATERAL DE CARREGAMENTO (MOLDA EDIÇÃO) =====================
   useEffect(() => {
     if (modo === "editar" && membroEditando) {
       setNomeCompleto(membroEditando.nomeCompleto || membroEditando.nome_completo || "");
       setNomeSocial(membroEditando.nomeSocial || membroEditando.nome_social || "");
       setApelido(membroEditando.apelido || "");
       setCpf(membroEditando.cpf || "");
-      setRenda(membroEditando.renda ? String(membroEditando.renda) : "");
+      setRenda(membroEditando.renda ? String(membroEditando.renda).replace(".", ",") : "");
       setDataNascimento(membroEditando.dataNascimento || membroEditando.data_nascimento || "");
       setParentesco(membroEditando.parentesco || "");
       setEscolaridade(membroEditando.escolaridade || "");
-      
+
       // Normaliza as respostas textuais do banco de dados para os botões visuais
       const sOriginal = String(membroEditando.sexo || "").toLowerCase();
       setSexo(sOriginal === "masculino" ? "Masculino" : sOriginal === "feminino" ? "Feminino" : "Prefiro não responder");
       setSituacaoOcupacional(membroEditando.profissao || "Estudante");
-      
+
       const vOriginal = String(membroEditando.statusVida || membroEditando.status_vida || "").toLowerCase();
       setStatusVida(vOriginal === "falecido" ? "Falecido" : vOriginal === "desaparecido" ? "Desaparecido" : "Vivo");
     } else {
@@ -179,12 +189,12 @@ export default function EditarMembro({
           <div>
             {gruposOpcoes[0].opcoes.map((opcao) => (
               <label key={opcao}>
-                <input 
-                  type="radio" 
-                  name="sexo" 
-                  value={opcao} 
-                  checked={sexo === opcao} 
-                  onChange={() => setSexo(opcao)} 
+                <input
+                  type="radio"
+                  name="sexo"
+                  value={opcao}
+                  checked={sexo === opcao}
+                  onChange={() => setSexo(opcao)}
                 />
                 {opcao}
               </label>
@@ -200,7 +210,7 @@ export default function EditarMembro({
 
         <label className="editar-membro-field">
           <span>Renda</span>
-          <input type="text" inputMode="decimal" value={renda} onChange={(e) => setRenda(e.target.value)} placeholder="2500,00" />
+          <input type="text" inputMode="decimal" value={renda} onChange={(e) => setRenda(formatarRenda(e.target.value))} placeholder="2500,00" />
         </label>
 
         <label className="editar-membro-field">
@@ -214,12 +224,12 @@ export default function EditarMembro({
           <div>
             {gruposOpcoes[1].opcoes.map((opcao) => (
               <label key={opcao}>
-                <input 
-                  type="radio" 
-                  name="situacaoOcupacional" 
-                  value={opcao} 
-                  checked={situacaoOcupacional === opcao} 
-                  onChange={() => setSituacaoOcupacional(opcao)} 
+                <input
+                  type="radio"
+                  name="situacaoOcupacional"
+                  value={opcao}
+                  checked={situacaoOcupacional === opcao}
+                  onChange={() => setSituacaoOcupacional(opcao)}
                 />
                 {opcao}
               </label>
@@ -244,12 +254,12 @@ export default function EditarMembro({
           <div>
             {gruposOpcoes[2].opcoes.map((opcao) => (
               <label key={opcao}>
-                <input 
-                  type="radio" 
-                  name="statusVida" 
-                  value={opcao} 
-                  checked={statusVida === opcao} 
-                  onChange={() => setStatusVida(opcao)} 
+                <input
+                  type="radio"
+                  name="statusVida"
+                  value={opcao}
+                  checked={statusVida === opcao}
+                  onChange={() => setStatusVida(opcao)}
                 />
                 {opcao}
               </label>

@@ -57,7 +57,7 @@ type Cadastro = {
   prioridades: Prioridade[];
   fotos: Array<{ url: string; tipo: string }>;
   membrosFamilia: MembroFamilia[];
-  animais: Array<{ descricao: string; fotoUrl?: string }>;
+  animais: Array<{ descricao: string; fotos: Array<{ url: string }> }>;
 };
 
 function InfoField({
@@ -73,6 +73,44 @@ function InfoField({
     <div className={large ? "info-field large" : "info-field"}>
       <label>{label}</label>
       <div className="info-value">{value}</div>
+    </div>
+  );
+}
+
+function GaleriaFotos({
+  fotos,
+  indice,
+  onAnterior,
+  onProxima,
+  className,
+  vazio,
+  alt,
+}: {
+  fotos: Array<{ url: string; tipo?: string }>;
+  indice: number;
+  onAnterior: () => void;
+  onProxima: () => void;
+  className: string;
+  vazio: string;
+  alt: string;
+}) {
+  const fotoAtual = fotos[indice];
+
+  return (
+    <div className="detalhes-galeria">
+      {fotoAtual ? (
+        <img className={className} src={fotoAtual.url} alt={alt} />
+      ) : (
+        <div className={className}>{vazio}</div>
+      )}
+
+      {fotos.length > 1 ? (
+        <div className="detalhes-galeria-controles">
+          <button type="button" onClick={onAnterior} aria-label="Foto anterior">‹</button>
+          <span>{indice + 1} / {fotos.length}</span>
+          <button type="button" onClick={onProxima} aria-label="Próxima foto">›</button>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -138,6 +176,21 @@ function primeiraFotoAnimal(animal: any) {
 
   const primeiraFoto = fotos.find((foto: any) => foto?.url || foto?.fotoUrl || foto?.base64);
   return primeiraFoto?.url ?? primeiraFoto?.fotoUrl ?? primeiraFoto?.base64;
+}
+
+function fotosAnimal(animal: any) {
+  const fotos = Array.isArray(animal.fotos)
+    ? animal.fotos
+    : Array.isArray(animal.fotosAnimal)
+      ? animal.fotosAnimal
+      : [];
+
+  const normalizadas = fotos
+    .map((foto: any) => ({ url: foto?.url ?? foto?.fotoUrl ?? foto?.base64 }))
+    .filter((foto: { url?: string }) => Boolean(foto.url)) as Array<{ url: string }>;
+
+  const primeira = primeiraFotoAnimal(animal);
+  return normalizadas.length ? normalizadas : primeira ? [{ url: primeira }] : [];
 }
 
 function formatarNomeSocialApelido(responsavel: any) {
@@ -206,7 +259,7 @@ function mapearFamiliaParaCadastro(familia: any): Cadastro {
     })),
     animais: (familia.animais ?? []).map((animal: any) => ({
       descricao: `${formatarValor(animal.especie, "Animal")} | Porte ${formatarValor(animal.porte)}`,
-      fotoUrl: primeiraFotoAnimal(animal),
+      fotos: fotosAnimal(animal),
     })),
   };
 }
@@ -216,6 +269,9 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onArq
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
   const [processandoAcao, setProcessandoAcao] = useState("");
+  const [feedbackAcao, setFeedbackAcao] = useState<{ tipo: "info" | "sucesso" | "erro"; texto: string } | null>(null);
+  const [indiceFotoResidencia, setIndiceFotoResidencia] = useState(0);
+  const [indicesFotosAnimais, setIndicesFotosAnimais] = useState<Record<number, number>>({});
 
   useEffect(() => {
     async function carregarDetalhes() {
@@ -228,10 +284,15 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onArq
       try {
         setCarregando(true);
         setErro("");
+        setFeedbackAcao({ tipo: "info", texto: "Carregando detalhes do cadastro..." });
         const resposta = await api.get(`/familias/${cadastroId}`);
         setCadastro(mapearFamiliaParaCadastro(resposta.data.familia));
+        setIndiceFotoResidencia(0);
+        setIndicesFotosAnimais({});
+        setFeedbackAcao(null);
       } catch (error) {
         console.error("Erro ao carregar detalhe do cadastro:", error);
+        setFeedbackAcao({ tipo: "erro", texto: "Não foi possível carregar o detalhe do cadastro." });
         setErro("Não foi possível carregar o detalhe do cadastro.");
       } finally {
         setCarregando(false);
@@ -253,14 +314,15 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onArq
 
     try {
       setProcessandoAcao("arquivar");
+      setFeedbackAcao({ tipo: "info", texto: "Arquivando cadastro. Aguarde..." });
       await api.put(`/familias/${cadastroId}/inativar`, {
         motivoAlteracao: "Cadastro arquivado pelo gestor",
       });
-      alert("Cadastro arquivado com sucesso.");
-      onArquivado?.();
+      setFeedbackAcao({ tipo: "sucesso", texto: "Cadastro arquivado com sucesso." });
+      window.setTimeout(() => onArquivado?.(), 900);
     } catch (error: any) {
       console.error("Erro ao arquivar cadastro:", error);
-      alert(error?.response?.data?.erro || "Não foi possível arquivar o cadastro.");
+      setFeedbackAcao({ tipo: "erro", texto: error?.response?.data?.erro || "Não foi possível arquivar o cadastro." });
     } finally {
       setProcessandoAcao("");
     }
@@ -271,10 +333,12 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onArq
 
     try {
       setProcessandoAcao("exportar");
+      setFeedbackAcao({ tipo: "info", texto: "Gerando relatório. Aguarde..." });
       await baixarRelatorioCsv("relatorio-familias.csv");
+      setFeedbackAcao({ tipo: "sucesso", texto: "Relatório exportado com sucesso." });
     } catch (error) {
       console.error("Erro ao exportar relatório:", error);
-      alert("Não foi possível exportar o relatório.");
+      setFeedbackAcao({ tipo: "erro", texto: "Não foi possível exportar o relatório." });
     } finally {
       setProcessandoAcao("");
     }
@@ -296,6 +360,12 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onArq
 
       <main className="detalhes-container">
         <h1>Detalhes do cadastro</h1>
+
+        {feedbackAcao ? (
+          <p className={`detalhes-feedback ${feedbackAcao.tipo}`} role="status">
+            {feedbackAcao.texto}
+          </p>
+        ) : null}
 
         {carregando ? <p>Carregando dados do banco...</p> : null}
         {erro ? <p>{erro}</p> : null}
@@ -330,15 +400,15 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onArq
 
               <div className="fotos-box">
                 <p>Fotos</p>
-                {cadastro.fotos[0] ? (
-                  <img
-                    className="foto-placeholder"
-                    src={cadastro.fotos[0].url}
-                    alt={`Foto do cadastro: ${cadastro.fotos[0].tipo}`}
-                  />
-                ) : (
-                  <div className="foto-placeholder">Imagem</div>
-                )}
+                <GaleriaFotos
+                  fotos={cadastro.fotos}
+                  indice={Math.min(indiceFotoResidencia, Math.max(cadastro.fotos.length - 1, 0))}
+                  onAnterior={() => setIndiceFotoResidencia((indice) => (indice - 1 + cadastro.fotos.length) % cadastro.fotos.length)}
+                  onProxima={() => setIndiceFotoResidencia((indice) => (indice + 1) % cadastro.fotos.length)}
+                  className="foto-placeholder"
+                  vazio="Imagem"
+                  alt="Foto do cadastro"
+                />
               </div>
             </aside>
           </div>
@@ -403,15 +473,25 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onArq
           <section className="animais-section">
             <h2>Animais</h2>
 
-            {cadastro.animais.map((animal) => (
-              <div className="animal-card" key={animal.descricao}>
+            {cadastro.animais.map((animal, index) => (
+              <article className="animal-card" key={`${animal.descricao}-${index}`} tabIndex={0}>
                 <strong>{animal.descricao}</strong>
-                {animal.fotoUrl ? (
-                  <img className="animal-placeholder" src={animal.fotoUrl} alt={`Foto do animal: ${animal.descricao}`} />
-                ) : (
-                  <div className="animal-placeholder">Foto do animal</div>
-                )}
-              </div>
+                <GaleriaFotos
+                  fotos={animal.fotos}
+                  indice={Math.min(indicesFotosAnimais[index] ?? 0, Math.max(animal.fotos.length - 1, 0))}
+                  onAnterior={() => setIndicesFotosAnimais((indices) => ({
+                    ...indices,
+                    [index]: ((indices[index] ?? 0) - 1 + animal.fotos.length) % animal.fotos.length,
+                  }))}
+                  onProxima={() => setIndicesFotosAnimais((indices) => ({
+                    ...indices,
+                    [index]: ((indices[index] ?? 0) + 1) % animal.fotos.length,
+                  }))}
+                  className="animal-placeholder"
+                  vazio="Foto do animal"
+                  alt={`Foto do animal: ${animal.descricao}`}
+                />
+              </article>
             ))}
           </section>
         </section> : null}
