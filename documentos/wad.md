@@ -1438,12 +1438,11 @@ Profissional "1" --> "0..*" VinculoMoradiaPessoa : realiza
 
 ### 3.2.3.1 Diagrama de Classes Arquitetural
 
-&emsp;O Diagrama de Arquitetura representa a estrutura do sistema GeoRisco Santo André em quatro camadas: **Controller**, **Service**, **Repository** e **Model**. Cada camada possui responsabilidades específicas e se comunica apenas com a camada adjacente, garantindo separação de responsabilidades e baixo acoplamento.
+&emsp;O Diagrama de Arquitetura representa a estrutura do sistema GeoRisco Santo André em quatro camadas principais: **Controller**, **Service**, **Repository** e **Model**, além dos componentes de apoio responsáveis pelas rotas, DTOs, middlewares, configurações e documentação. Cada camada possui responsabilidades específicas, garantindo a separação entre o tratamento das requisições HTTP, a aplicação das regras de negócio e o acesso aos dados.
 
-&emsp;A camada **Model** contém as 12 entidades de domínio com seus métodos de negócio (atributos e enumerações detalhados na seção 3.2.3). A camada **Repository** define as interfaces de acesso a dados (padrão Repository, seção 3.2.7). A camada **Service** implementa as regras de negócio RN01–RN17. A camada **Controller** expõe os endpoints REST conforme a Matriz RF → RN → Endpoint (seção 3.1.4).
+&emsp;A camada **Model** contém as 12 interfaces que representam as tabelas persistidas do domínio, cujos atributos e enumerações são detalhados na seção 3.2.3. A camada **Repository** concentra as operações de acesso ao Supabase/PostgreSQL. A camada **Service** implementa as regras de negócio RN01–RN17 e coordena as operações dos repositories. A camada **Controller** recebe as requisições encaminhadas pelas rotas Express, utiliza os DTOs para validação e normalização dos dados e expõe os endpoints REST documentados na seção 3.7.
 
-&emsp;As dependências seguem direção única: `Controller → Service → Repository → Model`. As setas pontilhadas representam injeção de dependência entre camadas.
-
+&emsp;O fluxo predominante das dependências segue a direção `Route → Controller → Service → Repository → Model/Supabase`. As setas pontilhadas representam dependências entre os módulos. A identificação do profissional constitui uma exceção ao fluxo principal, pois a função `identificarAgente()`, presente no `UsuarioController`, instancia e consulta diretamente o cliente Supabase.
 
 <div align="center">
 <sub>Figura 07 - Diagrama de Arquitetura em Camadas — GeoRisco Defesa Civil</sub>
@@ -1457,52 +1456,50 @@ direction TB
 %% CONTROLLER
 %% ══════════════════════════════════
 namespace Controller {
-    class MoradiaController {
-        +cadastrar(req) Response
-        +listar(req) Response
-        +atualizarStatus(id, req) Response
-        +inativar(id) Response
+    class FamiliaController {
+        +createFamily(req, res) Response
+        +syncFamilies(req, res) Response
+        +syncOperations(req, res) Response
+        +calculatePriority(req, res) Response
+        +listFamilies(req, res) Response
+        +getFamilyById(req, res) Response
+        +searchFamilies(req, res) Response
+        +getMapPoints(req, res) Response
+        +registerHealth(req, res) Response
+        +addFamilyPhoto(req, res) Response
+        +removeFamilyPhoto(req, res) Response
+        +getFamilyHistory(req, res) Response
+        +transferResidents(req, res) Response
+        +updateResponsible(req, res) Response
+        +updateResidence(req, res) Response
+        +registerRiskSigns(req, res) Response
+        +updateFamily(req, res) Response
+        +addAnimals(req, res) Response
+        +listOutdatedFamilies(req, res) Response
+        +inactivateFamily(req, res) Response
     }
-    class ChefeFamiliaController {
-        +definir(idMoradia, req) Response
-        +atualizar(idMoradia, req) Response
-    }
-    class MembroController {
-        +vincular(idChefe, req) Response
-        +desvincular(idChefe, idMembro) Response
-    }
-    class VulnerabilidadeController {
-        +registrar(idPessoa, req) Response
-        +atualizar(idPessoa, req) Response
-    }
-    class FotoController {
-        +anexar(idEndereco, req) Response
-        +remover(id) Response
-    }
-    class AnimalController {
-        +registrar(idMoradia, req) Response
-        +atualizar(id, req) Response
-        +remover(id) Response
-    }
-    class AvalRiscoController {
-        +registrar(idMoradia, req) Response
-        +atualizar(id, req) Response
-    }
-    class InfConstrucaoController {
-        +registrar(idMoradia, req) Response
-        +atualizar(idMoradia, req) Response
-    }
-    class ProfissionalController {
-        +buscarPorId(id) Response
-        +atualizar(id, req) Response
-    }
-    class HistoricoController {
-        +listarPorMoradia(id) Response
-        +listarPorProfissional(id) Response
-    }
+
     class RelatorioController {
-        +exportar(filtros) Response
-        +visualizarMapa(filtros) Response
+        +exportReport(req, res) Response
+    }
+
+    class TerritorioController {
+        +getTerritorySummary(req, res) Response
+    }
+
+    class UsuarioController {
+        +getUserPermissions(req, res) Response
+        +identificarAgente(req, res) Response
+    }
+
+    class SaudeController {
+        +health(req, res) Response
+    }
+
+    class VisualizacaoController {
+        +renderSupabasePanel(req, res) Response
+        +renderDocumentation(req, res) Response
+        +getOpenApiDocument(req, res) Response
     }
 }
 
@@ -1510,57 +1507,56 @@ namespace Controller {
 %% SERVICE
 %% ══════════════════════════════════
 namespace Service {
-    class MoradiaService {
-        +registrarMoradia(dados) Moradia
-        +atualizarSituacao(id, dados) Moradia
-        +inativarMoradia(id) void
-        +buscarPorFiltros(filtros) List
+    class FamiliaService {
+        +createFamilyAggregate(dto, actor) FamilyAggregate
+        +syncOfflineFamilies(dto, actor) SyncFamiliesResult
+        +syncOfflineOperations(dto, actor) SyncOperationsResult
+        +calculatePriorityFromPayloadService(payload) Priority
+        +listFamilies(filters) List
+        +getFamilyDetails(id) FamilyAggregate
+        +searchFamilies(filters, actor) List
+        +getGroupedMapPoints(filters) Map
+        +registerResidentHealth(id, dto, actor) FamilyAggregate
+        +addPhoto(id, dto, actor) Photo
+        +removePhoto(id, photoId, actor) Result
+        +getFamilyHistory(id, actor) List
+        +transferResidents(id, dto, actor) Result
+        +updateResponsible(id, dto, actor) FamilyAggregate
+        +updateResidence(id, dto, actor) FamilyAggregate
+        +registerRiskSigns(id, dto, actor) FamilyAggregate
+        +updateFamilyAggregate(id, dto, actor) FamilyAggregate
+        +addAnimals(id, animais, actor) List
+        +listOutdatedFamilies(date) List
+        +inactivateFamily(id, actor, motivo) FamilyAggregate
     }
-    class ChefeFamiliaService {
-        +definirResponsavel(id, dados) ChefeDeFamilia
-        +vincularMembro(idChefe, dados) Membro
-        +desvincularMembro(idChefe, idMembro) void
-    }
-    class PessoaService {
-        +atualizarComposicaoFamiliar(id, dados) void
-        +consultarResponsavel(id) ChefeDeFamilia
-    }
-    class ProfissionalService {
-        +cadastrarMoradia(dados) Moradia
-        +editarCadastro(id, dados) Moradia
-        +registrarAlteracao(dados) HistoricoAlteracao
-    }
-    class EnderecoService {
-        +validarLocalizacao(dados) Boolean
-        +atualizarEndereco(id, dados) Endereco
-    }
-    class FotoService {
-        +anexarFoto(idEndereco, dados) Foto
-        +removerFoto(id) void
-    }
-    class AvalRiscoService {
-        +registrarOcorrencia(id, dados) AvaliacaoRisco
-        +atualizarClassificacao(id, dados) AvaliacaoRisco
-    }
-    class InfConstrucaoService {
-        +atualizarCaracteristicas(id, dados) InformacoesConstrucao
-    }
-    class VulnerabilidadeService {
-        +registrarCondicao(idPessoa, dados) Vulnerabilidade
-        +atualizarCondicao(id, dados) Vulnerabilidade
-    }
-    class AnimalService {
-        +registrarAnimal(idMoradia, dados) Animal
-        +atualizarAnimal(id, dados) Animal
-        +removerAnimal(id) void
-    }
-    class HistoricoService {
-        +registrarAlteracao(dados) HistoricoAlteracao
-        +consultarHistorico(filtros) List
-    }
+
     class RelatorioService {
-        +gerarRelatorio(filtros) Arquivo
-        +exportarCSV(filtros) Arquivo
+        +generateReportCsv(filters, actor) CSV
+    }
+
+    class TerritorioService {
+        +getTerritorySummary(id) TerritorySummary
+    }
+
+    class UsuarioService {
+        +getPermissions(profile) Permissions
+        +assertCanEdit(profile) void
+        +assertCanExport(profile) void
+        +assertCanInactivate(profile) void
+    }
+
+    class OfflineStorageService {
+        +salvarCadastroOffline(familia) offlineId
+        +obterCadastrosOffline() List
+        +obterPendentes() List
+        +marcarComoSincronizado(id, idMoradia) void
+        +marcarComoErro(id, erros) void
+        +removerCadastro(id) void
+        +obterEstatisticas() Estatisticas
+    }
+
+    class OfflineSyncResultService {
+        +processarResultadoSincronizacao(resposta, cadastros) Resumo
     }
 }
 
@@ -1568,73 +1564,48 @@ namespace Service {
 %% REPOSITORY
 %% ══════════════════════════════════
 namespace Repository {
-    class MoradiaRepository {
-        <>
-        +findById(id) Moradia
-        +findAll() List
-        +findByStatus(status) List
-        +save(moradia) Moradia
+    class FamiliaRepository {
+        +createFamilyAggregate(dto) FamilyAggregate
+        +findByOfflineId(offlineId) FamilyAggregate
+        +findFamilyAggregateById(id) FamilyAggregate
+        +findFamilies(filters) List
+        +searchFamilyAggregates(filters) List
+        +findMapPoints(filters) List
+        +findPersonInFamily(moradiaId, pessoaId) Pessoa
+        +upsertVulnerability(pessoaId, dto) Vulnerabilidade
+        +findEnderecoByMoradiaId(id) Endereco
+        +insertPhoto(idEndereco, dto) Foto
+        +deletePhotoByFamilyId(id, fotoId) void
+        +findFamilyStatus(id) Status
+        +findFamilySyncMetadata(id) Metadata
+        +touchMoradiaSyncMetadata(id, mutationId) void
+        +findChiefByMoradiaId(id) ChefeFamilia
+        +updatePessoa(id, dto) void
+        +updateChefe(id, dto) void
+        +updateEndereco(id, dto) void
+        +updateConstrucao(id, dto) void
+        +updateAvaliacaoRisco(id, dto) void
+        +upsertRiskAssessment(id, dto) void
+        +updateFamilyAggregate(id, dto) FamilyAggregate
+        +insertAnimals(id, animais) List
+        +findOutdatedFamilies(date) List
+        +updateMoradiaStatus(id, status) void
+        +insertHistory(entry) HistoryEntry
+        +insertHistoryMany(entries) List
+        +findHistoryByFamilyId(id) List
+        +transferResidentsByChief(id, dto) Result
     }
-    class PessoaRepository {
-        <>
-        +findByMoradia(id) List
-        +save(pessoa) Pessoa
+
+    class RelatorioRepository {
+        +findReportRows(filters) List
     }
-    class ChefeFamiliaRepository {
-        <>
-        +findByMoradia(id) ChefeDeFamilia
-        +findByCpf(cpf) ChefeDeFamilia
-        +save(chefe) ChefeDeFamilia
+
+    class TerritorioRepository {
+        +findTerritorySummary(id) List
     }
-    class MembroRepository {
-        <>
-        +findByChefe(id) List
-        +save(membro) Membro
-        +delete(id) void
-    }
-    class ProfissionalRepository {
-        <>
-        +findById(id) Profissional
-        +findByCpf(cpf) Profissional
-        +save(prof) Profissional
-    }
-    class EnderecoRepository {
-        <>
-        +findByMoradia(id) Endereco
-        +save(endereco) Endereco
-    }
-    class FotoRepository {
-        <>
-        +findByEndereco(id) List
-        +save(foto) Foto
-        +delete(id) void
-    }
-    class AvalRiscoRepository {
-        <>
-        +findByMoradia(id) List
-        +save(aval) AvaliacaoRisco
-    }
-    class InfConstrucaoRepository {
-        <>
-        +findByMoradia(id) InformacoesConstrucao
-        +save(info) InformacoesConstrucao
-    }
-    class VulnerabilidadeRepository {
-        <>
-        +findByPessoa(id) Vulnerabilidade
-        +save(vuln) Vulnerabilidade
-    }
-    class AnimalRepository {
-        <>
-        +findByMoradia(id) List
-        +save(animal) Animal
-        +delete(id) void
-    }
-    class HistoricoRepository {
-        <>
-        +findByMoradia(id) List
-        +findByProfissional(id) List
-        +save(hist) HistoricoAlteracao
+
+    class UsuarioRepository {
+        +findProfessionalById(id) Profissional
     }
 }
 
@@ -1642,125 +1613,231 @@ namespace Repository {
 %% MODEL
 %% ══════════════════════════════════
 namespace Model {
-    class Pessoa {
-        <>
-        +atualizarComposicaoFamiliar()
-        +consultarResponsavelFamiliar()
+    class UsuarioModel {
+        +number id
+        +string nome
+        +string email
+        +string senha
+        +StatusCadastro status
     }
-    class ChefeDeFamilia {
-        +definirResponsavelFamiliar()
-        +vincularMembroFamiliar()
-        +desvincularMembroFamiliar()
+
+    class ProfissionalModel {
+        +number id
+        +string cpf
+        +string nomeCompleto
+        +PerfilProfissional cargo
     }
-    class Membro
-    class Moradia {
-        +registrarMoradia()
-        +atualizarSituacaoMoradia()
-        +consultarAlteracoes()
+
+    class MoradiaModel {
+        +number id
+        +number idProfissional
+        +StatusCadastro status
+        +string offlineId
+        +number versao
     }
-    class Profissional {
-        +cadastrarMoradia()
-        +editarCadastro()
-        +registrarAlteracao()
+
+    class EnderecoModel {
+        +number id
+        +number idMoradia
+        +string rua
+        +string numero
+        +string bairro
+        +Coordinates coordenadas
     }
-    class Endereco {
-        +validarLocalizacao()
-        +atualizarEnderecoMoradia()
+
+    class InformacoesConstrucaoModel {
+        +number id
+        +number idMoradia
+        +string tipoConstrucao
+        +string usoImovel
+        +GrauRisco grauRisco
     }
-    class Foto
-    class AvaliacaoRisco {
-        +registrarOcorrenciaRisco()
-        +atualizarClassificacaoRisco()
+
+    class AvaliacaoRiscoModel {
+        +number id
+        +number idMoradia
+        +string areaRisco
+        +string observacoes
     }
-    class InformacoesConstrucao {
-        +atualizarCaracteristicasConstrucao()
+
+    class PessoaModel {
+        +number id
+        +number idMoradia
+        +string nomeCompleto
+        +string dataNascimento
+        +Sexo sexo
+        +StatusVida statusVida
     }
-    class Vulnerabilidade {
-        +registrarCondicaoVulnerabilidade()
-        +atualizarCondicaoVulnerabilidade()
+
+    class ChefeFamiliaModel {
+        +number id
+        +number idMoradia
+        +number idPessoa
+        +string nomeSocial
+        +string apelido
+        +string cpf
     }
-    class Animal {
-        +registrarAnimalMoradia()
-        +atualizarInformacoesAnimal()
+
+    class VulnerabilidadeModel {
+        +number id
+        +number idPessoa
+        +string tipoDeficiencia
+        +TipoMobilidade tipoMobilidade
+        +boolean gestante
+        +boolean lactante
     }
-    class HistoricoAlteracao {
-        +registrarAlteracaoSistema()
-        +consultarHistoricoAlteracoes()
+
+    class AnimalModel {
+        +number id
+        +number idMoradia
+        +EspecieAnimal especie
+        +string porte
+        +number quantidade
+    }
+
+    class FotoModel {
+        +number id
+        +number idEndereco
+        +TipoFoto tipo
+        +string url
+    }
+
+    class VinculoMoradiaPessoaModel {
+        +number id
+        +number idMoradia
+        +number idProfissional
+        +number idPessoa
+        +string entidadeAlterada
+        +string campoAlterado
+        +StatusVinculo statusVinculo
+    }
+}
+
+%% ══════════════════════════════════
+%% COMPONENTES DE APOIO
+%% ══════════════════════════════════
+namespace Apoio {
+    class Routes {
+        +createApiRouter() Router
+        +createFamilyRouter() Router
+        +createReportRouter() Router
+        +createTerritoryRouter() Router
+        +createUserRouter() Router
+        +createHealthRouter() Router
+        +createVisualizationRouter() Router
+    }
+
+    class FamiliaDTO {
+        +validateCreateFamilyDto(payload) List
+        +validateSyncFamiliesDto(payload) List
+        +validateSyncOperationsDto(payload) List
+        +validateHealthDto(payload) List
+        +validateFamilyFilters(query) List
+        +validateUpdateFamilyDto(payload) List
+    }
+
+    class RelatorioDTO {
+        +validateReportFilters(query) List
+        +toReportFilters(query) FamilyFilters
+    }
+
+    class Middlewares {
+        +authProfileMiddleware(req, res, next) void
+        +asyncHandler(handler) Handler
+        +notFoundHandler(req, res) Response
+        +errorHandler(error, req, res, next) Response
+    }
+
+    class BancoConfig {
+        +getSupabaseClient() SupabaseClient
+        +getDatabaseConfig() BancoConfig
+    }
+
+    class OpenAPI {
+        +openApiDocument Object
+    }
+
+    class Supabase {
+        <<external>>
+        PostgreSQL
+        API HTTP
     }
 }
 
 %% ══════════════════════════════════
 %% FLUXO ENTRE CAMADAS
 %% ══════════════════════════════════
-MoradiaController ..> MoradiaService
-MoradiaController ..> ProfissionalService
-ChefeFamiliaController ..> ChefeFamiliaService
-MembroController ..> ChefeFamiliaService
-VulnerabilidadeController ..> VulnerabilidadeService
-FotoController ..> FotoService
-AnimalController ..> AnimalService
-AvalRiscoController ..> AvalRiscoService
-InfConstrucaoController ..> InfConstrucaoService
-ProfissionalController ..> ProfissionalService
-HistoricoController ..> HistoricoService
+Routes ..> Middlewares
+Routes ..> FamiliaController
+Routes ..> RelatorioController
+Routes ..> TerritorioController
+Routes ..> UsuarioController
+Routes ..> SaudeController
+Routes ..> VisualizacaoController
+
+FamiliaController ..> FamiliaDTO
+FamiliaController ..> FamiliaService
+RelatorioController ..> RelatorioDTO
 RelatorioController ..> RelatorioService
-RelatorioController ..> MoradiaService
+TerritorioController ..> TerritorioService
+UsuarioController ..> UsuarioService
+UsuarioController ..> Supabase : identificarAgente
+SaudeController ..> BancoConfig
+VisualizacaoController ..> OpenAPI
 
-MoradiaService ..> MoradiaRepository
-MoradiaService ..> HistoricoRepository
-PessoaService ..> PessoaRepository
-ChefeFamiliaService ..> ChefeFamiliaRepository
-ChefeFamiliaService ..> MembroRepository
-ProfissionalService ..> ProfissionalRepository
-EnderecoService ..> EnderecoRepository
-FotoService ..> FotoRepository
-AvalRiscoService ..> AvalRiscoRepository
-InfConstrucaoService ..> InfConstrucaoRepository
-VulnerabilidadeService ..> VulnerabilidadeRepository
-AnimalService ..> AnimalRepository
-HistoricoService ..> HistoricoRepository
-RelatorioService ..> MoradiaRepository
+FamiliaService ..> FamiliaRepository
+FamiliaService ..> UsuarioService
+RelatorioService ..> RelatorioRepository
+RelatorioService ..> UsuarioService
+TerritorioService ..> TerritorioRepository
 
-MoradiaRepository ..> Moradia
-PessoaRepository ..> Pessoa
-ChefeFamiliaRepository ..> ChefeDeFamilia
-MembroRepository ..> Membro
-ProfissionalRepository ..> Profissional
-EnderecoRepository ..> Endereco
-FotoRepository ..> Foto
-AvalRiscoRepository ..> AvaliacaoRisco
-InfConstrucaoRepository ..> InformacoesConstrucao
-VulnerabilidadeRepository ..> Vulnerabilidade
-AnimalRepository ..> Animal
-HistoricoRepository ..> HistoricoAlteracao
+OfflineSyncResultService ..> OfflineStorageService
+
+RelatorioRepository ..> FamiliaRepository
+TerritorioRepository ..> FamiliaRepository
+
+FamiliaRepository ..> BancoConfig
+UsuarioRepository ..> BancoConfig
+BancoConfig ..> Supabase
+
+FamiliaRepository ..> MoradiaModel
+FamiliaRepository ..> EnderecoModel
+FamiliaRepository ..> InformacoesConstrucaoModel
+FamiliaRepository ..> AvaliacaoRiscoModel
+FamiliaRepository ..> PessoaModel
+FamiliaRepository ..> ChefeFamiliaModel
+FamiliaRepository ..> VulnerabilidadeModel
+FamiliaRepository ..> AnimalModel
+FamiliaRepository ..> FotoModel
+FamiliaRepository ..> VinculoMoradiaPessoaModel
+UsuarioRepository ..> ProfissionalModel
 
 %% ══════════════════════════════════
 %% RELACIONAMENTOS DE DOMÍNIO
 %% ══════════════════════════════════
-Pessoa <|-- ChefeDeFamilia
-Pessoa <|-- Membro
-Moradia "1" o-- "1..*" Pessoa : abriga
-Moradia "1" o-- "1" ChefeDeFamilia : contem
-Moradia "1" *-- "1" Endereco : utiliza
-Moradia "1" o-- "1..*" AvaliacaoRisco : recebe
-Moradia "1" *-- "1" InformacoesConstrucao : tem
-Moradia "1" *-- "0..*" HistoricoAlteracao : possui
-Moradia "1" o-- "0..*" Animal : acomoda
-ChefeDeFamilia "1" --> "0..*" Membro : representa
-Pessoa "1" *-- "0..*" Vulnerabilidade : apresenta
-Endereco "1" *-- "0..*" Foto : exibe
-Profissional "1" --> "0..*" Moradia : cadastra
-Profissional "1" --> "0..*" HistoricoAlteracao : realiza
-
+ProfissionalModel "1" --> "0..*" MoradiaModel : cadastra
+ProfissionalModel "1" --> "0..*" VinculoMoradiaPessoaModel : realiza
+MoradiaModel "1" *-- "1" EnderecoModel : possui
+MoradiaModel "1" *-- "1" InformacoesConstrucaoModel : possui
+MoradiaModel "1" *-- "1" AvaliacaoRiscoModel : possui
+MoradiaModel "1" o-- "1..*" PessoaModel : abriga
+MoradiaModel "1" o-- "1" ChefeFamiliaModel : possui responsavel
+MoradiaModel "1" o-- "0..*" AnimalModel : acomoda
+MoradiaModel "1" o-- "0..*" VinculoMoradiaPessoaModel : registra historico
+PessoaModel "1" o-- "0..1" VulnerabilidadeModel : apresenta
+PessoaModel "1" o-- "0..1" ChefeFamiliaModel : identifica
+EnderecoModel "1" o-- "0..*" FotoModel : possui
 ```
 
 <div align="center">
 <sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
 </div>
 
-&emsp;A leitura do diagrama flui da esquerda para a direita. As quatro classes centrais — `CONTROLLER`, `SERVICE`, `REPOSITORY` e `MODEL` — funcionam como títulos de cada camada, agrupando visualmente os componentes que pertencem a ela. As setas pontilhadas entre as classes-título mostram o fluxo geral `delega → persiste → mapeia`, enquanto as setas pontilhadas entre componentes individuais detalham cada dependência específica.
+&emsp;A leitura do diagrama acompanha o fluxo predominante da aplicação. As rotas encaminham as requisições aos controllers, que validam os dados recebidos e delegam o processamento aos services. Os services aplicam as regras de negócio e utilizam os repositories para consultar ou alterar os dados persistidos no Supabase/PostgreSQL.
 
-&emsp;Na camada Model, os relacionamentos UML reproduzem fielmente a seção 3.2.3: herança de `Pessoa` para `ChefeDeFamilia` e `Membro`; composições de `Moradia` com `Endereco`, `InformacoesConstrucao` e `HistoricoAlteracao`; agregações com `Pessoa`, `AvaliacaoRisco` e `Animal`. Atributos completos e 13 enumerações na seção 3.2.3.
+&emsp;O `RelatorioRepository` e o `TerritorioRepository` reutilizam consultas do `FamiliaRepository`, pois relatórios e resumos territoriais são produzidos a partir dos agregados familiares existentes. Na camada Model, os relacionamentos reproduzem as interfaces presentes em `src/database/models/georisco.model.ts`, tendo `MoradiaModel` como entidade central.
+
+&emsp;Alguns componentes presentes no projeto ainda não participam do fluxo HTTP principal. O `UsuarioRepository` existe, mas a identificação do profissional é realizada diretamente pelo `UsuarioController`. Os módulos `offline-storage.service.ts` e `offline-sync-result.service.ts` são exercitados por testes automatizados e não estão conectados às rotas Express. Da mesma forma, a função `renderSupabasePanel()` existe no `VisualizacaoController`, mas atualmente não está registrada em nenhuma rota.
 
 ---
 
@@ -1768,18 +1845,17 @@ Profissional "1" --> "0..*" HistoricoAlteracao : realiza
 
 | Controller | Service | Repository | Model | CSU | RF | RN |
 |---|---|---|---|---|---|---|
-| `FamilyController` | `FamilyService` | `FamilyRepository` | `Moradia` | CSU01, CSU04, CSU07, CSU08, CSU09, CSU11 | RF001, RF002, RF006, RF010, RF011, RF017, RF021 | RN01, RN03, RN08, RN09, RN10, RN15 |
-| `ChefeFamiliaController` | `ChefeFamiliaService` | `ChefeFamiliaRepository` | `ChefeDeFamilia` | CSU01, CSU07 | RF003, RF007, RF014 | RN04, RN05 |
-| `MembroController` | `ChefeFamiliaService` | `MembroRepository` | `Membro` | CSU01, CSU07 | RF003 | RN12 |
-| `FamilyController` | `FamilyService` | `FamilyRepository` | `Vulnerabilidade` | CSU02 | RF004, RF005, RF009 | RN06, RN07, RN11 |
-| `FamilyController` | `FamilyService` | `FamilyRepository` | `Foto` | CSU03 | RF013 | RN03 |
-| `FamilyController` | `FamilyService` | `FamilyRepository` | `Animal` | CSU05 | RF018 | RN16 |
-| `FamilyController` | `FamilyService` | `FamilyRepository` | `AvaliacaoRisco` | CSU06 | RF005, RF016 | RN07 |
-| `FamilyController` | `FamilyService` | `FamilyRepository` | `InformacoesConstrucao` | CSU06 | RF016 | RN01, RN07 |
-| `UsuarioController` | `UsuarioService` | `UsuarioRepository` | `Profissional` | CSU07, CSU10, CSU11 | RF008, RF017, RF019 | RN10 |
-| `FamilyController` | `FamilyService` | `FamilyRepository` | `HistoricoAlteracao` | CSU04, CSU07, CSU11 | RF017, RF020, RF021 | RN08, RN09, RN17 |
-| `RelatorioController` | `RelatorioService` | `RelatorioRepository` | `Moradia`, `Vulnerabilidade` | CSU10 | RF019 | RN10 |
-
+| `FamiliaController` | `FamiliaService` | `FamiliaRepository` | `MoradiaModel`, `EnderecoModel`, `PessoaModel`, `ChefeFamiliaModel` | CSU01, CSU04, CSU07, CSU08, CSU09, CSU11 | RF001, RF002, RF003, RF007, RF010, RF011, RF014, RF015, RF017, RF020, RF021 | RN01, RN02, RN03, RN04, RN05, RN08, RN09, RN10, RN12, RN14, RN17 |
+| `FamiliaController` | `FamiliaService` | `FamiliaRepository` | `VulnerabilidadeModel` | CSU02 | RF004, RF005, RF009 | RN06, RN07, RN11 |
+| `FamiliaController` | `FamiliaService` | `FamiliaRepository` | `FotoModel` | CSU03 | RF013 | RN03 |
+| `FamiliaController` | `FamiliaService` | `FamiliaRepository` | `AnimalModel` | CSU05 | RF018 | RN16 |
+| `FamiliaController` | `FamiliaService` | `FamiliaRepository` | `AvaliacaoRiscoModel`, `InformacoesConstrucaoModel` | CSU06, CSU09 | RF005, RF006, RF016 | RN07, RN15 |
+| `FamiliaController` | `FamiliaService` | `FamiliaRepository` | `VinculoMoradiaPessoaModel` | CSU04, CSU07, CSU11 | RF017, RF020, RF021 | RN08, RN09, RN10, RN17 |
+| `RelatorioController` | `RelatorioService` | `RelatorioRepository` | `MoradiaModel`, `VulnerabilidadeModel` | CSU10 | RF019 | RN10 |
+| `TerritorioController` | `TerritorioService` | `TerritorioRepository` | Agregados de `MoradiaModel` | CSU09 | RF012 | RN13 |
+| `UsuarioController` | `UsuarioService` | Acesso direto ao Supabase em `identificarAgente()` | `ProfissionalModel` | CSU07, CSU10, CSU11 | RF008 | RN10 |
+| `SaudeController` | Não aplicável | Não aplicável | Não aplicável | Não aplicável | Endpoint de infraestrutura | Não aplicável |
+| `VisualizacaoController` | Não aplicável | Não aplicável | Não aplicável | Não aplicável | Endpoints de infraestrutura | Não aplicável |
 
 ### 3.2.4. Diagrama de Sequência UML (sprint 3)
 
