@@ -9,12 +9,31 @@ function integrationTest(name: string, fn: () => Promise<void>) {
   test(name, { skip: runDatabaseTests ? false : 'Defina RUN_SUPABASE_TESTS=true para executar testes contra o Supabase real' }, fn);
 }
 
+function uniqueValue(prefix: string) {
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+function uniqueCpf() {
+  const digits = `${Date.now()}${Math.floor(Math.random() * 1000)}`.replace(/\D/g, '').slice(-11).padStart(11, '0');
+  return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6, 9)}-${digits.slice(9)}`;
+}
+
+function validUniqueFamily(overrides: Record<string, any> = {}) {
+  return validFamily({
+    ...overrides,
+    responsavel: {
+      cpf: uniqueCpf(),
+      ...(overrides.responsavel || {})
+    }
+  });
+}
+
 async function postFamily(server: { baseUrl: string }, overrides: Record<string, any> = {}) {
   // Cria uma familia real para reaproveitar em cenarios de consulta e alteracao.
   const response = await fetch(`${server.baseUrl}/familias`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(validFamily(overrides))
+    body: JSON.stringify(validUniqueFamily(overrides))
   });
 
   return response.json();
@@ -26,7 +45,7 @@ integrationTest('POST /familias cria familia e aplica prioridade maxima para aca
   const response = await fetch(`${server.baseUrl}/familias`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(validFamily())
+    body: JSON.stringify(validUniqueFamily())
   });
   const body = await response.json();
 
@@ -41,7 +60,7 @@ integrationTest('POST /familias/sincronizar sincroniza cadastros offline', async
   const response = await fetch(`${server.baseUrl}/familias/sincronizar`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ cadastros: [validFamily()] })
+    body: JSON.stringify({ cadastros: [validUniqueFamily()] })
   });
   const body = await response.json();
 
@@ -57,7 +76,7 @@ integrationTest('POST /familias/sincronizar retorna falhas por registro invalido
   const response = await fetch(`${server.baseUrl}/familias/sincronizar`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ cadastros: [validFamily(), { idProfissional: 1 }] })
+    body: JSON.stringify({ cadastros: [validUniqueFamily(), { idProfissional: 1 }] })
   });
   const body = await response.json();
 
@@ -69,9 +88,13 @@ integrationTest('POST /familias/sincronizar retorna falhas por registro invalido
 
 integrationTest('GET /familias/mapa retorna pontos georreferenciados', async () => {
   const server = await startTestServer();
+  const bairro = uniqueValue('Mapa');
 
-  await postFamily(server);
-  const response = await fetch(`${server.baseUrl}/familias/mapa?bairro=Vila%20Luzita`);
+  await postFamily(server, {
+    endereco: { bairro },
+    avaliacaoRisco: { areaRisco: uniqueValue('SetorMapa') }
+  });
+  const response = await fetch(`${server.baseUrl}/familias/mapa?bairro=${encodeURIComponent(bairro)}`);
   const body = await response.json();
 
   assert.equal(response.status, 200);
@@ -82,9 +105,10 @@ integrationTest('GET /familias/mapa retorna pontos georreferenciados', async () 
 
 integrationTest('GET /familias e GET /familias/busca retornam somente cadastros ativos por padrao', async () => {
   const server = await startTestServer();
+  const bairro = uniqueValue('Ativos');
 
-  const active = await postFamily(server);
-  const inactive = await postFamily(server);
+  const active = await postFamily(server, { endereco: { bairro } });
+  const inactive = await postFamily(server, { endereco: { bairro } });
 
   await fetch(`${server.baseUrl}/familias/${inactive.familia.id}/inativar`, {
     method: 'PUT',
@@ -92,9 +116,9 @@ integrationTest('GET /familias e GET /familias/busca retornam somente cadastros 
     body: JSON.stringify({ idProfissional: 1 })
   });
 
-  const listResponse = await fetch(`${server.baseUrl}/familias`);
+  const listResponse = await fetch(`${server.baseUrl}/familias?bairro=${encodeURIComponent(bairro)}`);
   const listBody = await listResponse.json();
-  const searchResponse = await fetch(`${server.baseUrl}/familias/busca?nome=Maria`);
+  const searchResponse = await fetch(`${server.baseUrl}/familias/busca?nome=Maria&bairro=${encodeURIComponent(bairro)}`);
   const searchBody = await searchResponse.json();
 
   assert.equal(listResponse.status, 200);
@@ -107,13 +131,17 @@ integrationTest('GET /familias e GET /familias/busca retornam somente cadastros 
 
 integrationTest('GET /familias/busca combina filtros de setor, vulnerabilidade e prioridade', async () => {
   const server = await startTestServer();
+  const setorPrincipal = uniqueValue('SetorBusca');
+  const setorSecundario = uniqueValue('SetorBuscaOutro');
 
-  await postFamily(server);
+  await postFamily(server, {
+    avaliacaoRisco: { areaRisco: setorPrincipal }
+  });
   await postFamily(server, {
     endereco: {
       rua: 'Rua B',
       numero: '200',
-      bairro: 'Centro',
+      bairro: uniqueValue('Centro'),
       coordenadas: { latitude: -23.8, longitude: -46.6 }
     },
     construcao: {
@@ -123,7 +151,7 @@ integrationTest('GET /familias/busca combina filtros de setor, vulnerabilidade e
       condicaoOcupacao: 'proprio',
       grauRisco: 'R1'
     },
-    avaliacaoRisco: { areaRisco: 'Setor 2' },
+    avaliacaoRisco: { areaRisco: setorSecundario },
     moradores: [{
       nomeCompleto: 'Joao Souza',
       dataNascimento: '1990-01-01',
@@ -133,12 +161,12 @@ integrationTest('GET /familias/busca combina filtros de setor, vulnerabilidade e
     }]
   });
 
-  const response = await fetch(`${server.baseUrl}/familias/busca?setor_risco=Setor%201&vulnerabilidade=acamado&prioridade=maxima`);
+  const response = await fetch(`${server.baseUrl}/familias/busca?setor_risco=${encodeURIComponent(setorPrincipal)}&vulnerabilidade=acamado&prioridade=maxima`);
   const body = await response.json();
 
   assert.equal(response.status, 200);
   assert.equal(body.total, 1);
-  assert.equal(body.registros[0].moradia.setorRisco, 'Setor 1');
+  assert.equal(body.registros[0].moradia.areaRisco, setorPrincipal);
   await server.close();
 });
 
@@ -252,15 +280,20 @@ test('GET /usuarios/permissoes retorna permissoes por perfil', async () => {
 
 integrationTest('GET /relatorios/exportar retorna CSV para gestor', async () => {
   const server = await startTestServer();
-  await postFamily(server);
+  const bairro = uniqueValue('Relatorio');
+  const responsavel = uniqueValue('Maria Relatorio');
+  await postFamily(server, {
+    endereco: { bairro },
+    responsavel: { nomeCompleto: responsavel }
+  });
 
-  const response = await fetch(`${server.baseUrl}/relatorios/exportar?perfil=gestor`);
+  const response = await fetch(`${server.baseUrl}/relatorios/exportar?perfil=gestor&bairro=${encodeURIComponent(bairro)}`);
   const csv = await response.text();
 
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('content-type')?.includes('text/csv'), true);
-  assert.ok(csv.includes('id,responsavel,bairro,setor_risco,prioridade,total_moradores,status'));
-  assert.ok(csv.includes('Maria Silva'));
+  assert.ok(csv.includes('id,responsavel,bairro,area_risco,grau_risco,prioridade,total_moradores,status'));
+  assert.ok(csv.includes(responsavel));
   await server.close();
 });
 

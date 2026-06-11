@@ -4126,8 +4126,12 @@ duration_ms 11454.3795
 |---|---|---|
 | `npm test` | 139 passando, 0 falhando, 11 pulados | Testes condicionais dependem de `RUN_SUPABASE_TESTS=true`. |
 | `npm test -- --coverage` | 139 passando, 0 falhando, 11 pulados | Executa a suíte, mas não gera relatório percentual no setup atual. |
+| `NODE_OPTIONS=--use-system-ca` + `RUN_SUPABASE_TESTS=true` + `npm test` | 150 passando, 0 falhando, 0 pulados | Valida também os testes de integração real com Supabase. |
+| `NODE_OPTIONS=--use-system-ca` + `RUN_SUPABASE_TESTS=true` + `npm test -- --coverage` | 150 passando, 0 falhando, 0 pulados | A suíte completa passa com Supabase real; o setup atual ainda não gera relatório percentual de cobertura por camada. |
 | Diretório `coverage/` | Não gerado | Não há Jest/coverage reporter configurado no `package.json`. |
 | Recorte da Laís exercitado nos testes existentes | Parcialmente coberto | Há testes para filtros, permissões de relatório, CSV, faixas etárias e endpoints sem banco; a tabela CT -> RN -> RF consolidada fica registrada na etapa final. |
+
+&emsp;Durante a validação com Supabase real em ambiente Windows, foi necessário executar os testes com `NODE_OPTIONS=--use-system-ca` para que o Node.js utilizasse a cadeia de certificados do sistema operacional. Sem essa opção, a chamada ao Supabase falhava com `UNABLE_TO_VERIFY_LEAF_SIGNATURE`, ainda que a URL estivesse acessível fora do Node.js.
 
 ## 5.2. Testes de usabilidade (sprint 5)
 

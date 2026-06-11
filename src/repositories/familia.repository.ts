@@ -121,8 +121,16 @@ export async function findFamilies(filters: FamilyFilters = {}): Promise<FamilyA
 
   // A listagem retorna o mesmo formato agregado usado no detalhe.
   // Isso evita respostas diferentes para o mesmo recurso.
-  const hydrated = await Promise.all((data ?? []).map((moradia: Row) => hydrateFamily(moradia)));
-  return applyFamilyFilters(hydrated, filters);
+  const hydrated = await Promise.all((data ?? []).map(async (moradia: Row) => {
+    try {
+      return await hydrateFamily(moradia);
+    } catch {
+      // Cadastros parciais no banco nao podem derrubar listagens, mapas ou relatorios.
+      return null;
+    }
+  }));
+
+  return applyFamilyFilters(hydrated.filter((family): family is FamilyAggregate => Boolean(family)), filters);
 }
 
 // Alias semantico para buscas; hoje reaproveita a mesma leitura da listagem.

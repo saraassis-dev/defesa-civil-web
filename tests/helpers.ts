@@ -1,5 +1,17 @@
 import { AddressInfo } from 'node:net';
+import { afterEach } from 'node:test';
 import { createApp } from '../src/app';
+
+const openServers = new Set<ReturnType<ReturnType<typeof createApp>['listen']>>();
+
+afterEach(async () => {
+  const servers = [...openServers];
+  openServers.clear();
+
+  await Promise.all(servers.map((server) => new Promise<void>((resolve) => {
+    server.close(() => resolve());
+  })));
+});
 
 // Fixture base usada para montar payloads validos e sobrescrever apenas o cenario do teste.
 export function validFamily(overrides: Record<string, any> = {}): Record<string, any> {
@@ -49,13 +61,20 @@ export function validFamily(overrides: Record<string, any> = {}): Record<string,
 export async function startTestServer(): Promise<{ baseUrl: string; close: () => Promise<void> }> {
   // Porta 0 evita conflito com servidor local enquanto os testes rodam em paralelo ao dev.
   const server = createApp().listen(0);
+  openServers.add(server);
 
   return new Promise((resolve) => {
     server.on('listening', () => {
       const { port } = server.address() as AddressInfo;
       resolve({
         baseUrl: `http://127.0.0.1:${port}`,
-        close: () => new Promise((done) => server.close(() => done()))
+        close: () => new Promise((done) => {
+          if (!openServers.delete(server)) {
+            done();
+            return;
+          }
+          server.close(() => done());
+        })
       });
     });
   });
