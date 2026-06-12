@@ -4141,8 +4141,17 @@ Por fim, observou-se uma crescente exigência por mecanismos rigorosos de govern
 
 ## 6.4 Público-Alvo
 
-*a) Segmentação de Mercado (até 250 palavras)*
-Descreva os principais segmentos de mercado a serem atendidos pela aplicação. Utilize bases de dados e fontes confiáveis.*
+*a) Segmentação de Mercado*
+A segmentação de mercado foi delimitada ao ambiente institucional e geográfico do município de Santo André, abrangendo os atores impactados diretamente pela ferramenta. Mapearam-se três segmentos fundamentais:
+
+Usuários Operacionais Internos: Constituído pelos agentes de campo da Defesa Civil (responsáveis pela coleta socioestrutural georreferenciada) e pelos gestores do órgão (encarregados da análise macro, triagem e ativação dos planos de contingência).
+
+Órgãos Públicos Parceiros: Composto pelas secretarias municipais de Desenvolvimento Urbano e Habitação, Assistência Social, Saúde, Infraestrutura e Obras, além de departamentos de atuação territorial específica (como Paranapiacaba e Parque Andreense), que demandam o compartilhamento de dados para ações preventivas transversais.
+
+Segmento Comunitário: Representado pelos Núcleos Comunitários de Proteção e Defesa Civil (NUPDECs), fundamentais na sensibilização, engajamento e atualização capilar das informações nos territórios.
+
+Geograficamente, delimitou-se que os beneficiários diretos estão concentrados nos setores prioritários de risco mapeados pelo município, destacando-se bairros como Jardim Irene, Recreio da Borda do Campo, Cata Preta, Sítio dos Vianas, Vila América e Paranapiacaba. Concluiu-se que o mercado consumidor da aplicação restringe-se à estrutura administrativa governamental de Santo André e à população residente em territórios de vulnerabilidade socioambiental cadastrados.
+
 
 *b) Perfil do Público-Alvo (até 250 palavras)*
 *Caracterize o público-alvo com dados demográficos, psicográficos e comportamentais, incluindo necessidades específicas. Utilize fontes obrigatórias.*
