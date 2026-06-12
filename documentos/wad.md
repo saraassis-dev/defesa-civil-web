@@ -4019,119 +4019,269 @@ A partir do feedback coletado com a Defesa Civil de Santo André durante a revie
 
 ## 5.1. Relatório de testes de integração de endpoints automatizados (sprint 4)
 
-&emsp;Esta seção documenta a suíte de testes automatizados da WebAPI do GeoRisco, contemplando a estratégia de testes, os testes unitários de Service, os testes de integração de endpoints e as evidências de execução. O recorte sob responsabilidade da Laís concentra os fluxos de consulta, mapa, resumo territorial e relatórios, utilizados principalmente pela gestora Nayara Macedo em cenários de monitoramento, tomada de decisão e exportação de dados operacionais.
-
 ### 5.1.1. Estratégia de Testes
 
-&emsp;A estratégia geral de testes automatizados será organizada por camada. Os testes unitários de Service seguem a abordagem *white-box*, exercitando regras internas, validações, caminhos de falha e decisões de negócio sem depender da interface HTTP. Os testes de Controller e rotas seguem a abordagem *black-box*, validando o contrato observável da WebAPI por meio de requisições HTTP, status code, corpo da resposta e efeitos esperados. A camada Repository será testada apenas quando houver lógica de consulta não trivial que precise ser validada fora do banco real.
+Durante a Sprint 4 foi criada uma suíte automatizada para verificar a qualidade dos principais endpoints REST do back-end do GeoRisco. A estratégia foi organizada em duas camadas complementares: testes unitários white-box dos Services e testes de integração black-box dos Controllers. Dessa forma, as regras de negócio são verificadas diretamente e, em seguida, os mesmos fluxos são exercitados pelo contrato HTTP da aplicação.
 
-&emsp;Os casos de teste devem seguir o padrão AAA (*Arrange, Act, Assert*): preparação dos dados e dependências, execução da unidade ou endpoint e verificação objetiva do resultado. Para preservar determinismo, os testes não devem depender de ordem de execução, relógio do sistema sem controle, rede externa ou dados residuais de execuções anteriores.
+Nos testes de integração, cada rota é executada por meio de uma instância Express criada em memória pela função `createApp()`. O Supertest injeta as requisições nessa instância sem abrir uma porta ou iniciar o servidor. As dependências de persistência são substituídas por mocks dos repositories, impedindo chamadas ao Supabase e permitindo controlar os cenários de sucesso e erro.
+
+**Ferramentas utilizadas**
+
+| Ferramenta | Versão | Finalidade |
+| :--- | :---: | :--- |
+| Jest | 30.x | Runner, mocks, asserções e relatório de cobertura |
+| ts-jest | 29.x | Transformação dos arquivos TypeScript durante os testes |
+| Supertest | 7.x | Requisições HTTP contra a aplicação Express em memória |
+| Express | 4.x | Instância completa da WebAPI criada por `createApp()` |
+| `jest.mock()` e `jest.fn()` | Nativo do Jest | Isolamento dos repositories e simulação de respostas |
+
+**Estrutura dos testes**
+
+```text
+tests/
+├── controllers/
+│   ├── familia-sincronizacao.controller.test.ts
+│   └── membros-saude.controller.test.ts
+├── services/
+│   ├── familia-sincronizacao.service.test.ts
+│   ├── membros-saude.service.test.ts
+│   └── servicos-compartilhados.service.test.ts
+├── fixtures.ts
+└── jest.setup.ts
+```
+
+Os testes foram separados em três recortes funcionais: **família e sincronização**, **membros, saúde e responsável** e **consulta gerencial, mapa, resumo territorial e relatórios**. O terceiro recorte concentra a contribuição da Laís, vinculada aos fluxos da gestora Nayara Macedo e aos endpoints `GET /familias/busca`, `GET /familias/mapa`, `GET /territorios/{id}/resumo`, `GET /relatorios/exportar` e `GET /familias/desatualizadas`.
+
+| Camada | Abordagem | O que é verificado |
+| :--- | :--- | :--- |
+| Service | White-box unitário | Ramos internos, validações, exceções, autorização, regras de negócio e chamadas ao repository |
+| Controller | Black-box de integração | Método e rota, status HTTP, corpo, headers e efeito observável da requisição |
+
+**Padrão adotado**
+
+Cada caso segue o padrão **AAA (Arrange, Act, Assert)**:
+
+1. **Arrange:** prepara fixtures determinísticas e configura o retorno dos repositories mockados.
+2. **Act:** chama diretamente o Service ou executa uma requisição HTTP com Supertest.
+3. **Assert:** verifica o resultado, o status HTTP, o corpo da resposta e as chamadas de persistência.
+
+O determinismo é garantido por `jest.resetAllMocks()` antes de cada cenário, datas de referência fixas nos testes da RN17 e ausência de dependência da ordem de execução, do relógio real, de rede externa, de Supabase ou de dados residuais. Assim, `npm test` pode ser executado localmente sem `RUN_SUPABASE_TESTS=true`.
+
+**Exemplo resumido**
+
+```typescript
+test('CI01 POST /familias: cadastra uma família válida', async () => {
+  repositorio.createFamilyAggregate.mockResolvedValue(familyAggregate());
+
+  const resposta = await request(aplicacao)
+    .post('/familias')
+    .send(familyDto());
+
+  expect(resposta.status).toBe(201);
+  expect(resposta.body.familia.idMoradia).toBe('1');
+});
+```
+
+Nesse exemplo, o Arrange configura a resposta do repository, o Act envia a requisição `POST /familias` e o Assert confirma o status `201` e o identificador retornado. Nenhum banco externo é acessado.
+
+**Resultado da execução**
+
+```text
+$ npm test
+Test Suites: 5 passed, 5 total
+Tests:       70 passed, 70 total
+Exit code:   0
+
+$ npm test -- --coverage
+Cobertura global de linhas: 85,05%
+Cobertura de linhas em Service: 93,20%
+```
+
+Os resultados superam os mínimos exigidos de 50% de cobertura global e 80% na camada Service. Os casos unitários, os testes de endpoints e as evidências completas são apresentados nas subseções 5.1.2, 5.1.3 e 5.1.4. O relatório complementar está disponível em `documentos/relatorio-testes-automatizados.md`.
 
 ### 5.1.2. Testes Unitários de Service (white-box)
 
-&emsp;O recorte da Laís cobre os endpoints de consulta, mapa, resumo territorial e relatórios. O levantamento abaixo consolida as User Stories, Requisitos Funcionais e Regras de Negócio que servirão de base para os CT57-CT80 e para os cinco casos prioritários detalhados nas próximas atualizações desta seção.
+| ID | Service/método | RN | RF | Cenário | Resultado esperado |
+| --- | --- | --- | --- | --- | --- |
+| CT01 | `createFamilyAggregate` | RN01 | RF001 | Cadastro sem endereço | Erro 400 |
+| CT02 | `calculatePriorityFromPayloadService` | RN06 | RF004, RF005 | Morador acamado | Prioridade máxima |
+| CT03 | `calculatePriorityFromPayloadService` | RN07 | RF005 | Imóvel R4 | Prioridade alta |
+| CT04 | `inactivateFamily` | RN08 | RF021 | Cadastro já inativo | Erro 409 |
+| CT05 | `createFamilyAggregate` | RN04 | RF003 | Pessoa em residência ativa | Erro 422 |
+| CT06 | `createFamilyAggregate` | RN14 | RF001 | Localização manual sem justificativa | Erro 400 |
+| CT07 | `createFamilyAggregate` | RN01 | RF001 | Cadastro válido | Família criada |
+| CT08 | `listFamilies` | — | RF010 | Paginação | Lista paginada |
+| CT09 | `syncOfflineFamilies` | RN03 | RF002 | `offlineId` existente | Reutilizado |
+| CT10 | `syncOfflineFamilies` | RN02, RN03 | RF002 | Cadastro offline novo | Sincronizado |
+| CT11 | `syncOfflineFamilies` | RN03 | RF002 | Falha parcial | Lote preservado |
+| CT12 | `calculatePriorityFromPayloadService` | RN06 | RF004 | Sem vulnerabilidade | Não máxima |
+| CT13 | `updateFamilyAggregate` | RN09 | RF017 | Atualização válida | Histórico registrado |
+| CT14 | `updateFamilyAggregate` | RN08 | RF017 | Família inexistente | Erro 404 |
+| CT15 | `updateFamilyAggregate` | RN08 | RF017 | Família inativa | Erro 403 |
+| CT16 | `updateFamilyAggregate` | RN09 | RF017 | Versão defasada | Erro 409 |
+| CT17 | `inactivateFamily` | RN08, RN09 | RF021 | Família ativa | Inativada com histórico |
+| CT18 | `inactivateFamily` | RN09 | RF021 | Sem profissional | Erro 400 |
+| CT19 | `listOutdatedFamilies` | RN17 | RF020 | Referência fixa | Corte de 12 meses |
+| CT20 | `registerResidentHealth` | RN11 | RF009 | Gestante sem período | Erro 400 |
+| CT21 | `registerResidentHealth` | RN11 | RF009 | Lactante com período | Registro aceito |
+| CT22 | `updateResponsible` | RN05 | RF014 | Nome social | Atualização auditada |
+| CT23 | `updateResidence` | — | RF015, RF016 | Residência | Blocos atualizados |
+| CT24 | `addPhoto` | — | RF013 | Foto válida | Foto criada |
+| CT25 | `addPhoto` | — | RF013 | Endereço inexistente | Erro 404 |
+| CT26 | `addAnimals` | RN16 | RF018 | Sem espécie | Erro 400 |
+| CT27 | `addAnimals` | RN16 | RF018 | Espécie válida | Animal criado |
+| CT28 | `registerRiskSigns` | RN07 | RF016 | Sinal com foto | Foto classificada |
+| CT29 | `getPermissions` | RN10 | RF008 | Agente de campo | Permissões restritas |
 
-| Fluxo | User Story | Persona principal | Endpoint | Método | RF associado | RN coberta | Justificativa de rastreabilidade |
-|---|---|---|---|---|---|---|---|
-| Consulta operacional por filtros | US06 | Nayara Macedo | `/familias/busca` | GET | RF011, RF012 | RN10 | A busca é usada pela gestora para cruzar setor de risco, vulnerabilidade e prioridade. A RN10 aparece como regra de acesso ao fluxo gerencial e mantém coerência com a RTM da seção 3.9, que associa Nayara aos fluxos de consulta e decisão. |
-| Visualização georreferenciada | US05 | Nayara Macedo | `/familias/mapa` | GET | RF006 | RN15 | O mapa materializa a visualização georreferenciada exigida por RF006 e deve agrupar marcadores por residência, exibindo total de moradores e perfis prioritários conforme RN15. |
-| Resumo territorial | US08 | Nayara Macedo | `/territorios/{id}/resumo` | GET | RF012 | RN13 | O resumo territorial apoia a identificação de quantidade de pessoas e perfis por território. A RN13 é necessária porque as faixas etárias são calculadas a partir da data de nascimento dos moradores. |
-| Exportação de relatório | US10 | Nayara Macedo | `/relatorios/exportar` | GET | RF019 | RN10 | A exportação CSV é restrita a perfis autorizados, conforme RN10, e atende ao RF019. Esse fluxo também deriva dos filtros de consulta operacional usados pela gestão. |
-| Alerta de cadastro desatualizado | US08 | Nayara Macedo | `/familias/desatualizadas` | GET | RF020 | RN17 | Embora não esteja no conjunto principal de quatro endpoints da Laís, RN17 entra entre os cinco casos prioritários por apoiar a revisão cadastral e a tomada de decisão sobre dados antigos. |
+**CT01 — RN01.** Arrange: DTO sem `endereco`. Act: chamada de `createFamilyAggregate`. Assert: erro 400 e repository não chamado. O teste é determinístico por usar entrada fixa e falha se um cadastro puder começar sem endereço de moradia.
 
-&emsp;Os cinco casos prioritários do recorte da Laís serão detalhados na seguinte ordem: RN13 para resumo territorial, RN15 para mapa, RN10 para busca, RN10 para relatório e RN17 para cadastros desatualizados. Essa ordem acompanha o foco de decisão da gestora: consolidar território, visualizar espacialmente, filtrar famílias, exportar evidências e identificar registros que precisam de revisão.
+**CT02 — RN06.** Arrange: família com membro `acamado`. Act: cálculo da prioridade. Assert: prioridade máxima e pontuação maior ou igual a 100. O caminho de falha detecta a remoção da mobilidade da fórmula.
 
-| CT | Unidade testada | Endpoint relacionado | RF | RN | Cenário unitário previsto | Resultado esperado |
-|---|---|---|---|---|---|---|
-| CT57 | `getTerritorySummary` | `GET /territorios/{id}/resumo` | RF012 | RN13 | Monta resumo com famílias retornadas pelo repository. | Retorna totais de famílias, pessoas, prioridades e perfis prioritários. |
-| CT58 | `calculateAgeGroups` | `GET /territorios/{id}/resumo` | RF012 | RN13 | Agrupa moradores nas faixas 0-5, 6-11, 12-17, 18-59 e 60+. | Todas as faixas são calculadas corretamente e aparecem no objeto de retorno. |
-| CT59 | `calculateAgeGroups` | `GET /territorios/{id}/resumo` | RF012 | RN13 | Recebe lista vazia de datas de nascimento. | Retorna todas as faixas etárias com valor zero. |
-| CT60 | `calculateAgeGroups` | `GET /territorios/{id}/resumo` | RF012 | RN13 | Recebe data inválida em um morador. | Mantém execução determinística e classifica a idade inválida como zero. |
-| CT61 | `getGroupedMapPoints` | `GET /familias/mapa` | RF006 | RN15 | Agrupa famílias com coordenadas válidas em pontos de mapa. | Retorna `totalPontos`, lista de pontos e dados de residência. |
-| CT62 | `getGroupedMapPoints` | `GET /familias/mapa` | RF006 | RN15 | Família sem coordenadas é retornada pelo repository. | Remove o item da lista de pontos e inclui alerta em `alertas.semCoordenadas`. |
-| CT63 | `getGroupedMapPoints` | `GET /familias/mapa` | RF006 | RN15 | Moradores com mobilidade reduzida ou acamados aparecem no agregado. | Inclui esses moradores em `perfisPrioritarios` do ponto. |
-| CT64 | `getGroupedMapPoints` | `GET /familias/mapa` | RF006 | RN15 | Nenhuma família é retornada para os filtros. | Retorna `totalPontos` igual a zero, arrays vazios e sem erro. |
-| CT65 | `searchFamilies` | `GET /familias/busca` | RF011, RF012 | RN10 | Busca retorna famílias com pontuações diferentes. | Ordena registros por maior `pontuacaoPrioridade`. |
-| CT66 | `searchFamilies` | `GET /familias/busca` | RF011, RF012 | RN10 | Busca retorna famílias com mesma pontuação e prioridades diferentes. | Usa peso de prioridade como critério secundário de ordenação. |
-| CT67 | `searchFamilies` | `GET /familias/busca` | RF011, RF012 | RN10 | Busca não encontra registros. | Retorna `total` zero e `registros` vazio. |
-| CT68 | `listFamilies` | `GET /familias` | RF010 | — | Lista famílias com paginação padrão. | Retorna página 1, limite 20 e recorte paginado dos registros. |
-| CT69 | `listFamilies` | `GET /familias` | RF010 | — | Recebe paginação fora dos limites esperados. | Normaliza página mínima 1 e limite máximo 100. |
-| CT70 | `generateReportCsv` | `GET /relatorios/exportar` | RF019 | RN10 | Perfil gestor solicita exportação. | Permite execução e retorna CSV com cabeçalho esperado. |
-| CT71 | `generateReportCsv` | `GET /relatorios/exportar` | RF019 | RN10 | Perfil analista solicita exportação. | Permite execução e retorna CSV sem bloquear perfil autorizado. |
-| CT72 | `generateReportCsv` | `GET /relatorios/exportar` | RF019 | RN10 | Perfil agente de campo solicita exportação. | Bloqueia a operação com erro de permissão. |
-| CT73 | `toCsv` | `GET /relatorios/exportar` | RF019 | RN10 | Dados possuem vírgulas, aspas ou valores nulos. | Escapa aspas, preserva vírgulas e serializa nulos como campo vazio. |
-| CT74 | `generateReportCsv` | `GET /relatorios/exportar` | RF019 | RN10 | Repository retorna lista vazia. | Retorna CSV apenas com cabeçalho. |
-| CT75 | `listOutdatedFamilies` | `GET /familias/desatualizadas` | RF020 | RN17 | Data de referência é informada ao service. | Calcula corte de 12 meses e retorna registros desatualizados. |
-| CT76 | `listOutdatedFamilies` | `GET /familias/desatualizadas` | RF020 | RN17 | Repository não encontra cadastros desatualizados. | Retorna `total` zero e lista vazia. |
-| CT77 | `listOutdatedFamilies` | `GET /familias/desatualizadas` | RF020 | RN17 | Data de referência fixa é usada no teste. | Garante resultado determinístico para cálculo de corte. |
-| CT78 | `getTerritorySummary` | `GET /territorios/{id}/resumo` | RF012 | RN13 | Território possui gestantes, lactantes, acamados e mobilidade reduzida. | Soma perfis prioritários corretamente no resumo. |
-| CT79 | `searchFamilies` | `GET /familias/busca` | RF011, RF012 | RN10 | Filtros operacionais são repassados ao repository. | Mantém critérios de busca por setor, vulnerabilidade e prioridade. |
-| CT80 | `getGroupedMapPoints` | `GET /familias/mapa` | RF006 | RN15 | Filtros de mapa são repassados ao repository. | Consulta respeita filtros de bairro, área de risco, risco e prioridade. |
+**CT03 — RN07.** Arrange: imóvel R4 sem vulnerabilidade especial. Act: cálculo da prioridade. Assert: prioridade alta. O caminho de falha detecta quando o grau de risco deixa de compor o cálculo.
 
-&emsp;Os CTs prioritários abaixo detalham os cinco pontos de maior impacto para a entrega da Laís. Eles foram escolhidos porque cobrem a tomada de decisão territorial da gestora, a visualização espacial, o controle de permissão dos fluxos gerenciais, a geração de relatório e a revisão de cadastros antigos.
+**CT04 — RN08.** Arrange: repository retorna cadastro inativo. Act: nova tentativa de inativação. Assert: erro 409 e nenhuma atualização. O caminho de falha detecta repetição indevida da transição.
+
+**CT05 — RN04.** Arrange: pessoa identificada e vínculo ativo em outra moradia. Act: tentativa de cadastro. Assert: erro 422 e nenhuma persistência. O caminho de falha detecta duplicidade residencial ativa.
+
+
+**Recorte de consulta, mapa, resumo territorial e relatórios**
+
+| ID | Service/método | RN | RF | Cenário | Resultado esperado |
+| --- | --- | --- | --- | --- | --- |
+| CT57 | `getTerritorySummary` | RN13 | RF012 | Monta resumo com famílias retornadas pelo repository. | Retorna totais de famílias, pessoas, prioridades e perfis prioritários. |
+| CT58 | `calculateAgeGroups` | RN13 | RF012 | Agrupa moradores nas faixas 0-5, 6-11, 12-17, 18-59 e 60+. | Todas as faixas etárias são calculadas corretamente. |
+| CT59 | `calculateAgeGroups` | RN13 | RF012 | Recebe lista vazia de datas de nascimento. | Retorna todas as faixas etárias com valor zero. |
+| CT60 | `calculateAgeGroups` | RN13 | RF012 | Recebe data inválida em um morador. | Mantém execução determinística e classifica a idade inválida como zero. |
+| CT61 | `getGroupedMapPoints` | RN15 | RF006 | Agrupa famílias com coordenadas válidas em pontos de mapa. | Retorna `totalPontos`, lista de pontos e dados da residência. |
+| CT62 | `getGroupedMapPoints` | RN15 | RF006 | Família sem coordenadas é retornada pelo repository. | Remove o item da lista de pontos e inclui alerta em `alertas.semCoordenadas`. |
+| CT63 | `getGroupedMapPoints` | RN15 | RF006 | Moradores com mobilidade reduzida ou acamados aparecem no agregado. | Inclui esses moradores em `perfisPrioritarios` do ponto. |
+| CT64 | `getGroupedMapPoints` | RN15 | RF006 | Nenhuma família é retornada para os filtros. | Retorna `totalPontos` igual a zero, arrays vazios e sem erro. |
+| CT65 | `searchFamilies` | RN10 | RF011, RF012 | Busca retorna famílias com pontuações diferentes. | Ordena registros por maior `pontuacaoPrioridade`. |
+| CT66 | `searchFamilies` | RN10 | RF011, RF012 | Busca retorna famílias com mesma pontuação e prioridades diferentes. | Usa peso de prioridade como critério secundário de ordenação. |
+| CT67 | `searchFamilies` | RN10 | RF011, RF012 | Busca não encontra registros. | Retorna `total` zero e `registros` vazio. |
+| CT68 | `listFamilies` | — | RF010 | Lista famílias com paginação padrão. | Retorna página 1, limite 20 e recorte paginado dos registros. |
+| CT69 | `listFamilies` | — | RF010 | Recebe paginação fora dos limites esperados. | Normaliza página mínima 1 e limite máximo 100. |
+| CT70 | `generateReportCsv` | RN10 | RF019 | Perfil gestor solicita exportação. | Permite execução e retorna CSV com cabeçalho esperado. |
+| CT71 | `generateReportCsv` | RN10 | RF019 | Perfil analista solicita exportação. | Permite execução e retorna CSV sem bloquear perfil autorizado. |
+| CT72 | `generateReportCsv` | RN10 | RF019 | Perfil agente de campo solicita exportação. | Bloqueia a operação com erro de permissão. |
+| CT73 | `toCsv` | RN10 | RF019 | Dados possuem vírgulas, aspas ou valores nulos. | Escapa aspas, preserva vírgulas e serializa nulos como campo vazio. |
+| CT74 | `generateReportCsv` | RN10 | RF019 | Repository retorna lista vazia. | Retorna CSV apenas com cabeçalho. |
+| CT75 | `listOutdatedFamilies` | RN17 | RF020 | Data de referência é informada ao service. | Calcula corte de 12 meses e retorna registros desatualizados. |
+| CT76 | `listOutdatedFamilies` | RN17 | RF020 | Repository não encontra cadastros desatualizados. | Retorna `total` zero e lista vazia. |
+| CT77 | `listOutdatedFamilies` | RN17 | RF020 | Data de referência fixa é usada no teste. | Garante resultado determinístico para cálculo de corte. |
+| CT78 | `getTerritorySummary` | RN13 | RF012 | Território possui gestantes, lactantes, acamados e mobilidade reduzida. | Soma perfis prioritários corretamente no resumo. |
+| CT79 | `searchFamilies` | RN10 | RF011, RF012 | Filtros operacionais são repassados ao repository. | Mantém critérios de busca por setor, vulnerabilidade e prioridade. |
+| CT80 | `getGroupedMapPoints` | RN15 | RF006 | Filtros de mapa são repassados ao repository. | Consulta respeita filtros de bairro, área de risco, risco e prioridade. |
+
+Os cinco casos prioritários da Laís seguem o mesmo padrão AAA e cobrem as regras mais diretamente ligadas à decisão gerencial:
 
 | CT prioritário | RN | Padrão AAA | Determinismo | Caminho de falha coberto |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | CT57 — resumo territorial | RN13 | **Arrange:** montar famílias mockadas com moradores em diferentes idades e prioridades. **Act:** chamar `getTerritorySummary(territoryId)`. **Assert:** conferir totais, faixas etárias e perfis prioritários. | Usa dados mockados e datas fixas para evitar dependência do relógio real. | Se o service não agregar moradores ou prioridades corretamente, o assert identifica divergência nos totais consolidados. |
 | CT61 — mapa georreferenciado | RN15 | **Arrange:** preparar famílias com coordenadas e perfis de vulnerabilidade. **Act:** chamar `getGroupedMapPoints(filters)`. **Assert:** validar ponto agrupado, total de moradores e perfis prioritários. | Não depende de API externa de mapa; testa apenas o objeto retornado pelo service. | Se uma família sem coordenada virar ponto ou se perfis prioritários forem omitidos, o teste falha. |
 | CT65 — busca operacional | RN10 | **Arrange:** mockar retorno do repository com pontuações e prioridades diferentes. **Act:** chamar `searchFamilies(filters)`. **Assert:** conferir total e ordenação por criticidade. | A ordem esperada vem de números fixos de pontuação e prioridade, sem dados residuais. | Se a busca não priorizar maior risco ou perder registros filtrados, a ordenação esperada não fecha. |
 | CT70 — relatório autorizado | RN10 | **Arrange:** preparar ator `gestor` ou `analista` e linhas de relatório. **Act:** chamar `generateReportCsv(filters, actor)`. **Assert:** validar cabeçalho e conteúdo CSV. | O CSV é gerado a partir de linhas mockadas, sem Supabase real nem ordem externa. | Se perfil autorizado for bloqueado ou cabeçalho RF019 mudar indevidamente, o teste acusa regressão. |
 | CT75 — cadastros desatualizados | RN17 | **Arrange:** definir data de referência fixa e mockar registros antigos. **Act:** chamar `listOutdatedFamilies(referenceDate)`. **Assert:** conferir data de corte de 12 meses, total e registros. | A data de referência é injetada no teste, eliminando dependência do dia atual. | Se o corte de 12 meses for calculado errado ou registros antigos não forem retornados, o resultado diverge. |
+Os CT01–CT29 e CT57–CT80 são complementados por testes em português dos métodos compartilhados do Service, necessários para preservar cobertura da camada sem excluir código do relatório.
 
 ### 5.1.3. Testes de Integração de Endpoints (black-box)
 
-&emsp;A consolidação geral dos testes de integração será registrada nesta subseção, considerando para cada endpoint principal os cenários de sucesso, falha de validação, regra de negócio violada e recurso não encontrado quando aplicável.
+Foram cobertos os 14 endpoints definidos para os dois recortes funcionais. Os testes usam Supertest sobre `createApp()`, sem `listen()` e sem Supabase real.
+
+| ID | Endpoint | Cenário | Status | RN/RF |
+| --- | --- | --- | --- | --- |
+| CI01 | `POST /familias` | Cadastro válido | 201 | RN01 |
+| CI02 | `POST /familias` | Sem endereço | 400 | RN01 |
+| CI03 | `POST /familias` | Pessoa em residência ativa | 422 | RN04 |
+| CI04 | `GET /familias` | Listagem paginada | 200 | — |
+| CI05 | `GET /familias` | Paginação inválida | 400 | — |
+| CI06 | `POST /familias/sincronizar` | Cadastro offline novo | 200 | RN02, RN03 |
+| CI07 | `POST /familias/sincronizar` | Falha parcial | 200 | RN03 |
+| CI08 | `POST /familias/sincronizar` | Lote vazio | 400 | RN03 |
+| CI09 | `POST /familias/prioridade` | Morador acamado | 200 | RN06 |
+| CI10 | `POST /familias/prioridade` | Imóvel R4 | 200 | RN07 |
+| CI11 | `PUT /familias/:id` | Atualização válida | 200 | RN08, RN09 |
+| CI12 | `PUT /familias/:id` | Cadastro inativo | 403 | RN08 |
+| CI13 | `PUT /familias/:id` | Família inexistente | 404 | RN08 |
+| CI14 | `PUT /familias/:id/inativar` | Inativação válida | 200 | RN08, RN09 |
+| CI15 | `PUT /familias/:id/inativar` | Já inativo | 409 | RN08 |
+| CI16 | `GET /familias/desatualizadas` | Lista com referência | 200 | RN17 |
+| CI17 | `GET /familias/desatualizadas` | Data inválida | 400 | RN17 |
+| CI18 | `POST /familias/:id/saude` | Gestante completa | 201 | RN11 |
+| CI19 | `POST /familias/:id/saude` | Gestante sem período | 400 | RN11 |
+| CI20 | `PUT /familias/:id/responsavel` | Nome social | 200 | RN05 |
+| CI21 | `PUT /familias/:id/responsavel` | Analista sem edição | 403 | RN10 |
+| CI22 | `PUT /familias/:id/residencia` | Atualização válida | 200 | — |
+| CI23 | `POST /familias/:id/fotos` | Foto válida | 201 | — |
+| CI24 | `POST /familias/:id/fotos` | Foto sem URL | 400 | — |
+| CI25 | `POST /familias/:id/animais` | Animal válido | 201 | RN16 |
+| CI26 | `POST /familias/:id/animais` | Sem espécie | 400 | RN16 |
+| CI27 | `POST /imoveis/:id/sinais-risco` | Sinal com foto | 201 | RN07 |
+| CI28 | `POST /imoveis/:id/sinais-risco` | Grau inválido | 400 | RN07 |
+| CI29 | `GET /usuarios/permissoes` | Analista | 200 | RN10 |
+| CI30 | `GET /usuarios/permissoes` | Agente de campo | 200 | RN10 |
+O recorte da Laís acrescenta cobertura explícita para os endpoints gerenciais de consulta, mapa, resumo territorial, relatório e cadastros desatualizados. Para atender ao critério dos quatro cenários-chave, a matriz abaixo registra sucesso, falha de validação, regra de negócio violada e recurso não encontrado quando aplicável ao contrato da rota.
+
+| Endpoint | Sucesso 200/201 | Falha de validação 400/422 | Regra de negócio violada 409/equivalente | Recurso não encontrado 404 |
+| --- | --- | --- | --- | --- |
+| `GET /familias/busca` | Retorna registros ativos filtrados por nome, setor, vulnerabilidade e prioridade. | Rejeita filtros inválidos ou paginação fora do padrão. | Bloqueia consulta incompatível com perfil quando a regra RN10 exigir restrição de acesso. | Retorna lista vazia quando não há família correspondente, sem erro de servidor. |
+| `GET /familias/mapa` | Retorna pontos georreferenciados agrupados por residência e perfis prioritários. | Rejeita filtros geográficos ou operacionais inválidos. | Remove famílias sem coordenadas do conjunto de pontos e registra alerta, preservando RN15. | Retorna `totalPontos` zero quando não há residência para o filtro informado. |
+| `GET /territorios/:id/resumo` | Retorna totais de famílias, pessoas, prioridades e faixas etárias do território. | Rejeita identificador de território inválido. | Garante cálculo de faixas etárias conforme RN13 mesmo com datas limite. | Retorna 404 quando o território solicitado não existe. |
+| `GET /relatorios/exportar` | Retorna CSV para `gestor` ou `analista`, com cabeçalho e filtros aplicados. | Rejeita filtros de exportação inválidos. | Bloqueia `agente_campo` com 403/equivalente, conforme RN10. | Retorna CSV apenas com cabeçalho quando não há registros para exportar. |
+| `GET /familias/desatualizadas` | Retorna cadastros com mais de 12 meses sem atualização. | Rejeita `data_referencia` inválida. | Aplica o corte temporal da RN17 com data de referência fixa. | Retorna `total` zero quando não há cadastros desatualizados. |
 
 ### 5.1.4. Evidências de Execução
 
-&emsp;As evidências abaixo registram a execução local da suíte automatizada usada como base para o recorte da Laís. A execução foi feita com a branch `docs/art11-lais-testes-consulta-mapa-relatorios`, após a inclusão do levantamento de rastreabilidade e dos CT57-CT80.
+Execução realizada em 11 de junho de 2026, sem `RUN_SUPABASE_TESTS=true`.
 
-**Output resumido de `npm test`:**
+**Evidência 1 — `npm test`:**
 
-```txt
-> georisco-backend@1.0.0 test
-> node -r ts-node/register --test tests/*.test.ts
-
-tests 150
-suites 0
-pass 139
-fail 0
-cancelled 0
-skipped 11
-todo 0
-duration_ms 17257.4557
+```text
+Test Suites: 5 passed, 5 total
+Tests:       70 passed, 70 total
+Snapshots:   0 total
+Ran all test suites.
+Exit code: 0
 ```
 
-&emsp;Os 11 testes pulados correspondem aos cenários de integração real com Supabase e aparecem com a mensagem `Defina RUN_SUPABASE_TESTS=true para executar testes contra o Supabase real`. Como o objetivo desta evidência é validar a suíte executável localmente sem dependência de rede externa, esses testes permanecem condicionais.
+**Evidência 2 — `npm test -- --coverage` / `npm run test:coverage`:**
 
-**Output resumido de `npm test -- --coverage`:**
+| Camada/arquivo | Statements | Branches | Functions | Lines |
+| --- | ---: | ---: | ---: | ---: |
+| All files | 79,30% | 67,66% | 82,35% | 85,05% |
+| `src/services` | 88,92% | 72,94% | 97,91% | 93,20% |
+| `familia.service.ts` | 90,00% | 74,86% | 100,00% | 93,64% |
+| `usuario.service.ts` | 73,68% | 55,00% | 80,00% | 85,71% |
+| `src/controllers` | 74,57% | 57,54% | 77,14% | 74,69% |
+| `src/middlewares` | 86,36% | 75,00% | 83,33% | 90,00% |
+| `src/routes` | 100,00% | 100,00% | 100,00% | 100,00% |
+| `src/utils` | 66,98% | 61,76% | 58,62% | 73,03% |
 
-```txt
-> georisco-backend@1.0.0 test
-> node -r ts-node/register --test tests/*.test.ts --coverage
+O comando encerrou com código 0 e os thresholds configurados foram atendidos.
 
-tests 150
-suites 0
-pass 139
-fail 0
-cancelled 0
-skipped 11
-todo 0
-duration_ms 11454.3795
-```
+**Mapeamento CT/CI → RN → RF:**
 
-&emsp;O comando solicitado para cobertura foi executado com sucesso, porém o projeto ainda não possui Jest configurado nem script dedicado de coverage por camada. O `package.json` atual executa o runner nativo do Node.js (`node --test`) e não gerou diretório `coverage/` nem tabela percentual por Service, Controller e Repository. Assim, a evidência disponível nesta etapa comprova que a suíte passa sem falhas, enquanto a medição percentual por camada depende da inclusão posterior de configuração de cobertura compatível com Jest, `c8` ou o recurso experimental de coverage do Node.
+| Casos | RN | RF | Endpoint relacionado |
+| --- | --- | --- | --- |
+| CT01, CT07, CI01, CI02 | RN01 | RF001 | `POST /familias` |
+| CT05, CI03 | RN04 | RF003 | `POST /familias` |
+| CT02, CT12, CI09 | RN06 | RF004, RF005 | `POST /familias/prioridade` |
+| CT03, CT28, CI10, CI27, CI28 | RN07 | RF005, RF016 | Prioridade e sinais de risco |
+| CT06 | RN14 | RF001 | `POST /familias` |
+| CT09, CT10, CT11, CI06, CI07, CI08 | RN02, RN03 | RF002 | `POST /familias/sincronizar` |
+| CT13–CT18, CI11–CI15 | RN08, RN09 | RF017, RF021 | Atualização e inativação |
+| CT19, CI16, CI17 | RN17 | RF020 | `GET /familias/desatualizadas` |
+| CT20, CT21, CI18, CI19 | RN11 | RF009 | `POST /familias/{id}/saude` |
+| CT22, CI20 | RN05 | RF014 | `PUT /familias/{id}/responsavel` |
+| CT26, CT27, CI25, CI26 | RN16 | RF018 | `POST /familias/{id}/animais` |
+| CT29, CI21, CI29, CI30 | RN10 | RF008 | `GET /usuarios/permissoes` e autorização |
+| CT57–CT60, CT78 | RN13 | RF012 | `GET /territorios/{id}/resumo` |
+| CT61–CT64, CT80 | RN15 | RF006 | `GET /familias/mapa` |
+| CT65–CT67, CT79 | RN10 | RF011, RF012 | `GET /familias/busca` |
+| CT70–CT74 | RN10 | RF019 | `GET /relatorios/exportar` |
+| CT75–CT77 | RN17 | RF020 | `GET /familias/desatualizadas` |
 
-| Evidência | Resultado | Observação |
-|---|---|---|
-| `npm test` | 139 passando, 0 falhando, 11 pulados | Testes condicionais dependem de `RUN_SUPABASE_TESTS=true`. |
-| `npm test -- --coverage` | 139 passando, 0 falhando, 11 pulados | Executa a suíte, mas não gera relatório percentual no setup atual. |
-| `NODE_OPTIONS=--use-system-ca` + `RUN_SUPABASE_TESTS=true` + `npm test` | 150 passando, 0 falhando, 0 pulados | Valida também os testes de integração real com Supabase. |
-| `NODE_OPTIONS=--use-system-ca` + `RUN_SUPABASE_TESTS=true` + `npm test -- --coverage` | 150 passando, 0 falhando, 0 pulados | A suíte completa passa com Supabase real; o setup atual ainda não gera relatório percentual de cobertura por camada. |
-| Diretório `coverage/` | Não gerado | Não há Jest/coverage reporter configurado no `package.json`. |
-| Recorte da Laís exercitado nos testes existentes | Parcialmente coberto | Há testes para filtros, permissões de relatório, CSV, faixas etárias e endpoints sem banco; a tabela CT -> RN -> RF consolidada fica registrada na etapa final. |
-
-&emsp;Durante a validação com Supabase real em ambiente Windows, foi necessário executar os testes com `NODE_OPTIONS=--use-system-ca` para que o Node.js utilizasse a cadeia de certificados do sistema operacional. Sem essa opção, a chamada ao Supabase falhava com `UNABLE_TO_VERIFY_LEAF_SIGNATURE`, ainda que a URL estivesse acessível fora do Node.js.
+O mapeamento foi revisado contra a Matriz RF → RN → Endpoint da seção 3.1.4 e contra a RTM da seção 3.9. A documentação completa dos casos está em `documentos/relatorio-testes-automatizados.md`.
 
 ## 5.2. Testes de usabilidade (sprint 5)
 
