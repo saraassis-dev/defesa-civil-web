@@ -116,6 +116,7 @@ export default function EditarMembro({
 
     // Monta o objeto final do morador no contrato exato do DTO do seu Backend
     const moradorTratado = {
+      id: membroEditando?.id,
       nomeCompleto: nomeCompleto.trim(),
       nomeSocial: nomeSocial.trim() || null,
       apelido: apelido.trim() || null,

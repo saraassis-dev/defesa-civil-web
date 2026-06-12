@@ -192,6 +192,9 @@ export function toCreateFamilyDto(payload: Record<string, any>): CreateFamilyDto
     },
     membros: membros.map((membro: Record<string, any>) => ({
       ...normalizePerson(membro),
+      nomeSocial: membro.nomeSocial ?? membro.nome_social ?? null,
+      apelido: membro.apelido ?? null,
+      cpf: membro.cpf ?? null,
       parentesco: membro.parentesco,
       situacaoOperacional: membro.situacaoOperacional ?? membro.situacao_operacional ?? 'presente',
       vulnerabilidade: normalizeIncomingVulnerability(membro.vulnerabilidade)
@@ -411,7 +414,7 @@ export function toUpdateFamilyDto(payload: Record<string, any>): UpdateFamilyDto
     construcao: payload.construcao,
     avaliacaoRisco: payload.avaliacaoRisco ?? payload.avaliacao_risco,
     responsavel: payload.responsavel,
-    membros: payload.membros ?? payload.moradores,
+    membros: normalizarMembrosAtualizacao(payload.membros ?? payload.moradores),
     fotos: Array.isArray(payload.fotos) ? payload.fotos.map(toPhotoDto) : undefined,
     animais: Array.isArray(payload.animais) ? payload.animais.map(toAnimalDto) : undefined
   };
@@ -586,6 +589,17 @@ function normalizePerson(person: Record<string, any>) {
     escolaridade: person.escolaridade ?? null,
     statusVida: person.statusVida ?? person.status_vida ?? 'ativo'
   };
+}
+
+function normalizarMembrosAtualizacao(membros: unknown) {
+  if (!Array.isArray(membros)) return membros as UpdateFamilyDto['membros'];
+
+  return membros.map((membro: Record<string, any>) => ({
+    ...membro,
+    nomeSocial: membro.nomeSocial ?? membro.nome_social ?? null,
+    apelido: membro.apelido ?? null,
+    cpf: membro.cpf ?? null
+  }));
 }
 
 // Normaliza vulnerabilidade e aplica os defaults de mobilidade usados na prioridade.

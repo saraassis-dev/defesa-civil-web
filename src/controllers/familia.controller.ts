@@ -197,6 +197,29 @@ export async function updateResponsible(req: Request, res: Response): Promise<Re
   return sendJson(res, 200, { mensagem: 'Responsavel atualizado com sucesso', ...result });
 }
 
+// Atualiza um membro especifico da familia a partir do body plano usado pelo front.
+export async function updateMember(req: Request, res: Response): Promise<Response> {
+  const payload = await readJsonBody(req) as Record<string, any>;
+  const payloadAtualizacao = {
+    membros: [{
+      ...payload,
+      id: req.params.membroId
+    }]
+  };
+  const errors = validateUpdateFamilyDto(payloadAtualizacao);
+  if (errors.length) throw createHttpError(400, 'Dados invalidos para atualizacao do membro', errors);
+
+  const membro = toUpdateFamilyDto(payloadAtualizacao).membros?.[0] ?? {};
+  const membroAtualizado = await familyService.atualizarMembro(
+    requirePositiveId(req.params.id),
+    requirePositiveId(req.params.membroId, 'membroId'),
+    membro,
+    getActor(req, payload)
+  );
+
+  return sendJson(res, 200, { mensagem: 'Membro atualizado com sucesso', membro: membroAtualizado });
+}
+
 // Atualiza dados da residencia: endereco, construcao e avaliacao de risco.
 export async function updateResidence(req: Request, res: Response): Promise<Response> {
   const payload = await readJsonBody(req) as Record<string, any>;

@@ -230,6 +230,9 @@ export async function updatePessoa(pessoaId: string, dto: Partial<ResponsibleDto
     renda: dto.renda,
     escolaridade: dto.escolaridade,
     status_vida: dto.statusVida,
+    nome_social: dto.nomeSocial,
+    apelido: dto.apelido,
+    cpf: dto.cpf,
     parentesco: 'parentesco' in dto ? dto.parentesco : undefined,
     situacao_operacional: 'situacaoOperacional' in dto ? dto.situacaoOperacional : undefined
   }), 'atualizar pessoa');
@@ -857,6 +860,9 @@ function toPersonRow(dto: ResponsibleDto | MemberDto, idMoradia: string | number
     renda: dto.renda ?? null,
     escolaridade: dto.escolaridade ?? null,
     status_vida: dto.statusVida || 'ativo',
+    nome_social: 'nomeSocial' in dto ? dto.nomeSocial : undefined,
+    apelido: 'apelido' in dto ? dto.apelido : undefined,
+    cpf: 'cpf' in dto ? dto.cpf : undefined,
     parentesco: 'parentesco' in dto ? dto.parentesco : null,
     situacao_operacional: 'situacaoOperacional' in dto ? (dto.situacaoOperacional || 'presente') : 'presente'
   };
@@ -981,6 +987,9 @@ function mapMember(person: Row, vulnerability?: VulnerabilityDto): MemberDto & {
   // Junta dados de PESSOA e VULNERABILIDADE em um morador comum.
   return {
     ...mapPersonBase(person),
+    nomeSocial: person.nome_social ?? null,
+    apelido: person.apelido ?? null,
+    cpf: person.cpf ?? null,
     parentesco: person.parentesco || 'nao_parente',
     situacaoOperacional: person.situacao_operacional || 'presente',
     vulnerabilidade: vulnerability || normalizeVulnerability()

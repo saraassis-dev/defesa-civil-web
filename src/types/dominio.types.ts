@@ -66,13 +66,13 @@ export interface PersonDto {
   renda?: number | null;
   escolaridade?: string | null;
   statusVida?: string;
+  nomeSocial?: string | null;
+  apelido?: string | null;
+  cpf?: string | null;
   vulnerabilidade?: Partial<VulnerabilityDto> & { tipoMobilidade?: MobilityType };
 }
 
 export interface ResponsibleDto extends PersonDto {
-  nomeSocial?: string | null;
-  apelido?: string | null;
-  cpf?: string | null;
   telefone?: string | null;
   email?: string | null;
   nis?: string | null;
