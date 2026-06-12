@@ -73,7 +73,6 @@ export interface ResponsibleDto extends PersonDto {
   nomeSocial?: string | null;
   apelido?: string | null;
   cpf?: string | null;
-  rg?: string | null;
   telefone?: string | null;
   email?: string | null;
   nis?: string | null;
@@ -81,7 +80,6 @@ export interface ResponsibleDto extends PersonDto {
   estadoCivil?: string | null;
   nomePai?: string | null;
   nomeMae?: string | null;
-  profissao?: string | null;
   tempoResidencia?: string | null;
   telefoneEmergencia?: string | null;
 }
@@ -253,6 +251,8 @@ export interface UpdateFamilyDto {
   avaliacaoRisco?: Partial<RiskAssessmentDto>;
   responsavel?: Partial<ResponsibleDto & { vulnerabilidade: Partial<VulnerabilityDto> }>;
   membros?: Array<Partial<MemberDto & { id: string; vulnerabilidade: Partial<VulnerabilityDto> }>>;
+  fotos?: PhotoDto[];
+  animais?: AnimalDto[];
 }
 
 export interface SyncFamiliesDto {

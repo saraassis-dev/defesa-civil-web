@@ -179,7 +179,6 @@ CREATE TABLE IF NOT EXISTS "CHEFE_FAMILIA" (
     nome_social VARCHAR(255),
     apelido VARCHAR(100),
     cpf VARCHAR(14) UNIQUE,
-    rg VARCHAR(20),
     telefone VARCHAR(20),
     email VARCHAR(255),
     nis VARCHAR(11),
@@ -187,7 +186,7 @@ CREATE TABLE IF NOT EXISTS "CHEFE_FAMILIA" (
     estado_civil VARCHAR(30),
     nome_pai VARCHAR(255),
     nome_mae VARCHAR(255),
-    profissao VARCHAR(150),
+    escolaridade VARCHAR(150),
     tempo_residencia VARCHAR(50),
     telefone_emergencia VARCHAR(20),
     CONSTRAINT fk_chefe_moradia

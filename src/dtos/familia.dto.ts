@@ -164,7 +164,7 @@ export function toCreateFamilyDto(payload: Record<string, any>): CreateFamilyDto
       numeroPavimentos: payload.construcao.numeroPavimentos ?? payload.construcao.numero_pavimentos ?? '1',
       tipoConstrucao: payload.construcao.tipoConstrucao ?? payload.construcao.tipo_construcao,
       usoImovel: payload.construcao.usoImovel ?? payload.construcao.uso_imovel ?? 'residencial',
-      condicaoOcupacao: payload.construcao.condicaoOcupacao ?? payload.construcao.condicao_ocupacao ?? 'proprio',
+      condicaoOcupacao: payload.construcao.condicaoOcupacao || payload.construcao.condicao_ocupacao || 'proprio',
       tempoResidencia: payload.construcao.tempoResidencia ?? payload.construcao.tempo_residencia ?? null,
       grauRisco: payload.construcao.grauRisco ?? payload.construcao.grau_risco ?? 'R1'
     },
@@ -179,7 +179,6 @@ export function toCreateFamilyDto(payload: Record<string, any>): CreateFamilyDto
       nomeSocial: payload.responsavel?.nomeSocial ?? payload.responsavel?.nome_social ?? null,
       apelido: payload.responsavel?.apelido ?? null,
       cpf: payload.responsavel?.cpf ?? null,
-      rg: payload.responsavel?.rg ?? null,
       telefone: payload.responsavel?.telefone ?? null,
       email: payload.responsavel?.email ?? null,
       nis: payload.responsavel?.nis ?? null,
@@ -187,7 +186,6 @@ export function toCreateFamilyDto(payload: Record<string, any>): CreateFamilyDto
       estadoCivil: payload.responsavel?.estadoCivil ?? payload.responsavel?.estado_civil ?? null,
       nomePai: payload.responsavel?.nomePai ?? payload.responsavel?.nome_pai ?? null,
       nomeMae: payload.responsavel?.nomeMae ?? payload.responsavel?.nome_mae ?? null,
-      profissao: payload.responsavel?.profissao ?? null,
       tempoResidencia: payload.responsavel?.tempoResidencia ?? payload.responsavel?.tempo_residencia ?? null,
       telefoneEmergencia: payload.responsavel?.telefoneEmergencia ?? payload.responsavel?.telefone_emergencia ?? null,
       vulnerabilidade: normalizeIncomingVulnerability(payload.responsavel?.vulnerabilidade)
@@ -413,7 +411,9 @@ export function toUpdateFamilyDto(payload: Record<string, any>): UpdateFamilyDto
     construcao: payload.construcao,
     avaliacaoRisco: payload.avaliacaoRisco ?? payload.avaliacao_risco,
     responsavel: payload.responsavel,
-    membros: payload.membros ?? payload.moradores
+    membros: payload.membros ?? payload.moradores,
+    fotos: Array.isArray(payload.fotos) ? payload.fotos.map(toPhotoDto) : undefined,
+    animais: Array.isArray(payload.animais) ? payload.animais.map(toAnimalDto) : undefined
   };
 }
 

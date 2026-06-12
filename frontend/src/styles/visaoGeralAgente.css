@@ -13,36 +13,22 @@
   background: #00336a;
   display: flex;
   align-items: center;
-  gap: 64px;
+  justify-content: space-between; /* Empurra a logo para a esquerda e o botão para a direita */
   padding: 0 24px;
 }
 
-.visao-agente-logo {
-  width: 120px;
-  position: relative;
+/* Container flexível para alinhar a imagem unificada verticalmente */
+.visao-agente-logo-container {
   display: flex;
-  flex-direction: column;
-  font-size: 32px;
-  font-style: italic;
-  font-weight: 900;
-  line-height: 0.8;
+  align-items: center;
+  height: 100%;
 }
 
-.visao-agente-logo-geo {
-  color: #c2cfdc;
-}
-
-.visao-agente-logo-risc {
-  color: #ffffff;
-}
-
-.visao-agente-logo-icon {
-  width: 26px;
-  height: 31px;
-  position: absolute;
-  left: 72px;
-  top: 30px;
-  pointer-events: none;
+/* Garante a altura ideal para a logo interna sem deixar o layout torto */
+.visao-agente-logo-nova {
+  height: 60px; /* Altura ajustada com presença */
+  width: auto;  /* Mantém a proporção perfeita do vetor do Figma */
+  object-fit: contain;
 }
 
 .visao-agente-voltar {
@@ -225,94 +211,106 @@
   padding: 0 20px;
 }
 
+/* ================= ESTRUTURA REVISADA DA TABELA DE RECENTES ================= */
+
 .cadastros-recentes-card {
   background: #00336a;
   border-radius: 10px;
   padding: 12px 2px 4px;
 }
 
+/* Controla o alinhamento das colunas de dados */
 .cadastros-grid {
   display: grid;
-  grid-template-columns: 1.1fr 1fr 0.85fr 1.25fr 1fr;
+  grid-template-columns: 1.2fr 1fr 0.8fr 1.2fr 0.9fr;
   gap: 10px;
   align-items: center;
+  text-align: center;
 }
 
 .cadastros-header {
   min-height: 46px;
   color: #ffffff;
-  font-size: 24px;
-  font-weight: 500;
+  font-size: 18px;
+  font-weight: 600;
   padding: 0 8px;
 }
 
 .cadastros-lista {
   display: grid;
-  gap: 4px;
+  gap: 6px;
 }
 
 .cadastros-linha {
-  min-height: 66px;
-  padding: 12px 8px;
+  min-height: 56px;
+  padding: 10px 8px;
   background: #eaf4f6;
   border-radius: 8px;
   color: #000000;
-  font-size: 16px;
+  font-size: 15px;
 }
 
+/* Efeito zebra nas linhas intercaladas */
 .cadastros-linha:nth-child(even) {
   background: #c2cfdc;
 }
 
+.cadastros-linha strong {
+  font-weight: 600;
+  color: #00336a;
+}
+
+/* Badges de prioridade interna */
 .cadastro-prioridade {
-  width: 84px;
-  min-height: 35px;
-  border-radius: 10px;
+  width: 100%;
+  max-width: 90px;
+  min-height: 32px;
+  border-radius: 8px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   color: #ffffff;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
+  margin: 0 auto;
 }
 
 .cadastro-prioridade.alta {
-  background: rgba(173, 12, 12, 0.88);
+  background: rgba(173, 12, 12, 0.9);
   border: 1px solid rgba(255, 0, 0, 0.5);
 }
 
 .cadastro-prioridade.media {
-  background: rgba(224, 192, 16, 0.74);
+  background: rgba(224, 192, 16, 0.85);
   border: 1px solid #c3a600;
+  color: #000000;
 }
 
 .cadastro-prioridade.baixa {
-  background: #bedc86;
-  border: 1px solid #609300;
+  background: #609300;
+  border: 1px solid #4a7000;
 }
 
 .cadastro-status {
-  width: 110px;
-  min-height: 41px;
-  border-radius: 10px;
-  background: rgba(102, 61, 152, 0.2);
+  width: 100%;
+  max-width: 100px;
+  min-height: 32px;
+  border-radius: 8px;
+  background: rgba(102, 61, 152, 0.15);
   color: #663d98;
-  border: 1px solid rgba(102, 61, 152, 0.5);
+  border: 1px solid rgba(102, 61, 152, 0.4);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0 auto;
 }
 
+/* Responsividade da Grid */
 @media (max-width: 640px) {
   .visao-agente-topbar {
-    gap: 40px;
-  }
-
-  .busca-familia-section h1,
-  .cadastros-recentes-section h2 {
-    font-size: 28px;
+    gap: 20px;
   }
 
   .cadastros-recentes-card {
@@ -320,6 +318,6 @@
   }
 
   .cadastros-grid {
-    min-width: 680px;
+    min-width: 600px;
   }
 }
