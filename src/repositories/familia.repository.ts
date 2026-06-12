@@ -887,7 +887,6 @@ function toResponsiblePatchRow(dto: Partial<ResponsibleDto>): Row {
     nome_social: emptyToNull(dto.nomeSocial),
     apelido: emptyToNull(dto.apelido),
     cpf: emptyToNull(dto.cpf),
-    rg: emptyToNull(dto.rg),
     telefone: emptyToNull(dto.telefone),
     email: emptyToNull(dto.email),
     nis: emptyToNull(dto.nis),
@@ -895,7 +894,6 @@ function toResponsiblePatchRow(dto: Partial<ResponsibleDto>): Row {
     estado_civil: emptyToNull(dto.estadoCivil),
     nome_pai: emptyToNull(dto.nomePai),
     nome_mae: emptyToNull(dto.nomeMae),
-    profissao: emptyToNull(dto.profissao),
     tempo_residencia: emptyToNull(dto.tempoResidencia),
     telefone_emergencia: emptyToNull(dto.telefoneEmergencia)
   };
@@ -974,7 +972,6 @@ function mapResponsible(person: Row, chefe: Row | null, vulnerability?: Vulnerab
     nomeSocial: chefe?.nome_social ?? null,
     apelido: chefe?.apelido ?? null,
     cpf: chefe?.cpf ?? null,
-    rg: chefe?.rg ?? null,
     telefone: chefe?.telefone ?? null,
     email: chefe?.email ?? null,
     nis: chefe?.nis ?? null,
@@ -982,7 +979,6 @@ function mapResponsible(person: Row, chefe: Row | null, vulnerability?: Vulnerab
     estadoCivil: chefe?.estado_civil ?? null,
     nomePai: chefe?.nome_pai ?? null,
     nomeMae: chefe?.nome_mae ?? null,
-    profissao: chefe?.profissao ?? null,
     tempoResidencia: chefe?.tempo_residencia ?? null,
     telefoneEmergencia: chefe?.telefone_emergencia ?? null,
     vulnerabilidade: vulnerability || normalizeVulnerability()

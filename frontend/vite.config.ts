@@ -14,5 +14,4 @@ export default defineConfig({
 
 });
 
-//C:\Users\Inteli\Documents\g05\frontend/certificado/cert.pem
-//C:\Users\Inteli\Documents\g05\frontend\certificado\cert.pem
+
