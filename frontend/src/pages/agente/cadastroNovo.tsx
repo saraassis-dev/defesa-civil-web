@@ -522,21 +522,6 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               />
             </label>
             <label className="cadastro-field">
-              <span>Situação ocupacional</span>
-              <select
-                value={dados.responsavel.profissao}
-                onChange={(e) => mudarCampoSubObjeto("responsavel", "profissao", e.target.value)}
-              >
-                <option value="">Selecione</option>
-                <option value="empregado">Empregado</option>
-                <option value="desempregado">Desempregado</option>
-                <option value="aposentado">Aposentado</option>
-                <option value="estudante">Estudante</option>
-                <option value="autonomo">Autônomo</option>
-                <option value="outro">Outro</option>
-              </select>
-            </label>
-            <label className="cadastro-field">
               <span>NIS</span>
               <input
                 type="text"

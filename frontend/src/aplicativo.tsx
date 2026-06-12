@@ -127,7 +127,6 @@ function criarCadastroVazio(idProfissional: number) {
       nomeSocial: "",
       apelido: "",
       cpf: "",
-      rg: "",
       telefone: "",
       telefoneEmergencia: "",
       email: "",
@@ -136,7 +135,6 @@ function criarCadastroVazio(idProfissional: number) {
       estadoCivil: "outro",
       nomePai: "",
       nomeMae: "",
-      profissao: "",
       vulnerabilidade: {
         tipoMobilidade: "normal",
         tipoDeficiencia: "nenhuma",
@@ -251,7 +249,6 @@ export default function App() {
       nomeSocial: "",
       apelido: "",
       cpf: "",
-      rg: "",
       telefone: "",
       telefoneEmergencia: "",
       email: "",
@@ -260,7 +257,6 @@ export default function App() {
       estadoCivil: "outro",
       nomePai: "",
       nomeMae: "",
-      profissao: "",
       vulnerabilidade: {
         tipoMobilidade: "normal",
         tipoDeficiencia: "nenhuma",

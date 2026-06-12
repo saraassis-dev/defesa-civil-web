@@ -21,7 +21,6 @@ type EditarMembroProps = {
 
 const gruposOpcoes: GrupoOpcoes[] = [
   { titulo: "Sexo", opcoes: ["Masculino", "Feminino", "Prefiro não responder"], chave: "sexo" },
-  { titulo: "Situação Ocupacional", opcoes: ["Estudante", "Aposentado", "Autônomo", "Empregado"], chave: "situacaoOcupacional" },
   { titulo: "Status de Vida", opcoes: ["Falecido", "Vivo", "Desaparecido"], chave: "statusVida" },
 ];
 
@@ -67,7 +66,6 @@ export default function EditarMembro({
 
   // Estados para as opções de seleção única (Radio Buttons)
   const [sexo, setSexo] = useState("Feminino");
-  const [situacaoOcupacional, setSituacaoOcupacional] = useState("Estudante");
   const [statusVida, setStatusVida] = useState("Vivo");
 
   // ===================== EFEITO COLATERAL DE CARREGAMENTO (MOLDA EDIÇÃO) =====================
@@ -85,7 +83,6 @@ export default function EditarMembro({
       // Normaliza as respostas textuais do banco de dados para os botões visuais
       const sOriginal = String(membroEditando.sexo || "").toLowerCase();
       setSexo(sOriginal === "masculino" ? "Masculino" : sOriginal === "feminino" ? "Feminino" : "Prefiro não responder");
-      setSituacaoOcupacional(membroEditando.profissao || "Estudante");
 
       const vOriginal = String(membroEditando.statusVida || membroEditando.status_vida || "").toLowerCase();
       setStatusVida(vOriginal === "falecido" ? "Falecido" : vOriginal === "desaparecido" ? "Desaparecido" : "Vivo");
@@ -100,7 +97,6 @@ export default function EditarMembro({
       setParentesco("");
       setEscolaridade("");
       setSexo("Feminino");
-      setSituacaoOcupacional("Estudante");
       setStatusVida("Vivo");
     }
   }, [modo, membroEditando]);
@@ -120,6 +116,7 @@ export default function EditarMembro({
 
     // Monta o objeto final do morador no contrato exato do DTO do seu Backend
     const moradorTratado = {
+      id: membroEditando?.id,
       nomeCompleto: nomeCompleto.trim(),
       nomeSocial: nomeSocial.trim() || null,
       apelido: apelido.trim() || null,
@@ -129,7 +126,6 @@ export default function EditarMembro({
       parentesco: parentesco.trim().toLowerCase(), // Evita erros de domínio no Postgres
       escolaridade: escolaridade.trim() || null,
       sexo: sexo === "Masculino" ? "masculino" : sexo === "Feminino" ? "feminino" : "nao_informado",
-      profissao: situacaoOcupacional,
       statusVida: statusVida === "Vivo" ? "ativo" : statusVida === "Falecido" ? "falecido" : "desaparecido",
       vulnerabilidade: membroEditando?.vulnerabilidade || {
         tipoMobilidade: "normal",
@@ -218,25 +214,6 @@ export default function EditarMembro({
           <input type="date" value={dataNascimento} onChange={(e) => setDataNascimento(e.target.value)} />
         </label>
 
-        {/* Seleção de Situação Ocupacional (Radio único) */}
-        <fieldset className="editar-membro-opcoes">
-          <legend>Situação Ocupacional</legend>
-          <div>
-            {gruposOpcoes[1].opcoes.map((opcao) => (
-              <label key={opcao}>
-                <input
-                  type="radio"
-                  name="situacaoOcupacional"
-                  value={opcao}
-                  checked={situacaoOcupacional === opcao}
-                  onChange={() => setSituacaoOcupacional(opcao)}
-                />
-                {opcao}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-
         {/* Bloco 3: Escola e Parentesco */}
         <label className="editar-membro-field">
           <span>Parentesco (Ex: filho, conjuge, irmao, mae)<strong> *</strong></span>
@@ -252,7 +229,7 @@ export default function EditarMembro({
         <fieldset className="editar-membro-opcoes">
           <legend>Status de Vida</legend>
           <div>
-            {gruposOpcoes[2].opcoes.map((opcao) => (
+            {gruposOpcoes[1].opcoes.map((opcao) => (
               <label key={opcao}>
                 <input
                   type="radio"

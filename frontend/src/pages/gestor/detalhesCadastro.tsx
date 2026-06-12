@@ -16,7 +16,6 @@ type MembroFamilia = {
   nascimento: string;
   documento: string;
   sexo: string;
-  ocupacao: string;
   escolaridade: string;
   renda: string;
   statusVida: string;
@@ -41,7 +40,6 @@ type Cadastro = {
   nomePai: string;
   sexo: string;
   renda: string;
-  situacaoOcupacional: string;
   escolaridade: string;
   nis: string;
   statusVida: string;
@@ -225,7 +223,6 @@ function mapearFamiliaParaCadastro(familia: any): Cadastro {
     nomePai: formatarValor(responsavel.nomePai),
     sexo: formatarValor(responsavel.sexo),
     renda: formatarValor(responsavel.renda),
-    situacaoOcupacional: formatarValor(responsavel.profissao),
     escolaridade: formatarValor(responsavel.escolaridade),
     nis: formatarValor(responsavel.nis),
     statusVida: formatarValor(responsavel.statusVida),
@@ -249,7 +246,6 @@ function mapearFamiliaParaCadastro(familia: any): Cadastro {
       nascimento: formatarValor(membro.dataNascimento),
       documento: formatarValor(membro.cpf),
       sexo: formatarValor(membro.sexo),
-      ocupacao: formatarValor(membro.profissao),
       escolaridade: formatarValor(membro.escolaridade),
       renda: formatarValor(membro.renda),
       statusVida: formatarValor(membro.statusVida),
@@ -419,7 +415,6 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onArq
 
             <InfoField label="Sexo" value={cadastro.sexo} />
             <InfoField label="Renda" value={cadastro.renda} />
-            <InfoField label="Situação ocupacional" value={cadastro.situacaoOcupacional} />
             <InfoField label="Escolaridade" value={cadastro.escolaridade} />
 
             <InfoField label="NIS" value={cadastro.nis} />
@@ -454,8 +449,7 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onArq
                 </div>
 
                 <div>
-                  <strong>{membro.ocupacao}</strong>
-                  <span>{membro.escolaridade}</span>
+                  <strong>{membro.escolaridade}</strong>
                   <span>{membro.renda}</span>
                 </div>
 
