@@ -3026,107 +3026,51 @@ O Modelo Entidade-Relacionamento (MER) estabelece a arquitetura de persistência
 
 
 ### 3.6.1.2. Estrutura das Entidades
-As entidades foram modeladas para garantir alta coesão e 
-isolamento de domínios:
+As entidades foram modeladas para garantir coesão de domínio, rastreabilidade e separação entre dados territoriais, familiares, estruturais e operacionais:
 
+**PROFISSIONAL** representa os profissionais que cadastram e gerenciam as moradias.
 
-**Moradia**: Entidade centralizadora. Justifica-se pela 
-RN01, que define o domicílio como unidade base operacional.
+**MORADIA** é a entidade central do modelo e funciona como agregado principal do sistema.
 
+**ENDERECO**, **INFORMACOES_CONSTRUCAO** e **AVALIACAO_RISCO** armazenam, respectivamente, a localização, as características físicas e a avaliação de risco do imóvel.
 
-**Pessoa, Chefe de Família e Membro**: Utilizam arquitetura 
-de herança. Pessoa retém dados comuns (superclasse), 
-evitando valores nulos (NULLs) para dependentes, enquanto 
-Chefe de Família armazena dados de governança específicos 
-(NIS, nome social).
+**PESSOA** representa todos os moradores, incluindo o responsável e os demais integrantes, sem uma tabela `MEMBRO` separada. **CHEFE_FAMILIA** registra os dados complementares do morador que assume o papel de responsável.
 
+**VULNERABILIDADE**, **ANIMAL** e **FOTO** registram condições individuais de vulnerabilidade, animais presentes e imagens do endereço.
 
-**Endereço e Informações da Construção**: Segregam atributos 
-espaciais e físicos da moradia para otimização do banco.
-
-
-**Vulnerabilidade e Avaliação de Risco**: Isolam as 
-condições limitantes de saúde e os registros de ocorrências 
-para viabilizar o cálculo de risco.
-
-
-**Profissional e Histórico de Alteração**: Garantem o 
-controle de acesso e a auditoria de modificações lógicas 
-(RN08 e RN09).
-
+**VINCULO_MORADIA_PESSOA** registra vínculos, transferências e o histórico de alterações envolvendo moradias, pessoas e profissionais.
 
 ### 3.6.1.3. Atributos das Entidades
-Os atributos focam na utilidade algorítmica e na 
-conformidade com a LGPD:
+Os atributos apoiam o cadastro operacional, o georreferenciamento, a sincronização offline e o cálculo de prioridade:
 
+**MORADIA** contém status, destino de evacuação, meio de recebimento de alerta, posse de veículo e metadados de sincronização e versionamento.
 
-Data de nascimento (Pessoa): Substitui a idade estática, 
-permitindo o cálculo dinâmico de faixas etárias (RN13).
+**ENDERECO** contém os dados postais e as coordenadas geográficas.
 
+**PESSOA** contém identificação, data de nascimento, renda, escolaridade, parentesco e situação operacional. A data de nascimento permite calcular dinamicamente as faixas etárias.
 
-Coordenadas (Endereço): Viabiliza a renderização de mapas 
-georreferenciados (RF006).
+**CHEFE_FAMILIA** contém telefone, e-mail, NIS, filiação, escolaridade e contatos de emergência.
 
+**VULNERABILIDADE** contém informações de deficiência, mobilidade, medicação, gestação e lactação usadas na priorização.
 
-CPF e Nome Social: Atributos opcionais para garantir 
-flexibilidade no cadastro de campo (RF007 e RF014).
-
-
-Tipo de mobilidade / Gestante (Vulnerabilidade): Atuam como 
-gatilhos lógicos (booleanos ou categóricos) para elevar o 
-nível de prioridade (RN06).
-
-
-### 3.6.1.4. Chaves Primárias 
-Chaves Primárias (PK): O uso de identificadores artificiais 
-(atributo id) garante a unicidade em um sistema distribuído, 
-evitando colisões durante a sincronização de dados gerados 
-offline (RF002).
-
+### 3.6.1.4. Chaves Primárias
+Todas as entidades utilizam o atributo `id` como chave primária. Os identificadores artificiais simplificam os relacionamentos por chave estrangeira. Para o fluxo offline, MORADIA também utiliza `offline_id`, permitindo reconhecer cadastros criados no dispositivo antes da sincronização.
 
 ### 3.6.1.5. Relacionamentos
-1:N (Um-para-Muitos): Moradia abriga múltiplas instâncias de 
-Pessoa, cumprindo a restrição de que um cidadão só tem uma 
-residência ativa (RN04). Um Profissional cadastra múltiplas 
-moradias (rastreabilidade). Uma Pessoa apresenta múltiplas 
-Vulnerabilidades.
+Um PROFISSIONAL pode cadastrar várias MORADIAS. Cada MORADIA possui um ENDERECO, um registro de INFORMACOES_CONSTRUCAO e uma AVALIACAO_RISCO, além de poder abrigar várias PESSOAS e vários ANIMAIS.
 
+Uma PESSOA pode assumir o papel de CHEFE_FAMILIA e possuir no máximo um registro de VULNERABILIDADE. Um ENDERECO pode possuir várias FOTOS.
 
-1:1 (Um-para-Um): Uma Moradia possui um Endereço, uma 
-Informação da Construção e um Chefe de Família. Essa 
-cardinalidade garante a estrutura hierárquica e unívoca do 
-imóvel.
-
+MORADIA, PESSOA e PROFISSIONAL relacionam-se com VINCULO_MORADIA_PESSOA para registrar os vínculos residenciais e a auditoria das alterações.
 
 ### 3.6.1.6. Normalização e Organização dos Dados
-O modelo alcança a Terceira Forma Normal (3FN). A segregação 
-de dados estruturais em Informações da Construção e Endereço 
-elimina dependências transitivas que inflariam a tabela 
-Moradia. O isolamento do Histórico de Alteração otimiza a 
-performance (I/O) das consultas de leitura (SELECTs) na 
-tabela principal, suportando o volume de até 10.000 
-registros sem degradação, conforme o requisito de Capacidade 
-(CAP).
-
+O modelo mantém os dados em estruturas coesas e normalizadas. MORADIA centraliza o agregado do domicílio, enquanto ENDERECO, INFORMACOES_CONSTRUCAO e AVALIACAO_RISCO separam localização, estrutura física e risco. PESSOA concentra os dados comuns dos moradores, CHEFE_FAMILIA representa apenas o papel de responsável e VULNERABILIDADE isola os dados de saúde e mobilidade. VINCULO_MORADIA_PESSOA concentra vínculos, transferências e auditoria sem sobrecarregar as tabelas principais.
 
 ### 3.6.1.7. Integração com o Sistema
-A estrutura mapeia de forma direta para a camada de 
-persistência orientada a objetos (via ORM). O isolamento de 
-sub-entidades facilita a construção de payloads JSON para 
-armazenamento local (IndexedDB/SQLite) e posterior 
-sincronização via API (RN02). Em nível de banco, junções 
-(JOINs) eficientes entre Moradia, Construção e 
-Vulnerabilidade alimentarão a lógica de backend responsável 
-por calcular o nível de alerta do RF005.
-
+A estrutura mapeia diretamente para a camada de repositórios do backend, que persiste os dados no Supabase/PostgreSQL. O isolamento das entidades facilita a montagem de payloads JSON para cadastro completo, armazenamento local em modo offline e sincronização posterior via API. As junções entre MORADIA, ENDERECO, INFORMACOES_CONSTRUCAO, AVALIACAO_RISCO, PESSOA e VULNERABILIDADE alimentam buscas, filtros, visualização territorial e cálculo de prioridade.
 
 ### 3.6.1.8. Conclusão Técnica
-O MER apresenta um banco de dados altamente normalizado, 
-livre de anomalias de atualização ou exclusão. A modelagem 
-provê a base estrutural exata para suportar os desafios 
-técnicos do sistema: consistência referencial estrita, 
-auditoria transparente e arquitetura de dados otimizada para 
-processamento offline.
+O MER representa a estrutura atual do GeoRisco, com MORADIA como entidade central e tabelas especializadas para localização, construção, risco, moradores, vulnerabilidades, fotos, animais e auditoria. A modelagem sustenta a consistência referencial, a rastreabilidade, a operação em campo, a sincronização offline e a priorização de evacuação baseada em dados.
 
 
 
