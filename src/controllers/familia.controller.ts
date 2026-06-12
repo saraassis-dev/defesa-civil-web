@@ -95,6 +95,17 @@ export async function syncOperations(req: Request, res: Response): Promise<Respo
 // Calcula a prioridade de evacuacao sem salvar dados no banco.
 export async function calculatePriority(req: Request, res: Response): Promise<Response> {
   const payload = await readJsonBody(req) as Record<string, any>;
+  const grauRisco = payload.grauRisco ?? payload.grau_risco
+    ?? payload.construcao?.grauRisco ?? payload.construcao?.grau_risco;
+  const membros = payload.membros ?? payload.moradores;
+
+  if (grauRisco !== undefined && !['R1', 'R2', 'R3', 'R4'].includes(String(grauRisco).toUpperCase())) {
+    throw createHttpError(400, 'grauRisco deve ser R1, R2, R3 ou R4');
+  }
+  if (membros !== undefined && !Array.isArray(membros)) {
+    throw createHttpError(400, 'membros ou moradores deve ser um array');
+  }
+
   // Esse endpoint aceita um payload menor que o cadastro completo.
   // Por isso montamos apenas o pedaco usado no calculo.
   const dto = buildPriorityPayload(payload);
@@ -183,6 +194,20 @@ export async function transferResidents(req: Request, res: Response): Promise<Re
 // Atualiza apenas os dados do responsavel/chefe da familia.
 export async function updateResponsible(req: Request, res: Response): Promise<Response> {
   const payload = await readJsonBody(req) as Record<string, any>;
+  const metadataFields = new Set([
+    'idProfissional',
+    'id_profissional',
+    'baseVersion',
+    'base_version',
+    'clientMutationId',
+    'client_mutation_id',
+    'motivoAlteracao',
+    'motivo_alteracao'
+  ]);
+  if (!Object.keys(payload).some((field) => !metadataFields.has(field))) {
+    throw createHttpError(400, 'Informe ao menos um dado do responsavel para atualizacao');
+  }
+
   const updatePayload = {
     idProfissional: payload.idProfissional ?? payload.id_profissional,
     baseVersion: payload.baseVersion ?? payload.base_version,
@@ -200,6 +225,7 @@ export async function updateResponsible(req: Request, res: Response): Promise<Re
 // Atualiza dados da residencia: endereco, construcao e avaliacao de risco.
 export async function updateResidence(req: Request, res: Response): Promise<Response> {
   const payload = await readJsonBody(req) as Record<string, any>;
+  assertHasUpdateBlock(payload, ['endereco', 'construcao', 'avaliacaoRisco', 'avaliacao_risco'], 'residencia');
   validateUpdateOrThrow(payload, 'Dados invalidos para atualizacao da residencia');
   const result = await familyService.updateResidence(requirePositiveId(req.params.id), toUpdateFamilyDto(payload), getActor(req, payload));
   return sendJson(res, 200, { mensagem: 'Residencia atualizada com sucesso', ...result });
@@ -208,6 +234,7 @@ export async function updateResidence(req: Request, res: Response): Promise<Resp
 // Registra sinais observados no imovel, com foto opcional.
 export async function registerRiskSigns(req: Request, res: Response): Promise<Response> {
   const payload = await readJsonBody(req) as Record<string, any>;
+  assertHasUpdateBlock(payload, ['avaliacaoRisco', 'avaliacao_risco', 'construcao', 'foto'], 'sinais de risco');
   validateUpdateOrThrow(payload, 'Dados invalidos para registro de sinais de risco');
   const familia = await familyService.registerRiskSigns(requirePositiveId(req.params.id), {
     ...toUpdateFamilyDto(payload),
@@ -219,6 +246,11 @@ export async function registerRiskSigns(req: Request, res: Response): Promise<Re
 // Atualiza partes variadas do agregado de familia em uma unica chamada.
 export async function updateFamily(req: Request, res: Response): Promise<Response> {
   const payload = await readJsonBody(req) as Record<string, any>;
+  assertHasUpdateBlock(
+    payload,
+    ['moradia', 'endereco', 'construcao', 'avaliacaoRisco', 'avaliacao_risco', 'responsavel', 'membros'],
+    'cadastro'
+  );
   validateUpdateOrThrow(payload, 'Dados invalidos para atualizacao do cadastro');
   const result = await familyService.updateFamilyAggregate(requirePositiveId(req.params.id), toUpdateFamilyDto(payload), getActor(req, payload));
   return sendJson(res, 200, { mensagem: 'Cadastro atualizado com sucesso', ...result });
@@ -263,6 +295,12 @@ function validateFiltersOrThrow(query: Record<string, any>) {
 function validateUpdateOrThrow(payload: unknown, message: string) {
   const errors = validateUpdateFamilyDto(payload);
   if (errors.length) throw createHttpError(400, message, errors);
+}
+
+function assertHasUpdateBlock(payload: Record<string, any>, fields: string[], resource: string) {
+  if (!fields.some((field) => payload[field] !== undefined)) {
+    throw createHttpError(400, `Informe ao menos um bloco de ${resource} para atualizacao`);
+  }
 }
 
 // Monta o "ator" da acao, ou seja, quem esta fazendo a requisicao.

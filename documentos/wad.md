@@ -4089,12 +4089,12 @@ Nesse exemplo, o Arrange configura a resposta do repository, o Act envia a requi
 ```text
 $ npm test
 Test Suites: 5 passed, 5 total
-Tests:       70 passed, 70 total
+Tests:       86 passed, 86 total
 Exit code:   0
 
 $ npm test -- --coverage
-Cobertura global de linhas: 85,05%
-Cobertura de linhas em Service: 93,20%
+Cobertura global de linhas: 84,38%
+Cobertura de linhas em Service: 93,60%
 ```
 
 Os resultados superam os mínimos exigidos de 50% de cobertura global e 80% na camada Service. Os casos unitários, os testes de endpoints e as evidências completas são apresentados nas subseções 5.1.2, 5.1.3 e 5.1.4. O relatório complementar está disponível em `documentos/relatorio-testes-automatizados.md`.
@@ -4186,7 +4186,7 @@ Os CT01–CT29 e CT57–CT80 são complementados por testes em português dos m�
 
 ### 5.1.3. Testes de Integração de Endpoints (black-box)
 
-Foram cobertos os 14 endpoints definidos para os dois recortes funcionais. Os testes usam Supertest sobre `createApp()`, sem `listen()` e sem Supabase real.
+Foram cobertos os endpoints principais definidos para os três recortes funcionais. Os testes usam Supertest sobre `createApp()`, sem `listen()` e sem Supabase real.
 
 | ID | Endpoint | Cenário | Status | RN/RF |
 | --- | --- | --- | --- | --- |
@@ -4232,13 +4232,13 @@ O recorte da Laís acrescenta cobertura explícita para os endpoints gerenciais 
 
 ### 5.1.4. Evidências de Execução
 
-Execução realizada em 11 de junho de 2026, sem `RUN_SUPABASE_TESTS=true`.
+Execução realizada em 12 de junho de 2026, com a suíte Jest versionada na branch de atualização de testes.
 
 **Evidência 1 — `npm test`:**
 
 ```text
 Test Suites: 5 passed, 5 total
-Tests:       70 passed, 70 total
+Tests:       86 passed, 86 total
 Snapshots:   0 total
 Ran all test suites.
 Exit code: 0
@@ -4248,12 +4248,12 @@ Exit code: 0
 
 | Camada/arquivo | Statements | Branches | Functions | Lines |
 | --- | ---: | ---: | ---: | ---: |
-| All files | 79,30% | 67,66% | 82,35% | 85,05% |
-| `src/services` | 88,92% | 72,94% | 97,91% | 93,20% |
-| `familia.service.ts` | 90,00% | 74,86% | 100,00% | 93,64% |
-| `usuario.service.ts` | 73,68% | 55,00% | 80,00% | 85,71% |
-| `src/controllers` | 74,57% | 57,54% | 77,14% | 74,69% |
-| `src/middlewares` | 86,36% | 75,00% | 83,33% | 90,00% |
+| All files | 78,89% | 68,26% | 80,79% | 84,38% |
+| `src/services` | 90,31% | 74,87% | 97,91% | 93,60% |
+| `familia.service.ts` | 91,11% | 76,47% | 100,00% | 93,64% |
+| `usuario.service.ts` | 78,94% | 60,00% | 80,00% | 92,85% |
+| `src/controllers` | 69,90% | 56,29% | 71,42% | 70,81% |
+| `src/middlewares` | 90,90% | 80,00% | 83,33% | 95,00% |
 | `src/routes` | 100,00% | 100,00% | 100,00% | 100,00% |
 | `src/utils` | 66,98% | 61,76% | 58,62% | 73,03% |
 

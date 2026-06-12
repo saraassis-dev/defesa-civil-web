@@ -58,7 +58,7 @@ export async function createFamilyAggregate(dto: CreateFamilyDto): Promise<Famil
   await insertSingle(client, TABLES.avaliacaoRisco, toRiskAssessmentRow(dto.avaliacaoRisco, idMoradia), 'criar avaliacao de risco');
 
   const responsiblePerson = await insertSingle(client, TABLES.pessoa, toPersonRow(dto.responsavel, idMoradia), 'criar pessoa responsavel');
-  await insertResponsibleRow(client, dto.responsavel, idMoradia, responsiblePerson.id);
+  await insertResponsibleRow(client, toResponsibleRow(dto.responsavel, idMoradia, responsiblePerson.id), 'criar chefe de familia');
   await insertPersonLink(idMoradia, responsiblePerson.id, dto.idProfissional, 'Cadastro do chefe de familia');
   await upsertVulnerability(responsiblePerson.id, dto.responsavel.vulnerabilidade);
 
@@ -123,13 +123,10 @@ export async function findFamilies(filters: FamilyFilters = {}): Promise<FamilyA
 
   // A listagem retorna o mesmo formato agregado usado no detalhe.
   // Isso evita respostas diferentes para o mesmo recurso.
-  const hydratedResults = await Promise.allSettled((data ?? []).map((moradia: Row) => hydrateFamily(moradia)));
-  const hydrated = hydratedResults.flatMap((result, index) => {
-    if (result.status === 'fulfilled') return [result.value];
-    console.warn(`Moradia ${(data ?? [])[index]?.id ?? 'desconhecida'} ignorada na listagem:`, result.reason);
-    return [];
-  });
-
+  const results = await Promise.allSettled((data ?? []).map((moradia: Row) => hydrateFamily(moradia)));
+  const hydrated = results
+    .filter((result): result is PromiseFulfilledResult<FamilyAggregate> => result.status === 'fulfilled')
+    .map((result) => result.value);
   return applyFamilyFilters(hydrated, filters);
 }
 
@@ -147,6 +144,19 @@ export async function findMapPoints(filters: FamilyFilters = {}): Promise<Family
 export async function findPersonInFamily(moradiaId: string, pessoaId: string): Promise<Row | null> {
   const client: any = getSupabaseClient();
   return selectMaybeSingle(client, TABLES.pessoa, { id: pessoaId, id_moradia: moradiaId }, 'buscar pessoa na moradia');
+}
+
+// RN04: informa se uma pessoa identificada ja possui vinculo residencial ativo.
+export async function findActiveFamilyIdByPersonId(pessoaId: string): Promise<string | null> {
+  const client: any = getSupabaseClient();
+  const link = await selectMaybeSingle(
+    client,
+    TABLES.vinculo,
+    { id_pessoa: pessoaId, status_vinculo: 'ativo' },
+    'buscar vinculo residencial ativo da pessoa'
+  );
+
+  return link?.id_moradia ? String(link.id_moradia) : null;
 }
 
 // Cria ou atualiza a vulnerabilidade de uma pessoa, sempre normalizando valores padrao.
@@ -238,19 +248,21 @@ export async function updatePessoa(pessoaId: string, dto: Partial<ResponsibleDto
 // Atualiza campos especificos do chefe de familia.
 export async function updateChefe(chefeId: string, dto: Partial<ResponsibleDto>): Promise<void> {
   const client: any = getSupabaseClient();
-  const row = cleanRow(toResponsiblePatchRow(dto));
+  const values = cleanRow(toResponsiblePatchRow(dto));
   try {
-    await updateRows(client, TABLES.chefe, { id: chefeId }, row, 'atualizar chefe de familia');
+    await updateRows(client, TABLES.chefe, { id: chefeId }, values, 'atualizar chefe de familia');
   } catch (error) {
-    if (!isMissingColumnMessage(error) || !('apelido' in row)) throw error;
-    await updateRows(client, TABLES.chefe, { id: chefeId }, withoutColumn(row, 'apelido'), 'atualizar chefe de familia');
+    if (!isMissingColumnMessage(error)) throw error;
+    const fallback = { ...values };
+    delete fallback.rg;
+    await updateRows(client, TABLES.chefe, { id: chefeId }, fallback, 'atualizar chefe de familia');
   }
 }
 
 // Atualiza o endereco da moradia, convertendo coordenadas para o formato aceito pelo banco.
 export async function updateEndereco(moradiaId: string, dto: Partial<AddressDto>): Promise<void> {
   const client: any = getSupabaseClient();
-  await updateRowsWithOptionalColumns(client, TABLES.endereco, { id_moradia: moradiaId }, cleanRow({
+  await updateRows(client, TABLES.endereco, { id_moradia: moradiaId }, cleanRow({
     rua: dto.rua,
     numero: dto.numero,
     bairro: dto.bairro,
@@ -261,7 +273,7 @@ export async function updateEndereco(moradiaId: string, dto: Partial<AddressDto>
     referencia: emptyToNull(dto.referencia),
     coordenadas: dto.coordenadas === undefined ? undefined : formatPoint(dto.coordenadas),
     estado: dto.estado
-  }), 'atualizar endereco', ['pais']);
+  }), 'atualizar endereco');
 }
 
 // Atualiza caracteristicas construtivas usadas tambem no calculo de prioridade.
@@ -306,12 +318,12 @@ export async function updateFamilyAggregate(moradiaId: string, dto: UpdateFamily
   const client: any = getSupabaseClient();
 
   if (dto.moradia) {
-    await updateRowsWithOptionalColumns(client, TABLES.moradia, { id: moradiaId }, cleanRow({
+    await updateRows(client, TABLES.moradia, { id: moradiaId }, cleanRow({
       destino_evacuacao: dto.moradia.destinoEvacuacao,
       meio_recebimento_alerta: dto.moradia.meioRecebimentoAlerta,
       possui_veiculo: dto.moradia.possuiVeiculo,
       ultima_mutacao_cliente: dto.clientMutationId
-    }), 'atualizar moradia', ['possui_veiculo', 'ultima_mutacao_cliente', 'versao']);
+    }), 'atualizar moradia');
   }
 
   if (dto.endereco) await updateEndereco(moradiaId, dto.endereco);
@@ -328,57 +340,14 @@ export async function updateFamilyAggregate(moradiaId: string, dto: UpdateFamily
   }
 
   for (const membro of dto.membros ?? []) {
-    if (membro.id) {
-      await updatePessoa(membro.id, membro);
-      if (membro.vulnerabilidade) await upsertVulnerability(membro.id, membro.vulnerabilidade);
-    } else {
-      await insertMemberInFamily(client, moradiaId, membro);
-    }
+    if (!membro.id) continue;
+    await updatePessoa(membro.id, membro);
+    if (membro.vulnerabilidade) await upsertVulnerability(membro.id, membro.vulnerabilidade);
   }
-
-  if (dto.animais) await replaceAnimals(moradiaId, dto.animais);
-  if (dto.fotos) await replaceFamilyPhotos(moradiaId, dto.fotos);
 
   const aggregate = await findFamilyAggregateById(moradiaId);
   if (!aggregate) throw new Error('Familia nao encontrada apos atualizacao');
   return aggregate;
-}
-
-async function insertMemberInFamily(client: any, moradiaId: string, membro: Partial<MemberDto & { vulnerabilidade: Partial<VulnerabilityDto> }>): Promise<void> {
-  const memberForInsert = {
-    nomeCompleto: membro.nomeCompleto,
-    dataNascimento: membro.dataNascimento,
-    sexo: membro.sexo || 'nao_informado',
-    renda: membro.renda ?? null,
-    escolaridade: membro.escolaridade ?? null,
-    statusVida: membro.statusVida || 'ativo',
-    parentesco: membro.parentesco || 'outro_parente',
-    situacaoOperacional: membro.situacaoOperacional || 'presente',
-    vulnerabilidade: membro.vulnerabilidade || {}
-  } as MemberDto & { vulnerabilidade: Partial<VulnerabilityDto> };
-
-  const person = await insertSingle(client, TABLES.pessoa, toPersonRow(memberForInsert, moradiaId), 'criar membro familiar');
-  await upsertVulnerability(person.id, memberForInsert.vulnerabilidade);
-}
-
-async function replaceAnimals(moradiaId: string, animais: AnimalDto[]): Promise<void> {
-  const client: any = getSupabaseClient();
-  const { error } = await client.from(TABLES.animal).delete().eq('id_moradia', moradiaId);
-  if (error) throw toRepositoryError('substituir animais', error);
-  if (animais.length) await insertAnimals(moradiaId, animais);
-}
-
-async function replaceFamilyPhotos(moradiaId: string, fotos: PhotoDto[]): Promise<void> {
-  const client: any = getSupabaseClient();
-  const endereco = await findEnderecoByMoradiaId(moradiaId);
-  if (!endereco) return;
-
-  const { error } = await client.from(TABLES.foto).delete().eq('id_endereco', endereco.id);
-  if (error) throw toRepositoryError('substituir fotos', error);
-
-  for (const foto of fotos) {
-    await insertPhoto(endereco.id, foto);
-  }
 }
 
 // Insere animais vinculados a moradia ja validada pelas camadas superiores.
@@ -399,10 +368,7 @@ export async function insertAnimals(moradiaId: string | number, animais: AnimalD
     .select();
 
   if (error && isMissingColumnError(error)) {
-    const fallbackRows = rows.map(({ fotos, ...row }) => ({
-      ...row,
-      observacoes: appendAnimalPhotosToNotes(row.observacoes, fotos)
-    }));
+    const fallbackRows = rows.map(({ fotos, ...row }) => row);
     const fallback = await client
       .from(TABLES.animal)
       .insert(fallbackRows)
@@ -419,8 +385,8 @@ export async function insertAnimals(moradiaId: string | number, animais: AnimalD
     especie: row.especie,
     porte: row.porte,
     quantidade: row.quantidade,
-    observacoes: stripAnimalPhotosFromNotes(row.observacoes),
-    fotos: normalizeAnimalPhotos(row.fotos, row.observacoes)
+    observacoes: row.observacoes,
+    fotos: normalizeAnimalPhotos(row.fotos)
   }));
 }
 
@@ -762,20 +728,6 @@ async function updateRows(client: any, table: string, match: Row, values: Row, a
   if (error) throw toRepositoryError(action, error);
 }
 
-async function updateRowsWithOptionalColumns(client: any, table: string, match: Row, values: Row, action: string, optionalColumns: string[]): Promise<void> {
-  // Ajuste atual: permite editar cadastros mesmo quando o Supabase ainda nao recebeu colunas opcionais novas.
-  try {
-    await updateRows(client, table, match, values, action);
-  } catch (error) {
-    if (!isMissingColumnMessage(error)) throw error;
-    const fallback = { ...values };
-    optionalColumns.forEach((column) => {
-      delete fallback[column];
-    });
-    await updateRows(client, table, match, fallback, action);
-  }
-}
-
 async function selectMaybeSingle(client: any, table: string, match: Row, action: string): Promise<Row | null> {
   // Busca uma linha opcional; null significa "nao encontrado".
   let query = client.from(table).select('*');
@@ -871,17 +823,6 @@ function toResponsibleRow(dto: ResponsibleDto, idMoradia: string | number, idPes
   };
 }
 
-async function insertResponsibleRow(client: any, dto: ResponsibleDto, idMoradia: string | number, idPessoa: string | number): Promise<Row> {
-  const row = toResponsibleRow(dto, idMoradia, idPessoa);
-
-  try {
-    return await insertSingle(client, TABLES.chefe, row, 'criar chefe de familia');
-  } catch (error) {
-    if (!isMissingColumnMessage(error) || !('apelido' in row)) throw error;
-    return insertSingle(client, TABLES.chefe, withoutColumn(row, 'apelido'), 'criar chefe de familia');
-  }
-}
-
 function toResponsiblePatchRow(dto: Partial<ResponsibleDto>): Row {
   return {
     nome_social: emptyToNull(dto.nomeSocial),
@@ -929,25 +870,30 @@ async function insertEnderecoRow(client: any, values: Row, action: string): Prom
   }
 }
 
-async function insertMoradiaRow(client: any, values: Row, action: string): Promise<Row> {
-  // Ajuste atual: evita falha em bancos que ainda nao aplicaram colunas opcionais novas.
-  const optionalColumns = ['possui_veiculo', 'offline_id', 'sincronizado_em'];
-  const fallback = { ...values };
-
-  // Remove uma coluna por vez para nao perder offline_id quando apenas outra coluna opcional faltar.
-  // Isso preserva a idempotencia da sincronizacao offline em bancos parcialmente migrados.
-  for (let attempt = 0; attempt <= optionalColumns.length; attempt += 1) {
-    try {
-      return await insertSingle(client, TABLES.moradia, fallback, action);
-    } catch (error) {
-      if (!isMissingColumnMessage(error)) throw error;
-      const missingColumn = optionalColumns.find((column) => error instanceof Error && error.message.includes(column));
-      if (!missingColumn || !(missingColumn in fallback)) throw error;
-      delete fallback[missingColumn];
-    }
+async function insertResponsibleRow(client: any, values: Row, action: string): Promise<Row> {
+  // Alguns ambientes antigos ainda nao possuem a coluna opcional rg.
+  try {
+    return await insertSingle(client, TABLES.chefe, values, action);
+  } catch (error) {
+    if (!isMissingColumnMessage(error)) throw error;
+    const fallback = { ...values };
+    delete fallback.rg;
+    return insertSingle(client, TABLES.chefe, fallback, action);
   }
+}
 
-  throw new Error(`Erro ao ${action} no Supabase: colunas opcionais incompativeis`);
+async function insertMoradiaRow(client: any, values: Row, action: string): Promise<Row> {
+  // Ajuste atual: evita falha em bancos que ainda nao aplicaram a coluna possui_veiculo.
+  try {
+    return await insertSingle(client, TABLES.moradia, values, action);
+  } catch (error) {
+    if (!isMissingColumnMessage(error)) throw error;
+    const fallback = { ...values };
+    delete fallback.possui_veiculo;
+    delete fallback.offline_id;
+    delete fallback.sincronizado_em;
+    return insertSingle(client, TABLES.moradia, fallback, action);
+  }
 }
 
 function toHistoryRow(entry: HistoryEntry): Row {
@@ -1074,22 +1020,22 @@ function normalizeAnimalRow(row: Row): AnimalDto & { id: string } {
     especie: row.especie,
     porte: row.porte,
     quantidade: row.quantidade,
-    observacoes: stripAnimalPhotosFromNotes(row.observacoes),
-    fotos: normalizeAnimalPhotos(row.fotos, row.observacoes)
+    observacoes: row.observacoes,
+    fotos: normalizeAnimalPhotos(row.fotos)
   };
 }
 
-function normalizeAnimalPhotos(value: unknown, notes?: unknown): AnimalDto['fotos'] {
+function normalizeAnimalPhotos(value: unknown): AnimalDto['fotos'] {
   if (Array.isArray(value)) return value.filter((foto) => foto?.url);
   if (typeof value === 'string') {
     try {
       const parsed = JSON.parse(value);
       return Array.isArray(parsed) ? parsed.filter((foto) => foto?.url) : [];
     } catch {
-      return extractAnimalPhotosFromNotes(notes);
+      return [];
     }
   }
-  return extractAnimalPhotosFromNotes(notes);
+  return [];
 }
 
 function normalizeHistoryRow(row: Row): HistoryEntry {
@@ -1133,46 +1079,10 @@ function cleanRow(row: Row): Row {
   return Object.fromEntries(Object.entries(row).filter(([, value]) => value !== undefined));
 }
 
-function withoutColumn(row: Row, column: string): Row {
-  const { [column]: _removed, ...rest } = row;
-  return rest;
-}
-
 function emptyToNull(value: unknown): string | null {
   if (value === null || value === undefined) return null;
   const normalized = String(value).trim();
   return normalized ? normalized : null;
-}
-
-const ANIMAL_PHOTOS_MARKER = '\n__animal_fotos__:';
-
-function appendAnimalPhotosToNotes(notes: unknown, photos: AnimalDto['fotos']): string | null {
-  const validPhotos = (photos ?? []).filter((foto) => foto?.url);
-  const cleanNotes = stripAnimalPhotosFromNotes(notes);
-  if (!validPhotos.length) return cleanNotes;
-  return `${cleanNotes ?? ''}${ANIMAL_PHOTOS_MARKER}${JSON.stringify(validPhotos)}`;
-}
-
-function stripAnimalPhotosFromNotes(notes: unknown): string | null {
-  if (notes === null || notes === undefined) return null;
-  const text = String(notes);
-  const markerIndex = text.indexOf(ANIMAL_PHOTOS_MARKER);
-  const clean = markerIndex >= 0 ? text.slice(0, markerIndex).trim() : text.trim();
-  return clean || null;
-}
-
-function extractAnimalPhotosFromNotes(notes: unknown): AnimalDto['fotos'] {
-  if (notes === null || notes === undefined) return [];
-  const text = String(notes);
-  const markerIndex = text.indexOf(ANIMAL_PHOTOS_MARKER);
-  if (markerIndex < 0) return [];
-
-  try {
-    const parsed = JSON.parse(text.slice(markerIndex + ANIMAL_PHOTOS_MARKER.length));
-    return Array.isArray(parsed) ? parsed.filter((foto) => foto?.url) : [];
-  } catch {
-    return [];
-  }
 }
 
 function normalizeSearch(value: unknown): string {
@@ -1194,9 +1104,9 @@ function toRepositoryError(action: string, error: SupabaseError): Error {
 }
 
 function isMissingColumnError(error: SupabaseError): boolean {
-  return error.code === '42703' || error.message?.includes('offline_id') || error.message?.includes('sincronizado_em') || error.message?.includes('possui_veiculo') || error.message?.includes('ultima_mutacao_cliente') || error.message?.includes('versao') || error.message?.includes('fotos') || error.message?.includes('pais') || error.message?.includes('apelido');
+  return error.code === '42703' || error.message?.includes('offline_id') || error.message?.includes('sincronizado_em') || error.message?.includes('possui_veiculo') || error.message?.includes('fotos') || error.message?.includes('pais') || error.message?.includes('rg');
 }
 
 function isMissingColumnMessage(error: unknown): boolean {
-  return error instanceof Error && (error.message.includes('offline_id') || error.message.includes('sincronizado_em') || error.message.includes('possui_veiculo') || error.message.includes('ultima_mutacao_cliente') || error.message.includes('versao') || error.message.includes('fotos') || error.message.includes('pais') || error.message.includes('apelido'));
+  return error instanceof Error && (error.message.includes('offline_id') || error.message.includes('sincronizado_em') || error.message.includes('possui_veiculo') || error.message.includes('fotos') || error.message.includes('pais') || error.message.includes('rg'));
 }

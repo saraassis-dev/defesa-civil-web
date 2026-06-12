@@ -1,90 +1,12 @@
-import test, { afterEach } from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import { startTestServer, validFamily } from './helpers';
-import { getSupabaseClient } from '../src/config/banco.config';
 
 const runDatabaseTests = process.env.RUN_SUPABASE_TESTS === 'true';
-const createdFamilyIds = new Set<string>();
 
 // Testes abaixo batem no Supabase real; ficam opt-in para nao quebrar CI/local sem credenciais.
 function integrationTest(name: string, fn: () => Promise<void>) {
   test(name, { skip: runDatabaseTests ? false : 'Defina RUN_SUPABASE_TESTS=true para executar testes contra o Supabase real' }, fn);
-}
-
-function schemaIntegrationTest(name: string, fn: () => Promise<void>) {
-  test(name, {
-    skip: runDatabaseTests && process.env.RUN_SUPABASE_SCHEMA_TESTS === 'true'
-      ? false
-      : 'Defina RUN_SUPABASE_TESTS=true e RUN_SUPABASE_SCHEMA_TESTS=true apenas quando a Supabase tiver offline_id/versao atualizados'
-  }, fn);
-}
-
-function uniqueValue(prefix: string) {
-  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-}
-
-function uniqueCpf() {
-  const digits = `${Date.now()}${Math.floor(Math.random() * 1000)}`.replace(/\D/g, '').slice(-11).padStart(11, '0');
-  return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6, 9)}-${digits.slice(9)}`;
-}
-
-function validUniqueFamily(overrides: Record<string, any> = {}) {
-  const testId = uniqueValue('TESTE_AUTOMATICO');
-  return validFamily({
-    ...overrides,
-    endereco: {
-      bairro: testId,
-      ...(overrides.endereco || {})
-    },
-    responsavel: {
-      nomeCompleto: testId,
-      cpf: uniqueCpf(),
-      ...(overrides.responsavel || {})
-    }
-  });
-}
-
-afterEach(async () => {
-  if (!runDatabaseTests || createdFamilyIds.size === 0) return;
-
-  const ids = [...createdFamilyIds];
-  createdFamilyIds.clear();
-  await cleanupTestFamilies(ids);
-});
-
-function trackFamilyId(id?: unknown) {
-  if (id !== undefined && id !== null) createdFamilyIds.add(String(id));
-}
-
-function trackCreatedFamily(body: Record<string, any>) {
-  trackFamilyId(body?.familia?.id ?? body?.familia?.idMoradia ?? body?.idMoradia);
-}
-
-function trackSyncResult(body: Record<string, any>) {
-  for (const item of body?.resultado?.resultados ?? []) {
-    if (item?.sucesso && item?.idMoradia) trackFamilyId(item.idMoradia);
-  }
-}
-
-async function cleanupTestFamilies(ids: string[]) {
-  const client: any = getSupabaseClient();
-
-  for (const id of ids) {
-    const { data: pessoas } = await client.from('PESSOA').select('id').eq('id_moradia', id);
-    const pessoaIds = (pessoas ?? []).map((pessoa: Record<string, any>) => pessoa.id);
-    const { data: endereco } = await client.from('ENDERECO').select('id').eq('id_moradia', id).maybeSingle();
-
-    if (endereco?.id) await client.from('FOTO').delete().eq('id_endereco', endereco.id);
-    if (pessoaIds.length) await client.from('VULNERABILIDADE').delete().in('id_pessoa', pessoaIds);
-    await client.from('CHEFE_FAMILIA').delete().eq('id_moradia', id);
-    await client.from('VINCULO_MORADIA_PESSOA').delete().eq('id_moradia', id);
-    if (pessoaIds.length) await client.from('PESSOA').delete().in('id', pessoaIds);
-    await client.from('ANIMAL').delete().eq('id_moradia', id);
-    await client.from('AVALIACAO_RISCO').delete().eq('id_moradia', id);
-    await client.from('INFORMACOES_CONSTRUCAO').delete().eq('id_moradia', id);
-    await client.from('ENDERECO').delete().eq('id_moradia', id);
-    await client.from('MORADIA').delete().eq('id', id);
-  }
 }
 
 async function postFamily(server: { baseUrl: string }, overrides: Record<string, any> = {}) {
@@ -92,12 +14,10 @@ async function postFamily(server: { baseUrl: string }, overrides: Record<string,
   const response = await fetch(`${server.baseUrl}/familias`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(validUniqueFamily(overrides))
+    body: JSON.stringify(validFamily(overrides))
   });
 
-  const body = await response.json();
-  trackCreatedFamily(body);
-  return body;
+  return response.json();
 }
 
 async function syncFamilies(server: { baseUrl: string }, cadastros: Record<string, any>[]) {
@@ -107,7 +27,6 @@ async function syncFamilies(server: { baseUrl: string }, cadastros: Record<strin
     body: JSON.stringify({ cadastros })
   });
   const body = await response.json();
-  trackSyncResult(body);
 
   return { response, body };
 }
@@ -124,7 +43,8 @@ async function syncOperations(server: { baseUrl: string }, operacoes: Record<str
 }
 
 function uniqueOfflineId(suffix: string) {
-  return `rf002-${Date.now()}-${Math.random().toString(36).slice(2)}-${suffix}`;
+  const runId = process.env.SUPABASE_TEST_RUN_ID || 'manual';
+  return `itest-${runId}-${Date.now()}-${Math.random().toString(36).slice(2)}-${suffix}`;
 }
 
 integrationTest('POST /familias cria familia e aplica prioridade maxima para acamado', async () => {
@@ -133,10 +53,9 @@ integrationTest('POST /familias cria familia e aplica prioridade maxima para aca
   const response = await fetch(`${server.baseUrl}/familias`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(validUniqueFamily())
+    body: JSON.stringify(validFamily())
   });
   const body = await response.json();
-  trackCreatedFamily(body);
 
   assert.equal(response.status, 201);
   assert.equal(body.familia.prioridadeEvacuacao, 'maxima');
@@ -146,7 +65,7 @@ integrationTest('POST /familias cria familia e aplica prioridade maxima para aca
 integrationTest('[POST /familias/sincronizar][RF002/sincronizacao offline] aceita lote com um cadastro valido', async () => {
   const server = await startTestServer();
 
-  const { response, body } = await syncFamilies(server, [validUniqueFamily()]);
+  const { response, body } = await syncFamilies(server, [validFamily()]);
   const [resultado] = body.resultado.resultados;
 
   assert.equal(response.status, 200);
@@ -169,7 +88,7 @@ integrationTest('[POST /familias/sincronizar][RF002/sincronizacao offline] aceit
   const server = await startTestServer();
   const invalidOfflineId = uniqueOfflineId('invalido');
 
-  const { response, body } = await syncFamilies(server, [{ idProfissional: 1, offlineId: invalidOfflineId }, validUniqueFamily()]);
+  const { response, body } = await syncFamilies(server, [{ idProfissional: 1, offlineId: invalidOfflineId }, validFamily()]);
   const success = body.resultado.resultados.find((item: Record<string, any>) => item.sucesso === true);
   const failure = body.resultado.resultados.find((item: Record<string, any>) => item.sucesso === false);
 
@@ -194,7 +113,7 @@ integrationTest('[POST /familias/sincronizar][RF002/sincronizacao offline] prese
   const server = await startTestServer();
   const offlineId = uniqueOfflineId('preserva');
 
-  const { response, body } = await syncFamilies(server, [validUniqueFamily({ offlineId })]);
+  const { response, body } = await syncFamilies(server, [validFamily({ offlineId })]);
   const [resultado] = body.resultado.resultados;
 
   assert.equal(response.status, 200);
@@ -206,12 +125,12 @@ integrationTest('[POST /familias/sincronizar][RF002/sincronizacao offline] prese
   await server.close();
 });
 
-schemaIntegrationTest('[POST /familias/sincronizar][RF002/sincronizacao offline] reutiliza cadastro com offlineId repetido sem duplicar', async () => {
+integrationTest('[POST /familias/sincronizar][RF002/sincronizacao offline] reutiliza cadastro com offlineId repetido sem duplicar', async () => {
   const server = await startTestServer();
   const offlineId = uniqueOfflineId('reenvio');
 
-  const first = await syncFamilies(server, [validUniqueFamily({ offlineId })]);
-  const second = await syncFamilies(server, [validUniqueFamily({ offlineId })]);
+  const first = await syncFamilies(server, [validFamily({ offlineId })]);
+  const second = await syncFamilies(server, [validFamily({ offlineId })]);
   const firstResult = first.body.resultado.resultados[0];
   const secondResult = second.body.resultado.resultados[0];
 
@@ -230,27 +149,48 @@ schemaIntegrationTest('[POST /familias/sincronizar][RF002/sincronizacao offline]
 
 integrationTest('GET /familias/mapa retorna pontos georreferenciados', async () => {
   const server = await startTestServer();
-  const bairro = uniqueValue('Mapa');
+  const bairro = `Bairro ${uniqueOfflineId('mapa')}`;
 
-  await postFamily(server, {
-    endereco: { bairro },
-    avaliacaoRisco: { areaRisco: uniqueValue('SetorMapa') }
+  const created = await postFamily(server, {
+    endereco: {
+      rua: 'Rua A',
+      numero: '100',
+      bairro,
+      coordenadas: { latitude: -23.7, longitude: -46.5 }
+    }
   });
   const response = await fetch(`${server.baseUrl}/familias/mapa?bairro=${encodeURIComponent(bairro)}`);
   const body = await response.json();
 
   assert.equal(response.status, 200);
   assert.equal(body.totalPontos, 1);
+  assert.equal(body.pontos[0].idMoradia, created.familia.id);
   assert.equal(body.pontos[0].totalMoradores, 2);
   await server.close();
 });
 
 integrationTest('GET /familias e GET /familias/busca retornam somente cadastros ativos por padrao', async () => {
   const server = await startTestServer();
-  const bairro = uniqueValue('Ativos');
+  const nomeBusca = `Maria ${uniqueOfflineId('busca-ativos')}`;
 
-  const active = await postFamily(server, { endereco: { bairro } });
-  const inactive = await postFamily(server, { endereco: { bairro } });
+  const active = await postFamily(server, {
+    responsavel: {
+      nomeCompleto: nomeBusca,
+      dataNascimento: '1980-05-10',
+      sexo: 'feminino',
+      telefone: '11999999999',
+      vulnerabilidade: { tipoMobilidade: 'normal' }
+    }
+  });
+  const inactive = await postFamily(server, {
+    responsavel: {
+      nomeCompleto: `${nomeBusca} Inativa`,
+      dataNascimento: '1980-05-10',
+      sexo: 'feminino',
+      telefone: '11999999999',
+      vulnerabilidade: { tipoMobilidade: 'normal' }
+    }
+  });
 
   await fetch(`${server.baseUrl}/familias/${inactive.familia.id}/inativar`, {
     method: 'PUT',
@@ -258,32 +198,32 @@ integrationTest('GET /familias e GET /familias/busca retornam somente cadastros 
     body: JSON.stringify({ idProfissional: 1 })
   });
 
-  const listResponse = await fetch(`${server.baseUrl}/familias?bairro=${encodeURIComponent(bairro)}`);
+  const listResponse = await fetch(`${server.baseUrl}/familias`);
   const listBody = await listResponse.json();
-  const searchResponse = await fetch(`${server.baseUrl}/familias/busca?nome=${encodeURIComponent(active.familia.responsavel.nomeCompleto)}&bairro=${encodeURIComponent(bairro)}`);
+  const searchResponse = await fetch(`${server.baseUrl}/familias/busca?nome=${encodeURIComponent(nomeBusca)}`);
   const searchBody = await searchResponse.json();
 
   assert.equal(listResponse.status, 200);
-  assert.equal(listBody.total, 1);
-  assert.equal(listBody.registros[0].id, active.familia.id);
+  assert.ok(listBody.registros.some((item: Record<string, any>) => item.id === active.familia.id));
+  assert.equal(listBody.registros.some((item: Record<string, any>) => item.id === inactive.familia.id), false);
   assert.equal(searchResponse.status, 200);
   assert.equal(searchBody.total, 1);
+  assert.equal(searchBody.registros[0].id, active.familia.id);
   await server.close();
 });
 
 integrationTest('GET /familias/busca combina filtros de setor, vulnerabilidade e prioridade', async () => {
   const server = await startTestServer();
-  const setorPrincipal = uniqueValue('SetorBusca');
-  const setorSecundario = uniqueValue('SetorBuscaOutro');
+  const setor = `Setor ${uniqueOfflineId('filtros')}`;
 
-  await postFamily(server, {
-    avaliacaoRisco: { areaRisco: setorPrincipal }
+  const expected = await postFamily(server, {
+    avaliacaoRisco: { areaRisco: setor, observacoes: 'Encosta monitorada' }
   });
   await postFamily(server, {
     endereco: {
       rua: 'Rua B',
       numero: '200',
-      bairro: uniqueValue('Centro'),
+      bairro: 'Centro',
       coordenadas: { latitude: -23.8, longitude: -46.6 }
     },
     construcao: {
@@ -293,7 +233,7 @@ integrationTest('GET /familias/busca combina filtros de setor, vulnerabilidade e
       condicaoOcupacao: 'proprio',
       grauRisco: 'R1'
     },
-    avaliacaoRisco: { areaRisco: setorSecundario },
+    avaliacaoRisco: { areaRisco: 'Setor 2' },
     moradores: [{
       nomeCompleto: 'Joao Souza',
       dataNascimento: '1990-01-01',
@@ -303,12 +243,12 @@ integrationTest('GET /familias/busca combina filtros de setor, vulnerabilidade e
     }]
   });
 
-  const response = await fetch(`${server.baseUrl}/familias/busca?setor_risco=${encodeURIComponent(setorPrincipal)}&vulnerabilidade=acamado&prioridade=maxima`);
+  const response = await fetch(`${server.baseUrl}/familias/busca?setor_risco=${encodeURIComponent(setor)}&vulnerabilidade=acamado&prioridade=maxima`);
   const body = await response.json();
 
   assert.equal(response.status, 200);
   assert.equal(body.total, 1);
-  assert.equal(body.registros[0].moradia.areaRisco, setorPrincipal);
+  assert.equal(body.registros[0].id, expected.familia.id);
   await server.close();
 });
 
@@ -384,7 +324,7 @@ integrationTest('PUT /familias/:id atualiza cadastro e gera historico', async ()
   await server.close();
 });
 
-schemaIntegrationTest('[PUT /familias/:id][offline conflitos] aceita edicao com baseVersion igual a versao atual', async () => {
+integrationTest('[PUT /familias/:id][offline conflitos] aceita edicao com baseVersion igual a versao atual', async () => {
   const server = await startTestServer();
   const created = await postFamily(server);
 
@@ -406,7 +346,7 @@ schemaIntegrationTest('[PUT /familias/:id][offline conflitos] aceita edicao com 
   await server.close();
 });
 
-schemaIntegrationTest('[PUT /familias/:id/residencia][offline conflitos] incrementa versao mesmo sem clientMutationId', async () => {
+integrationTest('[PUT /familias/:id/residencia][offline conflitos] incrementa versao mesmo sem clientMutationId', async () => {
   const server = await startTestServer();
   const created = await postFamily(server);
   const baseVersion = created.familia.versao;
@@ -429,7 +369,7 @@ schemaIntegrationTest('[PUT /familias/:id/residencia][offline conflitos] increme
   await server.close();
 });
 
-schemaIntegrationTest('[PUT /familias/:id][offline conflitos] retorna 409 quando baseVersion esta defasada', async () => {
+integrationTest('[PUT /familias/:id][offline conflitos] retorna 409 quando baseVersion esta defasada', async () => {
   const server = await startTestServer();
   const created = await postFamily(server);
   const baseVersion = created.familia.versao;
@@ -465,7 +405,7 @@ schemaIntegrationTest('[PUT /familias/:id][offline conflitos] retorna 409 quando
   await server.close();
 });
 
-schemaIntegrationTest('[POST /familias/sincronizar-operacoes][RF002/sincronizacao offline] sincroniza operacao atualizar_residencia', async () => {
+integrationTest('[POST /familias/sincronizar-operacoes][RF002/sincronizacao offline] sincroniza operacao atualizar_residencia', async () => {
   const server = await startTestServer();
   const created = await postFamily(server);
   const clientMutationId = uniqueOfflineId('op-residencia');
@@ -499,7 +439,7 @@ schemaIntegrationTest('[POST /familias/sincronizar-operacoes][RF002/sincronizaca
   await server.close();
 });
 
-schemaIntegrationTest('[POST /familias/sincronizar-operacoes][RF002/sincronizacao offline] retorna conflito quando baseVersion esta defasada', async () => {
+integrationTest('[POST /familias/sincronizar-operacoes][RF002/sincronizacao offline] retorna conflito quando baseVersion esta defasada', async () => {
   const server = await startTestServer();
   const created = await postFamily(server);
   const baseVersion = created.familia.versao;
@@ -582,21 +522,25 @@ test('GET /usuarios/permissoes retorna permissoes por perfil', async () => {
 
 integrationTest('GET /relatorios/exportar retorna CSV para gestor', async () => {
   const server = await startTestServer();
-  const bairro = uniqueValue('Relatorio');
-  const responsavel = uniqueValue('Maria Relatorio');
+  const nomeRelatorio = `Maria ${uniqueOfflineId('relatorio')}`;
   await postFamily(server, {
-    endereco: { bairro },
-    responsavel: { nomeCompleto: responsavel }
+    responsavel: {
+      nomeCompleto: nomeRelatorio,
+      dataNascimento: '1980-05-10',
+      sexo: 'feminino',
+      telefone: '11999999999',
+      vulnerabilidade: { tipoMobilidade: 'normal' }
+    }
   });
 
-  const response = await fetch(`${server.baseUrl}/relatorios/exportar?perfil=gestor&bairro=${encodeURIComponent(bairro)}`);
+  const response = await fetch(`${server.baseUrl}/relatorios/exportar?perfil=gestor`);
   const csv = await response.text();
 
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('content-type')?.includes('text/csv'), true);
   assert.equal(response.headers.get('content-disposition'), 'attachment; filename="relatorio-familias-2026.csv"');
   assert.ok(csv.includes('"ID";"Responsável";"Bairro";"Área de Risco";"Grau de Risco";"Prioridade";"Total de Moradores";"Status"'));
-  assert.ok(csv.includes(responsavel));
+  assert.ok(csv.includes(nomeRelatorio));
   await server.close();
 });
 
