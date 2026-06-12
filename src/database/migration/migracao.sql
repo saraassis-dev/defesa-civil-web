@@ -152,6 +152,9 @@ CREATE TABLE IF NOT EXISTS "PESSOA" (
     id BIGSERIAL PRIMARY KEY,
     id_moradia BIGINT NOT NULL,
     nome_completo VARCHAR(255) NOT NULL,
+    nome_social VARCHAR(255),
+    apelido VARCHAR(255),
+    cpf VARCHAR(14),
     data_nascimento DATE NOT NULL,
     sexo VARCHAR(20) NOT NULL,
     renda NUMERIC(10, 2),
@@ -176,9 +179,6 @@ CREATE TABLE IF NOT EXISTS "CHEFE_FAMILIA" (
     id BIGSERIAL PRIMARY KEY,
     id_moradia BIGINT UNIQUE NOT NULL,
     id_pessoa BIGINT UNIQUE NOT NULL,
-    nome_social VARCHAR(255),
-    apelido VARCHAR(100),
-    cpf VARCHAR(14) UNIQUE,
     telefone VARCHAR(20),
     email VARCHAR(255),
     nis VARCHAR(11),
@@ -198,9 +198,6 @@ CREATE TABLE IF NOT EXISTS "CHEFE_FAMILIA" (
     CONSTRAINT chk_chefe_estado_civil
         CHECK (estado_civil IS NULL OR estado_civil IN ('solteiro', 'casado', 'divorciado', 'viuvo', 'uniao_estavel', 'outro'))
 );
-
-ALTER TABLE "CHEFE_FAMILIA"
-    ADD COLUMN IF NOT EXISTS apelido VARCHAR(100);
 
 CREATE TABLE IF NOT EXISTS "VULNERABILIDADE" (
     id BIGSERIAL PRIMARY KEY,

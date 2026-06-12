@@ -3457,23 +3457,21 @@ A tabela pessoa registra individualmente cada habitante do imóvel, independente
 <br>
 **Tabela: chefe\_familia - Migration 07**
  
-Esta tabela isola os dados do responsável legal ou principal pelo domicílio. Ela estende a tabela pessoa com dados focados em contato e identificação como cpf, nis, telefone e informações secundárias como nome dos pais (importantes para evitar duplicidade de cadastros). Vincula-se unicamente a uma moradia e a uma pessoa. O objetivo é estabelecer um ponto de contato focal para comunicados de emergência e gestão de assistência humanitária (como entrega de cestas e direcionamento a abrigos).
+Esta tabela isola os dados complementares do responsável legal ou principal pelo domicílio. Ela referencia uma pessoa e registra informações de contato e identificação familiar, como NIS, telefone, escolaridade e nome dos pais. Vincula-se unicamente a uma moradia e a uma pessoa. O objetivo é estabelecer um ponto de contato focal para comunicados de emergência e gestão de assistência humanitária.
  
 | Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
 | ----- | ----- | ----- | ----- |
 | id | BIGSERIAL | PRIMARY KEY | Identificador. |
-| id\_moradia | BIGINT | NOT NULL, UNIQUE, FK → moradia.id | Somente um chefe por moradia. RESTRICT delete. |
-| id\_pessoa | BIGINT | NOT NULL, UNIQUE, FK → pessoa.id | Uma pessoa só pode ser chefe em um núcleo. RESTRICT delete. |
-| nome\_social | VARCHAR(255) | — | Somente coletado para o chefe (RN05). |
-| apelido | VARCHAR(100) | — | Apelido ou nome comunitário do chefe de família. |
-| cpf | VARCHAR(14) | UNIQUE, CHECK (regex ou NULL) | Opcional (RF007). Único quando preenchido. |
+| id\_moradia | BIGINT | NOT NULL, UNIQUE, FK → moradia.id | Somente um chefe por moradia. |
+| id\_pessoa | BIGINT | NOT NULL, UNIQUE, FK → pessoa.id | Uma pessoa só pode ser chefe em um núcleo. |
 | telefone | VARCHAR(20) | — | Contato principal. |
 | email | VARCHAR(255) | — | E-mail do responsável. |
-| nis | VARCHAR(11) | CHECK (11 dígitos ou NULL) | NIS/PIS do responsável. |
+| nis | VARCHAR(11) | — | NIS/PIS do responsável. |
 | cor\_raca | VARCHAR(50) | CHECK (enum ou NULL) | branca \| preta \| parda \| amarela \| indigena \| nao\_informado. |
 | estado\_civil | VARCHAR(30) | CHECK (enum ou NULL) | solteiro \| casado \| divorciado \| viuvo \| uniao\_estavel \| outro. |
 | nome\_pai | VARCHAR(255) | — | Nome do pai (identificação secundária). |
 | nome\_mae | VARCHAR(255) | — | Nome da mãe (identificação secundária). |
+| escolaridade | VARCHAR(150) | — | Escolaridade informada no cadastro do chefe de família. |
 | tempo\_residencia | VARCHAR(50) | — | Tempo no endereço (RF015). |
 | telefone\_emergencia | VARCHAR(20) | — | Contato alternativo de emergência. |
  
@@ -3569,7 +3567,7 @@ CREATE TABLE IF NOT EXISTS "USUARIOS" (
  
 <div align="center">
 <sub>Figura 0x - Migration 1 - Defesa Civil</sub>
-<img src="./assets/profissional.png">
+<img src="./assets/migration_profissional.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 ```sql
@@ -3593,7 +3591,7 @@ CREATE INDEX IF NOT EXISTS idx_profissional_cargo ON "PROFISSIONAL" (cargo);
  
 <div align="center">
 <sub>Figura 0x - Migration 2 - Defesa Civil</sub>
-<img src="./assets/moradia.png">
+<img src="./assets/migration_moradia.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 ```sql
@@ -3637,7 +3635,7 @@ ALTER TABLE "MORADIA"
  
 <div align="center">
 <sub>Figura 0x - Migration 3 - Defesa Civil</sub>
-<img src="./assets/endereco.png">
+<img src="./assets/migration_endereco.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 ```sql
@@ -3679,7 +3677,7 @@ ALTER TABLE "ENDERECO"
  
 <div align="center">
 <sub>Figura 0x - Migration 4 - Defesa Civil</sub>
-<img src="./assets/construcao.png">
+<img src="./assets/migration_construcao.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 ```sql
@@ -3716,7 +3714,7 @@ CREATE INDEX IF NOT EXISTS idx_construcao_grau_risco ON "INFORMACOES_CONSTRUCAO"
  
 <div align="center">
 <sub>Figura 0x - Migration 5 - Defesa Civil</sub>
-<img src="./assets/avaliacaorisco.png">
+<img src="./assets/migration_avaliacao_risco.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 ```sql
@@ -3739,7 +3737,7 @@ CREATE INDEX IF NOT EXISTS idx_avaliacao_area_risco ON "AVALIACAO_RISCO" (area_r
  
 <div align="center">
 <sub>Figura 0x - Migration 6 - Defesa Civil</sub>
-<img src="./assets/pessoa.png">
+<img src="./assets/migration_pessoa.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 ```sql
@@ -3793,7 +3791,7 @@ CREATE INDEX IF NOT EXISTS idx_pessoa_situacao_operacional  ON "PESSOA" (situaca
  
 <div align="center">
 <sub>Figura 0x - Migration 7 - Defesa Civil</sub>
-<img src="./assets/chefeFamilia.png">
+<img src="./assets/migration_chefe.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 ```sql
@@ -3801,9 +3799,6 @@ CREATE TABLE IF NOT EXISTS "CHEFE_FAMILIA" (
     id                  BIGSERIAL    PRIMARY KEY,
     id_moradia          BIGINT       NOT NULL UNIQUE,
     id_pessoa           BIGINT       NOT NULL UNIQUE,
-    nome_social         VARCHAR(255),
-    apelido             VARCHAR(100),
-    cpf                 VARCHAR(14)  UNIQUE,
     telefone            VARCHAR(20),
     email               VARCHAR(255),
     nis                 VARCHAR(11),
@@ -3811,6 +3806,7 @@ CREATE TABLE IF NOT EXISTS "CHEFE_FAMILIA" (
     estado_civil        VARCHAR(30),
     nome_pai            VARCHAR(255),
     nome_mae            VARCHAR(255),
+    escolaridade        VARCHAR(150),
     tempo_residencia    VARCHAR(50),
     telefone_emergencia VARCHAR(20),
     CONSTRAINT fk_chefe_moradia
@@ -3819,32 +3815,23 @@ CREATE TABLE IF NOT EXISTS "CHEFE_FAMILIA" (
     CONSTRAINT fk_chefe_pessoa
         FOREIGN KEY (id_pessoa) REFERENCES "PESSOA" (id)
         ON DELETE RESTRICT,
-    CONSTRAINT chk_chefe_cpf
-        CHECK (cpf IS NULL OR cpf ~ '^\d{3}\.\d{3}\.\d{3}-\d{2}$'),
-    CONSTRAINT chk_chefe_nis
-        CHECK (nis IS NULL OR nis ~ '^\d{11}$'),
     CONSTRAINT chk_chefe_cor_raca
         CHECK (cor_raca IS NULL OR cor_raca IN (
             'branca','preta','parda','amarela','indigena','nao_informado')),
     CONSTRAINT chk_chefe_estado_civil
         CHECK (estado_civil IS NULL OR estado_civil IN (
             'solteiro','casado','divorciado','viuvo','uniao_estavel','outro'))
-    -- RN05: nome_social coletado somente para o chefe da família
 );
  
 CREATE INDEX IF NOT EXISTS idx_chefe_moradia ON "CHEFE_FAMILIA" (id_moradia);
 CREATE INDEX IF NOT EXISTS idx_chefe_pessoa  ON "CHEFE_FAMILIA" (id_pessoa);
-CREATE INDEX IF NOT EXISTS idx_chefe_cpf     ON "CHEFE_FAMILIA" (cpf);
-
-ALTER TABLE "CHEFE_FAMILIA"
-    ADD COLUMN IF NOT EXISTS apelido VARCHAR(100);
 ```
  
 **Migration 08 - vulnerabilidade**
  
 <div align="center">
 <sub>Figura 0x - Migration 8 - Defesa Civil</sub>
-<img src="./assets/vulnerabilidade.png">
+<img src="./assets/migration_vulnerabilidade.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 ```sql
@@ -3894,7 +3881,7 @@ CREATE INDEX IF NOT EXISTS idx_vulnerabilidade_deficiencia ON "VULNERABILIDADE" 
  
 <div align="center">
 <sub>Figura 0x - Migration 9 - Defesa Civil</sub>
-<img src="./assets/animal.png">
+<img src="./assets/migration_animal.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 ```sql
@@ -3928,7 +3915,7 @@ ALTER TABLE "ANIMAL"
  
 <div align="center">
 <sub>Figura 0x - Migration 10 - Defesa Civil</sub>
-<img src="./assets/foto.png">
+<img src="./assets/migration_foto.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 ```sql
@@ -3954,7 +3941,7 @@ CREATE INDEX IF NOT EXISTS idx_foto_tipo     ON "FOTO" (tipo);
  
 <div align="center">
 <sub>Figura 0x - Migration 11 - Defesa Civil</sub>
-<img src="./assets/moradiapessoa.png">
+<img src="./assets/migration_vinculo.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 ```sql
