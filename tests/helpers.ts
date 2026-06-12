@@ -3,8 +3,19 @@ import { createApp } from '../src/app';
 import { CreateFamilyDto, FamilyAggregate } from '../src/types/dominio.types';
 import { calculatePriorityFromPayload, calculatePriorityScoreFromPayload } from '../src/utils/prioridade.util';
 
+let supabaseTestSequence = 0;
+
 // Fixture base usada para montar payloads validos e sobrescrever apenas o cenario do teste.
 export function validFamily(overrides: Record<string, any> = {}): Record<string, any> {
+  const testRunId = process.env.SUPABASE_TEST_RUN_ID;
+  const testSequence = ++supabaseTestSequence;
+  const testIdentity = testRunId
+    ? {
+        offlineId: `itest-${testRunId}-${testSequence}`,
+        responsavel: { cpf: `999${String(testSequence).padStart(8, '0')}` }
+      }
+    : {};
+
   return deepMerge({
     idProfissional: 1,
     responsavel: {
@@ -12,6 +23,7 @@ export function validFamily(overrides: Record<string, any> = {}): Record<string,
       dataNascimento: '1980-05-10',
       sexo: 'feminino',
       cpf: '123.456.789-00',
+      telefone: '11999999999',
       vulnerabilidade: { tipoMobilidade: 'normal' }
     },
     moradia: {
@@ -45,7 +57,7 @@ export function validFamily(overrides: Record<string, any> = {}): Record<string,
         vulnerabilidade: { tipoMobilidade: 'acamado' }
       }
     ]
-  }, overrides);
+  }, deepMerge(testIdentity, overrides));
 }
 
 export async function startTestServer(): Promise<{ baseUrl: string; close: () => Promise<void> }> {

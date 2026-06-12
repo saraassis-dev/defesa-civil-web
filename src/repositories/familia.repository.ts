@@ -149,6 +149,19 @@ export async function findPersonInFamily(moradiaId: string, pessoaId: string): P
   return selectMaybeSingle(client, TABLES.pessoa, { id: pessoaId, id_moradia: moradiaId }, 'buscar pessoa na moradia');
 }
 
+// RN04: informa se uma pessoa identificada ja possui vinculo residencial ativo.
+export async function findActiveFamilyIdByPersonId(pessoaId: string): Promise<string | null> {
+  const client: any = getSupabaseClient();
+  const link = await selectMaybeSingle(
+    client,
+    TABLES.vinculo,
+    { id_pessoa: pessoaId, status_vinculo: 'ativo' },
+    'buscar vinculo residencial ativo da pessoa'
+  );
+
+  return link?.id_moradia ? String(link.id_moradia) : null;
+}
+
 // Cria ou atualiza a vulnerabilidade de uma pessoa, sempre normalizando valores padrao.
 export async function upsertVulnerability(pessoaId: string | number, dto: Partial<HealthDto | VulnerabilityDto>): Promise<VulnerabilityDto> {
   const client: any = getSupabaseClient();
@@ -238,12 +251,14 @@ export async function updatePessoa(pessoaId: string, dto: Partial<ResponsibleDto
 // Atualiza campos especificos do chefe de familia.
 export async function updateChefe(chefeId: string, dto: Partial<ResponsibleDto>): Promise<void> {
   const client: any = getSupabaseClient();
-  try {
-    await updateRows(client, TABLES.chefe, { id: chefeId }, cleanRow(toResponsiblePatchRow(dto)), 'atualizar chefe de familia');
-  } catch (error) {
-    if (!isMissingColumnMessage(error) || !('apelido' in dto)) throw error;
-    await updateRows(client, TABLES.chefe, { id: chefeId }, withoutColumn(cleanRow(toResponsiblePatchRow(dto)), 'apelido'), 'atualizar chefe de familia');
-  }
+  await updateRowsWithOptionalColumns(
+    client,
+    TABLES.chefe,
+    { id: chefeId },
+    cleanRow(toResponsiblePatchRow(dto)),
+    'atualizar chefe de familia',
+    ['rg', 'apelido']
+  );
 }
 
 // Atualiza o endereco da moradia, convertendo coordenadas para o formato aceito pelo banco.
@@ -747,6 +762,20 @@ async function insertSingle(client: any, table: string, values: Row, action: str
   return data;
 }
 
+async function insertSingleWithOptionalColumns(client: any, table: string, values: Row, action: string, optionalColumns: string[]): Promise<Row> {
+  // Alguns ambientes antigos ainda nao possuem todas as colunas opcionais.
+  try {
+    return await insertSingle(client, table, values, action);
+  } catch (error) {
+    if (!isMissingColumnMessage(error)) throw error;
+    const fallback = { ...values };
+    optionalColumns.forEach((column) => {
+      delete fallback[column];
+    });
+    return insertSingle(client, table, fallback, action);
+  }
+}
+
 async function updateRows(client: any, table: string, match: Row, values: Row, action: string): Promise<void> {
   // Atualiza apenas campos definidos para evitar sobrescrever dados com undefined.
   const cleaned = cleanRow(values);
@@ -872,13 +901,7 @@ function toResponsibleRow(dto: ResponsibleDto, idMoradia: string | number, idPes
 
 async function insertResponsibleRow(client: any, dto: ResponsibleDto, idMoradia: string | number, idPessoa: string | number): Promise<Row> {
   const row = toResponsibleRow(dto, idMoradia, idPessoa);
-
-  try {
-    return await insertSingle(client, TABLES.chefe, row, 'criar chefe de familia');
-  } catch (error) {
-    if (!isMissingColumnMessage(error) || !('apelido' in row)) throw error;
-    return insertSingle(client, TABLES.chefe, withoutColumn(row, 'apelido'), 'criar chefe de familia');
-  }
+  return insertSingleWithOptionalColumns(client, TABLES.chefe, row, 'criar chefe de familia', ['rg', 'apelido']);
 }
 
 function toResponsiblePatchRow(dto: Partial<ResponsibleDto>): Row {
@@ -886,6 +909,7 @@ function toResponsiblePatchRow(dto: Partial<ResponsibleDto>): Row {
     nome_social: emptyToNull(dto.nomeSocial),
     apelido: emptyToNull(dto.apelido),
     cpf: emptyToNull(dto.cpf),
+    rg: emptyToNull(dto.rg),
     telefone: emptyToNull(dto.telefone),
     email: emptyToNull(dto.email),
     nis: emptyToNull(dto.nis),
@@ -1184,9 +1208,9 @@ function toRepositoryError(action: string, error: SupabaseError): Error {
 }
 
 function isMissingColumnError(error: SupabaseError): boolean {
-  return error.code === '42703' || error.message?.includes('offline_id') || error.message?.includes('sincronizado_em') || error.message?.includes('possui_veiculo') || error.message?.includes('ultima_mutacao_cliente') || error.message?.includes('versao') || error.message?.includes('fotos') || error.message?.includes('pais') || error.message?.includes('apelido');
+  return error.code === '42703' || error.message?.includes('offline_id') || error.message?.includes('sincronizado_em') || error.message?.includes('possui_veiculo') || error.message?.includes('ultima_mutacao_cliente') || error.message?.includes('versao') || error.message?.includes('fotos') || error.message?.includes('pais') || error.message?.includes('rg') || error.message?.includes('apelido');
 }
 
 function isMissingColumnMessage(error: unknown): boolean {
-  return error instanceof Error && (error.message.includes('offline_id') || error.message.includes('sincronizado_em') || error.message.includes('possui_veiculo') || error.message.includes('ultima_mutacao_cliente') || error.message.includes('versao') || error.message.includes('fotos') || error.message.includes('pais') || error.message.includes('apelido'));
+  return error instanceof Error && (error.message.includes('offline_id') || error.message.includes('sincronizado_em') || error.message.includes('possui_veiculo') || error.message.includes('ultima_mutacao_cliente') || error.message.includes('versao') || error.message.includes('fotos') || error.message.includes('pais') || error.message.includes('rg') || error.message.includes('apelido'));
 }

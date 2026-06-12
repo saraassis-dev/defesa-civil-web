@@ -120,6 +120,24 @@ describe('Endpoints de família e sincronização', () => {
     expect(resposta.body.prioridadeEvacuacao).toBe('alta');
   });
 
+  test('CI31 POST /familias/prioridade: rejeita grau de risco inválido', async () => {
+    const resposta = await request(aplicacao)
+      .post('/familias/prioridade')
+      .send({ grauRisco: 'R9', moradores: [] });
+
+    expect(resposta.status).toBe(400);
+    expect(resposta.body.erro).toContain('grauRisco');
+  });
+
+  test('CI32 PUT /familias/:id: rejeita payload de atualização vazio', async () => {
+    const resposta = await request(aplicacao)
+      .put('/familias/1')
+      .set('x-user-profile', 'gestor')
+      .send({});
+
+    expect(resposta.status).toBe(400);
+  });
+
   test('CI11 PUT /familias/:id: atualiza cadastro ativo e mantém histórico', async () => {
     const atualizado = familyAggregate({
       moradia: { ...familyAggregate().moradia, possuiVeiculo: true }
@@ -194,6 +212,30 @@ describe('Endpoints de família e sincronização', () => {
       .send({});
 
     expect(resposta.status).toBe(409);
+  });
+
+  test('CI33 PUT /familias/:id/inativar: exige profissional para auditoria', async () => {
+    repositorio.findFamilyAggregateById.mockResolvedValue(familyAggregate());
+
+    const resposta = await request(aplicacao)
+      .put('/familias/1/inativar')
+      .set('x-user-profile', 'gestor')
+      .send({});
+
+    expect(resposta.status).toBe(400);
+    expect(resposta.body.erro).toContain('idProfissional');
+  });
+
+  test('CI34 PUT /familias/:id/inativar: retorna 404 para família inexistente', async () => {
+    repositorio.findFamilyAggregateById.mockResolvedValue(null);
+
+    const resposta = await request(aplicacao)
+      .put('/familias/404/inativar')
+      .set('x-user-profile', 'gestor')
+      .set('x-profissional-id', '7')
+      .send({});
+
+    expect(resposta.status).toBe(404);
   });
 
   test('CI16 GET /familias/desatualizadas: lista cadastros sem interação há doze meses', async () => {
