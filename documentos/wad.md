@@ -1278,8 +1278,6 @@ class ChefeDeFamilia {
 
   +cpf : String
 
-  +rg : String
-
   +telefone : String
 
   +email : String
@@ -1293,8 +1291,6 @@ class ChefeDeFamilia {
   +nomePai : String
 
   +nomeMae : String
-
-  +profissao : String
 
   +tempoResidencia : String
 
@@ -1432,7 +1428,7 @@ Profissional "1" --> "0..*" VinculoMoradiaPessoa : realiza
 
 ## Decisões de Modelagem
 
-&emsp;A classe Pessoa centraliza os atributos compartilhados por todos os indivíduos cadastrados com nome completo, data de nascimento, sexo, renda, escolaridade e status de vida. ChefeDeFamilia estende Pessoa por herança, acrescentando os campos exclusivos do responsável formal pela unidade familiar: CPF, RG, contatos, estado civil e filiação. Os demais moradores são representados pela própria Pessoa, que passou a carregar os atributos parentesco e situacaoOperacional diretamente, eliminando a necessidade de uma entidade Membro separada. Essa decisão reduz a quantidade de tabelas e simplifica as consultas de composição familiar sem perda semântica.
+&emsp;A classe Pessoa centraliza os atributos compartilhados por todos os indivíduos cadastrados com nome completo, data de nascimento, sexo, renda, escolaridade e status de vida. ChefeDeFamilia estende Pessoa por herança, acrescentando os campos exclusivos do responsável formal pela unidade familiar: CPF, contatos, estado civil e filiação. Os demais moradores são representados pela própria Pessoa, que passou a carregar os atributos parentesco e situacaoOperacional diretamente, eliminando a necessidade de uma entidade Membro separada. Essa decisão reduz a quantidade de tabelas e simplifica as consultas de composição familiar sem perda semântica.
 
 &emsp;Moradia funciona como agregado raiz do sistema. Todas as informações estruturais e contextuais de um domicílio pendem dela: Endereco, InformacoesConstrucao, AvaliacaoRisco, pessoas, animais e fotos são entidades próprias vinculadas por chave estrangeira. A separação em entidades distintas foi escolhida porque cada grupo de atributos tem ciclo de vida e frequência de atualização diferentes,o endereço muda raramente, enquanto a avaliação de risco pode ser revisada a cada vistoria.
 
@@ -3081,16 +3077,19 @@ processamento offline.
 &ensp; Para uma análise detalhada e em alta resolução deste fluxo, acesse o link: [Visualizar DER](https://drive.google.com/file/d/14Vj3XbaMZEEq74h5G6NmVU8xM7LLE12i/view?usp=sharing)
 
 ### 3.6.3. Modelo Relacional e Modelo Físico 
-Esta seção apresenta o modelo relacional completo do sistema GeoRisco Santo André, seguido das migrations DDL numeradas e reproduzíveis prontas para execução no Supabase (PostgreSQL). As tabelas foram criadas em ordem de dependência (tabelas referenciadas antes das que as referenciam), com constraints NOT NULL, UNIQUE, FOREIGN KEY e CHECK refletindo as Regras de Negócio levantadas na seção 3.1.2.
+ Esta seção apresenta o modelo relacional completo do sistema GeoRisco Santo André, seguido das migrations DDL numeradas e reproduzíveis prontas para execução no Supabase (PostgreSQL). As tabelas foram criadas em ordem de dependência (tabelas referenciadas antes das que as referenciam), com constraints NOT NULL, UNIQUE, FOREIGN KEY e CHECK refletindo as Regras de Negócio levantadas na seção 3.1.2. O modelo descrito representa o estado esperado pela migration do projeto; em ambientes Supabase já existentes, algumas colunas adicionadas por `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` podem exigir reaplicação da migration para alinhar o banco real ao modelo documentado.
+
+Nesta versão do modelo físico, não há uma tabela MEMBRO separada: os demais integrantes da residência são registrados em PESSOA por meio dos campos `parentesco` e `situacao_operacional`. Da mesma forma, a auditoria não depende de uma tabela HISTORICO_ALTERACAO isolada; o papel de histórico e vínculo é concentrado em VINCULO_MORADIA_PESSOA.
 
 #### 3.6.3.1. Modelo Relacional - Esquema de Tabelas e Relações
  
-O modelo é composto por 11 tabelas organizadas em torno da entidade central MORADIA. Cada tabela tem responsabilidade única e as relações entre elas são explicitadas a seguir.
+O modelo é composto por 12 tabelas. A entidade central de negócio é MORADIA, enquanto USUARIOS atua como tabela auxiliar de acesso/identificação e PROFISSIONAL representa os operadores responsáveis pelos registros. Cada tabela tem responsabilidade única e as relações entre elas são explicitadas a seguir.
  
 **3.6.3.1.1 Diagrama de Relações**
  
 | Tabela Origem | Tabela Destino | Cardinalidade | Constraint / Regra |
 | ----- | ----- | :---: | ----- |
+| **usuarios** | — | — | Tabela auxiliar de acesso/identificação, sem relação obrigatória com o agregado de moradia. |
 | **profissional** | **moradia** | 1 : N | Um profissional cadastra várias moradias. FK id\_profissional. |
 | **moradia** | **endereco** | 1 : 1 | Uma moradia tem exatamente um endereço (UNIQUE FK). |
 | **moradia** | **informacoes\_construcao** | 1 : 1 | Uma moradia tem exatamente um registro construtivo (UNIQUE FK). |
@@ -3114,6 +3113,21 @@ O modelo é composto por 11 tabelas organizadas em torno da entidade central MOR
 <sup>Fonte: Equipe 5 
 Faculdade Inteli 2026</sup>
 </div>
+**Tabela: usuarios - Migration auxiliar**
+
+A tabela usuarios armazena dados auxiliares de acesso e identificação geral de usuários do sistema. No protótipo atual, a identificação operacional do agente de campo é feita principalmente pela tabela profissional, mas usuarios permanece no modelo físico como apoio à evolução de autenticação e controle de acesso.
+
+| Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
+| ----- | ----- | ----- | ----- |
+| id | SERIAL | PRIMARY KEY | Identificador sequencial único. |
+| nome | VARCHAR(100) | NOT NULL | Nome do usuário. |
+| email | VARCHAR(150) | NOT NULL, UNIQUE | E-mail de acesso. |
+| senha | VARCHAR(255) | NOT NULL | Senha armazenada conforme política de autenticação definida para evolução do produto. |
+| data\_nascimento | DATE | — | Data de nascimento opcional. |
+| status | VARCHAR(20) | DEFAULT 'ativo' | Situação do usuário. |
+| criado\_em | TIMESTAMP | DEFAULT CURRENT\_TIMESTAMP | Data/hora de criação do registro. |
+
+<br>
 **Tabela: profissional - Migration 01**
  
 De modo geral, a tabela profissional armazena os dados dos usuários operadores do sistema da Defesa Civil, categorizando-os pelos cargos de agente de campo, analista ou gestor. Além do cargo, menciona-se o id (chave primária), cpf e nome_completo, que são essenciais para a identificação da equipe. Esta tabela se relaciona diretamente com as tabelas moradia e vinculo_moradia_pessoa. Dessa forma, esses relacionamentos garantem a rastreabilidade, permitindo auditar qual profissional foi responsável por criar ou editar os dados de uma família em área de risco.
@@ -3143,6 +3157,9 @@ A tabela moradia atua como a entidade central do sistema, representando o núcle
 | sincronizado\_em | TIMESTAMP | — | Data/hora em que o registro offline foi sincronizado. |
 | data\_ultima\_confirmacao | TIMESTAMP | NOT NULL, DEFAULT NOW() | Última confirmação de dados pela equipe de campo. |
 | data\_atualizacao | TIMESTAMP | NOT NULL, DEFAULT NOW() | Data/hora da última atualização do registro. |
+| versao | INTEGER | NOT NULL, DEFAULT 1 | Versão do cadastro para controle de atualização/sincronização. |
+| ultima\_mutacao\_cliente | VARCHAR(100) | — | Identificador da última mutação enviada pelo cliente. |
+| possui\_veiculo | BOOLEAN | — | Indica se a família possui veículo próprio para deslocamento. |
  
 <br>
 **Tabela: endereco - Migration 03**
@@ -3159,6 +3176,7 @@ A tabela endereco armazena a localização geográfica precisa e os dados postai
 | complemento | TEXT | — | Complemento opcional. |
 | cidade | VARCHAR(150) | NOT NULL, DEFAULT 'Santo André' | Cidade. |
 | cep | VARCHAR(9) | CHECK (regex ou NULL) | Formato XXXXX-XXX. |
+| pais | VARCHAR(80) | DEFAULT 'Brasil' | País do endereço. |
 | referencia | TEXT | — | Ponto de referência local. |
 | coordenadas | POINT | — (índice GIST) | GPS (long, lat). NULL quando indisponível (RN14). |
 | estado | VARCHAR(2) | NOT NULL, DEFAULT 'SP', CHECK regex | Sigla UF. |
@@ -3214,7 +3232,7 @@ A tabela pessoa registra individualmente cada habitante do imóvel, independente
 <br>
 **Tabela: chefe\_familia - Migration 07**
  
-Esta tabela isola os dados do responsável legal ou principal pelo domicílio. Ela estende a tabela pessoa com dados focados em contato e identificação como cpf, rg, nis, telefone e informações secundárias como nome dos pais (importantes para evitar duplicidade de cadastros). Vincula-se unicamente a uma moradia e a uma pessoa. O objetivo é estabelecer um ponto de contato focal para comunicados de emergência e gestão de assistência humanitária (como entrega de cestas e direcionamento a abrigos).
+Esta tabela isola os dados do responsável legal ou principal pelo domicílio. Ela estende a tabela pessoa com dados focados em contato e identificação como cpf, nis, telefone e informações secundárias como nome dos pais (importantes para evitar duplicidade de cadastros). Vincula-se unicamente a uma moradia e a uma pessoa. O objetivo é estabelecer um ponto de contato focal para comunicados de emergência e gestão de assistência humanitária (como entrega de cestas e direcionamento a abrigos).
  
 | Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
 | ----- | ----- | ----- | ----- |
@@ -3222,8 +3240,8 @@ Esta tabela isola os dados do responsável legal ou principal pelo domicílio. E
 | id\_moradia | BIGINT | NOT NULL, UNIQUE, FK → moradia.id | Somente um chefe por moradia. RESTRICT delete. |
 | id\_pessoa | BIGINT | NOT NULL, UNIQUE, FK → pessoa.id | Uma pessoa só pode ser chefe em um núcleo. RESTRICT delete. |
 | nome\_social | VARCHAR(255) | — | Somente coletado para o chefe (RN05). |
+| apelido | VARCHAR(100) | — | Apelido ou nome comunitário do chefe de família. |
 | cpf | VARCHAR(14) | UNIQUE, CHECK (regex ou NULL) | Opcional (RF007). Único quando preenchido. |
-| rg | VARCHAR(20) | — | RG do responsável. |
 | telefone | VARCHAR(20) | — | Contato principal. |
 | email | VARCHAR(255) | — | E-mail do responsável. |
 | nis | VARCHAR(11) | CHECK (11 dígitos ou NULL) | NIS/PIS do responsável. |
@@ -3231,7 +3249,6 @@ Esta tabela isola os dados do responsável legal ou principal pelo domicílio. E
 | estado\_civil | VARCHAR(30) | CHECK (enum ou NULL) | solteiro \| casado \| divorciado \| viuvo \| uniao\_estavel \| outro. |
 | nome\_pai | VARCHAR(255) | — | Nome do pai (identificação secundária). |
 | nome\_mae | VARCHAR(255) | — | Nome da mãe (identificação secundária). |
-| profissao | VARCHAR(150) | — | Profissão declarada. |
 | tempo\_residencia | VARCHAR(50) | — | Tempo no endereço (RF015). |
 | telefone\_emergencia | VARCHAR(20) | — | Contato alternativo de emergência. |
  
@@ -3267,6 +3284,7 @@ A entidade animal mapeia os animais de estimação pertencentes a uma família c
 | porte | VARCHAR(20) | CHECK (enum ou NULL) | pequeno \| medio \| grande \| nao\_aplicavel. |
 | quantidade | INTEGER | NOT NULL, DEFAULT 1, CHECK > 0 | Quantidade de animais desta espécie. |
 | observacoes | TEXT | — | Necessidades especiais do animal. |
+| fotos | JSONB | — | Lista opcional de fotos do animal quando o banco estiver com a coluna aplicada. |
  
 <br>
 **Tabela: foto - Migration 10**
@@ -3304,9 +3322,23 @@ A tabela vinculo_moradia_pessoa substitui e unifica as antigas tabelas membro e 
 <br>
 ### 3.6.3.2. Modelo Físico
  
-As migrations estão numeradas com prefixo sequencial (01 a 11) e devem ser executadas nesta ordem no Supabase SQL Editor ou via ferramenta de migração (ex: Flyway, Knex migrations). O arquivo completo migration.sql acompanha este documento.
+As migrations estão organizadas no arquivo SQL do projeto e devem ser executadas nesta ordem no Supabase SQL Editor ou via ferramenta de migração (ex: Flyway, Knex migrations). O arquivo completo `migracao.sql` acompanha este documento e contém as 12 tabelas do modelo físico, além de comandos `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` para manter bancos já existentes compatíveis com os campos adicionados nas sprints finais.
  
-  [clique aqui para acessar o arquivo](../src/migration/migration.sql)
+  [clique aqui para acessar o arquivo](../src/database/migration/migracao.sql)
+
+**Migration auxiliar - usuarios**
+
+```sql
+CREATE TABLE IF NOT EXISTS "USUARIOS" (
+    id              SERIAL       PRIMARY KEY,
+    nome            VARCHAR(100) NOT NULL,
+    email           VARCHAR(150) UNIQUE NOT NULL,
+    senha           VARCHAR(255) NOT NULL,
+    data_nascimento DATE,
+    status          VARCHAR(20) DEFAULT 'ativo',
+    criado_em       TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+```
  
 **Migration 01 - profissional**
  
@@ -3351,6 +3383,9 @@ CREATE TABLE IF NOT EXISTS "MORADIA" (
     sincronizado_em           TIMESTAMP,
     data_ultima_confirmacao   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     data_atualizacao          TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    versao                    INTEGER      NOT NULL DEFAULT 1,
+    ultima_mutacao_cliente    VARCHAR(100),
+    possui_veiculo            BOOLEAN,
     CONSTRAINT fk_moradia_profissional
         FOREIGN KEY (id_profissional) REFERENCES "PROFISSIONAL" (id)
         ON DELETE RESTRICT,
@@ -3362,6 +3397,15 @@ CREATE TABLE IF NOT EXISTS "MORADIA" (
 CREATE INDEX IF NOT EXISTS idx_moradia_profissional ON "MORADIA" (id_profissional);
 CREATE INDEX IF NOT EXISTS idx_moradia_status        ON "MORADIA" (status);
 CREATE INDEX IF NOT EXISTS idx_moradia_data_criacao  ON "MORADIA" (data_criacao);
+
+ALTER TABLE "MORADIA"
+    ADD COLUMN IF NOT EXISTS versao INTEGER NOT NULL DEFAULT 1;
+
+ALTER TABLE "MORADIA"
+    ADD COLUMN IF NOT EXISTS ultima_mutacao_cliente VARCHAR(100);
+
+ALTER TABLE "MORADIA"
+    ADD COLUMN IF NOT EXISTS possui_veiculo BOOLEAN;
 ```
  
 **Migration 03 - endereco**
@@ -3381,6 +3425,7 @@ CREATE TABLE IF NOT EXISTS "ENDERECO" (
     complemento TEXT,
     cidade      VARCHAR(150) NOT NULL DEFAULT 'Santo Andre',
     cep         VARCHAR(9),
+    pais        VARCHAR(80) DEFAULT 'Brasil',
     referencia  TEXT,
     coordenadas POINT,       -- GPS (long, lat); NULL quando indisponível, não inverter ordem na inserção (RN14)
     estado      VARCHAR(2)   NOT NULL DEFAULT 'SP',
@@ -3400,6 +3445,9 @@ CREATE TABLE IF NOT EXISTS "ENDERECO" (
 CREATE INDEX IF NOT EXISTS idx_endereco_moradia ON "ENDERECO" (id_moradia);
 CREATE INDEX IF NOT EXISTS idx_endereco_bairro  ON "ENDERECO" (bairro);
 CREATE INDEX IF NOT EXISTS idx_endereco_coords  ON "ENDERECO" USING GIST (coordenadas);
+
+ALTER TABLE "ENDERECO"
+    ADD COLUMN IF NOT EXISTS pais VARCHAR(80) DEFAULT 'Brasil';
 ```
  
 **Migration 04 - informacoes\_construcao**
@@ -3529,8 +3577,8 @@ CREATE TABLE IF NOT EXISTS "CHEFE_FAMILIA" (
     id_moradia          BIGINT       NOT NULL UNIQUE,
     id_pessoa           BIGINT       NOT NULL UNIQUE,
     nome_social         VARCHAR(255),
+    apelido             VARCHAR(100),
     cpf                 VARCHAR(14)  UNIQUE,
-    rg                  VARCHAR(20),
     telefone            VARCHAR(20),
     email               VARCHAR(255),
     nis                 VARCHAR(11),
@@ -3538,7 +3586,6 @@ CREATE TABLE IF NOT EXISTS "CHEFE_FAMILIA" (
     estado_civil        VARCHAR(30),
     nome_pai            VARCHAR(255),
     nome_mae            VARCHAR(255),
-    profissao           VARCHAR(150),
     tempo_residencia    VARCHAR(50),
     telefone_emergencia VARCHAR(20),
     CONSTRAINT fk_chefe_moradia
@@ -3563,6 +3610,9 @@ CREATE TABLE IF NOT EXISTS "CHEFE_FAMILIA" (
 CREATE INDEX IF NOT EXISTS idx_chefe_moradia ON "CHEFE_FAMILIA" (id_moradia);
 CREATE INDEX IF NOT EXISTS idx_chefe_pessoa  ON "CHEFE_FAMILIA" (id_pessoa);
 CREATE INDEX IF NOT EXISTS idx_chefe_cpf     ON "CHEFE_FAMILIA" (cpf);
+
+ALTER TABLE "CHEFE_FAMILIA"
+    ADD COLUMN IF NOT EXISTS apelido VARCHAR(100);
 ```
  
 **Migration 08 - vulnerabilidade**
@@ -3630,6 +3680,7 @@ CREATE TABLE IF NOT EXISTS "ANIMAL" (
     porte       VARCHAR(20),
     quantidade  INTEGER      NOT NULL DEFAULT 1,
     observacoes TEXT,
+    fotos       JSONB,
     CONSTRAINT fk_animal_moradia
         FOREIGN KEY (id_moradia) REFERENCES "MORADIA" (id)
         ON DELETE CASCADE,
@@ -3643,6 +3694,9 @@ CREATE TABLE IF NOT EXISTS "ANIMAL" (
  
 CREATE INDEX IF NOT EXISTS idx_animal_moradia ON "ANIMAL" (id_moradia);
 CREATE INDEX IF NOT EXISTS idx_animal_especie ON "ANIMAL" (especie);
+
+ALTER TABLE "ANIMAL"
+    ADD COLUMN IF NOT EXISTS fotos JSONB;
 ```
  
 **Migration 10 - foto**
