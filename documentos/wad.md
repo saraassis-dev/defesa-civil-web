@@ -4145,16 +4145,19 @@ Por fim, observou-se uma crescente exigência por mecanismos rigorosos de govern
 A segmentação de mercado foi delimitada ao ambiente institucional e geográfico do município de Santo André, abrangendo os atores impactados diretamente pela ferramenta. Mapearam-se três segmentos fundamentais:
 
 Usuários Operacionais Internos: Constituído pelos agentes de campo da Defesa Civil (responsáveis pela coleta socioestrutural georreferenciada) e pelos gestores do órgão (encarregados da análise macro, triagem e ativação dos planos de contingência).
-
 Órgãos Públicos Parceiros: Composto pelas secretarias municipais de Desenvolvimento Urbano e Habitação, Assistência Social, Saúde, Infraestrutura e Obras, além de departamentos de atuação territorial específica (como Paranapiacaba e Parque Andreense), que demandam o compartilhamento de dados para ações preventivas transversais.
-
 Segmento Comunitário: Representado pelos Núcleos Comunitários de Proteção e Defesa Civil (NUPDECs), fundamentais na sensibilização, engajamento e atualização capilar das informações nos territórios.
 
 Geograficamente, delimitou-se que os beneficiários diretos estão concentrados nos setores prioritários de risco mapeados pelo município, destacando-se bairros como Jardim Irene, Recreio da Borda do Campo, Cata Preta, Sítio dos Vianas, Vila América e Paranapiacaba. Concluiu-se que o mercado consumidor da aplicação restringe-se à estrutura administrativa governamental de Santo André e à população residente em territórios de vulnerabilidade socioambiental cadastrados.
 
 
 *b) Perfil do Público-Alvo (até 250 palavras)*
-*Caracterize o público-alvo com dados demográficos, psicográficos e comportamentais, incluindo necessidades específicas. Utilize fontes obrigatórias.*
+O perfil do público-alvo foi delineado com base nas proto-personas construídas para o projeto (Jorge Faria, agente de campo, e Nayara Macedo, gestora).
+
+No aspecto demográfico, identificou-se o corpo técnico operacional externo, composto por servidores de campo que atuam sob condições climáticas e geográficas adversas, utilizando dispositivos móveis em áreas de infraestrutura precária. Paralelamente, caracterizou-se o perfil gerencial e estratégico, composto por gestores administrativos que demandam visões analíticas agregadas para subsidiar decisões emergenciais e o Plano de Contingência municipal.
+No aspecto comportamental, constatou-se que a rotina operacional atual é fortemente baseada em formulários físicos em papel e planilhas descentralizadas, cenário que gera uma resistência potencial à transição para sistemas digitais em momentos de alta pressão operacional (risco mapeado como R5).
+
+Quanto às necessidades específicas, os agentes de campo demandam uma interface simplificada com captura automatizada de coordenadas GPS, registros fotográficos legíveis e suporte a redes de baixa conectividade. Em contrapartida, os gestores necessitam de painéis dotados de filtros dinâmicos por faixa etária, morbidades e criticidade de risco. Mapeou-se que as principais dores compreendem o retrabalho gerado por perdas de fichas físicas e o atraso na identificação de grupos prioritários (idosos, crianças e PCDs) em evacuações. As expectativas estão centradas na otimização do tempo de pronta-resposta e no aumento da eficiência preventiva institucional.
 
 
 ## 6.5 Posicionamento
