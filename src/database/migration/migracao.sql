@@ -199,9 +199,6 @@ CREATE TABLE IF NOT EXISTS "CHEFE_FAMILIA" (
         CHECK (estado_civil IS NULL OR estado_civil IN ('solteiro', 'casado', 'divorciado', 'viuvo', 'uniao_estavel', 'outro'))
 );
 
-ALTER TABLE "CHEFE_FAMILIA"
-    ADD COLUMN IF NOT EXISTS apelido VARCHAR(100);
-
 CREATE TABLE IF NOT EXISTS "VULNERABILIDADE" (
     id BIGSERIAL PRIMARY KEY,
     id_pessoa BIGINT UNIQUE NOT NULL,

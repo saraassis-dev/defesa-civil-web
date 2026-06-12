@@ -3201,13 +3201,16 @@ A avaliacao_risco guarda o parecer técnico qualitativo sobre a região afetada 
 <br>
 **Tabela: pessoa - Migration 06**
  
-A tabela pessoa registra individualmente cada habitante do imóvel, independentemente do seu papel na família. Seus atributos principais são nome_completo, data_nascimento (essencial para o cálculo automático de faixas etárias como crianças e idosos) e o status_vida (evacuado, desaparecido, etc.). Com o DER atualizado, a tabela passou a incorporar também os campos parentesco e situacao_operacional, que antes existiam na extinta tabela membro. Ela é dependente de uma moradia e conecta-se a vulnerabilidade, chefe_familia e vinculo_moradia_pessoa. No sistema, isso permite quantificar a população afetada e identificar rapidamente os indivíduos que requerem atenção prioritária.
+A tabela pessoa registra individualmente cada habitante do imóvel, independentemente do seu papel na família. Seus atributos principais são nome_completo, nome_social, apelido, cpf, data_nascimento (essencial para o cálculo automático de faixas etárias como crianças e idosos) e o status_vida (evacuado, desaparecido, etc.). Com o DER atualizado, a tabela passou a incorporar também os campos parentesco e situacao_operacional, que antes existiam na extinta tabela membro. Ela é dependente de uma moradia e conecta-se a vulnerabilidade, chefe_familia e vinculo_moradia_pessoa. No sistema, isso permite quantificar a população afetada e identificar rapidamente os indivíduos que requerem atenção prioritária.
  
 | Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
 | ----- | ----- | ----- | ----- |
 | id | BIGSERIAL | PRIMARY KEY | Identificador. |
 | id\_moradia | BIGINT | NOT NULL, FK → moradia.id | Moradia atual (uma por vez — RN04). |
 | nome\_completo | VARCHAR(255) | NOT NULL | Nome do morador. |
+| nome\_social | VARCHAR(255) | — | Nome social da pessoa cadastrada. |
+| apelido | VARCHAR(255) | — | Apelido ou nome comunitário da pessoa cadastrada. |
+| cpf | VARCHAR(14) | — | CPF da pessoa cadastrada, quando informado. |
 | data\_nascimento | DATE | NOT NULL | Base p/ cálculo de faixa etária (RN13). |
 | sexo | VARCHAR(20) | NOT NULL, CHECK (enum) | masculino \| feminino \| nao\_informado. |
 | renda | NUMERIC(10,2) | — | Renda mensal declarada. |
@@ -3220,16 +3223,13 @@ A tabela pessoa registra individualmente cada habitante do imóvel, independente
 <br>
 **Tabela: chefe\_familia - Migration 07**
  
-Esta tabela isola os dados do responsável legal ou principal pelo domicílio. Ela estende a tabela pessoa com dados focados em contato e identificação como cpf, nis, telefone, escolaridade declarada no registro do chefe e informações secundárias como nome dos pais. Vincula-se unicamente a uma moradia e a uma pessoa. O objetivo é estabelecer um ponto de contato focal para comunicados de emergência e gestão de assistência humanitária (como entrega de cestas e direcionamento a abrigos).
+Esta tabela isola os dados complementares do responsável legal ou principal pelo domicílio. Ela referencia uma pessoa e registra informações focadas em contato e identificação familiar, como nis, telefone, escolaridade declarada no registro do chefe e informações secundárias como nome dos pais. Vincula-se unicamente a uma moradia e a uma pessoa. O objetivo é estabelecer um ponto de contato focal para comunicados de emergência e gestão de assistência humanitária (como entrega de cestas e direcionamento a abrigos).
  
 | Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
 | ----- | ----- | ----- | ----- |
 | id | BIGSERIAL | PRIMARY KEY | Identificador. |
 | id\_moradia | BIGINT | NOT NULL, UNIQUE, FK → moradia.id | Somente um chefe por moradia. |
 | id\_pessoa | BIGINT | NOT NULL, UNIQUE, FK → pessoa.id | Uma pessoa só pode ser chefe em um núcleo. |
-| nome\_social | VARCHAR(255) | — | Somente coletado para o chefe (RN05). |
-| apelido | VARCHAR(100) | — | Apelido ou nome comunitário do chefe de família. |
-| cpf | VARCHAR(14) | UNIQUE | Opcional (RF007). Único quando preenchido. |
 | telefone | VARCHAR(20) | — | Contato principal. |
 | email | VARCHAR(255) | — | E-mail do responsável. |
 | nis | VARCHAR(11) | — | NIS/PIS do responsável. |
@@ -3532,6 +3532,9 @@ CREATE TABLE IF NOT EXISTS "PESSOA" (
     id BIGSERIAL PRIMARY KEY,
     id_moradia BIGINT NOT NULL,
     nome_completo VARCHAR(255) NOT NULL,
+    nome_social VARCHAR(255),
+    apelido VARCHAR(255),
+    cpf VARCHAR(14),
     data_nascimento DATE NOT NULL,
     sexo VARCHAR(20) NOT NULL,
     renda NUMERIC(10, 2),
@@ -3570,9 +3573,6 @@ CREATE TABLE IF NOT EXISTS "CHEFE_FAMILIA" (
     id BIGSERIAL PRIMARY KEY,
     id_moradia BIGINT UNIQUE NOT NULL,
     id_pessoa BIGINT UNIQUE NOT NULL,
-    nome_social VARCHAR(255),
-    apelido VARCHAR(100),
-    cpf VARCHAR(14) UNIQUE,
     telefone VARCHAR(20),
     email VARCHAR(255),
     nis VARCHAR(11),
@@ -3592,9 +3592,6 @@ CREATE TABLE IF NOT EXISTS "CHEFE_FAMILIA" (
     CONSTRAINT chk_chefe_estado_civil
         CHECK (estado_civil IS NULL OR estado_civil IN ('solteiro', 'casado', 'divorciado', 'viuvo', 'uniao_estavel', 'outro'))
 );
-
-ALTER TABLE "CHEFE_FAMILIA"
-    ADD COLUMN IF NOT EXISTS apelido VARCHAR(100);
  
 CREATE INDEX IF NOT EXISTS idx_chefe_moradia ON "CHEFE_FAMILIA" (id_moradia);
 CREATE INDEX IF NOT EXISTS idx_chefe_pessoa  ON "CHEFE_FAMILIA" (id_pessoa);
@@ -3729,7 +3726,7 @@ CREATE INDEX IF NOT EXISTS idx_vinculo_status       ON "VINCULO_MORADIA_PESSOA" 
 CREATE INDEX IF NOT EXISTS idx_vinculo_data         ON "VINCULO_MORADIA_PESSOA" (data_alteracao);
 ```
 
-### 3.6.4. Consultas SQL e lógica proposicional (sprint 2)
+### 3.6.4. Consultas SQL e lógica proposicional 
 
 &nbsp; Os métodos de consulta em um banco de dados permitem buscar, filtrar, atualizar e remover informações de acordo com condições definidas. No contexto do GeoRisco Santo André, essas consultas são utilizadas para apoiar funcionalidades como busca de famílias em áreas de risco, identificação de perfis vulneráveis, atualização de prioridade de atendimento e limpeza de registros temporários do sistema.
 
