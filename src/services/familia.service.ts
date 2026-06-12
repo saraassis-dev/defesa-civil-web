@@ -43,6 +43,7 @@ export async function createFamilyAggregate(dto: CreateFamilyDto, actor?: Actor)
   // RN01/RN14 ficam aqui porque sao regra do fluxo, nao detalhe do banco.
   assertAddressStartsRegistration(dto);
   assertManualLocationIsJustified(dto);
+ await assertMembersHaveNoActiveResidence(dto);
   return familyRepository.createFamilyAggregate(dto);
 }
 
@@ -306,6 +307,7 @@ export async function getGroupedMapPoints(filters: FamilyFilters = {}) {
 
 export async function registerResidentHealth(familyId: string, dto: HealthDto, actor?: Actor, metadata: UpdateFamilyDto = {}) {
   // Atualiza dados de vulnerabilidade de uma pessoa que ja pertence a familia informada.
+  assertHealthPeriods(dto);
   const person = await familyRepository.findPersonInFamily(familyId, dto.pessoaId);
   if (!person) throw createHttpError(404, 'Pessoa nao encontrada na familia informada');
 
@@ -559,6 +561,26 @@ function assertManualLocationIsJustified(dto: CreateFamilyDto) {
   // RN14: se o GPS foi corrigido manualmente, o motivo precisa ficar registrado.
   if (dto.endereco.localizacaoManual && !dto.endereco.justificativaLocalizacaoManual) {
     throw createHttpError(400, 'Localizacao manual exige justificativa ou falha de GPS (RN14)');
+  }
+}
+
+async function assertMembersHaveNoActiveResidence(dto: CreateFamilyDto) {
+  const identifiedPeople = [dto.responsavel, ...dto.membros].filter((person) => person.id);
+
+  for (const person of identifiedPeople) {
+    const activeFamilyId = await familyRepository.findActiveFamilyIdByPersonId(String(person.id));
+    if (activeFamilyId) {
+      throw createHttpError(422, `Pessoa ${person.id} ja esta vinculada a residencia ativa ${activeFamilyId} (RN04)`);
+    }
+  }
+}
+
+function assertHealthPeriods(dto: HealthDto) {
+  if (dto.gestante && !dto.periodoGestacional) {
+    throw createHttpError(400, 'periodoGestacional e obrigatorio quando gestante=true (RN11)');
+  }
+  if (dto.lactante && !dto.periodoAmamentacao) {
+    throw createHttpError(400, 'periodoAmamentacao e obrigatorio quando lactante=true (RN11)');
   }
 }
 

@@ -4204,7 +4204,6 @@ Os resultados superam os mínimos exigidos de 50% de cobertura global e 80% na c
 
 **CT05 — RN04.** Arrange: pessoa identificada e vínculo ativo em outra moradia. Act: tentativa de cadastro. Assert: erro 422 e nenhuma persistência. O caminho de falha detecta duplicidade residencial ativa.
 
-
 **Recorte de consulta, mapa, resumo territorial e relatórios**
 
 | ID | Service/método | RN | RF | Cenário | Resultado esperado |
