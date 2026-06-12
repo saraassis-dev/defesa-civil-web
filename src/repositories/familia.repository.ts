@@ -149,6 +149,19 @@ export async function findPersonInFamily(moradiaId: string, pessoaId: string): P
   return selectMaybeSingle(client, TABLES.pessoa, { id: pessoaId, id_moradia: moradiaId }, 'buscar pessoa na moradia');
 }
 
+// RN04: informa se uma pessoa identificada ja possui vinculo residencial ativo.
+export async function findActiveFamilyIdByPersonId(pessoaId: string): Promise<string | null> {
+  const client: any = getSupabaseClient();
+  const link = await selectMaybeSingle(
+    client,
+    TABLES.vinculo,
+    { id_pessoa: pessoaId, status_vinculo: 'ativo' },
+    'buscar vinculo residencial ativo da pessoa'
+  );
+
+  return link?.id_moradia ? String(link.id_moradia) : null;
+}
+
 // Cria ou atualiza a vulnerabilidade de uma pessoa, sempre normalizando valores padrao.
 export async function upsertVulnerability(pessoaId: string | number, dto: Partial<HealthDto | VulnerabilityDto>): Promise<VulnerabilityDto> {
   const client: any = getSupabaseClient();
