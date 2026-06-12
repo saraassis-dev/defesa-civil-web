@@ -4168,7 +4168,17 @@ Quanto às necessidades específicas, os agentes de campo demandam uma interface
 *b) Estratégia de Diferenciação (até 250 palavras)*
 *Explique como sua aplicação se destacará da concorrência, evidenciando a lógica por trás do posicionamento.*
 
-## 6.6 Estratégia de Marketing 
+## 6.6 Business Model Canvas
+O Business Model Canvas foi estruturado e adaptado à natureza de uma solução voltada ao setor público (GovTech). Os conceitos de cliente, receita e valor foram interpretados sob a ótica da eficiência operacional, modernização administrativa e impacto social na gestão de desastres urbanos.
+
+<div align="center">
+<sub>Figura 45 - Business Model Canvas. </sub>
+<img src="assets/canvas.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+
+## 6.7 Estratégia de Marketing 
 
 *a) Produto/Serviço (até 200 palavras)*
 *Descreva as funcionalidades, benefícios e diferenciais da aplicação*
