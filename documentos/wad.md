@@ -3077,19 +3077,17 @@ processamento offline.
 &ensp; Para uma análise detalhada e em alta resolução deste fluxo, acesse o link: [Visualizar DER](https://drive.google.com/file/d/14Vj3XbaMZEEq74h5G6NmVU8xM7LLE12i/view?usp=sharing)
 
 ### 3.6.3. Modelo Relacional e Modelo Físico 
- Esta seção apresenta o modelo relacional completo do sistema GeoRisco Santo André, seguido das migrations DDL numeradas e reproduzíveis prontas para execução no Supabase (PostgreSQL). As tabelas foram criadas em ordem de dependência (tabelas referenciadas antes das que as referenciam), com constraints NOT NULL, UNIQUE, FOREIGN KEY e CHECK refletindo as Regras de Negócio levantadas na seção 3.1.2. O modelo descrito representa o estado esperado pela migration do projeto; em ambientes Supabase já existentes, algumas colunas adicionadas por `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` podem exigir reaplicação da migration para alinhar o banco real ao modelo documentado.
-
-Nesta versão do modelo físico, não há uma tabela MEMBRO separada: os demais integrantes da residência são registrados em PESSOA por meio dos campos `parentesco` e `situacao_operacional`. Da mesma forma, a auditoria não depende de uma tabela HISTORICO_ALTERACAO isolada; o papel de histórico e vínculo é concentrado em VINCULO_MORADIA_PESSOA.
+Esta seção apresenta o modelo relacional do domínio principal do sistema GeoRisco Santo André, seguido das migrations DDL numeradas e reproduzíveis prontas para execução no Supabase (PostgreSQL). As tabelas foram criadas em ordem de dependência (tabelas referenciadas antes das que as referenciam), com constraints `NOT NULL`, `UNIQUE`, `FOREIGN KEY` e `CHECK` refletindo a migration atual do projeto.
 
 #### 3.6.3.1. Modelo Relacional - Esquema de Tabelas e Relações
  
-O modelo é composto por 12 tabelas. A entidade central de negócio é MORADIA, enquanto USUARIOS atua como tabela auxiliar de acesso/identificação e PROFISSIONAL representa os operadores responsáveis pelos registros. Cada tabela tem responsabilidade única e as relações entre elas são explicitadas a seguir.
+O modelo de domínio é composto por 11 tabelas organizadas em torno da entidade central MORADIA. A migration também cria a tabela auxiliar `USUARIOS`, usada como apoio à identificação/login e mantida fora do agregado de domínio descrito nesta seção. Cada tabela tem responsabilidade única e as relações entre elas são explicitadas a seguir.
  
-**3.6.3.1.1 Diagrama de Relações**
- 
+  
+#### 3.6.3.1.1 Diagrama de Relações
+
 | Tabela Origem | Tabela Destino | Cardinalidade | Constraint / Regra |
 | ----- | ----- | :---: | ----- |
-| **usuarios** | — | — | Tabela auxiliar de acesso/identificação, sem relação obrigatória com o agregado de moradia. |
 | **profissional** | **moradia** | 1 : N | Um profissional cadastra várias moradias. FK id\_profissional. |
 | **moradia** | **endereco** | 1 : 1 | Uma moradia tem exatamente um endereço (UNIQUE FK). |
 | **moradia** | **informacoes\_construcao** | 1 : 1 | Uma moradia tem exatamente um registro construtivo (UNIQUE FK). |
@@ -3105,29 +3103,19 @@ O modelo é composto por 12 tabelas. A entidade central de negócio é MORADIA, 
 | **endereco** | **foto** | 1 : N | Um endereço pode ter várias fotos (RF013). |
  
 <br>
-**3.6.3.1.2 Esquema Detalhado por Tabela**
- 
+
+
+#### 3.6.3.1.2 Esquema Detalhado por Tabela
+
+
 <div align="center">
 <sub>Figura 22 - Modelo Relacional - Defesa Civil</sub>
 <img src="./assets/modelo_relacional.png">
 <sup>Fonte: Equipe 5 
 Faculdade Inteli 2026</sup>
 </div>
-**Tabela: usuarios - Migration auxiliar**
 
-A tabela usuarios armazena dados auxiliares de acesso e identificação geral de usuários do sistema. No protótipo atual, a identificação operacional do agente de campo é feita principalmente pela tabela profissional, mas usuarios permanece no modelo físico como apoio à evolução de autenticação e controle de acesso.
 
-| Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
-| ----- | ----- | ----- | ----- |
-| id | SERIAL | PRIMARY KEY | Identificador sequencial único. |
-| nome | VARCHAR(100) | NOT NULL | Nome do usuário. |
-| email | VARCHAR(150) | NOT NULL, UNIQUE | E-mail de acesso. |
-| senha | VARCHAR(255) | NOT NULL | Senha armazenada conforme política de autenticação definida para evolução do produto. |
-| data\_nascimento | DATE | — | Data de nascimento opcional. |
-| status | VARCHAR(20) | DEFAULT 'ativo' | Situação do usuário. |
-| criado\_em | TIMESTAMP | DEFAULT CURRENT\_TIMESTAMP | Data/hora de criação do registro. |
-
-<br>
 **Tabela: profissional - Migration 01**
  
 De modo geral, a tabela profissional armazena os dados dos usuários operadores do sistema da Defesa Civil, categorizando-os pelos cargos de agente de campo, analista ou gestor. Além do cargo, menciona-se o id (chave primária), cpf e nome_completo, que são essenciais para a identificação da equipe. Esta tabela se relaciona diretamente com as tabelas moradia e vinculo_moradia_pessoa. Dessa forma, esses relacionamentos garantem a rastreabilidade, permitindo auditar qual profissional foi responsável por criar ou editar os dados de uma família em área de risco.
@@ -3135,28 +3123,28 @@ De modo geral, a tabela profissional armazena os dados dos usuários operadores 
 | Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
 | ----- | ----- | ----- | ----- |
 | id | BIGSERIAL | PRIMARY KEY | Identificador sequencial único. |
-| cpf | VARCHAR(14) | NOT NULL, UNIQUE, CHECK (regex) | CPF no formato XXX.XXX.XXX-XX. |
-| nome\_completo | VARCHAR(255) | NOT NULL, CHECK (len >= 2) | Nome completo do profissional. |
+| cpf | VARCHAR(14) | NOT NULL, UNIQUE | CPF do profissional, validado pela aplicação. |
+| nome\_completo | VARCHAR(255) | NOT NULL | Nome completo do profissional. |
 | cargo | VARCHAR(100) | NOT NULL, CHECK (enum) | agente\_campo \| analista \| gestor (RN10). |
-| criado\_em | TIMESTAMP | NOT NULL, DEFAULT NOW() | Data/hora de criação do registro. |
+| criado\_em | TIMESTAMP | DEFAULT CURRENT\_TIMESTAMP | Data/hora de criação do registro. |
  
 <br>
 **Tabela: moradia - Migration 02**
  
-A tabela moradia atua como a entidade central do sistema, representando o núcleo familiar e seu respectivo imóvel cadastrado. Ela possui atributos como o id, destino_evacuacao e o status (garantindo que registros não sejam apagados, apenas inativados). Inclui também campos de suporte à operação offline (offline_id e sincronizado_em), que permitem o cadastro em campo sem conectividade. Por ser o eixo principal, relaciona-se com quase todas as outras tabelas: profissional, endereco, informacoes_construcao, avaliacao_risco, pessoa, animal e vinculo_moradia_pessoa. O papel dessa tabela é centralizar todas as informações de um domicílio, servindo de base para cruzar vulnerabilidades e planejar as prioridades de evacuação no território.
+A tabela moradia atua como a entidade central do sistema, representando o núcleo familiar e seu respectivo imóvel cadastrado. Ela possui atributos como o id, destino_evacuacao e o status (garantindo que registros não sejam apagados, apenas inativados). Inclui também campos de suporte à operação offline e sincronização, como offline_id, sincronizado_em, versao, ultima_mutacao_cliente e data_atualizacao. Por ser o eixo principal, relaciona-se com quase todas as outras tabelas: profissional, endereco, informacoes_construcao, avaliacao_risco, pessoa, animal e vinculo_moradia_pessoa. O papel dessa tabela é centralizar todas as informações de um domicílio, servindo de base para cruzar vulnerabilidades e planejar as prioridades de evacuação no território.
  
 | Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
 | ----- | ----- | ----- | ----- |
 | id | BIGSERIAL | PRIMARY KEY | Identificador único da moradia. |
-| id\_profissional | BIGINT | NOT NULL, FK → profissional.id | Profissional que cadastrou (RESTRICT delete). |
+| id\_profissional | BIGINT | NOT NULL, FK → profissional.id | Profissional responsável pelo cadastro. |
 | destino\_evacuacao | TEXT | — | Abrigo ou destino de evacuação planejado. |
-| data\_criacao | TIMESTAMP | NOT NULL, DEFAULT NOW() | Data/hora de criação do registro. |
+| data\_criacao | TIMESTAMP | DEFAULT CURRENT\_TIMESTAMP | Data/hora de criação do registro. |
 | meio\_recebimento\_alerta | VARCHAR(100) | — | Canal de alerta da família. |
-| status | VARCHAR(20) | NOT NULL, DEFAULT 'ativo', CHECK (enum) | ativo \| inativo. Nunca deletar (RN08). |
+| status | VARCHAR(20) | DEFAULT 'ativo', CHECK (enum) | ativo \| inativo. Nunca deletar (RN08). |
 | offline\_id | VARCHAR(100) | UNIQUE | Identificador gerado offline para sincronização posterior. |
 | sincronizado\_em | TIMESTAMP | — | Data/hora em que o registro offline foi sincronizado. |
-| data\_ultima\_confirmacao | TIMESTAMP | NOT NULL, DEFAULT NOW() | Última confirmação de dados pela equipe de campo. |
-| data\_atualizacao | TIMESTAMP | NOT NULL, DEFAULT NOW() | Data/hora da última atualização do registro. |
+| data\_ultima\_confirmacao | TIMESTAMP | DEFAULT CURRENT\_TIMESTAMP | Última confirmação de dados pela equipe de campo. |
+| data\_atualizacao | TIMESTAMP | DEFAULT CURRENT\_TIMESTAMP | Data/hora da última atualização do registro. |
 | versao | INTEGER | NOT NULL, DEFAULT 1 | Versão do cadastro para controle de atualização/sincronização. |
 | ultima\_mutacao\_cliente | VARCHAR(100) | — | Identificador da última mutação enviada pelo cliente. |
 | possui\_veiculo | BOOLEAN | — | Indica se a família possui veículo próprio para deslocamento. |
@@ -3170,16 +3158,16 @@ A tabela endereco armazena a localização geográfica precisa e os dados postai
 | ----- | ----- | ----- | ----- |
 | id | BIGSERIAL | PRIMARY KEY | Identificador. |
 | id\_moradia | BIGINT | NOT NULL, UNIQUE, FK → moradia.id | Relação 1:1 com moradia (CASCADE delete). |
-| rua | VARCHAR(255) | NOT NULL, CHECK (len >= 2) | Logradouro. |
+| rua | VARCHAR(255) | NOT NULL | Logradouro. |
 | numero | VARCHAR(20) | NOT NULL | Número do imóvel. |
-| bairro | VARCHAR(150) | NOT NULL, CHECK (len >= 2) | Bairro — filtro RF011, RF005. |
+| bairro | VARCHAR(150) | NOT NULL | Bairro — filtro RF011, RF005. |
 | complemento | TEXT | — | Complemento opcional. |
-| cidade | VARCHAR(150) | NOT NULL, DEFAULT 'Santo André' | Cidade. |
-| cep | VARCHAR(9) | CHECK (regex ou NULL) | Formato XXXXX-XXX. |
+| cidade | VARCHAR(150) | DEFAULT 'Santo Andre' | Cidade. |
+| cep | VARCHAR(9) | — | Formato esperado pela aplicação: XXXXX-XXX. |
 | pais | VARCHAR(80) | DEFAULT 'Brasil' | País do endereço. |
 | referencia | TEXT | — | Ponto de referência local. |
-| coordenadas | POINT | — (índice GIST) | GPS (long, lat). NULL quando indisponível (RN14). |
-| estado | VARCHAR(2) | NOT NULL, DEFAULT 'SP', CHECK regex | Sigla UF. |
+| coordenadas | POINT | — | GPS em formato `POINT`. NULL quando indisponível (RN14). |
+| estado | VARCHAR(2) | DEFAULT 'SP' | Sigla UF, validada pela aplicação. |
  
 <br>
 **Tabela: informacoes\_construcao - Migration 04**
@@ -3218,37 +3206,38 @@ A tabela pessoa registra individualmente cada habitante do imóvel, independente
 | Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
 | ----- | ----- | ----- | ----- |
 | id | BIGSERIAL | PRIMARY KEY | Identificador. |
-| id\_moradia | BIGINT | NOT NULL, FK → moradia.id | Moradia atual (uma por vez — RN04). RESTRICT delete. |
-| nome\_completo | VARCHAR(255) | NOT NULL, CHECK (len >= 2) | Nome do morador. |
-| data\_nascimento | DATE | NOT NULL, CHECK (<= hoje) | Base p/ cálculo de faixa etária (RN13). |
+| id\_moradia | BIGINT | NOT NULL, FK → moradia.id | Moradia atual (uma por vez — RN04). |
+| nome\_completo | VARCHAR(255) | NOT NULL | Nome do morador. |
+| data\_nascimento | DATE | NOT NULL | Base p/ cálculo de faixa etária (RN13). |
 | sexo | VARCHAR(20) | NOT NULL, CHECK (enum) | masculino \| feminino \| nao\_informado. |
-| renda | NUMERIC(10,2) | CHECK (>= 0 ou NULL) | Renda mensal declarada. |
+| renda | NUMERIC(10,2) | — | Renda mensal declarada. |
 | escolaridade | VARCHAR(100) | — | Nível de escolaridade. |
-| status\_vida | VARCHAR(20) | NOT NULL, DEFAULT 'ativo', CHECK (enum) | ativo \| falecido \| evacuado \| desaparecido. |
+| status\_vida | VARCHAR(20) | DEFAULT 'ativo', CHECK (enum) | ativo \| falecido \| evacuado \| desaparecido. |
 | parentesco | VARCHAR(100) | CHECK (enum ou NULL) | Grau de parentesco em relação ao chefe. NULL para o próprio chefe (RN12). |
-| situacao\_operacional | VARCHAR(50) | NOT NULL, DEFAULT 'presente', CHECK (enum) | presente \| evacuado \| desaparecido \| hospitalizado \| falecido \| transferido. |
-| criado\_em | TIMESTAMP | NOT NULL, DEFAULT NOW() | Data/hora de criação do registro. |
+| situacao\_operacional | VARCHAR(50) | DEFAULT 'presente', CHECK (enum) | presente \| evacuado \| desaparecido \| hospitalizado \| falecido \| transferido. |
+| criado\_em | TIMESTAMP | DEFAULT CURRENT\_TIMESTAMP | Data/hora de criação do registro. |
  
 <br>
 **Tabela: chefe\_familia - Migration 07**
  
-Esta tabela isola os dados do responsável legal ou principal pelo domicílio. Ela estende a tabela pessoa com dados focados em contato e identificação como cpf, nis, telefone e informações secundárias como nome dos pais (importantes para evitar duplicidade de cadastros). Vincula-se unicamente a uma moradia e a uma pessoa. O objetivo é estabelecer um ponto de contato focal para comunicados de emergência e gestão de assistência humanitária (como entrega de cestas e direcionamento a abrigos).
+Esta tabela isola os dados do responsável legal ou principal pelo domicílio. Ela estende a tabela pessoa com dados focados em contato e identificação como cpf, nis, telefone, escolaridade declarada no registro do chefe e informações secundárias como nome dos pais. Vincula-se unicamente a uma moradia e a uma pessoa. O objetivo é estabelecer um ponto de contato focal para comunicados de emergência e gestão de assistência humanitária (como entrega de cestas e direcionamento a abrigos).
  
 | Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
 | ----- | ----- | ----- | ----- |
 | id | BIGSERIAL | PRIMARY KEY | Identificador. |
-| id\_moradia | BIGINT | NOT NULL, UNIQUE, FK → moradia.id | Somente um chefe por moradia. RESTRICT delete. |
-| id\_pessoa | BIGINT | NOT NULL, UNIQUE, FK → pessoa.id | Uma pessoa só pode ser chefe em um núcleo. RESTRICT delete. |
+| id\_moradia | BIGINT | NOT NULL, UNIQUE, FK → moradia.id | Somente um chefe por moradia. |
+| id\_pessoa | BIGINT | NOT NULL, UNIQUE, FK → pessoa.id | Uma pessoa só pode ser chefe em um núcleo. |
 | nome\_social | VARCHAR(255) | — | Somente coletado para o chefe (RN05). |
 | apelido | VARCHAR(100) | — | Apelido ou nome comunitário do chefe de família. |
-| cpf | VARCHAR(14) | UNIQUE, CHECK (regex ou NULL) | Opcional (RF007). Único quando preenchido. |
+| cpf | VARCHAR(14) | UNIQUE | Opcional (RF007). Único quando preenchido. |
 | telefone | VARCHAR(20) | — | Contato principal. |
 | email | VARCHAR(255) | — | E-mail do responsável. |
-| nis | VARCHAR(11) | CHECK (11 dígitos ou NULL) | NIS/PIS do responsável. |
+| nis | VARCHAR(11) | — | NIS/PIS do responsável. |
 | cor\_raca | VARCHAR(50) | CHECK (enum ou NULL) | branca \| preta \| parda \| amarela \| indigena \| nao\_informado. |
 | estado\_civil | VARCHAR(30) | CHECK (enum ou NULL) | solteiro \| casado \| divorciado \| viuvo \| uniao\_estavel \| outro. |
 | nome\_pai | VARCHAR(255) | — | Nome do pai (identificação secundária). |
 | nome\_mae | VARCHAR(255) | — | Nome da mãe (identificação secundária). |
+| escolaridade | VARCHAR(150) | — | Escolaridade informada no cadastro do chefe de família. |
 | tempo\_residencia | VARCHAR(50) | — | Tempo no endereço (RF015). |
 | telefone\_emergencia | VARCHAR(20) | — | Contato alternativo de emergência. |
  
@@ -3261,14 +3250,14 @@ A tabela vulnerabilidade armazena as condições críticas de saúde e mobilidad
 | ----- | ----- | ----- | ----- |
 | id | BIGSERIAL | PRIMARY KEY | Identificador. |
 | id\_pessoa | BIGINT | NOT NULL, UNIQUE, FK → pessoa.id | Relação 1:1. CASCADE delete. |
-| tipo\_deficiencia | VARCHAR(50) | NOT NULL, DEFAULT 'nenhuma', CHECK (enum) | motora \| visual \| auditiva \| intelectual \| multipla \| nenhuma. |
+| tipo\_deficiencia | VARCHAR(50) | DEFAULT 'nenhuma', CHECK (enum) | motora \| visual \| auditiva \| intelectual \| multipla \| nenhuma. |
 | observacao | TEXT | — | Observações adicionais. |
-| tipo\_mobilidade | VARCHAR(50) | NOT NULL, DEFAULT 'normal', CHECK (enum) | normal \| reduzida \| acamado → prioridade máx (RN06). |
-| necessita\_medicacao | BOOLEAN | NOT NULL, DEFAULT FALSE | Indica uso de medicação contínua. |
-| medicacao | TEXT | CHECK (NULL se não necessita) | Nomes dos medicamentos. |
-| gestante | BOOLEAN | NOT NULL, DEFAULT FALSE | Indica gestação em curso. |
+| tipo\_mobilidade | VARCHAR(50) | DEFAULT 'normal', CHECK (enum) | normal \| reduzida \| acamado → prioridade máx (RN06). |
+| necessita\_medicacao | BOOLEAN | DEFAULT FALSE | Indica uso de medicação contínua. |
+| medicacao | TEXT | — | Nomes dos medicamentos. |
+| gestante | BOOLEAN | DEFAULT FALSE | Indica gestação em curso. |
 | periodo\_gestacao | VARCHAR(50) | CHECK (NOT NULL se gestante = TRUE) | Obrigatório quando gestante (RN11). |
-| lactante | BOOLEAN | NOT NULL, DEFAULT FALSE | Indica amamentação em curso. |
+| lactante | BOOLEAN | DEFAULT FALSE | Indica amamentação em curso. |
 | periodo\_amamentacao | VARCHAR(50) | CHECK (NOT NULL se lactante = TRUE) | Obrigatório quando lactante (RN11). |
  
 <br>
@@ -3282,7 +3271,7 @@ A entidade animal mapeia os animais de estimação pertencentes a uma família c
 | id\_moradia | BIGINT | NOT NULL, FK → moradia.id | Moradia proprietária. CASCADE delete. |
 | especie | VARCHAR(100) | NOT NULL, CHECK (enum) | cao \| gato \| ave \| roedor \| reptil \| outro (RN16). |
 | porte | VARCHAR(20) | CHECK (enum ou NULL) | pequeno \| medio \| grande \| nao\_aplicavel. |
-| quantidade | INTEGER | NOT NULL, DEFAULT 1, CHECK > 0 | Quantidade de animais desta espécie. |
+| quantidade | INTEGER | DEFAULT 1, CHECK > 0 | Quantidade de animais desta espécie. |
 | observacoes | TEXT | — | Necessidades especiais do animal. |
 | fotos | JSONB | — | Lista opcional de fotos do animal quando o banco estiver com a coluna aplicada. |
  
@@ -3296,7 +3285,7 @@ A tabela foto gerencia os registros visuais coletados pelos agentes em campo. Ar
 | id | BIGSERIAL | PRIMARY KEY | Identificador. |
 | id\_endereco | BIGINT | NOT NULL, FK → endereco.id | Endereço ao qual a foto está vinculada. CASCADE. |
 | tipo | VARCHAR(50) | NOT NULL, CHECK (enum) | fachada \| entorno \| interior \| sinal\_risco \| outro. |
-| url | TEXT | NOT NULL, CHECK (len > 0) | URL do arquivo no Supabase Storage. |
+| url | TEXT | NOT NULL | URL do arquivo no Supabase Storage. |
  
 <br>
 **Tabela: vinculo\_moradia\_pessoa - Migration 11**
@@ -3307,96 +3296,77 @@ A tabela vinculo_moradia_pessoa substitui e unifica as antigas tabelas membro e 
 | ----- | ----- | ----- | ----- |
 | id | BIGSERIAL | PRIMARY KEY | Identificador. |
 | id\_moradia | BIGINT | NOT NULL, FK → moradia.id | Moradia à qual o vínculo/auditoria se refere. CASCADE delete. |
-| id\_profissional | BIGINT | FK → profissional.id | Profissional que realizou a ação. SET NULL se removido. |
+| id\_profissional | BIGINT | FK → profissional.id | Profissional que realizou a ação. |
 | id\_pessoa | BIGINT | FK → pessoa.id | Pessoa vinculada. SET NULL se removida. |
 | entidade\_alterada | VARCHAR(100) | — | Nome da tabela modificada (uso de auditoria). |
 | campo\_alterado | VARCHAR(100) | — | Nome do campo modificado (uso de auditoria). |
 | valor\_anterior | TEXT | — | Valor antes da edição. |
 | valor\_novo | TEXT | — | Valor após a edição. |
 | motivo\_alteracao | TEXT | — | Justificativa opcional para a mudança. |
-| data\_alteracao | TIMESTAMP | NOT NULL, DEFAULT NOW() | Data e hora da alteração ou criação do vínculo. |
-| status\_vinculo | VARCHAR(50) | NOT NULL, DEFAULT 'ativo', CHECK (enum) | ativo \| inativo \| transferido \| historico. |
-| data\_inicio | TIMESTAMP | NOT NULL, DEFAULT NOW() | Início do vínculo entre pessoa e moradia. |
-| data\_fim | TIMESTAMP | CHECK (>= data\_inicio ou NULL) | Fim do vínculo. NULL = vínculo ativo. |
+| data\_alteracao | TIMESTAMP | DEFAULT CURRENT\_TIMESTAMP | Data e hora da alteração ou criação do vínculo. |
+| status\_vinculo | VARCHAR(50) | DEFAULT 'ativo', CHECK (enum) | ativo \| inativo \| transferido \| historico. |
+| data\_inicio | TIMESTAMP | DEFAULT CURRENT\_TIMESTAMP | Início do vínculo entre pessoa e moradia. |
+| data\_fim | TIMESTAMP | — | Fim do vínculo. NULL = vínculo ativo. |
  
 <br>
-### 3.6.3.2. Modelo Físico
- 
-As migrations estão organizadas no arquivo SQL do projeto e devem ser executadas nesta ordem no Supabase SQL Editor ou via ferramenta de migração (ex: Flyway, Knex migrations). O arquivo completo `migracao.sql` acompanha este documento e contém as 12 tabelas do modelo físico, além de comandos `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` para manter bancos já existentes compatíveis com os campos adicionados nas sprints finais.
+
+#### 3.6.3.2. Modelo Físico
+
+As migrations do domínio estão numeradas com prefixo sequencial (01 a 11) e devem ser executadas nesta ordem no Supabase SQL Editor ou via ferramenta de migração (ex: Flyway, Knex migrations). O arquivo completo `migracao.sql` acompanha este documento e também inclui a criação da tabela auxiliar `USUARIOS`.
  
   [clique aqui para acessar o arquivo](../src/database/migration/migracao.sql)
-
-**Migration auxiliar - usuarios**
-
-```sql
-CREATE TABLE IF NOT EXISTS "USUARIOS" (
-    id              SERIAL       PRIMARY KEY,
-    nome            VARCHAR(100) NOT NULL,
-    email           VARCHAR(150) UNIQUE NOT NULL,
-    senha           VARCHAR(255) NOT NULL,
-    data_nascimento DATE,
-    status          VARCHAR(20) DEFAULT 'ativo',
-    criado_em       TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-```
  
 **Migration 01 - profissional**
  
 <div align="center">
 <sub>Figura 0x - Migration 1 - Defesa Civil</sub>
-<img src="./assets/profissional.png">
+<img src="./assets/migration_profissional.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 ```sql
 CREATE TABLE IF NOT EXISTS "PROFISSIONAL" (
-    id            BIGSERIAL     PRIMARY KEY,
-    cpf           VARCHAR(14)   NOT NULL UNIQUE,
-    nome_completo VARCHAR(255)  NOT NULL,
-    cargo         VARCHAR(100)  NOT NULL,
-    criado_em     TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT chk_profissional_cpf
-        CHECK (cpf ~ '^\d{3}\.\d{3}\.\d{3}-\d{2}$'),
+    id BIGSERIAL PRIMARY KEY,
+    cpf VARCHAR(14) UNIQUE NOT NULL,
+    nome_completo VARCHAR(255) NOT NULL,
+    cargo VARCHAR(100) NOT NULL,
+    criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT chk_profissional_cargo
         CHECK (cargo IN ('agente_campo', 'analista', 'gestor'))
 );
  
-CREATE INDEX IF NOT EXISTS idx_profissional_cpf   ON "PROFISSIONAL" (cpf);
-CREATE INDEX IF NOT EXISTS idx_profissional_cargo ON "PROFISSIONAL" (cargo);
+CREATE INDEX IF NOT EXISTS idx_profissional_cpf ON "PROFISSIONAL"(cpf);
+CREATE INDEX IF NOT EXISTS idx_profissional_cargo ON "PROFISSIONAL"(cargo);
 ```
  
 **Migration 02 - moradia**
  
 <div align="center">
 <sub>Figura 0x - Migration 2 - Defesa Civil</sub>
-<img src="./assets/moradia.png">
+<img src="./assets/migration_moradia.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 ```sql
 CREATE TABLE IF NOT EXISTS "MORADIA" (
-    id                        BIGSERIAL    PRIMARY KEY,
-    id_profissional           BIGINT       NOT NULL,
-    destino_evacuacao         TEXT,
-    data_criacao              TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    meio_recebimento_alerta   VARCHAR(100),
-    status                    VARCHAR(20)  NOT NULL DEFAULT 'ativo',
-    offline_id                VARCHAR(100) UNIQUE,
-    sincronizado_em           TIMESTAMP,
-    data_ultima_confirmacao   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    data_atualizacao          TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    versao                    INTEGER      NOT NULL DEFAULT 1,
-    ultima_mutacao_cliente    VARCHAR(100),
-    possui_veiculo            BOOLEAN,
+    id BIGSERIAL PRIMARY KEY,
+    id_profissional BIGINT NOT NULL,
+    destino_evacuacao TEXT,
+    data_criacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    meio_recebimento_alerta VARCHAR(100),
+    status VARCHAR(20) DEFAULT 'ativo',
+    offline_id VARCHAR(100) UNIQUE,
+    sincronizado_em TIMESTAMP,
+    data_ultima_confirmacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    data_atualizacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    versao INTEGER NOT NULL DEFAULT 1,
+    ultima_mutacao_cliente VARCHAR(100),
     CONSTRAINT fk_moradia_profissional
-        FOREIGN KEY (id_profissional) REFERENCES "PROFISSIONAL" (id)
-        ON DELETE RESTRICT,
+        FOREIGN KEY (id_profissional) REFERENCES "PROFISSIONAL"(id),
     CONSTRAINT chk_moradia_status
         CHECK (status IN ('ativo', 'inativo'))
-    -- RN08: nunca deletar — apenas inativar
 );
- 
-CREATE INDEX IF NOT EXISTS idx_moradia_profissional ON "MORADIA" (id_profissional);
-CREATE INDEX IF NOT EXISTS idx_moradia_status        ON "MORADIA" (status);
-CREATE INDEX IF NOT EXISTS idx_moradia_data_criacao  ON "MORADIA" (data_criacao);
+
+ALTER TABLE "MORADIA"
+    ADD COLUMN IF NOT EXISTS data_atualizacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP;
 
 ALTER TABLE "MORADIA"
     ADD COLUMN IF NOT EXISTS versao INTEGER NOT NULL DEFAULT 1;
@@ -3406,368 +3376,357 @@ ALTER TABLE "MORADIA"
 
 ALTER TABLE "MORADIA"
     ADD COLUMN IF NOT EXISTS possui_veiculo BOOLEAN;
+
+ALTER TABLE "MORADIA"
+    ALTER COLUMN data_atualizacao SET DEFAULT CURRENT_TIMESTAMP;
+
+CREATE OR REPLACE FUNCTION atualizar_metadados_moradia()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF ROW(
+        NEW.id_profissional,
+        NEW.destino_evacuacao,
+        NEW.meio_recebimento_alerta,
+        NEW.status,
+        NEW.offline_id,
+        NEW.sincronizado_em,
+        NEW.data_ultima_confirmacao,
+        NEW.ultima_mutacao_cliente
+    ) IS DISTINCT FROM ROW(
+        OLD.id_profissional,
+        OLD.destino_evacuacao,
+        OLD.meio_recebimento_alerta,
+        OLD.status,
+        OLD.offline_id,
+        OLD.sincronizado_em,
+        OLD.data_ultima_confirmacao,
+        OLD.ultima_mutacao_cliente
+    ) THEN
+        NEW.data_atualizacao = CURRENT_TIMESTAMP;
+        NEW.versao = COALESCE(OLD.versao, 1) + 1;
+    END IF;
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_trigger
+        WHERE tgname = 'trg_moradia_atualizar_metadados'
+          AND tgrelid = '"MORADIA"'::regclass
+    ) THEN
+        CREATE TRIGGER trg_moradia_atualizar_metadados
+            BEFORE UPDATE ON "MORADIA"
+            FOR EACH ROW
+            EXECUTE FUNCTION atualizar_metadados_moradia();
+    END IF;
+END;
+$$;
+ 
+CREATE INDEX IF NOT EXISTS idx_moradia_profissional ON "MORADIA"(id_profissional);
+CREATE INDEX IF NOT EXISTS idx_moradia_status ON "MORADIA"(status);
 ```
  
 **Migration 03 - endereco**
  
 <div align="center">
 <sub>Figura 0x - Migration 3 - Defesa Civil</sub>
-<img src="./assets/endereco.png">
+<img src="./assets/migration_endereco.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 ```sql
 CREATE TABLE IF NOT EXISTS "ENDERECO" (
-    id          BIGSERIAL    PRIMARY KEY,
-    id_moradia  BIGINT       NOT NULL UNIQUE,
-    rua         VARCHAR(255) NOT NULL,
-    numero      VARCHAR(20)  NOT NULL,
-    bairro      VARCHAR(150) NOT NULL,
+    id BIGSERIAL PRIMARY KEY,
+    id_moradia BIGINT UNIQUE NOT NULL,
+    rua VARCHAR(255) NOT NULL,
+    numero VARCHAR(20) NOT NULL,
+    bairro VARCHAR(150) NOT NULL,
     complemento TEXT,
-    cidade      VARCHAR(150) NOT NULL DEFAULT 'Santo Andre',
-    cep         VARCHAR(9),
-    pais        VARCHAR(80) DEFAULT 'Brasil',
-    referencia  TEXT,
-    coordenadas POINT,       -- GPS (long, lat); NULL quando indisponível, não inverter ordem na inserção (RN14)
-    estado      VARCHAR(2)   NOT NULL DEFAULT 'SP',
+    cidade VARCHAR(150) DEFAULT 'Santo Andre',
+    cep VARCHAR(9),
+    pais VARCHAR(80) DEFAULT 'Brasil',
+    referencia TEXT,
+    coordenadas POINT,
+    estado VARCHAR(2) DEFAULT 'SP',
     CONSTRAINT fk_endereco_moradia
-        FOREIGN KEY (id_moradia) REFERENCES "MORADIA" (id)
-        ON DELETE CASCADE,
-    CONSTRAINT chk_endereco_cep
-        CHECK (cep IS NULL OR cep ~ '^\d{5}-\d{3}$'),
-    CONSTRAINT chk_endereco_estado
-        CHECK (estado ~ '^[A-Z]{2}$'),
-    CONSTRAINT chk_endereco_rua
-        CHECK (LENGTH(TRIM(rua)) >= 2),
-    CONSTRAINT chk_endereco_bairro
-        CHECK (LENGTH(TRIM(bairro)) >= 2)
+        FOREIGN KEY (id_moradia) REFERENCES "MORADIA"(id) ON DELETE CASCADE
 );
+
  
 CREATE INDEX IF NOT EXISTS idx_endereco_moradia ON "ENDERECO" (id_moradia);
 CREATE INDEX IF NOT EXISTS idx_endereco_bairro  ON "ENDERECO" (bairro);
-CREATE INDEX IF NOT EXISTS idx_endereco_coords  ON "ENDERECO" USING GIST (coordenadas);
-
-ALTER TABLE "ENDERECO"
-    ADD COLUMN IF NOT EXISTS pais VARCHAR(80) DEFAULT 'Brasil';
 ```
  
-**Migration 04 - informacoes\_construcao**
+**Migration 04 - Informações Construção**
  
 <div align="center">
 <sub>Figura 0x - Migration 4 - Defesa Civil</sub>
-<img src="./assets/construcao.png">
+<img src="./assets/migration_construcao.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 ```sql
 CREATE TABLE IF NOT EXISTS "INFORMACOES_CONSTRUCAO" (
-    id                 BIGSERIAL    PRIMARY KEY,
-    id_moradia         BIGINT       NOT NULL UNIQUE,
-    numero_pavimentos  VARCHAR(10)  NOT NULL,
-    tipo_construcao    VARCHAR(100) NOT NULL,
-    uso_imovel         VARCHAR(100) NOT NULL,
-    condicao_ocupacao  VARCHAR(100) NOT NULL,
-    tempo_residencia   VARCHAR(50),
-    grau_risco         VARCHAR(2)   NOT NULL,
+    id BIGSERIAL PRIMARY KEY,
+    id_moradia BIGINT UNIQUE NOT NULL,
+    numero_pavimentos VARCHAR(10) NOT NULL,
+    tipo_construcao VARCHAR(100) NOT NULL,
+    uso_imovel VARCHAR(100) NOT NULL,
+    condicao_ocupacao VARCHAR(100) NOT NULL,
+    tempo_residencia VARCHAR(50),
+    grau_risco VARCHAR(2) NOT NULL,
     CONSTRAINT fk_construcao_moradia
-        FOREIGN KEY (id_moradia) REFERENCES "MORADIA" (id)
-        ON DELETE CASCADE,
+        FOREIGN KEY (id_moradia) REFERENCES "MORADIA"(id) ON DELETE CASCADE,
     CONSTRAINT chk_construcao_pavimentos
-        CHECK (numero_pavimentos IN ('1','2','3','4','5','6+')),
+        CHECK (numero_pavimentos IN ('1', '2', '3', '4', '5', '6+')),
     CONSTRAINT chk_construcao_tipo
-        CHECK (tipo_construcao IN ('alvenaria','madeira','misto','metalica','outro')),
+        CHECK (tipo_construcao IN ('alvenaria', 'madeira', 'misto', 'metalica', 'outro')),
     CONSTRAINT chk_construcao_uso
-        CHECK (uso_imovel IN ('residencial','comercial','misto','abandonado')),
+        CHECK (uso_imovel IN ('residencial', 'comercial', 'misto', 'abandonado')),
     CONSTRAINT chk_construcao_ocupacao
-        CHECK (condicao_ocupacao IN ('proprio','alugado','cedido','irregular','invasao')),
+        CHECK (condicao_ocupacao IN ('proprio', 'alugado', 'cedido', 'irregular', 'invasao')),
     CONSTRAINT chk_construcao_risco
-        CHECK (grau_risco IN ('R1','R2','R3','R4'))
-    -- RN07: grau_risco obrigatório, compõe cálculo de prioridade
+        CHECK (grau_risco IN ('R1', 'R2', 'R3', 'R4'))
 );
+
  
 CREATE INDEX IF NOT EXISTS idx_construcao_moradia    ON "INFORMACOES_CONSTRUCAO" (id_moradia);
-CREATE INDEX IF NOT EXISTS idx_construcao_grau_risco ON "INFORMACOES_CONSTRUCAO" (grau_risco);
+CREATE INDEX IF NOT EXISTS idx_construcao_risco ON "INFORMACOES_CONSTRUCAO" (grau_risco);
 ```
  
 **Migration 05 - avaliacao\_risco**
  
 <div align="center">
 <sub>Figura 0x - Migration 5 - Defesa Civil</sub>
-<img src="./assets/avaliacaorisco.png">
+<img src="./assets/migration_avaliacao_risco.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 ```sql
 CREATE TABLE IF NOT EXISTS "AVALIACAO_RISCO" (
-    id                    BIGSERIAL    PRIMARY KEY,
-    id_moradia            BIGINT       NOT NULL UNIQUE,
-    observacoes           TEXT,
+    id BIGSERIAL PRIMARY KEY,
+    id_moradia BIGINT UNIQUE NOT NULL,
+    observacoes TEXT,
     historico_ocorrencias TEXT,
-    area_risco            VARCHAR(150) NOT NULL,
+    area_risco VARCHAR(150) NOT NULL,
     CONSTRAINT fk_avaliacao_moradia
-        FOREIGN KEY (id_moradia) REFERENCES "MORADIA" (id)
-        ON DELETE CASCADE
+        FOREIGN KEY (id_moradia) REFERENCES "MORADIA"(id) ON DELETE CASCADE
 );
  
 CREATE INDEX IF NOT EXISTS idx_avaliacao_moradia    ON "AVALIACAO_RISCO" (id_moradia);
-CREATE INDEX IF NOT EXISTS idx_avaliacao_area_risco ON "AVALIACAO_RISCO" (area_risco);
+CREATE INDEX IF NOT EXISTS idx_avaliacao_area ON "AVALIACAO_RISCO" (area_risco);
 ```
  
 **Migration 06 - pessoa**
  
 <div align="center">
 <sub>Figura 0x - Migration 6 - Defesa Civil</sub>
-<img src="./assets/pessoa.png">
+<img src="./assets/migration_pessoa.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 ```sql
 CREATE TABLE IF NOT EXISTS "PESSOA" (
-    id                   BIGSERIAL     PRIMARY KEY,
-    id_moradia           BIGINT        NOT NULL,
-    nome_completo        VARCHAR(255)  NOT NULL,
-    data_nascimento      DATE          NOT NULL,
-    sexo                 VARCHAR(20)   NOT NULL,
-    renda                NUMERIC(10,2),
-    escolaridade         VARCHAR(100),
-    status_vida          VARCHAR(20)   NOT NULL DEFAULT 'ativo',
-    parentesco           VARCHAR(100),
-    situacao_operacional VARCHAR(50)   NOT NULL DEFAULT 'presente',
-    criado_em            TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    id BIGSERIAL PRIMARY KEY,
+    id_moradia BIGINT NOT NULL,
+    nome_completo VARCHAR(255) NOT NULL,
+    data_nascimento DATE NOT NULL,
+    sexo VARCHAR(20) NOT NULL,
+    renda NUMERIC(10, 2),
+    escolaridade VARCHAR(100),
+    status_vida VARCHAR(20) DEFAULT 'ativo',
+    parentesco VARCHAR(100),
+    situacao_operacional VARCHAR(50) DEFAULT 'presente',
+    criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_pessoa_moradia
-        FOREIGN KEY (id_moradia) REFERENCES "MORADIA" (id)
-        ON DELETE RESTRICT,
-    CONSTRAINT chk_pessoa_nome
-        CHECK (LENGTH(TRIM(nome_completo)) >= 2),
-    CONSTRAINT chk_pessoa_nascimento
-        CHECK (data_nascimento <= CURRENT_DATE),
+        FOREIGN KEY (id_moradia) REFERENCES "MORADIA"(id),
     CONSTRAINT chk_pessoa_sexo
-        CHECK (sexo IN ('masculino','feminino','nao_informado')),
-    CONSTRAINT chk_pessoa_renda
-        CHECK (renda IS NULL OR renda >= 0),
+        CHECK (sexo IN ('masculino', 'feminino', 'nao_informado')),
     CONSTRAINT chk_pessoa_status_vida
-        CHECK (status_vida IN ('ativo','falecido','evacuado','desaparecido')),
+        CHECK (status_vida IN ('ativo', 'falecido', 'evacuado', 'desaparecido')),
     CONSTRAINT chk_pessoa_parentesco
-        CHECK (parentesco IS NULL OR parentesco IN (
-            'conjuge','filho','filha','pai','mae',
-            'irmao','irma','avo','avoa','neto','neta',
-            'tio','tia','sobrinho','sobrinha',
-            'outro_parente','nao_parente')),
-    -- NULL permitido pois o próprio chefe não tem parentesco relativo a si (RN12)
+        CHECK (parentesco IS NULL OR parentesco IN ('conjuge', 'filho', 'filha', 'pai', 'mae', 'irmao', 'irma', 'avo', 'avoa', 'neto', 'neta', 'tio', 'tia', 'sobrinho', 'sobrinha', 'outro_parente', 'nao_parente')),
     CONSTRAINT chk_pessoa_situacao_operacional
-        CHECK (situacao_operacional IN (
-            'presente','evacuado','desaparecido',
-            'hospitalizado','falecido','transferido'))
-    -- RN04: uma moradia ativa por pessoa; RN13: data_nascimento → faixa etária
+        CHECK (situacao_operacional IN ('presente', 'evacuado', 'desaparecido', 'hospitalizado', 'falecido', 'transferido'))
 );
+
  
 CREATE INDEX IF NOT EXISTS idx_pessoa_moradia               ON "PESSOA" (id_moradia);
 CREATE INDEX IF NOT EXISTS idx_pessoa_nascimento            ON "PESSOA" (data_nascimento);
-CREATE INDEX IF NOT EXISTS idx_pessoa_status_vida           ON "PESSOA" (status_vida);
 CREATE INDEX IF NOT EXISTS idx_pessoa_parentesco            ON "PESSOA" (parentesco);
-CREATE INDEX IF NOT EXISTS idx_pessoa_situacao_operacional  ON "PESSOA" (situacao_operacional);
 ```
  
 **Migration 07 - chefe\_familia**
  
 <div align="center">
 <sub>Figura 0x - Migration 7 - Defesa Civil</sub>
-<img src="./assets/chefeFamilia.png">
+<img src="./assets/migration_chefe.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 ```sql
 CREATE TABLE IF NOT EXISTS "CHEFE_FAMILIA" (
-    id                  BIGSERIAL    PRIMARY KEY,
-    id_moradia          BIGINT       NOT NULL UNIQUE,
-    id_pessoa           BIGINT       NOT NULL UNIQUE,
-    nome_social         VARCHAR(255),
-    apelido             VARCHAR(100),
-    cpf                 VARCHAR(14)  UNIQUE,
-    telefone            VARCHAR(20),
-    email               VARCHAR(255),
-    nis                 VARCHAR(11),
-    cor_raca            VARCHAR(50),
-    estado_civil        VARCHAR(30),
-    nome_pai            VARCHAR(255),
-    nome_mae            VARCHAR(255),
-    tempo_residencia    VARCHAR(50),
+    id BIGSERIAL PRIMARY KEY,
+    id_moradia BIGINT UNIQUE NOT NULL,
+    id_pessoa BIGINT UNIQUE NOT NULL,
+    nome_social VARCHAR(255),
+    apelido VARCHAR(100),
+    cpf VARCHAR(14) UNIQUE,
+    telefone VARCHAR(20),
+    email VARCHAR(255),
+    nis VARCHAR(11),
+    cor_raca VARCHAR(50),
+    estado_civil VARCHAR(30),
+    nome_pai VARCHAR(255),
+    nome_mae VARCHAR(255),
+    escolaridade VARCHAR(150),
+    tempo_residencia VARCHAR(50),
     telefone_emergencia VARCHAR(20),
     CONSTRAINT fk_chefe_moradia
-        FOREIGN KEY (id_moradia) REFERENCES "MORADIA" (id)
-        ON DELETE RESTRICT,
+        FOREIGN KEY (id_moradia) REFERENCES "MORADIA"(id),
     CONSTRAINT fk_chefe_pessoa
-        FOREIGN KEY (id_pessoa) REFERENCES "PESSOA" (id)
-        ON DELETE RESTRICT,
-    CONSTRAINT chk_chefe_cpf
-        CHECK (cpf IS NULL OR cpf ~ '^\d{3}\.\d{3}\.\d{3}-\d{2}$'),
-    CONSTRAINT chk_chefe_nis
-        CHECK (nis IS NULL OR nis ~ '^\d{11}$'),
+        FOREIGN KEY (id_pessoa) REFERENCES "PESSOA"(id),
     CONSTRAINT chk_chefe_cor_raca
-        CHECK (cor_raca IS NULL OR cor_raca IN (
-            'branca','preta','parda','amarela','indigena','nao_informado')),
+        CHECK (cor_raca IS NULL OR cor_raca IN ('branca', 'preta', 'parda', 'amarela', 'indigena', 'nao_informado')),
     CONSTRAINT chk_chefe_estado_civil
-        CHECK (estado_civil IS NULL OR estado_civil IN (
-            'solteiro','casado','divorciado','viuvo','uniao_estavel','outro'))
-    -- RN05: nome_social coletado somente para o chefe da família
+        CHECK (estado_civil IS NULL OR estado_civil IN ('solteiro', 'casado', 'divorciado', 'viuvo', 'uniao_estavel', 'outro'))
 );
- 
-CREATE INDEX IF NOT EXISTS idx_chefe_moradia ON "CHEFE_FAMILIA" (id_moradia);
-CREATE INDEX IF NOT EXISTS idx_chefe_pessoa  ON "CHEFE_FAMILIA" (id_pessoa);
-CREATE INDEX IF NOT EXISTS idx_chefe_cpf     ON "CHEFE_FAMILIA" (cpf);
 
 ALTER TABLE "CHEFE_FAMILIA"
     ADD COLUMN IF NOT EXISTS apelido VARCHAR(100);
+ 
+CREATE INDEX IF NOT EXISTS idx_chefe_moradia ON "CHEFE_FAMILIA" (id_moradia);
+CREATE INDEX IF NOT EXISTS idx_chefe_pessoa  ON "CHEFE_FAMILIA" (id_pessoa);
 ```
  
 **Migration 08 - vulnerabilidade**
  
 <div align="center">
 <sub>Figura 0x - Migration 8 - Defesa Civil</sub>
-<img src="./assets/vulnerabilidade.png">
+<img src="./assets/migration_vulnerabilidade.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 ```sql
 CREATE TABLE IF NOT EXISTS "VULNERABILIDADE" (
-    id                   BIGSERIAL   PRIMARY KEY,
-    id_pessoa            BIGINT      NOT NULL UNIQUE,
-    tipo_deficiencia     VARCHAR(50) NOT NULL DEFAULT 'nenhuma',
-    observacao           TEXT,
-    tipo_mobilidade      VARCHAR(50) NOT NULL DEFAULT 'normal',
-    necessita_medicacao  BOOLEAN     NOT NULL DEFAULT FALSE,
-    medicacao            TEXT,
-    gestante             BOOLEAN     NOT NULL DEFAULT FALSE,
-    lactante             BOOLEAN     NOT NULL DEFAULT FALSE,
-    periodo_gestacao     VARCHAR(50),
-    periodo_amamentacao  VARCHAR(50),
+    id BIGSERIAL PRIMARY KEY,
+    id_pessoa BIGINT UNIQUE NOT NULL,
+    tipo_deficiencia VARCHAR(50) DEFAULT 'nenhuma',
+    observacao TEXT,
+    tipo_mobilidade VARCHAR(50) DEFAULT 'normal',
+    necessita_medicacao BOOLEAN DEFAULT FALSE,
+    medicacao TEXT,
+    gestante BOOLEAN DEFAULT FALSE,
+    lactante BOOLEAN DEFAULT FALSE,
+    periodo_gestacao VARCHAR(50),
+    periodo_amamentacao VARCHAR(50),
     CONSTRAINT fk_vulnerabilidade_pessoa
-        FOREIGN KEY (id_pessoa) REFERENCES "PESSOA" (id)
-        ON DELETE CASCADE,
+        FOREIGN KEY (id_pessoa) REFERENCES "PESSOA"(id) ON DELETE CASCADE,
     CONSTRAINT chk_vulnerabilidade_deficiencia
-        CHECK (tipo_deficiencia IN (
-            'motora','visual','auditiva','intelectual','multipla','nenhuma')),
+        CHECK (tipo_deficiencia IN ('motora', 'visual', 'auditiva', 'intelectual', 'multipla', 'nenhuma')),
     CONSTRAINT chk_vulnerabilidade_mobilidade
-        CHECK (tipo_mobilidade IN ('normal','reduzida','acamado')),
-    CONSTRAINT chk_vulnerabilidade_medicacao
-        CHECK (
-            (necessita_medicacao = FALSE AND medicacao IS NULL)
-            OR necessita_medicacao = TRUE),
+        CHECK (tipo_mobilidade IN ('normal', 'reduzida', 'acamado')),
     CONSTRAINT chk_vulnerabilidade_gestante
-        CHECK (
-            (gestante = FALSE AND periodo_gestacao IS NULL)
-            OR (gestante = TRUE AND periodo_gestacao IS NOT NULL)),
-    -- RN11: período gestacional obrigatório se gestante = TRUE
+        CHECK ((gestante = FALSE AND periodo_gestacao IS NULL) OR (gestante = TRUE AND periodo_gestacao IS NOT NULL)),
     CONSTRAINT chk_vulnerabilidade_lactante
-        CHECK (
-            (lactante = FALSE AND periodo_amamentacao IS NULL)
-            OR (lactante = TRUE AND periodo_amamentacao IS NOT NULL))
-    -- RN11: período amamentação obrigatório se lactante = TRUE
+        CHECK ((lactante = FALSE AND periodo_amamentacao IS NULL) OR (lactante = TRUE AND periodo_amamentacao IS NOT NULL))
 );
  
 CREATE INDEX IF NOT EXISTS idx_vulnerabilidade_pessoa      ON "VULNERABILIDADE" (id_pessoa);
-CREATE INDEX IF NOT EXISTS idx_vulnerabilidade_mobilidade  ON "VULNERABILIDADE" (tipo_mobilidade);
-CREATE INDEX IF NOT EXISTS idx_vulnerabilidade_gestante    ON "VULNERABILIDADE" (gestante);
-CREATE INDEX IF NOT EXISTS idx_vulnerabilidade_deficiencia ON "VULNERABILIDADE" (tipo_deficiencia);
 ```
  
 **Migration 09 - animal**
  
 <div align="center">
 <sub>Figura 0x - Migration 9 - Defesa Civil</sub>
-<img src="./assets/animal.png">
+<img src="./assets/migration_animal.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 ```sql
 CREATE TABLE IF NOT EXISTS "ANIMAL" (
-    id          BIGSERIAL    PRIMARY KEY,
-    id_moradia  BIGINT       NOT NULL,
-    especie     VARCHAR(100) NOT NULL,
-    porte       VARCHAR(20),
-    quantidade  INTEGER      NOT NULL DEFAULT 1,
+    id BIGSERIAL PRIMARY KEY,
+    id_moradia BIGINT NOT NULL,
+    porte VARCHAR(20),
+    especie VARCHAR(100) NOT NULL,
+    quantidade INTEGER DEFAULT 1,
     observacoes TEXT,
-    fotos       JSONB,
+    fotos JSONB,
     CONSTRAINT fk_animal_moradia
-        FOREIGN KEY (id_moradia) REFERENCES "MORADIA" (id)
-        ON DELETE CASCADE,
+        FOREIGN KEY (id_moradia) REFERENCES "MORADIA"(id) ON DELETE CASCADE,
     CONSTRAINT chk_animal_especie
-        CHECK (especie IN ('cao','gato','ave','roedor','reptil','outro')),  -- RN16
+        CHECK (especie IN ('cao', 'gato', 'ave', 'roedor', 'reptil', 'outro')),
     CONSTRAINT chk_animal_porte
-        CHECK (porte IS NULL OR porte IN ('pequeno','medio','grande','nao_aplicavel')),
+        CHECK (porte IS NULL OR porte IN ('pequeno', 'medio', 'grande', 'nao_aplicavel')),
     CONSTRAINT chk_animal_quantidade
         CHECK (quantidade > 0)
 );
- 
-CREATE INDEX IF NOT EXISTS idx_animal_moradia ON "ANIMAL" (id_moradia);
-CREATE INDEX IF NOT EXISTS idx_animal_especie ON "ANIMAL" (especie);
 
 ALTER TABLE "ANIMAL"
     ADD COLUMN IF NOT EXISTS fotos JSONB;
+ 
+CREATE INDEX IF NOT EXISTS idx_animal_moradia ON "ANIMAL" (id_moradia);
 ```
  
 **Migration 10 - foto**
  
 <div align="center">
 <sub>Figura 0x - Migration 10 - Defesa Civil</sub>
-<img src="./assets/foto.png">
+<img src="./assets/migration_foto.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 ```sql
 CREATE TABLE IF NOT EXISTS "FOTO" (
-    id          BIGSERIAL   PRIMARY KEY,
-    id_endereco BIGINT      NOT NULL,
-    tipo        VARCHAR(50) NOT NULL,
-    url         TEXT        NOT NULL,
+    id BIGSERIAL PRIMARY KEY,
+    id_endereco BIGINT NOT NULL,
+    tipo VARCHAR(50) NOT NULL,
+    url TEXT NOT NULL,
     CONSTRAINT fk_foto_endereco
-        FOREIGN KEY (id_endereco) REFERENCES "ENDERECO" (id)
-        ON DELETE CASCADE,
+        FOREIGN KEY (id_endereco) REFERENCES "ENDERECO"(id) ON DELETE CASCADE,
     CONSTRAINT chk_foto_tipo
-        CHECK (tipo IN ('fachada','entorno','interior','sinal_risco','outro')),
-    CONSTRAINT chk_foto_url
-        CHECK (LENGTH(TRIM(url)) > 0)
+        CHECK (tipo IN ('fachada', 'entorno', 'interior', 'sinal_risco', 'outro'))
 );
  
 CREATE INDEX IF NOT EXISTS idx_foto_endereco ON "FOTO" (id_endereco);
-CREATE INDEX IF NOT EXISTS idx_foto_tipo     ON "FOTO" (tipo);
 ```
  
 **Migration 11 - vinculo\_moradia\_pessoa**
  
 <div align="center">
 <sub>Figura 0x - Migration 11 - Defesa Civil</sub>
-<img src="./assets/moradiapessoa.png">
+<img src="./assets/migration_vinculo.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 ```sql
 CREATE TABLE IF NOT EXISTS "VINCULO_MORADIA_PESSOA" (
-    id                BIGSERIAL    PRIMARY KEY,
-    id_moradia        BIGINT       NOT NULL,
-    id_profissional   BIGINT,
-    id_pessoa         BIGINT,
+    id BIGSERIAL PRIMARY KEY,
+    id_moradia BIGINT NOT NULL,
+    id_profissional BIGINT,
+    id_pessoa BIGINT,
     entidade_alterada VARCHAR(100),
-    campo_alterado    VARCHAR(100),
-    valor_anterior    TEXT,
-    valor_novo        TEXT,
-    motivo_alteracao  TEXT,
-    data_alteracao    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    status_vinculo    VARCHAR(50)  NOT NULL DEFAULT 'ativo',
-    data_inicio       TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    data_fim          TIMESTAMP,
+    campo_alterado VARCHAR(100),
+    valor_anterior TEXT,
+    valor_novo TEXT,
+    motivo_alteracao TEXT,
+    data_alteracao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    status_vinculo VARCHAR(50) DEFAULT 'ativo',
+    data_fim TIMESTAMP,
+    data_inicio TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_vinculo_moradia
-        FOREIGN KEY (id_moradia) REFERENCES "MORADIA" (id)
-        ON DELETE CASCADE,
+        FOREIGN KEY (id_moradia) REFERENCES "MORADIA"(id) ON DELETE CASCADE,
     CONSTRAINT fk_vinculo_profissional
-        FOREIGN KEY (id_profissional) REFERENCES "PROFISSIONAL" (id)
-        ON DELETE SET NULL,
+        FOREIGN KEY (id_profissional) REFERENCES "PROFISSIONAL"(id),
     CONSTRAINT fk_vinculo_pessoa
-        FOREIGN KEY (id_pessoa) REFERENCES "PESSOA" (id)
-        ON DELETE SET NULL,
+        FOREIGN KEY (id_pessoa) REFERENCES "PESSOA"(id) ON DELETE SET NULL,
     CONSTRAINT chk_vinculo_status
-        CHECK (status_vinculo IN ('ativo','inativo','transferido','historico')),
-    CONSTRAINT chk_vinculo_data_fim
-        CHECK (data_fim IS NULL OR data_fim >= data_inicio)
-    -- RN08 e RN09: registros de auditoria nunca são excluídos
+        CHECK (status_vinculo IN ('ativo', 'inativo', 'transferido', 'historico'))
 );
+
  
 CREATE INDEX IF NOT EXISTS idx_vinculo_moradia      ON "VINCULO_MORADIA_PESSOA" (id_moradia);
 CREATE INDEX IF NOT EXISTS idx_vinculo_pessoa       ON "VINCULO_MORADIA_PESSOA" (id_pessoa);
 CREATE INDEX IF NOT EXISTS idx_vinculo_profissional ON "VINCULO_MORADIA_PESSOA" (id_profissional);
 CREATE INDEX IF NOT EXISTS idx_vinculo_status       ON "VINCULO_MORADIA_PESSOA" (status_vinculo);
-CREATE INDEX IF NOT EXISTS idx_vinculo_data         ON "VINCULO_MORADIA_PESSOA" (data_alteracao DESC);
+CREATE INDEX IF NOT EXISTS idx_vinculo_data         ON "VINCULO_MORADIA_PESSOA" (data_alteracao);
 ```
 
 ### 3.6.4. Consultas SQL e lógica proposicional (sprint 2)
@@ -3805,17 +3764,17 @@ FROM moradores m
 WHERE m.gestante = TRUE
 OR m.acamado = TRUE;
 
--- Consulta 2: Seleção de relatórios solicitados por usuários autorizados
+-- Consulta 2: Seleção de relatórios solicitados por profissionais autorizados
 SELECT
     r.id,
     r.data_geracao,
-    u.nome,
-    u.perfil
+    p.nome_completo,
+    p.cargo
 FROM relatorios r
-JOIN usuarios u ON r.id_usuario = u.id
+JOIN profissional p ON r.id_profissional = p.id
 WHERE (
-    u.perfil IN ('Gestor', 'Coordenador')
-    OR u.nome LIKE 'Ana%'
+    p.cargo IN ('gestor', 'analista')
+    OR p.nome_completo LIKE 'Ana%'
 )
 AND r.solicitacao_relatorio = TRUE;
 
@@ -3863,11 +3822,11 @@ AND NOT (possui_erro_critico = TRUE);
 <div align="center">
 <sub>Quadro 16: Tabela verdade 2</sub>
 
-#2 | Essa consulta seleciona relatórios solicitados por usuários autorizados. O relatório será retornado quando existir uma solicitação de relatório e, além disso, o usuário tiver perfil pertencente ao conjunto permitido ou nome iniciado por “Ana”.
+#2 | Essa consulta seleciona relatórios solicitados por profissionais autorizados. O relatório será retornado quando existir uma solicitação de relatório e, além disso, o profissional tiver cargo pertencente ao conjunto permitido ou nome iniciado por “Ana”.
 --- | ---
-**Expressão SQL** | SELECT r.id, r.data_geracao, u.nome, u.perfil <br> FROM relatorios r <br> JOIN usuarios u ON r.id_usuario = u.id <br> WHERE (u.perfil IN ('Gestor', 'Coordenador') <br> OR u.nome LIKE 'Ana%') <br> AND r.solicitacao_relatorio = TRUE;
-**Proposições lógicas** | $A$: `u.perfil IN ('Gestor', 'Coordenador')`, ou seja, o perfil do usuário pertence ao conjunto de perfis autorizados <br> $B$: `u.nome LIKE 'Ana%'`, ou seja, o nome do usuário começa com “Ana” <br> $C$: `r.solicitacao_relatorio = TRUE`, ou seja, existe solicitação de relatório
-**Conectivos lógicos utilizados** | `IN` representa pertencimento a um conjunto; `LIKE` representa correspondência textual; `OR`, representado por $\lor$, indica alternativa entre perfil autorizado ou nome correspondente; `AND`, representado por $\land$, exige que também exista solicitação de relatório.
+**Expressão SQL** | SELECT r.id, r.data_geracao, p.nome_completo, p.cargo <br> FROM relatorios r <br> JOIN profissional p ON r.id_profissional = p.id <br> WHERE (p.cargo IN ('gestor', 'analista') <br> OR p.nome_completo LIKE 'Ana%') <br> AND r.solicitacao_relatorio = TRUE;
+**Proposições lógicas** | $A$: `p.cargo IN ('gestor', 'analista')`, ou seja, o cargo do profissional pertence ao conjunto de cargos autorizados <br> $B$: `p.nome_completo LIKE 'Ana%'`, ou seja, o nome do profissional começa com “Ana” <br> $C$: `r.solicitacao_relatorio = TRUE`, ou seja, existe solicitação de relatório
+**Conectivos lógicos utilizados** | `IN` representa pertencimento a um conjunto; `LIKE` representa correspondência textual; `OR`, representado por $\lor$, indica alternativa entre cargo autorizado ou nome correspondente; `AND`, representado por $\land$, exige que também exista solicitação de relatório.
 **Expressão lógica proposicional** | $(A \lor B) \land C$
 **Tabela Verdade** | <table> <thead> <tr> <th>$A$</th> <th>$B$</th> <th>$C$</th> <th>$(A \lor B)$</th> <th>$((A \lor B) \land C)$</th> </tr> </thead> <tbody> <tr> <td>V</td> <td>V</td> <td>V</td> <td>V</td> <td>V</td> </tr> <tr> <td>V</td> <td>V</td> <td>F</td> <td>V</td> <td>F</td> </tr> <tr> <td>V</td> <td>F</td> <td>V</td> <td>V</td> <td>V</td> </tr> <tr> <td>V</td> <td>F</td> <td>F</td> <td>V</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>V</td> <td>V</td> <td>V</td> </tr> <tr> <td>F</td> <td>V</td> <td>F</td> <td>V</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>F</td> <td>F</td> <td>F</td> </tr> </tbody> </table>
 
