@@ -41,13 +41,15 @@ test('[GET /][view] nao liga pagina tecnica na raiz', async () => {
   await server.close();
 });
 
-test('[GET /teste-supabase][view] nao liga pagina tecnica de teste', async () => {
+test('[GET /teste-supabase][view] entrega pagina tecnica de teste', async () => {
   const server = await startTestServer();
-  const { response, body } = await requestJson(server, '/teste-supabase');
+  const response = await fetch(`${server.baseUrl}/teste-supabase`);
+  const body = await response.text();
 
-  assert.equal(response.status, 404);
-  assert.equal(body.erro, 'Rota nao encontrada');
-  assert.equal(body.rota, '/teste-supabase');
+  assert.equal(response.status, 200);
+  assert.ok(response.headers.get('content-type')?.includes('text/html'));
+  assert.ok(body.includes('GeoRisco - Teste Supabase'));
+  assert.ok(body.includes('Salvar edicao'));
   await server.close();
 });
 

@@ -48,6 +48,7 @@ export function createFamilyRouter(): Router {
 
   // RF014/RF015/RF016/RF017/RF021 - edicoes com auditoria e regra de permissao.
   router.put('/familias/:id/responsavel', asyncHandler(familyController.updateResponsible));
+  router.put('/familias/:id/membros/:membroId', asyncHandler(familyController.updateMember));
   router.put('/familias/:id/residencia', asyncHandler(familyController.updateResidence));
   router.post('/familias/:id/transferir-moradores', asyncHandler(familyController.transferResidents));
   router.put('/familias/:id/inativar', asyncHandler(familyController.inactivateFamily));

@@ -471,27 +471,25 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 
 | ID    | Descrição                                                                                                                                   | Prioridade | Status    |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | --------- |
-| RF001 | O sistema deve permitir o cadastro de famílias em áreas de risco . | Alta       | Planejado |
-| RF002 | O sistema deve permitir salvar cadastros offline e sincronizar automaticamente quando houver conexão.                                       | Alta       | Planejado |
-| RF003 | O sistema deve permitir o registro completo do núcleo familiar, incluindo dados do responsável e composição familiar.                       | Alta       | Planejado |
-| RF004 | O sistema deve permitir identificar moradores com mobilidade reduzida ou acamados e classificá-los como prioridade máxima.                  | Alta       | Planejado |
-| RF005 | O sistema deve calcular automaticamente a prioridade de evacuação com base em fatores de vulnerabilidade e risco do imóvel.                 | Alta       | Planejado |
-| RF006 | O sistema deve permitir visualizar dados georreferenciados em mapa.                                                                         | Alta       | Planejado |
-| RF007 | O sistema deve permitir registrar CPF quando disponível, sem torná-lo obrigatório.                                                          | Alta       | Planejado |
-| RF008 | O sistema deve gerenciar permissões de acesso e edição com base nos perfis de agente, analista e gestor.                                    | Alta       | Planejado |
-| RF009 | O sistema deve permitir identificar e registrar gestantes e lactantes, incluindo período.                                                   | Média      | Planejado |
-| RF010 | O sistema deve permitir a consulta de registros cadastrados.                                                                                | Média    | Planejado |
-| RF011 | O sistema deve permitir a busca e filtragem de registros por nome, setor de risco, vulnerabilidades e nível de prioridade.                  | Média     | Planejado |
-| RF012 | O sistema deve permitir identificar a quantidade de pessoas e o perfil prioritário em cada território monitorado.                           | Média      | Planejado |
-| RF013 | O sistema deve permitir anexar fotos da residência e do entorno.                                                                            | Média      | Planejado |
-| RF014 | O sistema deve permitir registrar nome social/apelido do responsável familiar.                                                              | Média      | Planejado |
-| RF015 | O sistema deve permitir registrar tempo de residência no local.                                                                             | Média      | Planejado |
-| RF016 | O sistema deve permitir registrar sinais de risco observados no local.                                                                      | Média      | Planejado |
-| RF017 | O sistema deve permitir a edição de registros, mantendo o histórico de alterações para fins de auditoria                                    | Baixa      | Planejado |
-| RF018 | O sistema deve permitir registrar a posse de animais domésticos (pets e aves).                                                              | Baixa      | Planejado |
-| RF019 | O sistema deve permitir exportar dados em formato CSV.                                                                                    | Baixa      | Planejado |
-| RF020 | O sistema deve alertar cadastros desatualizados.                                                                                            | Baixa      | Planejado |
-| RF021 | O sistema deve permitir inativar registros mantendo histórico.                                                                              | Baixa     | Planejado |
+| RF001 | O sistema deve permitir o cadastro de famílias em áreas de risco . | Alta       | Implementado |
+| RF002 | O sistema deve permitir salvar cadastros offline e sincronizar automaticamente quando houver conexão.                                       | Alta       | Implementado |
+| RF003 | O sistema deve permitir o registro completo do núcleo familiar, incluindo dados do responsável e composição familiar.                       | Alta       | Implementado |
+| RF004 | O sistema deve permitir identificar moradores com mobilidade reduzida ou acamados e classificá-los como prioridade máxima.                  | Alta       | Implementado |
+| RF005 | O sistema deve calcular automaticamente a prioridade de evacuação com base em fatores de vulnerabilidade.                 | Alta       | Implementado|
+| RF006 | O sistema deve permitir registrar CPF quando disponível, sem torná-lo obrigatório.                                                          | Alta       | Implementado |
+| RF007 | O sistema deve gerenciar permissões de acesso e edição com base nos perfis de agente e gestor.                                    | Alta       | Implementado |
+| RF008 | O sistema deve permitir identificar e registrar gestantes e lactantes, incluindo período.                                                   | Média      | Implementado |
+| RF009 | O sistema deve permitir a consulta de registros cadastrados.                                                                                | Média    | Implementado |
+| RF010 | O sistema deve permitir a busca e filtragem de registros por nome, setor de risco, vulnerabilidades e nível de prioridade.                  | Média     | Implementado |
+| RF011 | O sistema deve permitir identificar a quantidade de pessoas e o perfil prioritário em cada território monitorado.                           | Média      | Implementado |
+| RF012 | O sistema deve permitir anexar fotos da residência e do entorno.                                                                            | Média      | Implementado |
+| RF013 | O sistema deve permitir registrar nome social e apelido de todos os membros da moradia.                                                              | Média      | Implementado |
+| RF014 | O sistema deve permitir registrar tempo de residência no local.                                                                             | Média      | Implementado |
+| RF015 | O sistema deve permitir registrar sinais de risco observados no local.                                                                      | Média      | Implementado |
+| RF016 | O sistema deve permitir a edição de registros, mantendo o histórico de alterações para fins de auditoria                                    | Baixa      | Implementado |
+| RF017 | O sistema deve permitir registrar a posse de animais domésticos.                                                              | Baixa      | Implementado |
+| RF018 | O sistema deve permitir exportar dados em formato CSV.                                                                                    | Baixa      | Implementado |
+| RF019 | O sistema deve permitir inativar registros mantendo histórico.                                                                              | Baixa     | Implementado |
 
 
 ### 3.1.2. Regras de Negócio (sprint 1, refinar até sprint 5)
@@ -504,19 +502,16 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 | RN02 | As coordenadas GPS somente são enviadas ao sistema quando o dispositivo do agente possuir conexão ativa com a internet.| RF002     |
 | RN03 | Os dados devem ser armazenados localmente se o dispositivo do agente estiver offline e sincroniza automaticamente quando a conexão for restabelecida.| RF002        |
 | RN04 | Cada membro cadastrado pode estar vinculado a somente uma residência ativa por vez. | RF003 |
-| RN05 | O nome social/apelido deve ser coletado somente para o chefe de família.| RF014   |
+| RN05 | O nome social e apelido deve ser coletado para todos os membros da moradia.| RF013   |
 | RN06 | Moradias com pelo menos um morador classificado como “acamado” ou “mobilidade reduzida” devem ser classificadas automaticamente com nível máximo de prioridade de evacuação. | RF004       |
-| RN07 | O grau de risco do imóvel (classificação R1-R4) deve obrigatoriamente compor o cálculo automático de prioridade. | RF005        |
-| RN08 | Um cadastro somente pode ser inativado, nunca deve ser excluído permanentemente. | RF021      |
-| RN09 | O histórico de todos os moradores que passaram por um imóvel deve ser mantido mesmo após a inativação do registro. | RF021        |
-| RN10 | A geração de relatórios e exportação de dados somente está disponível para usuários com perfil de gestor e analista. Agentes de campo não têm acesso a essa funcionalidade. | RF008, RF019     |
-| RN11 | O registro de uma gestante ou lactante só é considerado completo se o período gestacional ou de amamentação também for informado. | RF009        |
-| RN12 | O grau de parentesco de cada membro somente deve ser expresso em relação ao chefe da família.  | RF003  |
-| RN13 | A contagem de moradores por faixa etária deve ser calculada automaticamente pelo sistema a partir da data de nascimento dos membros. | RF012| 
-| RN14  |A inserção manual de localização é permitida apenas em caso de falha técnica ou baixa precisão do sinal de GPS. | RF001|
-| RN15 | A visualização em mapa deve agrupar os marcadores de localização por residência, exibindo o total de moradores e perfis prioritários ao selecionar o ponto geográfico. | RF006 |
-| RN16 | O cadastro de animais domésticos deve especificar a espécie para fins de planejamento de logística de resgate. |RF018 |
-| RN17 |O sistema deve disparar alerta de desatualização para registros que não sofram interação ou confirmação de dados há mais de 12 meses. |RF020| 
+| RN07 | Um cadastro somente pode ser inativado, nunca deve ser excluído permanentemente. | RF019     |
+| RN08 | O histórico de todos os moradores que passaram por um imóvel deve ser mantido mesmo após a inativação do registro. | RF020       |
+| RN09 | A geração de relatórios e exportação de dados somente está disponível para usuários com perfil de gestor. Agentes de campo não têm acesso a essa funcionalidade. | RF007, RF018     |
+| RN10 | O registro de uma gestante ou lactante só é considerado completo se o período gestacional ou de amamentação também for informado. | RF008        |
+| RN11 | O grau de parentesco de cada membro somente deve ser expresso em relação ao chefe da família.  | RF003  |
+| RN12 | A contagem de moradores por faixa etária deve ser calculada automaticamente pelo sistema a partir da data de nascimento dos membros. | RF011| 
+| RN13  |A inserção manual de localização é permitida apenas em caso de falha técnica ou baixa precisão do sinal de GPS. | RF001|
+| RN14 | O cadastro de animais domésticos deve especificar a espécie para fins de planejamento de logística de resgate. |RF017 |
 
 ### 3.1.3. Requisitos Não Funcionais — 8 Eixos ISO/IEC 25010 (sprints 1 a 5)
 
@@ -524,14 +519,14 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 
 | Eixo                     | Requisito | Métrica / Critério | Como atendido | RF associado |
 |--------------------------|-----------|--------------------|---------------|--------------|
-| USAB — Usabilidade        | O sistema deve permitir que um agente de campo realize o cadastro completo de uma família em até 10 minutos                      | ≥ 80% dos usuários concluem o cadastro em ≤ 10 min sem erros críticos        | Teste de usabilidade cronometrado com 5 agentes simulando uso em campo        | RF001, RF003, RF004, RF009, RF013, RF016 e RF018.|
-| CONF — Confiabilidade     | O sistema deve garantir que nenhum cadastro seja perdido ou corrompido após perda de conexão             | 100% dos registros offline sincronizados corretamente após reconexão                | Teste de integração com 50 cadastros offline seguido de reconexão à rede                        | RF002 |
-| DES — Desempenho          | O sistema deve concluir a exportação de até 1.000 registros completos em formato CSV, incluindo todos os campos cadastrais, em no máximo 30 segundos          | 100% das execuções concluídas em ≤ 30 s                                             | Teste funcional cronometrado com base de dados populada                                         | RF019 |
-| SUP — Suportabilidade     | O sistema deve funcionar no navegador Chrome (versões dos últimos 18 meses) em múltiplos sistemas operacionais | Zero falhas críticas nas combinações de navegador e dispositivo testadas | Testes de compatibilidade executados nas combinações definidas de navegadores e dispositivos     | RF001 a RF021. |
-| SEG — Segurança           | O controle de acesso por perfil deve ser rigoroso, sem possibilidade de bypass                        | 100% das tentativas de acesso indevido resultam em resposta HTTP 403                | Testes de autorização aplicados a todos os endpoints com acesso restrito                        | RF008 |
-| CAP — Capacidade          | O sistema deve suportar até 10.000 registros sem degradação de desempenho                             | Métricas de desempenho mantidas dentro dos limites definidos no requisito DES        | Teste de carga realizado com base de dados populada ao limite definido                          | RF010 |
-| REST — Restrições de Design | O sistema deve ser desenvolvido utilizando exclusivamente tecnologias, bibliotecas e serviços de código aberto, sem dependência de APIs externas pagas        | Zero dependências que exijam chave de API paga                                      | Revisão automatizada de dependências via arquivo package.json                                   | RF001 a RF021. |
-| ORG — Organizacionais     | O sistema deve ser entregue acompanhado de manuais de uso destinados ao agente de campo e ao gestor   | 100% dos requisitos funcionais cobertos na documentação dos manuais                 | Revisão do conteúdo dos manuais e aprovação formal pelo parceiro                                | RF001 a RF021 |
+| USAB — Usabilidade        | O sistema deve permitir que um agente de campo realize o cadastro completo de uma família em até 10 minutos                      | ≥ 80% dos usuários concluem o cadastro em ≤ 10 min sem erros críticos        | Teste de usabilidade cronometrado com 5 agentes simulando uso em campo        | RF001, RF003, RF004, RF008, RF011, RF014 e RF016.|
+| CONF — Confiabilidade     | O sistema deve garantir que nenhum cadastro seja perdido ou corrompido após perda de conexão (visto que o sinal de rede é altamente instável nas encostas mapeadas)           | 100% dos registros offline sincronizados corretamente após reconexão                | Teste de integração com 50 cadastros offline seguido de reconexão à rede                        | RF002 |
+| DES — Desempenho          | O sistema deve concluir a exportação de até 1.000 registros completos em formato CSV, incluindo todos os campos cadastrais, em no máximo 30 segundos (garantindo agilidade na extração de relatórios pela gestão durante a ativação de planos de contingência)      | 100% das execuções concluídas em ≤ 30 s                                             | Teste funcional cronometrado com base de dados populada                                         | RF018 |
+| SUP — Suportabilidade     | O sistema deve funcionar no navegador Chrome (versões dos últimos 18 meses) em múltiplos sistemas operacionais | Zero falhas críticas nas combinações de navegador e dispositivo testadas | Testes de compatibilidade executados nas combinações definidas de navegadores e dispositivos     | RF001 a RF019. |
+| SEG — Segurança           | O controle de acesso por perfil deve ser rigoroso, sem possibilidade de bypass  (protegendo dados socioeconômicos sensíveis de populações vulneráveis contra acessos não autorizados)                      | 100% das tentativas de acesso indevido resultam em resposta HTTP 403                | Testes de autorização aplicados a todos os endpoints com acesso restrito                        | RF007 |
+| CAP — Capacidade          | O sistema deve suportar até 10.000 registros sem degradação de desempenho (teto dimensionado com base no volume histórico estimado de moradias localizadas em setores de risco no município)                             | Métricas de desempenho mantidas dentro dos limites definidos no requisito DES        | Teste de carga realizado com base de dados populada ao limite definido                          | RF009 |
+| REST — Restrições de Design | O sistema deve ser desenvolvido utilizando exclusivamente tecnologias, bibliotecas e serviços de código aberto, sem dependência de APIs externas pagas        | Zero dependências que exijam chave de API paga                                      | Revisão automatizada de dependências via arquivo package.json                                   | RF001 a RF019. |
+| ORG — Organizacionais     | O sistema deve ser entregue acompanhado de manuais de uso destinados ao agente de campo e ao gestor   | 100% dos requisitos funcionais cobertos na documentação dos manuais                 | Revisão do conteúdo dos manuais e aprovação formal pelo parceiro                                | RF001 a RF019 |
 
 &emsp;Durante esta sprint, os Requisitos Não Funcionais deixaram de ser apenas critérios conceituais do Artefato 1 e passaram a orientar decisões técnicas concretas na primeira versão funcional do backend. A WebAPI foi estruturada em TypeScript com Express, com separação em camadas de controllers, services, repositories, DTOs, models, routes, types, middlewares e configurações. A persistência foi alinhada ao Supabase, enquanto as rotas receberam validações, retornos HTTP padronizados, controle básico por perfil e testes automatizados. Assim, os RNFs passaram a aparecer diretamente nas escolhas de arquitetura, nos contratos dos endpoints e no modo como o backend pode ser executado e validado por outros integrantes do grupo.
 
@@ -539,12 +534,12 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 
 | Eixo ISO/IEC 25010 | Evolução do RNF para decisão técnica nesta sprint | Evidência atual | Limite / próxima evolução |
 |--------------------|---------------------------------------------------|----------------|---------------------------|
-| Adequação funcional | A cobertura funcional foi materializada em endpoints de cadastro, sincronização, saúde, mapa, busca, fotos, animais, sinais de risco, relatórios, histórico e inativação, com DTOs e services concentrando validações e regras de negócio. | RF001 a RF021 possuem rota ou fluxo de API rastreado nas seções 3.1.4 e 3.9. | Validar os contratos com o frontend e manter a documentação sincronizada quando novas rotas forem alteradas. |
-| Eficiência de desempenho | As consultas foram separadas em listagem, busca filtrada, mapa, resumo territorial e exportação CSV, evitando concentrar todos os dados em uma única resposta. | Testes automatizados validam filtros, paginação básica e serialização CSV. | Ainda não há teste de carga para 1.000 ou 10.000 registros; essa medição precisa ser feita com base populada no Supabase. |
+| Adequação funcional | A cobertura funcional foi materializada em endpoints de cadastro, sincronização, saúde, mapa, busca, fotos, animais, sinais de risco, relatórios, histórico e inativação, com DTOs e services concentrando validações e regras de negócio. | RF001 a RF019 possuem rota ou fluxo de API rastreado nas seções 3.1.4 e 3.9. | Validar os contratos com o frontend e manter a documentação sincronizada quando novas rotas forem alteradas. |
+| Eficiência de desempenho | As consultas foram separadas em listagem, busca filtrada, mapa, resumo territorial e exportação CSV, evitando concentrar todos os dados em uma única resposta. Essa estratégia garante que a extração de até 1.000 registros pela gestão ocorra em no máximo 30 segundos, permitindo agilidade no acesso a dados consolidados durante situações de emergência.| Testes automatizados validam filtros, paginação básica e serialização CSV. | Ainda não há teste de carga para 1.000 ou 10.000 registros; essa medição precisa ser feita com base populada no Supabase. |
 | Compatibilidade | A API usa JSON, CORS, status HTTP padronizados e rotas testáveis por Postman/Insomnia, reduzindo dependência de um cliente específico. | Rotas sem banco verificam contratos HTTP e o README registra exemplos básicos de requisição. | Completar coleção Postman/Insomnia e validar a integração real com o frontend. |
-| Usabilidade | As respostas da API passaram a auxiliar o preenchimento correto do cadastro, com mensagens objetivas para erros de payload e regras condicionais. | Testes de DTO e rotas sem banco verificam retornos `400` para endereço incompleto, período gestacional ausente, URL de foto ausente, espécie ausente e grau de risco inválido. | O teste com agentes em até 10 minutos ainda não foi executado; deve ser registrado na seção de testes de usabilidade. |
+| Usabilidade | As respostas da API passaram a auxiliar o preenchimento correto do cadastro, com mensagens objetivas para erros de payload e regras condicionais. A validação rígida serve para garantir que o agente conclua a ficha sem erros em até 10 minutos, minimizando o tempo de permanência e exposição das equipes em áreas de risco iminente. | Testes de DTO e rotas sem banco verificam retornos `400` para endereço incompleto, período gestacional ausente, URL de foto ausente, espécie ausente e grau de risco inválido. | O teste com agentes em até 10 minutos ainda não foi executado; deve ser registrado na seção de testes de usabilidade. |
 | Confiabilidade | O risco de perda de dados offline foi tratado no backend pela rota `POST /familias/sincronizar`, que recebe lotes, valida cada cadastro e retorna sucessos e falhas por item. | Testes automatizados validam formato do lote e falhas antes da persistência. | O armazenamento local offline depende do frontend/cliente; testes contra Supabase real exigem `RUN_SUPABASE_TESTS=true`. |
-| Segurança | O controle por perfil foi implementado em nível de protótipo, com middleware e services bloqueando operações como edição, inativação, histórico, remoção de fotos e exportação. | Testes sem banco verificam respostas `403` para perfis não autorizados. | A autenticação ainda é simulada via header/query (`x-user-profile`/`perfil`); falta autenticação real com usuário logado e sessão/token. |
+| Segurança | O controle por perfil foi implementado em nível de protótipo, com middleware e services bloqueando operações como edição, inativação, histórico, remoção de fotos e exportação. Este rigor visa blindar dados socioeconômicos sensíveis de populações vulneráveis em conformidade com as exigências da LGPD. | Testes sem banco verificam respostas `403` para perfis não autorizados. | A autenticação ainda é simulada via header/query (`x-user-profile`/`perfil`); falta autenticação real com usuário logado e sessão/token. |
 | Manutenibilidade | O backend foi organizado em TypeScript e Express, separando responsabilidades entre controllers, services, repositories, DTOs, routes, middlewares, types e config. | `npm run build` compila com `tsc`; testes unitários cobrem DTOs, utilitários, permissões e regras de família. | Manter o padrão nas próximas entregas e reduzir divergências entre WAD, README e código. |
 | Portabilidade | A execução local foi padronizada com scripts `npm`, `.env.example`, configuração centralizada de Supabase e health check de infraestrutura. | `GET /health` informa provider/configuração; `npm install`, `npm run build` e `npm test` são comandos padronizados. | Validar execução em mais de uma máquina e documentar claramente variáveis obrigatórias do Supabase. |
 
@@ -555,27 +550,25 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 
 | RF    | RN associadas | Endpoint(s) e método(s) | Status na implementação | Observação |
 | ----- | ------------- | ----------------------- | ----------------------- | ---------- |
-| RF001 | RN01, RN14 | `POST /familias` | Implementado | Endpoint principal de cadastro familiar com moradia, endereço e coordenadas. |
-| RF002 | RN02, RN03 | `POST /familias/sincronizar` | Implementado | Recebe lote de cadastros offline e retorna relatório de sucessos e falhas. |
-| RF003 | RN04, RN12 | `POST /familias` | Implementado | Registro do núcleo familiar ocorre no payload de cadastro. |
-| RF004 | RN06 | `POST /familias`; `POST /familias/{id}/saude` | Implementado | Mobilidade reduzida ou acamado gera prioridade máxima. |
-| RF005 | RN06, RN07 | `POST /familias/prioridade`; `POST /familias`; `POST /familias/{id}/saude` | Implementado | A prioridade pode ser simulada antes do cadastro e também é calculada/recalculada no fluxo persistido. |
-| RF006 | RN15 | `GET /familias/mapa` | Implementado | Retorna pontos georreferenciados, total de moradores e perfis prioritários. |
-| RF007 | — | `POST /familias` | Implementado | CPF é aceito de forma opcional dentro dos dados do responsável. |
-| RF008 | RN10 | `GET /usuarios/permissoes` | Implementado | Retorna permissões simuladas para agente, analista e gestor. |
-| RF009 | RN11 | `POST /familias/{id}/saude` | Implementado | Valida período gestacional/amamentação quando gestante ou lactante. |
-| RF010 | — | `GET /familias`; `GET /familias/{id}` | Implementado | Lista cadastros ativos com paginação simples e permite consulta detalhada por identificador. |
-| RF011 | — | `GET /familias/busca` | Implementado | Busca por nome, setor de risco, vulnerabilidade e prioridade. |
-| RF012 | RN13 | `GET /territorios/{id}/resumo`; `GET /familias/busca` | Implementado | O resumo territorial calcula quantidade de pessoas e perfis prioritários; a busca apoia filtros por setor. |
-| RF013 | — | `POST /familias/{id}/fotos`; `DELETE /familias/{id}/fotos/{fotoId}` | Implementado | Permite anexar fotos e remover vínculo de foto conforme permissão. |
-| RF014 | RN05 | `POST /familias`; `PUT /familias/{id}/responsavel` | Implementado | Nome social/apelido do responsável pode ser enviado no cadastro ou atualizado na rota específica. |
-| RF015 | — | `POST /familias`; `PUT /familias/{id}/residencia` | Implementado | Tempo de residência pode ser enviado no cadastro ou atualizado na rota específica de residência. |
-| RF016 | RN07 | `POST /imoveis/{id}/sinais-risco`; `POST /familias`; `PUT /familias/{id}/residencia` | Implementado | Registra sinais observados e mantém grau de risco no cálculo de prioridade. |
-| RF017 | RN08, RN09, RN10 | `PUT /familias/{id}`; `GET /familias/{id}/historico`; `POST /familias/{id}/transferir-moradores` | Implementado | Atualiza cadastro ativo, registra histórico de auditoria e mantém rastreabilidade dos vínculos. |
-| RF018 | RN16 | `POST /familias/{id}/animais` | Implementado | Registra animais vinculados à moradia, com validação de espécie. |
-| RF019 | RN10 | `GET /relatorios/exportar` | Implementado | Exporta cadastros ativos em CSV para perfis autorizados. |
-| RF020 | RN17 | `GET /familias/desatualizadas` | Implementado | Lista cadastros desatualizados para apoio à revisão cadastral. |
-| RF021 | RN08, RN09, RN10 | `PUT /familias/{id}/inativar` | Implementado | Inativa cadastro sem exclusão física e mantém histórico. |
+| RF001 | RN01, RN13 | `POST /familias` | Implementado | Endpoint principal de cadastro familiar com moradia, endereço e coordenadas. Permite inserção manual em caso de falha do sinal de GPS. |
+| RF002 | RN02, RN03 | `POST /familias/sincronizar` | Implementado | Recebe lote de cadastros offline armazenados localmente e retorna relatório de sincronização. |
+| RF003 | RN04, RN11 | `POST /familias` | Implementado | Registro do núcleo familiar ocorre no payload de cadastro. Parentesco expresso em relação ao chefe. |
+| RF004 | RN06 | `POST /familias`; `POST /familias/{id}/saude` | Implementado | Morador acamado ou com mobilidade reduzida eleva automaticamente o domicílio para prioridade máxima. |
+| RF005 | RN06 | `POST /familias/prioridade`; `POST /familias`; `POST /familias/{id}/saude` | Implementado | Módulo de automação algorítmica para cálculo da prioridade de evacuação com base nos fatores de vulnerabilidade. |
+| RF006 | — | `POST /familias` | Implementado | CPF é aceito de forma opcional dentro dos dados dos membros e do responsável.|
+| RF007 | RN09 | `GET /usuarios/permissoes` | Implementado | Gerencia e restringe permissões de acesso e visualização com base nos perfis operacionais. |
+| RF008 | RN10 | `POST /familias/{id}/saude` | Implementado | Valida obrigatoriedade do preenchimento do período gestacional ou de amamentação. |
+| RF009 | — | `GET /familias`; `GET /familias/{id}` | Implementado | Lista cadastros ativos com paginação simples e permite consulta detalhada das moradias por identificador. |
+| RF010 | — | `GET /familias/busca` | Implementado | Filtros compostos para busca de registros por nome, setor de risco, vulnerabilidade e prioridade. |
+| RF011 | RN12 | `GET /territorios/{id}/resumo`; `GET /familias/busca` | Implementado | O resumo territorial calcula a quantidade de pessoas e perfis baseado no cálculo dinâmico da data de nascimento. |
+| RF012 | — | `POST /familias/{id}/fotos`; `DELETE /familias/{id}/fotos/{fotoId}` | Implementado | Permite anexar fotos da residência e do entorno geográfico para auditoria visual. |
+| RF013 | RN05 | `POST /familias`; `PUT /familias/{id}/responsavel` | Implementado |Permite o registro de nome social e apelido para todos os membros residentes na moradia. |
+| RF014 | — | `POST /familias`; `PUT /familias/{id}/residencia` | Implementado | Registra o tempo de residência declarado da família no local afetado. |
+| RF015 | — | `POST /imoveis/{id}/sinais-risco`; `POST /familias`; `PUT /familias/{id}/residencia` | Implementado | Registra os sinais físicos e anomalias estruturais observados no local da vistoria. |
+| RF016 | RN08 | `PUT /familias/{id}`; `GET /familias/{id}/historico`; `POST /familias/{id}/transferir-moradores` | Implementado | Permite a edição de registros ativos mantendo o log de alterações histórico de auditoria das vistorias.|
+| RF017 | RN14 | `POST /familias/{id}/animais` | Implementado | Registra animais vinculados à moradia com obrigatoriedade da especificação da espécie para fins de resgate. |
+| RF018 | RN09 | `GET /relatorios/exportar` | Implementado | Exporta base consolidada de vistorias em formato CSV, restrito exclusivamente ao perfil de gestor.|
+| RF019 | RN07, RN08 | `PUT /familias/{id}/inativar` | Implementado | Inativa logicamente o cadastro sem exclusão física do banco, mantendo o histórico de moradores preservado. |
 
 
 
@@ -610,7 +603,7 @@ Abaixo são descritas as responsabilidades de cada uma das camadas principais qu
 O diagrama de casos de uso a seguir ilustra as principais interações entre os atores e o Módulo de Mapeamento Socioestrutural Georreferenciado (Campo) do sistema GeoRisco Santo André. Ele mapeia visualmente as funcionalidades de ponta a ponta, demonstrando como o Agente de Campo realiza a coleta de dados e registros em campo via dispositivo móvel, como o Sistema GPS interage automaticamente para fornecer a geolocalização, e como o Gestor da Defesa Civil acessa essas informações no painel para aplicar filtros operacionais, visualizar mapas e gerar relatórios, definindo assim o escopo estrutural desta sprint.
 
 <div align="center">
-<sub>Figura 7 - casos de uso - Defesa cívil</sub>
+<sub>Figura 8 - casos de uso - Defesa cívil</sub>
 <img src="./assets/casosdeUso.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -1270,8 +1263,6 @@ class ChefeDeFamilia {
 
   +cpf : String
 
-  +rg : String
-
   +telefone : String
 
   +email : String
@@ -1424,7 +1415,7 @@ Profissional "1" --> "0..*" VinculoMoradiaPessoa : realiza
 
 ## Decisões de Modelagem
 
-&emsp;A classe Pessoa centraliza os atributos compartilhados por todos os indivíduos cadastrados com nome completo, data de nascimento, sexo, renda, escolaridade e status de vida. ChefeDeFamilia estende Pessoa por herança, acrescentando os campos exclusivos do responsável formal pela unidade familiar: CPF, RG, contatos, estado civil e filiação. Os demais moradores são representados pela própria Pessoa, que passou a carregar os atributos parentesco e situacaoOperacional diretamente, eliminando a necessidade de uma entidade Membro separada. Essa decisão reduz a quantidade de tabelas e simplifica as consultas de composição familiar sem perda semântica.
+&emsp;A classe Pessoa centraliza os atributos compartilhados por todos os indivíduos cadastrados com nome completo, data de nascimento, sexo, renda, escolaridade e status de vida. ChefeDeFamilia estende Pessoa por herança, acrescentando os campos exclusivos do responsável formal pela unidade familiar: CPF, contatos, estado civil e filiação. Os demais moradores são representados pela própria Pessoa, que passou a carregar os atributos parentesco e situacaoOperacional diretamente, eliminando a necessidade de uma entidade Membro separada. Essa decisão reduz a quantidade de tabelas e simplifica as consultas de composição familiar sem perda semântica.
 
 &emsp;Moradia funciona como agregado raiz do sistema. Todas as informações estruturais e contextuais de um domicílio pendem dela: Endereco, InformacoesConstrucao, AvaliacaoRisco, pessoas, animais e fotos são entidades próprias vinculadas por chave estrangeira. A separação em entidades distintas foi escolhida porque cada grupo de atributos tem ciclo de vida e frequência de atualização diferentes,o endereço muda raramente, enquanto a avaliação de risco pode ser revisada a cada vistoria.
 
@@ -1438,14 +1429,16 @@ Profissional "1" --> "0..*" VinculoMoradiaPessoa : realiza
 
 ### 3.2.3.1 Diagrama de Classes Arquitetural
 
-&emsp;O Diagrama de Arquitetura representa a estrutura do sistema GeoRisco Santo André em quatro camadas principais: **Controller**, **Service**, **Repository** e **Model**, além dos componentes de apoio responsáveis pelas rotas, DTOs, middlewares, configurações e documentação. Cada camada possui responsabilidades específicas, garantindo a separação entre o tratamento das requisições HTTP, a aplicação das regras de negócio e o acesso aos dados.
 
-&emsp;A camada **Model** contém as 12 interfaces que representam as tabelas persistidas do domínio, cujos atributos e enumerações são detalhados na seção 3.2.3. A camada **Repository** concentra as operações de acesso ao Supabase/PostgreSQL. A camada **Service** implementa as regras de negócio RN01–RN17 e coordena as operações dos repositories. A camada **Controller** recebe as requisições encaminhadas pelas rotas Express, utiliza os DTOs para validação e normalização dos dados e expõe os endpoints REST documentados na seção 3.7.
+&emsp;O Diagrama de Arquitetura representa a estrutura do sistema GeoRisco Santo André em quatro camadas: **Controller**, **Service**, **Repository** e **Model**. Cada camada possui responsabilidades específicas e se comunica apenas com a camada adjacente, garantindo separação de responsabilidades e baixo acoplamento.
 
-&emsp;O fluxo predominante das dependências segue a direção `Route → Controller → Service → Repository → Model/Supabase`. As setas pontilhadas representam dependências entre os módulos. A identificação do profissional constitui uma exceção ao fluxo principal, pois a função `identificarAgente()`, presente no `UsuarioController`, instancia e consulta diretamente o cliente Supabase.
+&emsp;A camada **Model** contém as 12 entidades de domínio com seus métodos de negócio (atributos e enumerações detalhados na seção 3.2.3). A camada **Repository** define as interfaces de acesso a dados (padrão Repository, seção 3.2.7). A camada **Service** implementa as regras de negócio RN01–RN17. A camada **Controller** expõe os endpoints REST conforme a Matriz RF → RN → Endpoint (seção 3.1.4).
+
+&emsp;As dependências seguem direção única: `Controller → Service → Repository → Model`. As setas pontilhadas representam injeção de dependência entre camadas.
+
 
 <div align="center">
-<sub>Figura 07 - Diagrama de Arquitetura em Camadas — GeoRisco Defesa Civil</sub>
+<sub>Figura 9 - Diagrama de Arquitetura em Camadas — GeoRisco Defesa Civil</sub>
 </div>
 
 ```mermaid
@@ -1456,50 +1449,52 @@ direction TB
 %% CONTROLLER
 %% ══════════════════════════════════
 namespace Controller {
-    class FamiliaController {
-        +createFamily(req, res) Response
-        +syncFamilies(req, res) Response
-        +syncOperations(req, res) Response
-        +calculatePriority(req, res) Response
-        +listFamilies(req, res) Response
-        +getFamilyById(req, res) Response
-        +searchFamilies(req, res) Response
-        +getMapPoints(req, res) Response
-        +registerHealth(req, res) Response
-        +addFamilyPhoto(req, res) Response
-        +removeFamilyPhoto(req, res) Response
-        +getFamilyHistory(req, res) Response
-        +transferResidents(req, res) Response
-        +updateResponsible(req, res) Response
-        +updateResidence(req, res) Response
-        +registerRiskSigns(req, res) Response
-        +updateFamily(req, res) Response
-        +addAnimals(req, res) Response
-        +listOutdatedFamilies(req, res) Response
-        +inactivateFamily(req, res) Response
+    class MoradiaController {
+        +cadastrar(req) Response
+        +listar(req) Response
+        +atualizarStatus(id, req) Response
+        +inativar(id) Response
     }
-
+    class ChefeFamiliaController {
+        +definir(idMoradia, req) Response
+        +atualizar(idMoradia, req) Response
+    }
+    class MembroController {
+        +vincular(idChefe, req) Response
+        +desvincular(idChefe, idMembro) Response
+    }
+    class VulnerabilidadeController {
+        +registrar(idPessoa, req) Response
+        +atualizar(idPessoa, req) Response
+    }
+    class FotoController {
+        +anexar(idEndereco, req) Response
+        +remover(id) Response
+    }
+    class AnimalController {
+        +registrar(idMoradia, req) Response
+        +atualizar(id, req) Response
+        +remover(id) Response
+    }
+    class AvalRiscoController {
+        +registrar(idMoradia, req) Response
+        +atualizar(id, req) Response
+    }
+    class InfConstrucaoController {
+        +registrar(idMoradia, req) Response
+        +atualizar(idMoradia, req) Response
+    }
+    class ProfissionalController {
+        +buscarPorId(id) Response
+        +atualizar(id, req) Response
+    }
+    class HistoricoController {
+        +listarPorMoradia(id) Response
+        +listarPorProfissional(id) Response
+    }
     class RelatorioController {
-        +exportReport(req, res) Response
-    }
-
-    class TerritorioController {
-        +getTerritorySummary(req, res) Response
-    }
-
-    class UsuarioController {
-        +getUserPermissions(req, res) Response
-        +identificarAgente(req, res) Response
-    }
-
-    class SaudeController {
-        +health(req, res) Response
-    }
-
-    class VisualizacaoController {
-        +renderSupabasePanel(req, res) Response
-        +renderDocumentation(req, res) Response
-        +getOpenApiDocument(req, res) Response
+        +exportar(filtros) Response
+        +visualizarMapa(filtros) Response
     }
 }
 
@@ -1507,56 +1502,57 @@ namespace Controller {
 %% SERVICE
 %% ══════════════════════════════════
 namespace Service {
-    class FamiliaService {
-        +createFamilyAggregate(dto, actor) FamilyAggregate
-        +syncOfflineFamilies(dto, actor) SyncFamiliesResult
-        +syncOfflineOperations(dto, actor) SyncOperationsResult
-        +calculatePriorityFromPayloadService(payload) Priority
-        +listFamilies(filters) List
-        +getFamilyDetails(id) FamilyAggregate
-        +searchFamilies(filters, actor) List
-        +getGroupedMapPoints(filters) Map
-        +registerResidentHealth(id, dto, actor) FamilyAggregate
-        +addPhoto(id, dto, actor) Photo
-        +removePhoto(id, photoId, actor) Result
-        +getFamilyHistory(id, actor) List
-        +transferResidents(id, dto, actor) Result
-        +updateResponsible(id, dto, actor) FamilyAggregate
-        +updateResidence(id, dto, actor) FamilyAggregate
-        +registerRiskSigns(id, dto, actor) FamilyAggregate
-        +updateFamilyAggregate(id, dto, actor) FamilyAggregate
-        +addAnimals(id, animais, actor) List
-        +listOutdatedFamilies(date) List
-        +inactivateFamily(id, actor, motivo) FamilyAggregate
+    class MoradiaService {
+        +registrarMoradia(dados) Moradia
+        +atualizarSituacao(id, dados) Moradia
+        +inativarMoradia(id) void
+        +buscarPorFiltros(filtros) List
     }
-
+    class ChefeFamiliaService {
+        +definirResponsavel(id, dados) ChefeDeFamilia
+        +vincularMembro(idChefe, dados) Membro
+        +desvincularMembro(idChefe, idMembro) void
+    }
+    class PessoaService {
+        +atualizarComposicaoFamiliar(id, dados) void
+        +consultarResponsavel(id) ChefeDeFamilia
+    }
+    class ProfissionalService {
+        +cadastrarMoradia(dados) Moradia
+        +editarCadastro(id, dados) Moradia
+        +registrarAlteracao(dados) HistoricoAlteracao
+    }
+    class EnderecoService {
+        +validarLocalizacao(dados) Boolean
+        +atualizarEndereco(id, dados) Endereco
+    }
+    class FotoService {
+        +anexarFoto(idEndereco, dados) Foto
+        +removerFoto(id) void
+    }
+    class AvalRiscoService {
+        +registrarOcorrencia(id, dados) AvaliacaoRisco
+        +atualizarClassificacao(id, dados) AvaliacaoRisco
+    }
+    class InfConstrucaoService {
+        +atualizarCaracteristicas(id, dados) InformacoesConstrucao
+    }
+    class VulnerabilidadeService {
+        +registrarCondicao(idPessoa, dados) Vulnerabilidade
+        +atualizarCondicao(id, dados) Vulnerabilidade
+    }
+    class AnimalService {
+        +registrarAnimal(idMoradia, dados) Animal
+        +atualizarAnimal(id, dados) Animal
+        +removerAnimal(id) void
+    }
+    class HistoricoService {
+        +registrarAlteracao(dados) HistoricoAlteracao
+        +consultarHistorico(filtros) List
+    }
     class RelatorioService {
-        +generateReportCsv(filters, actor) CSV
-    }
-
-    class TerritorioService {
-        +getTerritorySummary(id) TerritorySummary
-    }
-
-    class UsuarioService {
-        +getPermissions(profile) Permissions
-        +assertCanEdit(profile) void
-        +assertCanExport(profile) void
-        +assertCanInactivate(profile) void
-    }
-
-    class OfflineStorageService {
-        +salvarCadastroOffline(familia) offlineId
-        +obterCadastrosOffline() List
-        +obterPendentes() List
-        +marcarComoSincronizado(id, idMoradia) void
-        +marcarComoErro(id, erros) void
-        +removerCadastro(id) void
-        +obterEstatisticas() Estatisticas
-    }
-
-    class OfflineSyncResultService {
-        +processarResultadoSincronizacao(resposta, cadastros) Resumo
+        +gerarRelatorio(filtros) Arquivo
+        +exportarCSV(filtros) Arquivo
     }
 }
 
@@ -1564,48 +1560,73 @@ namespace Service {
 %% REPOSITORY
 %% ══════════════════════════════════
 namespace Repository {
-    class FamiliaRepository {
-        +createFamilyAggregate(dto) FamilyAggregate
-        +findByOfflineId(offlineId) FamilyAggregate
-        +findFamilyAggregateById(id) FamilyAggregate
-        +findFamilies(filters) List
-        +searchFamilyAggregates(filters) List
-        +findMapPoints(filters) List
-        +findPersonInFamily(moradiaId, pessoaId) Pessoa
-        +upsertVulnerability(pessoaId, dto) Vulnerabilidade
-        +findEnderecoByMoradiaId(id) Endereco
-        +insertPhoto(idEndereco, dto) Foto
-        +deletePhotoByFamilyId(id, fotoId) void
-        +findFamilyStatus(id) Status
-        +findFamilySyncMetadata(id) Metadata
-        +touchMoradiaSyncMetadata(id, mutationId) void
-        +findChiefByMoradiaId(id) ChefeFamilia
-        +updatePessoa(id, dto) void
-        +updateChefe(id, dto) void
-        +updateEndereco(id, dto) void
-        +updateConstrucao(id, dto) void
-        +updateAvaliacaoRisco(id, dto) void
-        +upsertRiskAssessment(id, dto) void
-        +updateFamilyAggregate(id, dto) FamilyAggregate
-        +insertAnimals(id, animais) List
-        +findOutdatedFamilies(date) List
-        +updateMoradiaStatus(id, status) void
-        +insertHistory(entry) HistoryEntry
-        +insertHistoryMany(entries) List
-        +findHistoryByFamilyId(id) List
-        +transferResidentsByChief(id, dto) Result
+    class MoradiaRepository {
+        <>
+        +findById(id) Moradia
+        +findAll() List
+        +findByStatus(status) List
+        +save(moradia) Moradia
     }
-
-    class RelatorioRepository {
-        +findReportRows(filters) List
+    class PessoaRepository {
+        <>
+        +findByMoradia(id) List
+        +save(pessoa) Pessoa
     }
-
-    class TerritorioRepository {
-        +findTerritorySummary(id) List
+    class ChefeFamiliaRepository {
+        <>
+        +findByMoradia(id) ChefeDeFamilia
+        +findByCpf(cpf) ChefeDeFamilia
+        +save(chefe) ChefeDeFamilia
     }
-
-    class UsuarioRepository {
-        +findProfessionalById(id) Profissional
+    class MembroRepository {
+        <>
+        +findByChefe(id) List
+        +save(membro) Membro
+        +delete(id) void
+    }
+    class ProfissionalRepository {
+        <>
+        +findById(id) Profissional
+        +findByCpf(cpf) Profissional
+        +save(prof) Profissional
+    }
+    class EnderecoRepository {
+        <>
+        +findByMoradia(id) Endereco
+        +save(endereco) Endereco
+    }
+    class FotoRepository {
+        <>
+        +findByEndereco(id) List
+        +save(foto) Foto
+        +delete(id) void
+    }
+    class AvalRiscoRepository {
+        <>
+        +findByMoradia(id) List
+        +save(aval) AvaliacaoRisco
+    }
+    class InfConstrucaoRepository {
+        <>
+        +findByMoradia(id) InformacoesConstrucao
+        +save(info) InformacoesConstrucao
+    }
+    class VulnerabilidadeRepository {
+        <>
+        +findByPessoa(id) Vulnerabilidade
+        +save(vuln) Vulnerabilidade
+    }
+    class AnimalRepository {
+        <>
+        +findByMoradia(id) List
+        +save(animal) Animal
+        +delete(id) void
+    }
+    class HistoricoRepository {
+        <>
+        +findByMoradia(id) List
+        +findByProfissional(id) List
+        +save(hist) HistoricoAlteracao
     }
 }
 
@@ -1613,231 +1634,125 @@ namespace Repository {
 %% MODEL
 %% ══════════════════════════════════
 namespace Model {
-    class UsuarioModel {
-        +number id
-        +string nome
-        +string email
-        +string senha
-        +StatusCadastro status
+    class Pessoa {
+        <>
+        +atualizarComposicaoFamiliar()
+        +consultarResponsavelFamiliar()
     }
-
-    class ProfissionalModel {
-        +number id
-        +string cpf
-        +string nomeCompleto
-        +PerfilProfissional cargo
+    class ChefeDeFamilia {
+        +definirResponsavelFamiliar()
+        +vincularMembroFamiliar()
+        +desvincularMembroFamiliar()
     }
-
-    class MoradiaModel {
-        +number id
-        +number idProfissional
-        +StatusCadastro status
-        +string offlineId
-        +number versao
+    class Membro
+    class Moradia {
+        +registrarMoradia()
+        +atualizarSituacaoMoradia()
+        +consultarAlteracoes()
     }
-
-    class EnderecoModel {
-        +number id
-        +number idMoradia
-        +string rua
-        +string numero
-        +string bairro
-        +Coordinates coordenadas
+    class Profissional {
+        +cadastrarMoradia()
+        +editarCadastro()
+        +registrarAlteracao()
     }
-
-    class InformacoesConstrucaoModel {
-        +number id
-        +number idMoradia
-        +string tipoConstrucao
-        +string usoImovel
-        +GrauRisco grauRisco
+    class Endereco {
+        +validarLocalizacao()
+        +atualizarEnderecoMoradia()
     }
-
-    class AvaliacaoRiscoModel {
-        +number id
-        +number idMoradia
-        +string areaRisco
-        +string observacoes
+    class Foto
+    class AvaliacaoRisco {
+        +registrarOcorrenciaRisco()
+        +atualizarClassificacaoRisco()
     }
-
-    class PessoaModel {
-        +number id
-        +number idMoradia
-        +string nomeCompleto
-        +string dataNascimento
-        +Sexo sexo
-        +StatusVida statusVida
+    class InformacoesConstrucao {
+        +atualizarCaracteristicasConstrucao()
     }
-
-    class ChefeFamiliaModel {
-        +number id
-        +number idMoradia
-        +number idPessoa
-        +string nomeSocial
-        +string apelido
-        +string cpf
+    class Vulnerabilidade {
+        +registrarCondicaoVulnerabilidade()
+        +atualizarCondicaoVulnerabilidade()
     }
-
-    class VulnerabilidadeModel {
-        +number id
-        +number idPessoa
-        +string tipoDeficiencia
-        +TipoMobilidade tipoMobilidade
-        +boolean gestante
-        +boolean lactante
+    class Animal {
+        +registrarAnimalMoradia()
+        +atualizarInformacoesAnimal()
     }
-
-    class AnimalModel {
-        +number id
-        +number idMoradia
-        +EspecieAnimal especie
-        +string porte
-        +number quantidade
-    }
-
-    class FotoModel {
-        +number id
-        +number idEndereco
-        +TipoFoto tipo
-        +string url
-    }
-
-    class VinculoMoradiaPessoaModel {
-        +number id
-        +number idMoradia
-        +number idProfissional
-        +number idPessoa
-        +string entidadeAlterada
-        +string campoAlterado
-        +StatusVinculo statusVinculo
-    }
-}
-
-%% ══════════════════════════════════
-%% COMPONENTES DE APOIO
-%% ══════════════════════════════════
-namespace Apoio {
-    class Routes {
-        +createApiRouter() Router
-        +createFamilyRouter() Router
-        +createReportRouter() Router
-        +createTerritoryRouter() Router
-        +createUserRouter() Router
-        +createHealthRouter() Router
-        +createVisualizationRouter() Router
-    }
-
-    class FamiliaDTO {
-        +validateCreateFamilyDto(payload) List
-        +validateSyncFamiliesDto(payload) List
-        +validateSyncOperationsDto(payload) List
-        +validateHealthDto(payload) List
-        +validateFamilyFilters(query) List
-        +validateUpdateFamilyDto(payload) List
-    }
-
-    class RelatorioDTO {
-        +validateReportFilters(query) List
-        +toReportFilters(query) FamilyFilters
-    }
-
-    class Middlewares {
-        +authProfileMiddleware(req, res, next) void
-        +asyncHandler(handler) Handler
-        +notFoundHandler(req, res) Response
-        +errorHandler(error, req, res, next) Response
-    }
-
-    class BancoConfig {
-        +getSupabaseClient() SupabaseClient
-        +getDatabaseConfig() BancoConfig
-    }
-
-    class OpenAPI {
-        +openApiDocument Object
-    }
-
-    class Supabase {
-        <<external>>
-        PostgreSQL
-        API HTTP
+    class HistoricoAlteracao {
+        +registrarAlteracaoSistema()
+        +consultarHistoricoAlteracoes()
     }
 }
 
 %% ══════════════════════════════════
 %% FLUXO ENTRE CAMADAS
 %% ══════════════════════════════════
-Routes ..> Middlewares
-Routes ..> FamiliaController
-Routes ..> RelatorioController
-Routes ..> TerritorioController
-Routes ..> UsuarioController
-Routes ..> SaudeController
-Routes ..> VisualizacaoController
-
-FamiliaController ..> FamiliaDTO
-FamiliaController ..> FamiliaService
-RelatorioController ..> RelatorioDTO
+MoradiaController ..> MoradiaService
+MoradiaController ..> ProfissionalService
+ChefeFamiliaController ..> ChefeFamiliaService
+MembroController ..> ChefeFamiliaService
+VulnerabilidadeController ..> VulnerabilidadeService
+FotoController ..> FotoService
+AnimalController ..> AnimalService
+AvalRiscoController ..> AvalRiscoService
+InfConstrucaoController ..> InfConstrucaoService
+ProfissionalController ..> ProfissionalService
+HistoricoController ..> HistoricoService
 RelatorioController ..> RelatorioService
-TerritorioController ..> TerritorioService
-UsuarioController ..> UsuarioService
-UsuarioController ..> Supabase : identificarAgente
-SaudeController ..> BancoConfig
-VisualizacaoController ..> OpenAPI
+RelatorioController ..> MoradiaService
 
-FamiliaService ..> FamiliaRepository
-FamiliaService ..> UsuarioService
-RelatorioService ..> RelatorioRepository
-RelatorioService ..> UsuarioService
-TerritorioService ..> TerritorioRepository
+MoradiaService ..> MoradiaRepository
+MoradiaService ..> HistoricoRepository
+PessoaService ..> PessoaRepository
+ChefeFamiliaService ..> ChefeFamiliaRepository
+ChefeFamiliaService ..> MembroRepository
+ProfissionalService ..> ProfissionalRepository
+EnderecoService ..> EnderecoRepository
+FotoService ..> FotoRepository
+AvalRiscoService ..> AvalRiscoRepository
+InfConstrucaoService ..> InfConstrucaoRepository
+VulnerabilidadeService ..> VulnerabilidadeRepository
+AnimalService ..> AnimalRepository
+HistoricoService ..> HistoricoRepository
+RelatorioService ..> MoradiaRepository
 
-OfflineSyncResultService ..> OfflineStorageService
-
-RelatorioRepository ..> FamiliaRepository
-TerritorioRepository ..> FamiliaRepository
-
-FamiliaRepository ..> BancoConfig
-UsuarioRepository ..> BancoConfig
-BancoConfig ..> Supabase
-
-FamiliaRepository ..> MoradiaModel
-FamiliaRepository ..> EnderecoModel
-FamiliaRepository ..> InformacoesConstrucaoModel
-FamiliaRepository ..> AvaliacaoRiscoModel
-FamiliaRepository ..> PessoaModel
-FamiliaRepository ..> ChefeFamiliaModel
-FamiliaRepository ..> VulnerabilidadeModel
-FamiliaRepository ..> AnimalModel
-FamiliaRepository ..> FotoModel
-FamiliaRepository ..> VinculoMoradiaPessoaModel
-UsuarioRepository ..> ProfissionalModel
+MoradiaRepository ..> Moradia
+PessoaRepository ..> Pessoa
+ChefeFamiliaRepository ..> ChefeDeFamilia
+MembroRepository ..> Membro
+ProfissionalRepository ..> Profissional
+EnderecoRepository ..> Endereco
+FotoRepository ..> Foto
+AvalRiscoRepository ..> AvaliacaoRisco
+InfConstrucaoRepository ..> InformacoesConstrucao
+VulnerabilidadeRepository ..> Vulnerabilidade
+AnimalRepository ..> Animal
+HistoricoRepository ..> HistoricoAlteracao
 
 %% ══════════════════════════════════
 %% RELACIONAMENTOS DE DOMÍNIO
 %% ══════════════════════════════════
-ProfissionalModel "1" --> "0..*" MoradiaModel : cadastra
-ProfissionalModel "1" --> "0..*" VinculoMoradiaPessoaModel : realiza
-MoradiaModel "1" *-- "1" EnderecoModel : possui
-MoradiaModel "1" *-- "1" InformacoesConstrucaoModel : possui
-MoradiaModel "1" *-- "1" AvaliacaoRiscoModel : possui
-MoradiaModel "1" o-- "1..*" PessoaModel : abriga
-MoradiaModel "1" o-- "1" ChefeFamiliaModel : possui responsavel
-MoradiaModel "1" o-- "0..*" AnimalModel : acomoda
-MoradiaModel "1" o-- "0..*" VinculoMoradiaPessoaModel : registra historico
-PessoaModel "1" o-- "0..1" VulnerabilidadeModel : apresenta
-PessoaModel "1" o-- "0..1" ChefeFamiliaModel : identifica
-EnderecoModel "1" o-- "0..*" FotoModel : possui
+Pessoa <|-- ChefeDeFamilia
+Pessoa <|-- Membro
+Moradia "1" o-- "1..*" Pessoa : abriga
+Moradia "1" o-- "1" ChefeDeFamilia : contem
+Moradia "1" *-- "1" Endereco : utiliza
+Moradia "1" o-- "1..*" AvaliacaoRisco : recebe
+Moradia "1" *-- "1" InformacoesConstrucao : tem
+Moradia "1" *-- "0..*" HistoricoAlteracao : possui
+Moradia "1" o-- "0..*" Animal : acomoda
+ChefeDeFamilia "1" --> "0..*" Membro : representa
+Pessoa "1" *-- "0..*" Vulnerabilidade : apresenta
+Endereco "1" *-- "0..*" Foto : exibe
+Profissional "1" --> "0..*" Moradia : cadastra
+Profissional "1" --> "0..*" HistoricoAlteracao : realiza
+
 ```
 
 <div align="center">
 <sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
 </div>
 
-&emsp;A leitura do diagrama acompanha o fluxo predominante da aplicação. As rotas encaminham as requisições aos controllers, que validam os dados recebidos e delegam o processamento aos services. Os services aplicam as regras de negócio e utilizam os repositories para consultar ou alterar os dados persistidos no Supabase/PostgreSQL.
+&emsp;A leitura do diagrama flui da esquerda para a direita. As quatro classes centrais — `CONTROLLER`, `SERVICE`, `REPOSITORY` e `MODEL` — funcionam como títulos de cada camada, agrupando visualmente os componentes que pertencem a ela. As setas pontilhadas entre as classes-título mostram o fluxo geral `delega → persiste → mapeia`, enquanto as setas pontilhadas entre componentes individuais detalham cada dependência específica.
 
-&emsp;O `RelatorioRepository` e o `TerritorioRepository` reutilizam consultas do `FamiliaRepository`, pois relatórios e resumos territoriais são produzidos a partir dos agregados familiares existentes. Na camada Model, os relacionamentos reproduzem as interfaces presentes em `src/database/models/georisco.model.ts`, tendo `MoradiaModel` como entidade central.
-
-&emsp;Alguns componentes presentes no projeto ainda não participam do fluxo HTTP principal. O `UsuarioRepository` existe, mas a identificação do profissional é realizada diretamente pelo `UsuarioController`. Os módulos `offline-storage.service.ts` e `offline-sync-result.service.ts` são exercitados por testes automatizados e não estão conectados às rotas Express. Da mesma forma, a função `renderSupabasePanel()` existe no `VisualizacaoController`, mas atualmente não está registrada em nenhuma rota.
+&emsp;Na camada Model, os relacionamentos UML reproduzem fielmente a seção 3.2.3: herança de `Pessoa` para `ChefeDeFamilia` e `Membro`; composições de `Moradia` com `Endereco`, `InformacoesConstrucao` e `HistoricoAlteracao`; agregações com `Pessoa`, `AvaliacaoRisco` e `Animal`. Atributos completos e 13 enumerações na seção 3.2.3.
 
 ---
 
@@ -1845,17 +1760,18 @@ EnderecoModel "1" o-- "0..*" FotoModel : possui
 
 | Controller | Service | Repository | Model | CSU | RF | RN |
 |---|---|---|---|---|---|---|
-| `FamiliaController` | `FamiliaService` | `FamiliaRepository` | `MoradiaModel`, `EnderecoModel`, `PessoaModel`, `ChefeFamiliaModel` | CSU01, CSU04, CSU07, CSU08, CSU09, CSU11 | RF001, RF002, RF003, RF007, RF010, RF011, RF014, RF015, RF017, RF020, RF021 | RN01, RN02, RN03, RN04, RN05, RN08, RN09, RN10, RN12, RN14, RN17 |
-| `FamiliaController` | `FamiliaService` | `FamiliaRepository` | `VulnerabilidadeModel` | CSU02 | RF004, RF005, RF009 | RN06, RN07, RN11 |
-| `FamiliaController` | `FamiliaService` | `FamiliaRepository` | `FotoModel` | CSU03 | RF013 | RN03 |
-| `FamiliaController` | `FamiliaService` | `FamiliaRepository` | `AnimalModel` | CSU05 | RF018 | RN16 |
-| `FamiliaController` | `FamiliaService` | `FamiliaRepository` | `AvaliacaoRiscoModel`, `InformacoesConstrucaoModel` | CSU06, CSU09 | RF005, RF006, RF016 | RN07, RN15 |
-| `FamiliaController` | `FamiliaService` | `FamiliaRepository` | `VinculoMoradiaPessoaModel` | CSU04, CSU07, CSU11 | RF017, RF020, RF021 | RN08, RN09, RN10, RN17 |
-| `RelatorioController` | `RelatorioService` | `RelatorioRepository` | `MoradiaModel`, `VulnerabilidadeModel` | CSU10 | RF019 | RN10 |
-| `TerritorioController` | `TerritorioService` | `TerritorioRepository` | Agregados de `MoradiaModel` | CSU09 | RF012 | RN13 |
-| `UsuarioController` | `UsuarioService` | Acesso direto ao Supabase em `identificarAgente()` | `ProfissionalModel` | CSU07, CSU10, CSU11 | RF008 | RN10 |
-| `SaudeController` | Não aplicável | Não aplicável | Não aplicável | Não aplicável | Endpoint de infraestrutura | Não aplicável |
-| `VisualizacaoController` | Não aplicável | Não aplicável | Não aplicável | Não aplicável | Endpoints de infraestrutura | Não aplicável |
+| `FamilyController` | `FamilyService` | `FamilyRepository` | `Moradia` | CSU01, CSU04, CSU07, CSU08, CSU09, CSU11 | RF001, RF002, RF006, RF010, RF011, RF017, RF021 | RN01, RN03, RN08, RN09, RN10, RN15 |
+| `ChefeFamiliaController` | `ChefeFamiliaService` | `ChefeFamiliaRepository` | `ChefeDeFamilia` | CSU01, CSU07 | RF003, RF007, RF014 | RN04, RN05 |
+| `MembroController` | `ChefeFamiliaService` | `MembroRepository` | `Membro` | CSU01, CSU07 | RF003 | RN12 |
+| `FamilyController` | `FamilyService` | `FamilyRepository` | `Vulnerabilidade` | CSU02 | RF004, RF005, RF009 | RN06, RN07, RN11 |
+| `FamilyController` | `FamilyService` | `FamilyRepository` | `Foto` | CSU03 | RF013 | RN03 |
+| `FamilyController` | `FamilyService` | `FamilyRepository` | `Animal` | CSU05 | RF018 | RN16 |
+| `FamilyController` | `FamilyService` | `FamilyRepository` | `AvaliacaoRisco` | CSU06 | RF005, RF016 | RN07 |
+| `FamilyController` | `FamilyService` | `FamilyRepository` | `InformacoesConstrucao` | CSU06 | RF016 | RN01, RN07 |
+| `UsuarioController` | `UsuarioService` | `UsuarioRepository` | `Profissional` | CSU07, CSU10, CSU11 | RF008, RF017, RF019 | RN10 |
+| `FamilyController` | `FamilyService` | `FamilyRepository` | `HistoricoAlteracao` | CSU04, CSU07, CSU11 | RF017, RF020, RF021 | RN08, RN09, RN17 |
+| `RelatorioController` | `RelatorioService` | `RelatorioRepository` | `Moradia`, `Vulnerabilidade` | CSU10 | RF019 | RN10 |
+
 
 ### 3.2.4. Diagrama de Sequência UML (sprint 3)
 
@@ -2673,13 +2589,16 @@ Por fim, há uso de **Data Mapper**, por meio de funções que convertem dados d
 
 Em relação aos princípios **SOLID**, o projeto aplica principalmente o **Single Responsibility Principle**, pois cada camada possui uma responsabilidade bem definida: controllers lidam com HTTP, services com regras de negócio, repositories com persistência, DTOs com validação e transformação de dados, e middlewares com comportamentos transversais.
 
-Também há aplicação do **Open/Closed Principle**, já que a estrutura em camadas permite adicionar novos endpoints, filtros ou regras sem alterar profundamente o funcionamento existente. Além disso, O fluxo principal aplica parcialmente o **Dependency Inversion Principle**, pois os controllers de família, relatório e território dependem de services, e estes dependem de repositories. Entretanto, identificarAgente, em usuario.controller.ts, instancia e consulta diretamente o cliente Supabase. Portanto, o isolamento da persistência por repositories é predominante, mas ainda não integral, evitando acesso direto dos controllers ao banco de dados.
-
-É importante destacar que alguns componentes presentes no projeto ainda não estão integrados ao fluxo principal da aplicação. Os módulos offline-storage.service.ts e offline-sync-result.service.ts implementam, respectivamente, o armazenamento de dados no localStorage do navegador e o processamento dos resultados retornados pela sincronização. Atualmente, esses módulos são exercitados diretamente por testes automatizados e não estão conectados às rotas ou aos controllers da API Express. Da mesma forma, a função renderSupabasePanel() e o arquivo usuario.repository.ts estão presentes no código, mas ainda não participam do fluxo HTTP atual. Portanto, esses componentes representam estruturas disponíveis para futuras integrações, mas não devem ser considerados parte efetiva do funcionamento atual da API.
+Também há aplicação do **Open/Closed Principle**, já que a estrutura em camadas permite adicionar novos endpoints, filtros ou regras sem alterar profundamente o funcionamento existente. Além disso, o projeto aplica parcialmente o **Dependency Inversion Principle**, pois os controllers dependem dos services e os services dependem dos repositories, evitando acesso direto dos controllers ao banco de dados.
 
 Dessa forma, os padrões adotados contribuem para um backend mais organizado, coeso e preparado para evolução. Essa estrutura atende às necessidades reais do GeoRisco, especialmente por se tratar de um sistema com cadastros complexos, regras de prioridade, controle de perfis, auditoria, sincronização offline e integração com Supabase/PostgreSQL.
 
+
 ## 3.3 Wireframes (sprint 2)
+
+
+## 3.3 Wireframes (sprint 2)
+
 
 Nesta subseção, são apresentados os wireframes elaborados para representar a concepção inicial da interface da aplicação. Esses wireframes consistem em representações visuais simplificadas da interface que auxiliam no planejamento da estrutura do sistema, na organização dos elementos em tela e na definição do fluxo de navegação entre as páginas, antes do início do desenvolvimento definitivo. Seu propósito é evidenciar as principais funcionalidades da solução e a forma como as informações estão organizadas visualmente.
 
@@ -2690,7 +2609,7 @@ A seguir, são apresentados os principais fluxos de navegação do sistema, ilus
 **Tela de acesso:**
 Interface simples e objetiva, desenvolvida para permitir autenticação rápida por meio de código de identificação.
 
-<p align="center"><em>Figura 08 - WireFrame tela de acesso</em></p>
+<p align="center"><em>Figura 10 - WireFrame tela de acesso</em></p>
 
 <p align="center">
   <img src="../assets/wireframeAcessoGeral.png" alt="Wireframe Tela de Acesso">
@@ -2758,7 +2677,7 @@ O fluxo principal de navegação foi estruturado para garantir agilidade tanto n
 
 A partir deste painel, o gestor pode utilizar o campo de busca para localizar registros específicos ou acionar o ícone de filtros, que abre um pop-up com opções de filtragem avançada. Ao selecionar um dos cadastros listados, o usuário é direcionado à tela de Detalhes do Cadastro, onde pode visualizar informações completas do núcleo familiar, como foto, etiquetas de prioridade e demais dados associados. Nessa tela, também é possível executar ações administrativas, como editar, arquivar e exportar o registro. Ao retornar ao painel principal, o usuário pode continuar a navegação aplicando novas buscas ou filtros conforme a necessidade.
 
-<p align="center"><em>Figura 09 - WireFrame Painel do Gestor</em></p>
+<p align="center"><em>Figura 11 - WireFrame Painel do Gestor</em></p>
 
 
 <p align="center">
@@ -2779,7 +2698,7 @@ A partir deste painel, o agente pode iniciar rapidamente um novo cadastro de fam
 
 Ao selecionar a opção de novo cadastro, o agente é conduzido a um formulário em etapas que orienta o preenchimento das informações de localização, composição familiar e registro visual dos riscos observados. Caso opte pela busca ou pelos registros recentes, o usuário é direcionado à tela de Detalhes do Cadastro, onde pode visualizar todas as informações consolidadas da família e, se necessário, realizar edições. Ao retornar ao painel principal, o agente pode continuar a navegação iniciando novos registros ou consultando outros cadastros conforme a demanda da operação.
 
-<p align="center"><em>Figura 10 - WireFrame Painel do Agente</em></p>
+<p align="center"><em>Figura 12 - WireFrame Painel do Agente</em></p>
 
 <p align="center">
   <img src="../assets/wireframesAgente.png" alt="Wireframe Painel do Agente">
@@ -2814,7 +2733,7 @@ Os filtros de prioridade comunicam o grau de risco de cada família. O vermelho 
 Os filtros de grupos vulneráveis identificam características específicas dos moradores. O rosa #CF3765 representa mobilidade reduzida, o roxo #663D98 identifica idosos e crianças, o rosa #C13C8C sinaliza gestantes e lactantes, o amarelo #D2B43C marca pessoas com deficiência (PCD) e o cinza #858283 é reservado para filtros de período e data.
 As cores de interface estruturam os elementos visuais da aplicação. O azul escuro #00336A é usado como fundo de popups, barras superiores e inferiores, cabeçalho de tabelas e fundo de botões com texto branco #FFFFFF sobre ele. O azul claro #EAF4F6 preenche inputs, selects e as linhas ímpares da tabela de resultado. O #C2CFDC aparece nas linhas pares da mesma tabela. O #F7F7F6 é o background geral da tela. O preto #000000 é usado no contorno do campo de busca.
 
-<p align="center"><em>Figura 11 - Paleta de cores</em></p>
+<p align="center"><em>Figura 13 - Paleta de cores</em></p>
 
 <p align="center">
   <img src="assets/Paletacores.png" alt="Paleta de Cores guia de estilos">
@@ -2826,7 +2745,7 @@ As cores de interface estruturam os elementos visuais da aplicação. O azul esc
 
 A tipografia padroniza a hierarquia visual dos textos da aplicação, definindo qual fonte, peso e tamanho usar em cada contexto. No GeoRisco, a fonte Inter é utilizada em todos os elementos, variando em peso e tamanho conforme a função do texto. Títulos principais usam Inter Bold em 32px, títulos de campos usam Inter Medium em 24px, textos de botões usam Inter SemiBold entre 20 e 24px e textos de corpo seguem Inter Regular em 14px. Essa hierarquia garante que o usuário identifique rapidamente o que é título, o que é campo e o que é ação, sem depender apenas da posição dos elementos na tela.
 
-<p align="center"><em>Figura 12 - Tipografia</em></p>
+<p align="center"><em>Figura 14 - Tipografia</em></p>
 
 <p align="center">
   <img src="assets/Tipografia.png" alt="Paleta de Cores guia de estilos">
@@ -2850,7 +2769,7 @@ A câmera representa o registro fotográfico da residência e do entorno, aciona
 
 O ícone de mais (`+`) representa ações de adição ou criação de novos itens no sistema. Ele é usado em botões e recursos relacionados a inserir informações, como adicionar um novo cadastro, incluir moradores, registrar fotos, animais ou outros dados complementares.
 
-<p align="center"><em>Figura 13 - Iconografia </em></p>
+<p align="center"><em>Figura 15 - Iconografia </em></p>
 
 <p align="center">
   <img src="assets/Iconografia.png" alt="Iconografia guia de estilos">
@@ -2864,7 +2783,7 @@ O espaçamento define as distâncias entre os elementos da tela, organizando a l
 
 A barra superior guarda 7px até o nome, mantendo o texto próximo ao topo sem comprimir a leitura. Entre o label de um campo e o input correspondente a distância é de 4px, associando visualmente a etiqueta ao seu campo sem afastamento desnecessário. Entre blocos de campos distintos o espaço aumenta para 15px, criando uma separação clara entre seções sem romper a continuidade do formulário. O último bloco de campos guarda 26px até o fim da tela, assim como a tabela de resultados em relação ao botão de exportar, garantindo respiro visual antes da borda inferior. O padding lateral é de 18px em ambos os lados, delimitando a área de conteúdo e evitando que os elementos toquem as bordas da tela. Entre botões o espaço é de 20px, diferenciando as ações sem dispersá-las. O campo superior guarda 46px até o último botão, assim como o último botão até o fim da tela, criando uma zona de conforto consistente nas extremidades do fluxo de ação. Entre cards a distância é de apenas 5px, mantendo os itens da lista agrupados e facilitando a leitura sequencial.
 
-<p align="center"><em>Figura 14 - Espaçamento </em></p>
+<p align="center"><em>Figura 16 - Espaçamento </em></p>
 
 <p align="center">
   <img src="assets/Espaçamento.png" alt="Espaçamento guia de estilos">
@@ -2889,7 +2808,7 @@ O **desativado** tem fundo e texto em cinza com opacidade de 40%, sinalizando qu
 
 O **ativo** representa uma ação que está selecionada, aplicada ou em execução na interface. Esse estado indica ao usuário qual recurso está ativo naquele momento, como um filtro aplicado, uma etapa selecionada do cadastro ou uma opção marcada em um conjunto de ações.
 
-<p align="center"><em>Figura 15 - Botões e Recursos</em></p>
+<p align="center"><em>Figura 17 - Botões e Recursos</em></p>
 
 <p align="center">
   <img src="assets/Botões.png" alt="Botões guia de estilo">
@@ -2901,7 +2820,7 @@ O **ativo** representa uma ação que está selecionada, aplicada ou em execuç�
 
 Os badges comunicam de forma imediata o grau de prioridade e as características dos moradores cadastrados. As tags de prioridade são definidas a partir das informações registradas sobre os usuários, como condição de mobilidade, presença de idosos, crianças, gestantes, lactantes, pessoas com deficiência e grau de risco da moradia. A prioridade alta indica cadastros que exigem atenção imediata da Defesa Civil, por reunirem maior vulnerabilidade ou risco operacional. A prioridade média representa situações que demandam acompanhamento, mas sem o mesmo nível de urgência da prioridade alta. A prioridade baixa identifica cadastros com menor criticidade, ainda relevantes para monitoramento e planejamento preventivo. Visualmente, os badges seguem uma escala semântica de cores: vermelho #A92F2F para prioridade alta, laranja #CB733F para prioridade média e verde #109D47 para prioridade baixa. Os badges de grupos vulneráveis identificam características específicas dos moradores: rosa #CF3765 para mobilidade reduzida, roxo #663D98 para idosos e crianças, rosa #C13C8C para gestantes e lactantes e amarelo #D2B43C para pessoas com deficiência. Todos os badges utilizam texto branco, fonte Inter SemiBold e raio de canto de 20px, garantindo legibilidade mesmo em telas de menor resolução ou uso em campo.
 
-<p align="center"><em>Figura 16 - Badges e prioridade</em></p>
+<p align="center"><em>Figura 18 - Badges e prioridade</em></p>
 
 <p align="center">
   <img src="assets/Badges.png" alt="Badges e prioridade guia de estilo">
@@ -2915,7 +2834,7 @@ Os badges comunicam de forma imediata o grau de prioridade e as características
 O raio de canto define o nível de suavidade das bordas dos elementos e contribui para a identidade visual da aplicação. No GeoRisco, cards utilizam 8px de raio, conferindo um aspecto moderno sem perder a seriedade exigida por um sistema de órgão público. Os botões, tags de filtro e badges de grupo vulnerável utilizam 20px, tornando-os visualmente distintos dos botões e facilitando a identificação rápida na interface.
 
 
-<p align="center"><em>Figura 16 - Border Radius</em></p>
+<p align="center"><em>Figura 19 - Border Radius</em></p>
 
 <p align="center">
   <img src="assets/BorderRadius.png" alt="Border Radius guia de estilo">
@@ -2937,7 +2856,7 @@ Em ambas as versões, o ícone de pin com o triângulo de alerta funciona como s
 
 As restrições de uso são: não redimensionar de forma desproporcional, não aplicar sobre fundos que comprometam a legibilidade, não separar os elementos entre si e não alterar as cores institucionais.
 
-<p align="center"><em>Figura 17 - Logo </em></p>
+<p align="center"><em>Figura 20 - Logo </em></p>
 
 <p align="center">
   <img src="assets/Logo.png" alt="Logo guia de estilo">
@@ -2950,7 +2869,7 @@ As restrições de uso são: não redimensionar de forma desproporcional, não a
 Este guia reúne as decisões visuais que orientam o desenvolvimento do GeoRisco: paleta de cores, tipografia, espaçamentos, componentes, iconografia e logo. Cada escolha responde a um contexto real de uso em campo, onde agentes da Defesa Civil operam sob pressão e com conectividade instável.
 Portanto, guia decisões importantes que facilitaram o acesso dos agentes de campo.
 
-<p align="center"><em>Figura 17 - Guia de Esilos</em></p>
+<p align="center"><em>Figura 21 - Guia de Esilos</em></p>
 
 <p align="center">
   <img src="assets/GuiaDeEstilos.jpg" alt="Guia de Estilos">
@@ -2965,14 +2884,14 @@ Portanto, guia decisões importantes que facilitaram o acesso dos agentes de cam
 
 
 <div align="center">
-<sub>Figura 8 - Protótipo Telas do perfil Gestor</sub>
+<sub>Figura 22 - Protótipo Telas do perfil Gestor</sub>
 
 ![Tela Gestor](./assets/telaDoGestor.png)
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
 <div align="center">
-<sub>Figura 9 - Protótipo Telas do perfil Agente de Campo</sub>
+<sub>Figura 23 - Protótipo Telas do perfil Agente de Campo</sub>
 ![Tela Agente](./assets/telaAgente.png)
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -2990,21 +2909,21 @@ O Modelo Entidade-Relacionamento (MER) estabelece a arquitetura de persistência
 
 
 <div align="center">
-<sub>Figura 18 - Modelo de Entidade - Relacionamento (MER)</sub>
+<sub>Figura 24 - Modelo de Entidade - Relacionamento (MER)</sub>
 <img src="./assets/modeloEntidade.png"  width="700">
 
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
 <div align="center">
-<sub>Figura 19 - Modelo de Entidade - Relacionamento (MER)</sub>
+<sub>Figura 25 - Modelo de Entidade - Relacionamento (MER)</sub>
 <img src="./assets/mer1.png"  width="700">
 
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
 <div align="center">
-<sub>Figura 20 - Modelo de Entidade - Relacionamento (MER)</sub>
+<sub>Figura 26 - Modelo de Entidade - Relacionamento (MER)</sub>
 <img src="./assets/mer2.png"  width="700">
 
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
@@ -3012,7 +2931,7 @@ O Modelo Entidade-Relacionamento (MER) estabelece a arquitetura de persistência
 
 
 <div align="center">
-<sub>Figura 21 - Modelo de Entidade - Relacionamento (MER)</sub>
+<sub>Figura 27 - Modelo de Entidade - Relacionamento (MER)</sub>
 <img src="./assets/mer3.png"  width="700">
 
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
@@ -3132,7 +3051,7 @@ processamento offline.
 &emsp;O DER (Diagrama Entidade-Relacionamento) é uma representação visual utilizada na modelagem de bancos de dados para organizar e estruturar informações de um sistema. Ele mostra quais são as entidades do projeto, seus atributos e como elas se relacionam entre si. O objetivo principal do DER é facilitar o planejamento do banco de dados antes da implementação, garantindo maior organização, consistência e integridade das informações.
 
 <div align="center">
-<sub>Figura 21 - Diagrama entidade-relacionamento - Defesa Civil</sub>
+<sub>Figura 28 - Diagrama entidade-relacionamento - Defesa Civil</sub>
 <img src="./assets/DER-Diagrama-ER.png">
 <sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
 </div>
@@ -3174,7 +3093,7 @@ O modelo é composto por 11 tabelas organizadas em torno da entidade central MOR
 **3.6.3.1.2 Esquema Detalhado por Tabela**
  
 <div align="center">
-<sub>Figura 22 - Modelo Relacional - Defesa Civil</sub>
+<sub>Figura 29 - Modelo Relacional - Defesa Civil</sub>
 <img src="./assets/modelo_relacional.png">
 <sup>Fonte: Equipe 5 
 Faculdade Inteli 2026</sup>
@@ -3279,7 +3198,7 @@ A tabela pessoa registra individualmente cada habitante do imóvel, independente
 <br>
 **Tabela: chefe\_familia - Migration 07**
  
-Esta tabela isola os dados do responsável legal ou principal pelo domicílio. Ela estende a tabela pessoa com dados focados em contato e identificação como cpf, rg, nis, telefone e informações secundárias como nome dos pais (importantes para evitar duplicidade de cadastros). Vincula-se unicamente a uma moradia e a uma pessoa. O objetivo é estabelecer um ponto de contato focal para comunicados de emergência e gestão de assistência humanitária (como entrega de cestas e direcionamento a abrigos).
+Esta tabela isola os dados do responsável legal ou principal pelo domicílio. Ela estende a tabela pessoa com dados focados em contato e identificação como cpf, nis, telefone e informações secundárias como nome dos pais (importantes para evitar duplicidade de cadastros). Vincula-se unicamente a uma moradia e a uma pessoa. O objetivo é estabelecer um ponto de contato focal para comunicados de emergência e gestão de assistência humanitária (como entrega de cestas e direcionamento a abrigos).
  
 | Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
 | ----- | ----- | ----- | ----- |
@@ -3288,7 +3207,6 @@ Esta tabela isola os dados do responsável legal ou principal pelo domicílio. E
 | id\_pessoa | BIGINT | NOT NULL, UNIQUE, FK → pessoa.id | Uma pessoa só pode ser chefe em um núcleo. RESTRICT delete. |
 | nome\_social | VARCHAR(255) | — | Somente coletado para o chefe (RN05). |
 | cpf | VARCHAR(14) | UNIQUE, CHECK (regex ou NULL) | Opcional (RF007). Único quando preenchido. |
-| rg | VARCHAR(20) | — | RG do responsável. |
 | telefone | VARCHAR(20) | — | Contato principal. |
 | email | VARCHAR(255) | — | E-mail do responsável. |
 | nis | VARCHAR(11) | CHECK (11 dígitos ou NULL) | NIS/PIS do responsável. |
@@ -3367,6 +3285,7 @@ A tabela vinculo_moradia_pessoa substitui e unifica as antigas tabelas membro e 
 | data\_fim | TIMESTAMP | CHECK (>= data\_inicio ou NULL) | Fim do vínculo. NULL = vínculo ativo. |
  
 <br>
+
 ### 3.6.3.2. Modelo Físico
  
 As migrations estão numeradas com prefixo sequencial (01 a 11) e devem ser executadas nesta ordem no Supabase SQL Editor ou via ferramenta de migração (ex: Flyway, Knex migrations). O arquivo completo migration.sql acompanha este documento.
@@ -3376,10 +3295,11 @@ As migrations estão numeradas com prefixo sequencial (01 a 11) e devem ser exec
 **Migration 01 - profissional**
  
 <div align="center">
-<sub>Figura 0x - Migration 1 - Defesa Civil</sub>
+<sub>Figura 30 - Migration 1 - Defesa Civil</sub>
 <img src="./assets/profissional.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 ```sql
 CREATE TABLE IF NOT EXISTS "PROFISSIONAL" (
     id            BIGSERIAL     PRIMARY KEY,
@@ -3400,10 +3320,11 @@ CREATE INDEX IF NOT EXISTS idx_profissional_cargo ON "PROFISSIONAL" (cargo);
 **Migration 02 - moradia**
  
 <div align="center">
-<sub>Figura 0x - Migration 2 - Defesa Civil</sub>
+<sub>Figura 31 - Migration 2 - Defesa Civil</sub>
 <img src="./assets/moradia.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 ```sql
 CREATE TABLE IF NOT EXISTS "MORADIA" (
     id                        BIGSERIAL    PRIMARY KEY,
@@ -3432,10 +3353,11 @@ CREATE INDEX IF NOT EXISTS idx_moradia_data_criacao  ON "MORADIA" (data_criacao)
 **Migration 03 - endereco**
  
 <div align="center">
-<sub>Figura 0x - Migration 3 - Defesa Civil</sub>
+<sub>Figura 32 - Migration 3 - Defesa Civil</sub>
 <img src="./assets/endereco.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 ```sql
 CREATE TABLE IF NOT EXISTS "ENDERECO" (
     id          BIGSERIAL    PRIMARY KEY,
@@ -3470,10 +3392,11 @@ CREATE INDEX IF NOT EXISTS idx_endereco_coords  ON "ENDERECO" USING GIST (coorde
 **Migration 04 - informacoes\_construcao**
  
 <div align="center">
-<sub>Figura 0x - Migration 4 - Defesa Civil</sub>
+<sub>Figura 33 - Migration 4 - Defesa Civil</sub>
 <img src="./assets/construcao.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 ```sql
 CREATE TABLE IF NOT EXISTS "INFORMACOES_CONSTRUCAO" (
     id                 BIGSERIAL    PRIMARY KEY,
@@ -3507,10 +3430,11 @@ CREATE INDEX IF NOT EXISTS idx_construcao_grau_risco ON "INFORMACOES_CONSTRUCAO"
 **Migration 05 - avaliacao\_risco**
  
 <div align="center">
-<sub>Figura 0x - Migration 5 - Defesa Civil</sub>
+<sub>Figura 34 - Migration 5 - Defesa Civil</sub>
 <img src="./assets/avaliacaorisco.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 ```sql
 CREATE TABLE IF NOT EXISTS "AVALIACAO_RISCO" (
     id                    BIGSERIAL    PRIMARY KEY,
@@ -3530,10 +3454,11 @@ CREATE INDEX IF NOT EXISTS idx_avaliacao_area_risco ON "AVALIACAO_RISCO" (area_r
 **Migration 06 - pessoa**
  
 <div align="center">
-<sub>Figura 0x - Migration 6 - Defesa Civil</sub>
+<sub>Figura 35 - Migration 6 - Defesa Civil</sub>
 <img src="./assets/pessoa.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 ```sql
 CREATE TABLE IF NOT EXISTS "PESSOA" (
     id                   BIGSERIAL     PRIMARY KEY,
@@ -3584,10 +3509,11 @@ CREATE INDEX IF NOT EXISTS idx_pessoa_situacao_operacional  ON "PESSOA" (situaca
 **Migration 07 - chefe\_familia**
  
 <div align="center">
-<sub>Figura 0x - Migration 7 - Defesa Civil</sub>
+<sub>Figura 36 - Migration 7 - Defesa Civil</sub>
 <img src="./assets/chefeFamilia.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 ```sql
 CREATE TABLE IF NOT EXISTS "CHEFE_FAMILIA" (
     id                  BIGSERIAL    PRIMARY KEY,
@@ -3595,7 +3521,6 @@ CREATE TABLE IF NOT EXISTS "CHEFE_FAMILIA" (
     id_pessoa           BIGINT       NOT NULL UNIQUE,
     nome_social         VARCHAR(255),
     cpf                 VARCHAR(14)  UNIQUE,
-    rg                  VARCHAR(20),
     telefone            VARCHAR(20),
     email               VARCHAR(255),
     nis                 VARCHAR(11),
@@ -3633,10 +3558,11 @@ CREATE INDEX IF NOT EXISTS idx_chefe_cpf     ON "CHEFE_FAMILIA" (cpf);
 **Migration 08 - vulnerabilidade**
  
 <div align="center">
-<sub>Figura 0x - Migration 8 - Defesa Civil</sub>
+<sub>Figura 37 - Migration 8 - Defesa Civil</sub>
 <img src="./assets/vulnerabilidade.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 ```sql
 CREATE TABLE IF NOT EXISTS "VULNERABILIDADE" (
     id                   BIGSERIAL   PRIMARY KEY,
@@ -3683,10 +3609,11 @@ CREATE INDEX IF NOT EXISTS idx_vulnerabilidade_deficiencia ON "VULNERABILIDADE" 
 **Migration 09 - animal**
  
 <div align="center">
-<sub>Figura 0x - Migration 9 - Defesa Civil</sub>
+<sub>Figura 38 - Migration 9 - Defesa Civil</sub>
 <img src="./assets/animal.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 ```sql
 CREATE TABLE IF NOT EXISTS "ANIMAL" (
     id          BIGSERIAL    PRIMARY KEY,
@@ -3713,10 +3640,11 @@ CREATE INDEX IF NOT EXISTS idx_animal_especie ON "ANIMAL" (especie);
 **Migration 10 - foto**
  
 <div align="center">
-<sub>Figura 0x - Migration 10 - Defesa Civil</sub>
+<sub>Figura 39 - Migration 10 - Defesa Civil</sub>
 <img src="./assets/foto.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 ```sql
 CREATE TABLE IF NOT EXISTS "FOTO" (
     id          BIGSERIAL   PRIMARY KEY,
@@ -3739,10 +3667,11 @@ CREATE INDEX IF NOT EXISTS idx_foto_tipo     ON "FOTO" (tipo);
 **Migration 11 - vinculo\_moradia\_pessoa**
  
 <div align="center">
-<sub>Figura 0x - Migration 11 - Defesa Civil</sub>
+<sub>Figura 40 - Migration 11 - Defesa Civil</sub>
 <img src="./assets/moradiapessoa.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 ```sql
 CREATE TABLE IF NOT EXISTS "VINCULO_MORADIA_PESSOA" (
     id                BIGSERIAL    PRIMARY KEY,
@@ -3951,7 +3880,6 @@ Formato padrão de erro:
 | GET | `/health` | `Accept: application/json` | Sem body | `200` status da API e configuração Supabase | Endpoint de infraestrutura - sem RF de negócio associado. |
 | POST | `/familias` | `Content-Type: application/json`, `x-user-profile`, `x-profissional-id` | Body JSON com `idProfissional`, `moradia`, `endereco`, `construcao`, `avaliacaoRisco`, `responsavel`, `membros`, `fotos` e `animais` | `201` família cadastrada; `400` validação; `500` persistência | RF001, RF003, RF004, RF005, RF007, RF013, RF014, RF015, RF016, RF018; RN01, RN04, RN06, RN07, RN12, RN14, RN16 |
 | POST | `/familias/sincronizar` | `Content-Type: application/json`, `x-user-profile`, `x-profissional-id` | Body JSON `{ "cadastros": [...] }` | `200` sincronização concluída ou concluída com falhas parciais; `400` lote inválido; `500` persistência | RF002; RN02, RN03 |
-| POST | `/familias/sincronizar-operacoes` | `Content-Type: application/json`, `x-user-profile`, `x-profissional-id` | Body JSON `{ "operacoes": [...] }` | `200` sincronização concluída; `400` lote inválido; `500` persistência | RF002; RN02, RN03 |
 | POST | `/familias/prioridade` | `Content-Type: application/json`, `x-user-profile` | Body JSON com `grauRisco`, `responsavel` e/ou `moradores`/`membros` | `200` prioridade e pontuação calculadas; `500` erro interno | RF005; RN06, RN07 |
 | GET | `/familias/mapa` | `Accept: application/json`, `x-user-profile` | Query opcional: `bairro`, `area_risco`, `setor_risco`, `grau_risco`, `prioridade`, `vulnerabilidade`, `tipo_mobilidade`, `gestante`, `lactante`, `incluir_inativos` | `200` pontos de mapa e alertas; `400` filtros inválidos; `500` persistência | RF006; RN15 |
 | GET | `/familias` | `Accept: application/json`, `x-user-profile` | Query opcional: `pagina`, `limite`, `incluir_inativos`, `nome`, `bairro`, `area_risco`, `setor_risco`, `grau_risco`, `vulnerabilidade`, `tipo_mobilidade`, `tipo_deficiencia`, `gestante`, `lactante`, `prioridade` | `200` listagem paginada; `400` filtros inválidos; `500` persistência | RF010 |
@@ -3972,7 +3900,6 @@ Formato padrão de erro:
 | GET | `/relatorios/exportar` | `Accept: text/csv`, `x-user-profile: analista \| gestor` | Query opcional: filtros de família, como `bairro`, `grau_risco`, `prioridade`, `gestante`, `lactante`, `incluir_inativos` | `200` CSV; `400` filtros inválidos; `403` perfil sem permissão; `500` persistência | RF019; RN10 |
 | GET | `/territorios/:id/resumo` | `Accept: application/json`, `x-user-profile` | Path `id`; sem body | `200` resumo territorial; `500` persistência | RF012; RN13 |
 | GET | `/usuarios/permissoes` | `Accept: application/json`, `x-user-profile` opcional | Query opcional `perfil=agente_campo|analista|gestor`; a query tem precedência sobre o header nessa rota | `200` perfil e permissões | RF008; RN10 |
-| POST | `/usuarios/login` | `Content-Type: application/json` | Body JSON `{ "nome": "...", "cpf": "..." }` | `200` identificador do profissional; `400` nome/CPF ausentes; `404` CPF não cadastrado; `500` erro do Supabase | RF008; RN10 |
 
 &emsp;Os exemplos completos de body com tipos de dados inline, formatos de resposta de sucesso e exemplos de resposta de erro estão disponíveis diretamente na página `http://localhost:3000/docs` quando o backend está em execução.
 
@@ -3998,31 +3925,28 @@ Formato padrão de erro:
 
 &ensp;A Matriz de Rastreabilidade (RTM) consolida a conexão entre as necessidades dos usuários e os componentes técnicos desenvolvidos, garantindo a cobertura total do sistema em todas as suas etapas. Ela estabelece um fluxo lógico que vincula os requisitos funcionais e as regras de negócio aos seus respectivos endpoints, interfaces e planos de validação. Ao assegurar que cada funcionalidade possua uma comprovação técnica e evidência de teste correspondente, esta matriz atua como uma ferramenta de controle de qualidade que previne lacunas no desenvolvimento e garante que o software atenda rigorosamente aos critérios de segurança e eficiência exigidos na gestão de áreas de risco.
 
-&ensp;Nesta sprint, a coluna de fluxo funcional representa o fluxo de uso ou de API relacionado ao requisito. Ela não substitui as evidências visuais das seções 4 e 5, que ainda precisam receber prints, relatórios de validação e resultados de testes de usabilidade.
-
-| Persona | RF | RN | Endpoint | Fluxo funcional relacionado | Teste | Evidência | Status |
+| Persona / User Story | RF | RN | Endpoint | Fluxo funcional relacionado | Teste | Evidência | Status |
 |---------|----|----|----------|------------------------------|-------|-----------|--------|
-| Jorge Faria | RF001 | RN01, RN14 | `POST /familias` | Cadastro familiar | DTO e rota sem banco; integração Supabase condicional | Valida payload obrigatório, endereço, moradia e localização manual; teste real de criação exige `RUN_SUPABASE_TESTS=true`. | Implementado |
-| Jorge Faria | RF002 | RN02, RN03 | `POST /familias/sincronizar` | Sincronização offline | DTO e rota sem banco; integração Supabase condicional | Valida formato do lote e falhas por payload inválido; persistência real depende de teste com Supabase habilitado. | Implementado |
-| Jorge Faria | RF003 | RN04, RN12 | `POST /familias` | Cadastro de moradores da residência | DTO de cadastro familiar | Payload contempla responsável, membros e parentesco em relação ao chefe da família. | Implementado |
-| Nayara Macedo | RF004 | RN06 | `POST /familias`; `POST /familias/{id}/saude` | Registro de saúde e vulnerabilidades | DTO, regra de prioridade e rota sem banco | Valida mobilidade reduzida/acamado e recalcula prioridade; persistência real depende de Supabase. | Implementado |
-| Nayara Macedo | RF005 | RN06, RN07 | `POST /familias/prioridade`; `POST /familias`; `POST /familias/{id}/saude` | Priorização de evacuação | Testes unitários de cálculo e rota sem banco | Valida prioridade por mobilidade e grau de risco R1-R4; rota específica permite simulação antes de salvar. | Implementado |
-| Nayara Macedo | RF006 | RN15 | `GET /familias/mapa` | Mapa georreferenciado | Integração Supabase condicional | Endpoint existe e retorna pontos georreferenciados quando há base configurada; teste real fica condicionado a `RUN_SUPABASE_TESTS=true`. | Implementado |
-| Jorge Faria | RF007 | — | `POST /familias` | Cadastro familiar | DTO de cadastro | CPF é campo opcional no responsável e não impede o cadastro quando ausente. | Implementado |
-| Nayara Macedo | RF008 | RN10 | `GET /usuarios/permissoes` | Permissões de acesso | Testes de serviço e rota | Permissões simuladas retornam perfis de agente, analista e gestor. | Implementado |
-| Jorge Faria | RF009 | RN11 | `POST /familias/{id}/saude` | Registro de gestante/lactante | DTO e rota sem banco | Valida `400` quando gestante/lactante não informa período correspondente. | Implementado |
-| Nayara Macedo | RF010 | — | `GET /familias`; `GET /familias/{id}` | Listagem e detalhe de cadastros | Normalização de filtros; integração Supabase condicional | Paginação e consulta por id existem; retorno com dados reais depende de Supabase configurado. | Implementado |
-| Nayara Macedo | RF011 | — | `GET /familias/busca` | Busca e filtros | Normalização de filtros | Filtros por nome, setor de risco, vulnerabilidade e prioridade são aceitos e combináveis. | Implementado |
-| Nayara Macedo | RF012 | RN13 | `GET /territorios/{id}/resumo`; `GET /familias/busca` | Consulta por território/setor | Service de território e filtros | Resumo territorial deriva das famílias cadastradas; busca apoia filtros por setor. | Implementado |
-| Jorge Faria | RF013 | — | `POST /familias/{id}/fotos`; `DELETE /familias/{id}/fotos/{fotoId}` | Registro de fotos | DTO e rota sem banco | Valida tipo/URL obrigatórios e bloqueio por perfil para remoção. | Implementado |
-| Jorge Faria | RF014 | RN05 | `POST /familias`; `PUT /familias/{id}/responsavel` | Dados do responsável | DTO e rota de permissão | Nome social/apelido pode ser cadastrado e atualizado pela rota específica de responsável. | Implementado |
-| Jorge Faria | RF015 | — | `POST /familias`; `PUT /familias/{id}/residencia` | Dados da residência | DTO e rota de permissão | Tempo de residência pode ser cadastrado e atualizado pela rota específica de residência. | Implementado |
-| Jorge Faria | RF016 | RN07 | `POST /imoveis/{id}/sinais-risco`; `POST /familias`; `PUT /familias/{id}/residencia` | Sinais de risco do imóvel | DTO, validação de risco e rota específica | Valida grau de risco R1-R4 e possui endpoint para sinais observados no imóvel. | Implementado |
-| Nayara Macedo | RF017 | RN08, RN09, RN10 | `PUT /familias/{id}`; `GET /familias/{id}/historico`; `POST /familias/{id}/transferir-moradores` | Edição, transferência e auditoria | Testes de auditoria, permissão e rota sem banco | Bloqueios por perfil e geração de histórico são exercitados sem banco; persistência real depende de Supabase. | Implementado |
-| Jorge Faria | RF018 | RN16 | `POST /familias/{id}/animais` | Cadastro de animais | DTO e rota sem banco | Valida array de animais e espécie obrigatória. | Implementado |
-| Nayara Macedo | RF019 | RN10 | `GET /relatorios/exportar` | Relatórios e exportação CSV | Testes de CSV e permissão | Serialização CSV e bloqueio para perfil não autorizado são testados; exportação com dados reais depende de Supabase. | Implementado |
-| Nayara Macedo | RF020 | RN17 | `GET /familias/desatualizadas` | Alertas de atualização cadastral | Integração Supabase condicional | Endpoint existe para listar cadastros desatualizados; precisa de base real para evidência completa. | Implementado |
-| Nayara Macedo | RF021 | RN08, RN09, RN10 | `PUT /familias/{id}/inativar` | Inativação de cadastro | Rota sem banco e permissão | Bloqueio por perfil é testado; inativação persistida depende de Supabase configurado. | Implementado |
+| Jorge Faria (US01)| RF001 | RN01, RN13 | `POST /familias` | Cadastro familiar | DTO e rota integrada ao banco | Validação de payload obrigatório, endereço, moradia e rollback em caso de falha de constraint.| Implementado |
+| Jorge Faria  (US01)| RF002 | RN02, RN03 | `POST /familias/sincronizar` | Sincronização offline | Teste de lote no backend | Validação de pacotes offline, isolamento de cadastros corrompidos e log de sucesso parcial. | Implementado |
+| Jorge Faria (US01) | RF003 | RN04, RN11 | `POST /familias` | Cadastro de moradores | Validação de payload do núcleo familiar |Payload contempla responsável, membros e grau de parentesco estrito em relação ao chefe. | Implementado |
+|Jorge Faria (US02/US03) | RF004 | RN06 | `POST /familias`; `POST /familias/{id}/saude` | Registro de saúde e vulnerabilidades | Regra de negócio e gatilho de prioridade | Valida mobilidade reduzida/acamado e dispara gatilho automático para prioridade máxima. | Implementado |
+| Nayara Macedo (US06) | RF005 | RN06 | `POST /familias/prioridade`; `POST /familias` | Priorização de evacuação | Testes unitários do cálculo algorítmico no service | Valida e gera sugestão pontuada de prioridade por mobilidade; flexibilidade para ajuste humano. | Implementado |
+| Jorge Faria (US01) | RF006 | — | `POST /familias` | Mapa georreferenciado | Persistência de dados GPS| Coordenadas capturadas e salvas na coluna do tipo `POINT` (tabela `ENDERECO` do banco). | Implementado |
+| Nayara Macedo (US04) | RF007 | RN09 | `GET /usuarios/permissoes` | Permissões de acesso | Middleware de autorização por rota | Bloqueio de acessos administrativos; validação retorna` HTTP 403 Forbidden` para perfis inválidos. | Implementado |
+| Jorge Faria (US02)| RF008 | RN10 | `POST /familias/{id}/saude` | Registro de gestante/lactante | Validação condicional via DTO de saúde | Retorna erro `HTTP 400` se a flag de gestante/lactante estiver ativa sem a declaração do período. | Implementado |
+| Nayara Macedo (US04) | RF009 | — | `GET /familias`; `GET /familias/{id}` | Listagem e detalhe de cadastros | Consultas parametrizadas com paginação limite | Estrutura de leitura atômica de agregados familiares ativos persistidos no Supabase. | Implementado |
+| Nayara Macedo (US04/US06) | RF010 | — | `GET /familias/busca` | Busca e filtros compostos| Normalização de filtros no repositório| Permite cruzamentos avançados e combináveis de nomes, bairros, setores de risco e vulnerabilidades. | Implementado |
+| Nayara Macedo (US05)| RF011 | RN12 | `GET /territorios/{id}/resumo` | Consulta por território/setor| Service de território e conversão de idade |Realiza contagem populacional automatizada por faixa etária baseada na data de nascimento. | Implementado |
+| Jorge Faria (US07)| RF012 | — | `POST /familias/{id}/fotos` | Registro de fotos da moradia | Validação de payload de mídias | Upload roteado e URLs públicas vinculadas de forma definitiva ao endereço da residência. | Implementado |
+| Jorge Faria (US01) | RF013 | RN05 | `POST /familias/` | Nome social e apelido | DTO de cadastro estendido | Aceita e persiste campos de identificação de nome social e apelido para todos os membros da moradia. | Implementado |
+| Jorge Faria (US08) | RF014 | — | `POST /familias`; `PUT /familias/{id}/residencia` | Dados da residência | DTO e rota de atualização cadastral| Captura e armazena o tempo de residência declarado da família no local monitorado. | Implementado |
+| Jorge Faria (US07) | RF015 | — | `POST /imoveis/{id}/sinais-risco` |Sinais de risco do imóvel | DTO e rota específica de sinais| Registra anomalias físicas e patologias estruturais observadas (rachaduras, infiltrações) na vistoria. | Implementado |
+| Jorge Faria (US08) | RF016 | RN08 |`PUT /familias/{id}` | Edição de cadastros | Logs detalhados de auditoria no service | Gravação automatizada na tabela de log registrando valor_anterior e valor_novo para cada edição. | Implementado |
+| Jorge Faria (US09)| RF017 | RN14 | `POST /familias/{id}/animais` | /familias/{id}/animais	Cadastro de animais domésticos| Validação de array e check constraint |	Exige a especificação da espécie do pet (tabela ANIMAL) para apoiar o planejamento logístico de resgate. | Implementado |
+| Nayara Macedo (US10) | RF018 | RN09 | `GET /relatorios/exportar` | Relatórios e exportação CSV| Testes de stream de dados e permissão | Geração e extração física de arquivos em formato .csv via painel do gestor (bloqueado para agentes). | Implementado |
+| Nayara Macedo (US11) | RF019 | RN07, RN08 | `PUT /familias/{id}/inativar` | Inativação de cadastro | Rota de atualização lógica com log ativo | Altera coluna status = 'inativo' na tabela MORADIA; dados e histórico preservados sem exclusão física. | Implementado |
+
 
 # <a name="c4"></a>4. Desenvolvimento da Aplicação Web
 
@@ -4163,12 +4087,12 @@ Nesse exemplo, o Arrange configura a resposta do repository, o Act envia a requi
 ```text
 $ npm test
 Test Suites: 5 passed, 5 total
-Tests:       86 passed, 86 total
+Tests:       70 passed, 70 total
 Exit code:   0
 
 $ npm test -- --coverage
-Cobertura global de linhas: 85,63%
-Cobertura de linhas em Service: 93,60%
+Cobertura global de linhas: 85,05%
+Cobertura de linhas em Service: 93,20%
 ```
 
 Os resultados superam os mínimos exigidos de 50% de cobertura global e 80% na camada Service. Os casos unitários, os testes de endpoints e as evidências completas são apresentados nas subseções 5.1.2, 5.1.3 e 5.1.4. O relatório complementar está disponível em `documentos/relatorio-testes-automatizados.md`.
@@ -4184,7 +4108,7 @@ Os resultados superam os mínimos exigidos de 50% de cobertura global e 80% na c
 | CT05 | `createFamilyAggregate` | RN04 | RF003 | Pessoa em residência ativa | Erro 422 |
 | CT06 | `createFamilyAggregate` | RN14 | RF001 | Localização manual sem justificativa | Erro 400 |
 | CT07 | `createFamilyAggregate` | RN01 | RF001 | Cadastro válido | Família criada |
-| CT08 | `listFamilies` | Não se aplica | RF010 | Paginação; RF sem RN associada na matriz | Lista paginada |
+| CT08 | `listFamilies` | — | RF010 | Paginação | Lista paginada |
 | CT09 | `syncOfflineFamilies` | RN03 | RF002 | `offlineId` existente | Reutilizado |
 | CT10 | `syncOfflineFamilies` | RN02, RN03 | RF002 | Cadastro offline novo | Sincronizado |
 | CT11 | `syncOfflineFamilies` | RN03 | RF002 | Falha parcial | Lote preservado |
@@ -4199,46 +4123,29 @@ Os resultados superam os mínimos exigidos de 50% de cobertura global e 80% na c
 | CT20 | `registerResidentHealth` | RN11 | RF009 | Gestante sem período | Erro 400 |
 | CT21 | `registerResidentHealth` | RN11 | RF009 | Lactante com período | Registro aceito |
 | CT22 | `updateResponsible` | RN05 | RF014 | Nome social | Atualização auditada |
-| CT23 | `updateResidence` | RN07 | RF015, RF016 | Residência e avaliação de risco | Blocos atualizados |
-| CT24 | `addPhoto` | Não se aplica | RF013 | Foto válida; RF sem RN associada na matriz | Foto criada |
-| CT25 | `addPhoto` | Não se aplica | RF013 | Endereço inexistente; RF sem RN associada na matriz | Erro 404 |
+| CT23 | `updateResidence` | — | RF015, RF016 | Residência | Blocos atualizados |
+| CT24 | `addPhoto` | — | RF013 | Foto válida | Foto criada |
+| CT25 | `addPhoto` | — | RF013 | Endereço inexistente | Erro 404 |
 | CT26 | `addAnimals` | RN16 | RF018 | Sem espécie | Erro 400 |
 | CT27 | `addAnimals` | RN16 | RF018 | Espécie válida | Animal criado |
 | CT28 | `registerRiskSigns` | RN07 | RF016 | Sinal com foto | Foto classificada |
 | CT29 | `getPermissions` | RN10 | RF008 | Agente de campo | Permissões restritas |
 
-**CT01 — RN01.** Arrange: DTO sem `endereco`. Act: chamada de `createFamilyAggregate`. Assert: erro 400 e repository não chamado. **Determinismo:** entrada fixa, repository mockado e nenhum I/O externo. **Caminho de falha:** o teste falha se um cadastro puder começar sem endereço de moradia.
+**CT01 — RN01.** Arrange: DTO sem `endereco`. Act: chamada de `createFamilyAggregate`. Assert: erro 400 e repository não chamado. O teste é determinístico por usar entrada fixa e falha se um cadastro puder começar sem endereço de moradia.
 
-**CT02 — RN06.** Arrange: família com membro `acamado`. Act: cálculo da prioridade. Assert: prioridade máxima e pontuação maior ou igual a 100. **Determinismo:** cálculo puro sobre fixture fixa, sem relógio, banco ou rede. **Caminho de falha:** detecta a remoção da mobilidade da fórmula.
+**CT02 — RN06.** Arrange: família com membro `acamado`. Act: cálculo da prioridade. Assert: prioridade máxima e pontuação maior ou igual a 100. O caminho de falha detecta a remoção da mobilidade da fórmula.
 
-**CT03 — RN07.** Arrange: imóvel R4 sem vulnerabilidade especial. Act: cálculo da prioridade. Assert: prioridade alta. **Determinismo:** cálculo puro com grau de risco controlado e sem dependências externas. **Caminho de falha:** detecta quando o grau de risco deixa de compor o cálculo.
+**CT03 — RN07.** Arrange: imóvel R4 sem vulnerabilidade especial. Act: cálculo da prioridade. Assert: prioridade alta. O caminho de falha detecta quando o grau de risco deixa de compor o cálculo.
 
-**CT04 — RN08.** Arrange: repository retorna cadastro inativo. Act: nova tentativa de inativação. Assert: erro 409 e nenhuma atualização. **Determinismo:** estado do cadastro totalmente definido pelo mock e mocks reiniciados antes do teste. **Caminho de falha:** detecta repetição indevida da transição.
+**CT04 — RN08.** Arrange: repository retorna cadastro inativo. Act: nova tentativa de inativação. Assert: erro 409 e nenhuma atualização. O caminho de falha detecta repetição indevida da transição.
 
-**CT05 — RN04.** Arrange: pessoa identificada e vínculo ativo em outra moradia. Act: tentativa de cadastro. Assert: erro 422 e nenhuma persistência. **Determinismo:** vínculo ativo retornado por mock fixo, sem Supabase. **Caminho de falha:** detecta duplicidade residencial ativa.
+**CT05 — RN04.** Arrange: pessoa identificada e vínculo ativo em outra moradia. Act: tentativa de cadastro. Assert: erro 422 e nenhuma persistência. O caminho de falha detecta duplicidade residencial ativa.
 
 Os CT01–CT29 são complementados por testes em português dos métodos compartilhados do Service, necessários para preservar cobertura da camada sem excluir código do relatório.
 
 ### 5.1.3. Testes de Integração de Endpoints (black-box)
 
-Foram cobertos os 14 endpoints definidos para os dois recortes funcionais. Os testes usam Supertest sobre `createApp()`, sem `listen()` e sem Supabase real. Para endpoints orientados a um recurso identificado, foram exercitados sucesso, validação, regra de negócio e recurso não encontrado. Nos endpoints de coleção, cálculo ou consulta de permissões, os cenários 404 ou conflito são marcados como não aplicáveis porque não existe recurso individual a ser localizado ou estado persistido a ser conflitante.
-
-| Endpoint | Sucesso | Validação | Regra de negócio | Não encontrado |
-| --- | --- | --- | --- | --- |
-| `POST /familias` | CI01 | CI02 | CI03 (RN04) | Não se aplica: criação sem recurso prévio |
-| `GET /familias` | CI04 | CI05 | Não se aplica: consulta sem RN restritiva | Não se aplica: coleção vazia retorna 200 |
-| `POST /familias/sincronizar` | CI06 | CI08 | CI07 (RN03, falha parcial) | Não se aplica: lote não referencia recurso obrigatório |
-| `POST /familias/prioridade` | CI09, CI10 | CI31 | RN06/RN07 verificadas no resultado | Não se aplica: cálculo sem persistência |
-| `PUT /familias/:id` | CI11 | CI32 | CI12 | CI13 |
-| `PUT /familias/:id/inativar` | CI14 | CI33 | CI15 | CI34 |
-| `GET /familias/desatualizadas` | CI16 | CI17 | RN17 verificada pelo corte de 12 meses | Não se aplica: coleção vazia retorna 200 |
-| `POST /familias/:id/saude` | CI18 | CI19 (RN11) | CI19 (RN11) | CI35 |
-| `PUT /familias/:id/responsavel` | CI20 | CI36 | CI21 (RN10) | CI37 |
-| `PUT /familias/:id/residencia` | CI22 | CI38 | CI39 (RN10) | CI40 |
-| `POST /familias/:id/fotos` | CI23 | CI24 | Não se aplica: RF013 sem RN associada | CI41 |
-| `POST /familias/:id/animais` | CI25 | CI26 (RN16) | CI42 | CI43 |
-| `POST /imoveis/:id/sinais-risco` | CI27 | CI28 | CI44 (conflito de versão) | CI45 |
-| `GET /usuarios/permissoes` | CI29, CI30 | Não se aplica: sem payload | CI46 (RN10) | Não se aplica: consulta calculada por perfil |
+Foram cobertos os 14 endpoints definidos para os dois recortes funcionais. Os testes usam Supertest sobre `createApp()`, sem `listen()` e sem Supabase real.
 
 | ID | Endpoint | Cenário | Status | RN/RF |
 | --- | --- | --- | --- | --- |
@@ -4272,32 +4179,16 @@ Foram cobertos os 14 endpoints definidos para os dois recortes funcionais. Os te
 | CI28 | `POST /imoveis/:id/sinais-risco` | Grau inválido | 400 | RN07 |
 | CI29 | `GET /usuarios/permissoes` | Analista | 200 | RN10 |
 | CI30 | `GET /usuarios/permissoes` | Agente de campo | 200 | RN10 |
-| CI31 | `POST /familias/prioridade` | Grau de risco inválido | 400 | RN07/RF005 |
-| CI32 | `PUT /familias/:id` | Payload de atualização vazio | 400 | RF017 |
-| CI33 | `PUT /familias/:id/inativar` | Profissional ausente para auditoria | 400 | RN09/RF021 |
-| CI34 | `PUT /familias/:id/inativar` | Família inexistente | 404 | RN08/RF021 |
-| CI35 | `POST /familias/:id/saude` | Pessoa ausente na família | 404 | RN11/RF009 |
-| CI36 | `PUT /familias/:id/responsavel` | Payload vazio | 400 | RN05/RF014 |
-| CI37 | `PUT /familias/:id/responsavel` | Família inexistente | 404 | RN05/RF014 |
-| CI38 | `PUT /familias/:id/residencia` | Payload vazio | 400 | RF015, RF016 |
-| CI39 | `PUT /familias/:id/residencia` | Perfil sem permissão | 403 | RN10/RF017 |
-| CI40 | `PUT /familias/:id/residencia` | Família inexistente | 404 | RF015, RF016 |
-| CI41 | `POST /familias/:id/fotos` | Endereço da família inexistente | 404 | RF013 |
-| CI42 | `POST /familias/:id/animais` | Família inativa | 403 | RN16/RF018 |
-| CI43 | `POST /familias/:id/animais` | Família inexistente | 404 | RN16/RF018 |
-| CI44 | `POST /imoveis/:id/sinais-risco` | Conflito de versão | 409 | RN07/RF016 |
-| CI45 | `POST /imoveis/:id/sinais-risco` | Imóvel inexistente | 404 | RN07/RF016 |
-| CI46 | `GET /usuarios/permissoes` | Perfil desconhecido recebe acesso restrito | 200 | RN10/RF008 |
 
 ### 5.1.4. Evidências de Execução
 
-Execução realizada em 12 de junho de 2026, sem `RUN_SUPABASE_TESTS=true`.
+Execução realizada em 11 de junho de 2026, sem `RUN_SUPABASE_TESTS=true`.
 
 **Evidência 1 — `npm test`:**
 
 ```text
 Test Suites: 5 passed, 5 total
-Tests:       86 passed, 86 total
+Tests:       70 passed, 70 total
 Snapshots:   0 total
 Ran all test suites.
 Exit code: 0
@@ -4307,12 +4198,12 @@ Exit code: 0
 
 | Camada/arquivo | Statements | Branches | Functions | Lines |
 | --- | ---: | ---: | ---: | ---: |
-| All files | 80,21% | 69,22% | 82,65% | 85,63% |
-| `src/services` | 90,31% | 74,87% | 97,91% | 93,60% |
-| `familia.service.ts` | 91,11% | 76,47% | 100,00% | 93,64% |
-| `usuario.service.ts` | 78,94% | 60,00% | 80,00% | 92,85% |
-| `src/controllers` | 76,16% | 62,90% | 78,94% | 76,13% |
-| `src/middlewares` | 90,90% | 80,00% | 83,33% | 95,00% |
+| All files | 79,30% | 67,66% | 82,35% | 85,05% |
+| `src/services` | 88,92% | 72,94% | 97,91% | 93,20% |
+| `familia.service.ts` | 90,00% | 74,86% | 100,00% | 93,64% |
+| `usuario.service.ts` | 73,68% | 55,00% | 80,00% | 85,71% |
+| `src/controllers` | 74,57% | 57,54% | 77,14% | 74,69% |
+| `src/middlewares` | 86,36% | 75,00% | 83,33% | 90,00% |
 | `src/routes` | 100,00% | 100,00% | 100,00% | 100,00% |
 | `src/utils` | 66,98% | 61,76% | 58,62% | 73,03% |
 
@@ -4325,17 +4216,15 @@ O comando encerrou com código 0 e os thresholds configurados foram atendidos.
 | CT01, CT07, CI01, CI02 | RN01 | RF001 | `POST /familias` |
 | CT05, CI03 | RN04 | RF003 | `POST /familias` |
 | CT02, CT12, CI09 | RN06 | RF004, RF005 | `POST /familias/prioridade` |
-| CT03, CT23, CT28, CI10, CI27, CI28, CI31, CI44, CI45 | RN07 | RF005, RF016 | Prioridade, residência e sinais de risco |
+| CT03, CT28, CI10, CI27, CI28 | RN07 | RF005, RF016 | Prioridade e sinais de risco |
 | CT06 | RN14 | RF001 | `POST /familias` |
 | CT09, CT10, CT11, CI06, CI07, CI08 | RN02, RN03 | RF002 | `POST /familias/sincronizar` |
-| CT13–CT18, CI11–CI15, CI32–CI34 | RN08, RN09 | RF017, RF021 | Atualização e inativação |
+| CT13–CT18, CI11–CI15 | RN08, RN09 | RF017, RF021 | Atualização e inativação |
 | CT19, CI16, CI17 | RN17 | RF020 | `GET /familias/desatualizadas` |
-| CT20, CT21, CI18, CI19, CI35 | RN11 | RF009 | `POST /familias/{id}/saude` |
-| CT22, CI20, CI36, CI37 | RN05 | RF014 | `PUT /familias/{id}/responsavel` |
-| CT24, CT25, CI23, CI24, CI41 | Não se aplica | RF013 | Fotos; RF sem RN associada na matriz |
-| CT08, CI04, CI05 | Não se aplica | RF010 | Listagem; RF sem RN associada na matriz |
-| CT26, CT27, CI25, CI26, CI42, CI43 | RN16 | RF018 | `POST /familias/{id}/animais` |
-| CT29, CI21, CI29, CI30, CI39, CI46 | RN10 | RF008, RF017 | Permissões e autorização |
+| CT20, CT21, CI18, CI19 | RN11 | RF009 | `POST /familias/{id}/saude` |
+| CT22, CI20 | RN05 | RF014 | `PUT /familias/{id}/responsavel` |
+| CT26, CT27, CI25, CI26 | RN16 | RF018 | `POST /familias/{id}/animais` |
+| CT29, CI21, CI29, CI30 | RN10 | RF008 | `GET /usuarios/permissoes` e autorização |
 
 O mapeamento foi revisado contra a Matriz RF → RN → Endpoint da seção 3.1.4 e contra a RTM da seção 3.9. A documentação completa dos casos está em `documentos/relatorio-testes-automatizados.md`.
 

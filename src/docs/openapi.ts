@@ -159,7 +159,6 @@ export const openApiDocument = {
         nomeSocial: { type: 'string', nullable: true, example: 'Maria' },
         nome_social: { type: 'string', nullable: true, example: 'Maria', description: 'Alias snake_case de nomeSocial.' },
         cpf: { type: 'string', nullable: true, example: '12345678900' },
-        rg: { type: 'string', nullable: true, example: '12345678' },
         telefone: { type: 'string', nullable: true, example: '11999999999' },
         email: { type: 'string', nullable: true, example: 'maria@example.com' },
         nis: { type: 'string', nullable: true, example: '12345678901' },
@@ -171,7 +170,6 @@ export const openApiDocument = {
         nome_pai: { type: 'string', nullable: true, example: 'Jose Silva', description: 'Alias snake_case de nomePai.' },
         nomeMae: { type: 'string', nullable: true, example: 'Ana Silva' },
         nome_mae: { type: 'string', nullable: true, example: 'Ana Silva', description: 'Alias snake_case de nomeMae.' },
-        profissao: { type: 'string', nullable: true, example: 'autonoma' },
         tempoResidencia: { type: 'string', nullable: true, example: '2 anos' },
         tempo_residencia: { type: 'string', nullable: true, example: '2 anos', description: 'Alias snake_case de tempoResidencia.' },
         telefoneEmergencia: { type: 'string', nullable: true, example: '11888888888' },
@@ -316,7 +314,6 @@ export const openApiDocument = {
         nomeSocial: { type: 'string', nullable: true, example: 'Maria' },
         nome_social: { type: 'string', nullable: true, example: 'Maria', description: 'Alias snake_case de nomeSocial.' },
         cpf: { type: 'string', nullable: true, example: '12345678900' },
-        rg: { type: 'string', nullable: true, example: '12345678' },
         telefone: { type: 'string', nullable: true, example: '11999999999' },
         email: { type: 'string', nullable: true, example: 'maria@example.com' },
         vulnerabilidade: { $ref: '#/components/schemas/Vulnerability' }

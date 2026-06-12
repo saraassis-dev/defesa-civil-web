@@ -1,40 +1,53 @@
 import { useState } from "react";
-import api from "../../services/api"; // Importação do Axios para falar com a porta 3000
+import api from "../../services/api";
 import "../../styles/identificacaoAgente.css";
 
 export default function IdentificacaoAgente() {
-  // Estados para capturar o Nome e o CPF digitados pelo agente no tablet
   const [nome, setNome] = useState("");
   const [cpf, setCpf] = useState("");
   const [carregando, setCarregando] = useState(false);
+  const [feedback, setFeedback] = useState<{ tipo: "erro" | "sucesso"; texto: string } | null>(null);
 
   const lidarComLoginSimulado = async () => {
-    if (!nome.trim() || !cpf.trim()) {
-      alert("Por favor, preencha o Nome e o CPF antes de entrar!");
+    if (!cpf.trim()) {
+      setFeedback({ tipo: "erro", texto: "Informe o CPF para entrar." });
       return;
     }
 
     setCarregando(true);
+    setFeedback(null);
+
     try {
-      // Envia os dados para a nossa rota simulada no backend (porta 3000)
+      // Ajuste atual: a identificação do agente é feita pelo CPF cadastrado no Supabase.
       const resposta = await api.post("/usuarios/login", {
-        nome: nome.trim(),
         cpf: cpf.trim()
       });
 
-      // Pega o ID gerado automaticamente pelo mock do backend
       const idRealDoProfissional = resposta.data.id;
+      const nomeProfissional = resposta.data.nome || nome.trim() || "Agente";
 
-      // Guarda os dados no LocalStorage do navegador
-      localStorage.setItem('profissional-id', String(idRealDoProfissional));
-      localStorage.setItem('profissional-nome', nome.trim());
+      localStorage.setItem("profissional-id", String(idRealDoProfissional));
+      localStorage.setItem("profissional-nome", nomeProfissional);
+      if (resposta.data.perfil) {
+        localStorage.setItem("user-profile", resposta.data.perfil);
+      }
 
-      // Força um redirecionamento limpo para atualizar os estados do aplicativo.tsx
+      setFeedback({ tipo: "sucesso", texto: "Agente identificado com sucesso." });
       window.location.href = "/agente";
-
     } catch (error: any) {
       console.error("Erro na identificação do agente:", error);
-      alert("Erro ao conectar com o backend. Certifique-se de que rodou 'npm run dev' no terminal do servidor!");
+      const status = error?.response?.status;
+      const mensagemBackend = error?.response?.data?.erro || error?.response?.data?.mensagem;
+
+      if (status === 400) {
+        setFeedback({ tipo: "erro", texto: mensagemBackend || "Informe um CPF válido." });
+      } else if (status === 404) {
+        setFeedback({ tipo: "erro", texto: mensagemBackend || "CPF não cadastrado." });
+      } else if (!error?.response) {
+        setFeedback({ tipo: "erro", texto: "Erro de conexão com o backend. Verifique se o servidor está rodando na porta 3000." });
+      } else {
+        setFeedback({ tipo: "erro", texto: mensagemBackend || "Não foi possível identificar o agente agora." });
+      }
     } finally {
       setCarregando(false);
     }
@@ -43,8 +56,6 @@ export default function IdentificacaoAgente() {
   return (
     <main className="agente-identificacao-page">
       <section className="agente-identificacao-card" aria-labelledby="identificacao-titulo">
-
-        {/* Input do Nome integrado ao estado React */}
         <label className="agente-identificacao-field nome" htmlFor="nome-agente">
           <span id="identificacao-titulo">Insira seu nome:</span>
           <input
@@ -57,7 +68,6 @@ export default function IdentificacaoAgente() {
           />
         </label>
 
-        {/* Input do CPF integrado ao estado React */}
         <label className="agente-identificacao-field cpf" htmlFor="cpf-agente">
           <span>Insira seu CPF:</span>
           <input
@@ -70,7 +80,6 @@ export default function IdentificacaoAgente() {
           />
         </label>
 
-        {/* Botão original chamando a função assíncrona do Axios */}
         <button
           className="agente-identificacao-button"
           type="button"
@@ -80,6 +89,11 @@ export default function IdentificacaoAgente() {
           {carregando ? "Carregando..." : "Entrar"}
         </button>
 
+        {feedback && (
+          <p className={`agente-identificacao-feedback ${feedback.tipo}`}>
+            {feedback.texto}
+          </p>
+        )}
       </section>
     </main>
   );

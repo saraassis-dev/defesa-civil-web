@@ -13,7 +13,7 @@ import TelaInicial from "./pages/gestor/telaInicial";
 import api from "./services/api";
 import { OfflineService } from "./services/offline.service";
 
-type Tela = "login" | "usuarios" | "detalhes" | "editarCadastro" | "editarFamilia" | "editarFotos";
+type Tela = "login" | "usuarios" | "detalhes" | "editarCadastro" | "editarFamilia" | "editarMembro" | "editarAnimal" | "editarFotos";
 
 type TelaAgente =
   | "login"
@@ -127,7 +127,6 @@ function criarCadastroVazio(idProfissional: number) {
       nomeSocial: "",
       apelido: "",
       cpf: "",
-      rg: "",
       telefone: "",
       telefoneEmergencia: "",
       email: "",
@@ -136,7 +135,6 @@ function criarCadastroVazio(idProfissional: number) {
       estadoCivil: "outro",
       nomePai: "",
       nomeMae: "",
-      profissao: "",
       vulnerabilidade: {
         tipoMobilidade: "normal",
         tipoDeficiencia: "nenhuma",
@@ -251,7 +249,6 @@ export default function App() {
       nomeSocial: "",
       apelido: "",
       cpf: "",
-      rg: "",
       telefone: "",
       telefoneEmergencia: "",
       email: "",
@@ -260,7 +257,6 @@ export default function App() {
       estadoCivil: "outro",
       nomePai: "",
       nomeMae: "",
-      profissao: "",
       vulnerabilidade: {
         tipoMobilidade: "normal",
         tipoDeficiencia: "nenhuma",
@@ -546,6 +542,71 @@ export default function App() {
           }
           onVoltar={() => setTela("editarCadastro")}
           onProximo={() => setTela("editarFotos")}
+          onAdicionarMembro={() => {
+            setIndiceMembroEditando(null);
+            setTela("editarMembro");
+          }}
+          onEditarMembro={(indice?: number) => {
+            setIndiceMembroEditando(typeof indice === "number" ? indice : null);
+            setTela("editarMembro");
+          }}
+          onEditarAnimal={(indice?: number) => {
+            setIndiceAnimalEditando(typeof indice === "number" ? indice : null);
+            setTela("editarAnimal");
+          }}
+        />
+      );
+    }
+
+    if (tela === "editarMembro") {
+      const membroSelecionado =
+        indiceMembroEditando !== null
+          ? cadastroDados.membros[indiceMembroEditando]
+          : null;
+
+      return (
+        <EditarMembro
+          modo={indiceMembroEditando === null ? "adicionar" : "editar"}
+          dados={cadastroDados}
+          membroEditando={membroSelecionado}
+          indiceMembroEditando={indiceMembroEditando}
+          onAtualizarDados={(novosDados: any) =>
+            setCadastroDados((prev) => ({ ...prev, ...novosDados }))
+          }
+          onCancelar={() => {
+            setIndiceMembroEditando(null);
+            setTela("editarFamilia");
+          }}
+          onSalvar={() => {
+            setIndiceMembroEditando(null);
+            setTela("editarFamilia");
+          }}
+        />
+      );
+    }
+
+    if (tela === "editarAnimal") {
+      const animalSelecionado =
+        indiceAnimalEditando !== null
+          ? cadastroDados.animais[indiceAnimalEditando]
+          : null;
+
+      return (
+        <EditarAnimal
+          dados={cadastroDados}
+          animalEditando={animalSelecionado}
+          indiceAnimalEditando={indiceAnimalEditando}
+          onAtualizarDados={(novosDados: any) =>
+            setCadastroDados((prev) => ({ ...prev, ...novosDados }))
+          }
+          onCancelar={() => {
+            setIndiceAnimalEditando(null);
+            setTela("editarFamilia");
+          }}
+          onSalvar={() => {
+            setIndiceAnimalEditando(null);
+            setTela("editarFamilia");
+          }}
         />
       );
     }

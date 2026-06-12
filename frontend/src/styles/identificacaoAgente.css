@@ -71,6 +71,31 @@
   cursor: pointer;
 }
 
+.agente-identificacao-feedback {
+  width: calc(100% - 72px);
+  position: absolute;
+  top: 468px;
+  left: 36px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.agente-identificacao-feedback.erro {
+  background: #ffe8e8;
+  border: 1px solid #b42318;
+  color: #8a1f17;
+}
+
+.agente-identificacao-feedback.sucesso {
+  background: #e7f6ed;
+  border: 1px solid #1f7a3f;
+  color: #175c30;
+}
+
 @media (max-width: 430px) {
   .agente-identificacao-page {
     padding: 20px 12px;
@@ -97,5 +122,9 @@
     width: calc(100% - 120px);
     top: 380px;
     left: 60px;
+  }
+
+  .agente-identificacao-feedback {
+    top: 440px;
   }
 }

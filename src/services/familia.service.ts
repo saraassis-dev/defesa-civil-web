@@ -7,6 +7,7 @@ import {
   FamilyFilters,
   HealthDto,
   HistoryEntry,
+  MemberDto,
   OfflineOperationDto,
   PhotoDto,
   SyncFamiliesResult,
@@ -15,7 +16,8 @@ import {
   SyncOperationsDto,
   SyncOperationsResult,
   TransferResidentsDto,
-  UpdateFamilyDto
+  UpdateFamilyDto,
+  VulnerabilityDto
 } from '../types/dominio.types';
 import { buildHistoryEntries } from '../utils/auditoria.util';
 import { calculatePriorityFromPayload, calculatePriorityScoreFromPayload } from '../utils/prioridade.util';
@@ -410,6 +412,24 @@ export async function updateResponsible(familyId: string, dto: UpdateFamilyDto, 
   const after = await getFamilyDetails(familyId);
   const history = await saveHistory(before, after, actor, dto.motivoAlteracao || 'Atualizacao do responsavel');
   return { familia: await touchAndReloadFamily(familyId, dto), historicoAlteracao: history };
+}
+
+export async function atualizarMembro(familiaId: string, membroId: string, dto: Partial<MemberDto & { vulnerabilidade: Partial<VulnerabilityDto> }>, ator: Actor) {
+  // Atualiza um membro comum garantindo que ele pertence a moradia informada.
+  assertCanEdit(ator.profile);
+  await assertFamilyCanBeEdited(familiaId);
+
+  const pessoa = await familyRepository.findPersonInFamily(familiaId, membroId);
+  if (!pessoa) throw createHttpError(404, 'Membro nao encontrado na familia informada');
+
+  await familyRepository.updatePessoa(membroId, dto);
+  if (dto.vulnerabilidade) await familyRepository.upsertVulnerability(membroId, dto.vulnerabilidade);
+
+  const familia = await touchAndReloadFamily(familiaId);
+  const membroAtualizado = familia.membros.find((membro) => membro.id === membroId);
+  if (!membroAtualizado) throw createHttpError(404, 'Membro atualizado nao encontrado na familia');
+
+  return membroAtualizado;
 }
 
 export async function updateResidence(familyId: string, dto: UpdateFamilyDto, actor: Actor) {
