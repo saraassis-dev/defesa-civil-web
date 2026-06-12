@@ -149,19 +149,6 @@ export async function findPersonInFamily(moradiaId: string, pessoaId: string): P
   return selectMaybeSingle(client, TABLES.pessoa, { id: pessoaId, id_moradia: moradiaId }, 'buscar pessoa na moradia');
 }
 
-// RN04: informa se uma pessoa identificada ja possui vinculo residencial ativo.
-export async function findActiveFamilyIdByPersonId(pessoaId: string): Promise<string | null> {
-  const client: any = getSupabaseClient();
-  const link = await selectMaybeSingle(
-    client,
-    TABLES.vinculo,
-    { id_pessoa: pessoaId, status_vinculo: 'ativo' },
-    'buscar vinculo residencial ativo da pessoa'
-  );
-
-  return link?.id_moradia ? String(link.id_moradia) : null;
-}
-
 // Cria ou atualiza a vulnerabilidade de uma pessoa, sempre normalizando valores padrao.
 export async function upsertVulnerability(pessoaId: string | number, dto: Partial<HealthDto | VulnerabilityDto>): Promise<VulnerabilityDto> {
   const client: any = getSupabaseClient();
@@ -243,9 +230,6 @@ export async function updatePessoa(pessoaId: string, dto: Partial<ResponsibleDto
     renda: dto.renda,
     escolaridade: dto.escolaridade,
     status_vida: dto.statusVida,
-    nome_social: dto.nomeSocial,
-    apelido: dto.apelido,
-    cpf: dto.cpf,
     parentesco: 'parentesco' in dto ? dto.parentesco : undefined,
     situacao_operacional: 'situacaoOperacional' in dto ? dto.situacaoOperacional : undefined
   }), 'atualizar pessoa');
@@ -873,9 +857,6 @@ function toPersonRow(dto: ResponsibleDto | MemberDto, idMoradia: string | number
     renda: dto.renda ?? null,
     escolaridade: dto.escolaridade ?? null,
     status_vida: dto.statusVida || 'ativo',
-    nome_social: 'nomeSocial' in dto ? dto.nomeSocial : undefined,
-    apelido: 'apelido' in dto ? dto.apelido : undefined,
-    cpf: 'cpf' in dto ? dto.cpf : undefined,
     parentesco: 'parentesco' in dto ? dto.parentesco : null,
     situacao_operacional: 'situacaoOperacional' in dto ? (dto.situacaoOperacional || 'presente') : 'presente'
   };
@@ -912,6 +893,7 @@ function toResponsiblePatchRow(dto: Partial<ResponsibleDto>): Row {
     estado_civil: emptyToNull(dto.estadoCivil),
     nome_pai: emptyToNull(dto.nomePai),
     nome_mae: emptyToNull(dto.nomeMae),
+    profissao: emptyToNull(dto.profissao),
     tempo_residencia: emptyToNull(dto.tempoResidencia),
     telefone_emergencia: emptyToNull(dto.telefoneEmergencia)
   };
@@ -990,6 +972,7 @@ function mapResponsible(person: Row, chefe: Row | null, vulnerability?: Vulnerab
     estadoCivil: chefe?.estado_civil ?? null,
     nomePai: chefe?.nome_pai ?? null,
     nomeMae: chefe?.nome_mae ?? null,
+    profissao: chefe?.profissao ?? null,
     tempoResidencia: chefe?.tempo_residencia ?? null,
     telefoneEmergencia: chefe?.telefone_emergencia ?? null,
     vulnerabilidade: vulnerability || normalizeVulnerability()
@@ -1000,9 +983,6 @@ function mapMember(person: Row, vulnerability?: VulnerabilityDto): MemberDto & {
   // Junta dados de PESSOA e VULNERABILIDADE em um morador comum.
   return {
     ...mapPersonBase(person),
-    nomeSocial: person.nome_social ?? null,
-    apelido: person.apelido ?? null,
-    cpf: person.cpf ?? null,
     parentesco: person.parentesco || 'nao_parente',
     situacaoOperacional: person.situacao_operacional || 'presente',
     vulnerabilidade: vulnerability || normalizeVulnerability()
