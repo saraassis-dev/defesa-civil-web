@@ -4107,27 +4107,27 @@ Foi consolidado junto à Defesa Civil de Santo André duas diretrizes mandatóri
 ## 6.2 Análise de Mercado
 
 *a) Visão Geral do Setor*
-O setor de GovTech é caracterizado como o ecossistema de inovação voltado ao desenvolvimento de soluções tecnológicas para a modernização, transparência e eficiência da administração pública. No escopo do projeto GeoRisco Santo André, esse segmento direciona-se especificamente à gestão de riscos socioambientais e à proteção civil.
+O setor de GovTech corresponde ao ecossistema de inovação dedicado ao desenvolvimento de soluções tecnológicas para a modernização, a transparência e a eficiência da administração pública. No âmbito do projeto GeoRisco Santo André, esse segmento direciona-se especificamente à gestão de riscos socioambientais e à proteção civil.
 
-Do ponto de vista tecnológico, observou-se uma convergência estrutural entre sistemas de informação geográfica (SIG), coleta móvel de dados em tempo real e inteligência artificial aplicada à previsão de desastres meteorológicos. Evidenciou-se a viabilidade dessa integração pelo uso de sistemas preditivos por órgãos nacionais como o Cemaden, que emitem alertas antecipados com até seis horas de antecedência à Defesa Civil.
+Do ponto de vista tecnológico, observa-se uma convergência entre sistemas de informação geográfica (SIG), coleta móvel de dados em tempo real e inteligência artificial aplicada à previsão de desastres meteorológicos. A viabilidade dessa integração é evidenciada pelo uso de sistemas preditivos por órgãos nacionais como o Cemaden, que emite alertas com até seis horas de antecedência à Defesa Civil⁴.
 
-Sob a perspectiva regulatória, constatou-se que a atuação municipal é balizada pela Política Nacional de Proteção e Defesa Civil (Lei nº 12.608/2012) e pela Lei nº 14.750/2023, as quais determinam a obrigatoriedade do mapeamento de áreas vulneráveis e do cadastramento de populações expostas a riscos. Adicionalmente, verificou-se que as diretrizes de conformidade com a Lei Geral de Proteção de Dados (LGPD) e as orientações da Estratégia de Governo Digital (Decreto nº 11.350/2023) estabelecem os parâmetros para a governança de dados sensíveis e para a transição dos fluxos operacionais analógicos para plataformas inteiramente digitais. Concluiu-se que o setor apresenta um panorama regulatório e tecnológico altamente favorável à introdução da solução proposta.
+Sob a perspectiva regulatória, a atuação municipal é balizada pela Política Nacional de Proteção e Defesa Civil (Lei nº 12.608/2012)² e pela Lei nº 14.750/2023³, que determinam a obrigatoriedade do mapeamento de áreas vulneráveis e do cadastramento de populações expostas a risco. Adicionalmente, as diretrizes de conformidade com a Lei Geral de Proteção de Dados - LGPD, Lei nº 13.709/2018⁸ - e as orientações da Estratégia de Governo Digital (Decreto nº 11.350/2023)⁹ estabelecem os parâmetros para a governança de dados sensíveis e para a transição de fluxos operacionais analógicos para plataformas digitais. Conclui-se que o setor apresenta um panorama regulatório e tecnológico favorável à introdução da solução proposta.
 
 *b) Tamanho e Crescimento do Mercado*
-Quantitativamente, o mercado global de GovTech foi avaliado em US$ 606 bilhões, estimando-se que atinja a marca de US$ 1,42 trilhão até o ano de 2034, impulsionado por uma taxa de crescimento anual composta (CAGR) de 8%. No cenário nacional, foi registrado um aumento de 493% na oferta de soluções de base tecnológica destinadas ao aprimoramento dos serviços públicos entre os anos de 2020 e 2024, consolidando um ambiente propício à expansão dessas ferramentas.
+Em termos quantitativos, o mercado global de GovTech foi avaliado em US$ 606 bilhões em 2024, com projeção de atingir US$ 1,42 trilhão até 2034, impulsionado por uma taxa de crescimento anual composta (CAGR) de 8%¹⁷. No cenário nacional, o Mapa Govtech 2024, elaborado pela BrazilLab em parceria com a Oracle, registrou um aumento de 493% no número de startups e pequenas e médias empresas que oferecem soluções tecnológicas para o setor público entre 2020 e 2024¹⁸, o que consolidou um ambiente propício à expansão dessas ferramentas.
 
-Localmente, a dimensão da demanda foi quantificada a partir das atualizações do Plano Municipal de Redução de Riscos (PMRR) de Santo André. Foi constatada uma redução expressiva no número de moradias classificadas nos graus de risco alto e muito alto (R3 e R4) devido a intervenções estruturais de drenagem, contenção de encostas e políticas habitacionais preventivas.
+Localmente, a dimensão da demanda foi caracterizada a partir das atualizações do Plano Municipal de Redução de Riscos (PMRR) de Santo André, fornecidas pela Defesa Civil municipal⁵. Constatou-se uma redução no número de moradias classificadas nos graus de risco alto e muito alto (R3 e R4), atribuída a intervenções estruturais de drenagem, contenção de encostas e políticas habitacionais preventivas.
 
-Contudo, observou-se que a permanência de habitações em setores de monitoramento contínuo justifica a necessidade de uma ferramenta estruturada de cadastro. Identificou-se que o desafio central migrou da mera identificação do perigo imediato para a exigência de atualização, acompanhamento e organização permanente dos dados socioestruturais das famílias residentes em territórios vulneráveis. Assim, consolidou-se um mercado expansivo que demanda a articulação direta entre a Defesa Civil, programas de regularização fundiária e a produção de Habitações de Interesse Social (HIS), nos quais o GeoRisco atuará como base analítica atualizada.
+Observou-se, contudo, que a permanência de habitações em setores de monitoramento contínuo justifica a necessidade de uma ferramenta estruturada de cadastro. O desafio central deslocou-se da identificação do perigo imediato para a atualização, o acompanhamento e a organização permanente dos dados socioestruturais das famílias residentes em territórios vulneráveis. Consolidou-se, assim, um mercado expansivo que demanda a articulação entre a Defesa Civil, programas de regularização fundiária e a produção de Habitações de Interesse Social (HIS), no qual o GeoRisco atuará como base analítica atualizada.
 
 *c) Tendências de Mercado*
-Identificaram-se macrotendências tecnológicas e mercadológicas com impacto direto na adoção e sustentabilidade do projeto GeoRisco. A primeira tendência consiste no emprego intensivo de inteligência artificial, sensoriamento remoto e imageamento por satélite de alta resolução voltados à modelagem preditiva e gestão de crises climáticas, estabelecendo um horizonte para futuras expansões modulares da plataforma em análises de cenários.
+Identificaram-se macrotendências tecnológicas e mercadológicas com impacto direto na adoção e na sustentabilidade do projeto GeoRisco. A primeira refere-se ao emprego intensivo de inteligência artificial, sensoriamento remoto e imageamento por satélite de alta resolução voltados à modelagem preditiva e à gestão de crises climáticas, estabelecendo um horizonte para futuras expansões modulares da plataforma em análises de cenários.
 
-A segunda tendência mapeada refere-se à digitalização e unificação de ecossistemas de dados governamentais, amparada pelas diretrizes nacionais de governo digital. Esse movimento valida o escopo inicial da aplicação, focado na substituição de processos analógicos manuais pela centralização em uma base única, estruturada e compartilhável entre secretarias.
+A segunda tendência refere-se à digitalização e à unificação de ecossistemas de dados governamentais, amparada pelas diretrizes nacionais de governo digital estabelecidas pelo Decreto nº 11.350/2023⁹. Esse movimento valida o escopo inicial da aplicação, voltado à substituição de processos manuais pela centralização em uma base única, estruturada e compartilhável entre secretarias, alinhando-se ao avanço observado na adoção de soluções digitais pela gestão pública brasileira¹⁴.
 
-A terceira tendência relevante envolve o desenvolvimento de soluções móveis orientadas pelo conceito offline-first. Foi constatado que a capacidade de coletar dados estruturados e registros fotográficos em campo sem dependência de conectividade contínua é um diferencial crítico para operações em áreas periféricas ou encostas com instabilidade crônica de sinal de rede.
+A terceira tendência envolve o desenvolvimento de soluções móveis orientadas pelo conceito offline-first. Constatou-se que a capacidade de coletar dados estruturados e registros fotográficos em campo sem dependência de conectividade contínua constitui um diferencial crítico para operações em áreas periféricas ou em encostas com instabilidade crônica de sinal de rede.
 
-Por fim, observou-se uma crescente exigência por mecanismos rigorosos de governança, anonimização e segurança da informação aplicados a populações vulneráveis, reforçando a necessidade de conformidade nativa com a LGPD. Concluiu-se que as tendências validadas validam a relevância do escopo atual do produto e indicam caminhos consolidados para sua evolução tecnológica de longo prazo.
+Por fim, observou-se uma exigência crescente por mecanismos rigorosos de governança, anonimização e segurança da informação aplicados a populações vulneráveis, reforçando a necessidade de conformidade nativa com a LGPD⁸. Conclui-se que as tendências identificadas reforçam a relevância do escopo atual do produto e indicam caminhos consolidados para sua evolução tecnológica de longo prazo.
 
 
 ## 6.3 Análise da Concorrência
@@ -4142,22 +4142,23 @@ Por fim, observou-se uma crescente exigência por mecanismos rigorosos de govern
 ## 6.4 Público-Alvo
 
 *a) Segmentação de Mercado*
-A segmentação de mercado foi delimitada ao ambiente institucional e geográfico do município de Santo André, abrangendo os atores impactados diretamente pela ferramenta. Mapearam-se três segmentos fundamentais:
+A segmentação foi delimitada ao ambiente institucional e geográfico do município de Santo André, abrangendo os atores impactados diretamente pela ferramenta. Mapearam-se três segmentos interdependentes, que caracterizam um modelo de segmentação multilateral, no qual o valor gerado para um grupo depende diretamente do uso da plataforma pelos demais segmentos:
 
-Usuários Operacionais Internos: Constituído pelos agentes de campo da Defesa Civil (responsáveis pela coleta socioestrutural georreferenciada) e pelos gestores do órgão (encarregados da análise macro, triagem e ativação dos planos de contingência).
-Órgãos Públicos Parceiros: Composto pelas secretarias municipais de Desenvolvimento Urbano e Habitação, Assistência Social, Saúde, Infraestrutura e Obras, além de departamentos de atuação territorial específica (como Paranapiacaba e Parque Andreense), que demandam o compartilhamento de dados para ações preventivas transversais.
-Segmento Comunitário: Representado pelos Núcleos Comunitários de Proteção e Defesa Civil (NUPDECs), fundamentais na sensibilização, engajamento e atualização capilar das informações nos territórios.
+Usuários Operacionais Internos: agentes de campo da Defesa Civil, responsáveis pela coleta socioestrutural georreferenciada, e gestores do órgão, encarregados da análise macro, da triagem e da ativação dos planos de contingência.
+Órgãos Públicos Parceiros: secretarias municipais de Desenvolvimento Urbano e Habitação, Assistência Social, Saúde, e Infraestrutura e Obras, além de departamentos de atuação territorial específica (como Paranapiacaba e Parque Andreense), que demandam o compartilhamento de dados para ações preventivas transversais.
+Segmento Comunitário: Núcleos Comunitários de Proteção e Defesa Civil (NUPDECs), fundamentais para a sensibilização, o engajamento e a atualização capilar das informações nos territórios.
 
-Geograficamente, delimitou-se que os beneficiários diretos estão concentrados nos setores prioritários de risco mapeados pelo município, destacando-se bairros como Jardim Irene, Recreio da Borda do Campo, Cata Preta, Sítio dos Vianas, Vila América e Paranapiacaba. Concluiu-se que o mercado consumidor da aplicação restringe-se à estrutura administrativa governamental de Santo André e à população residente em territórios de vulnerabilidade socioambiental cadastrados.
+Geograficamente, os beneficiários diretos concentram-se nos setores prioritários de risco mapeados pelo município, destacando-se bairros como Jardim Irene, Recreio da Borda do Campo, Cata Preta, Sítio dos Vianas, Vila América e Paranapiacaba. Conclui-se que o público-alvo institucional da aplicação restringe-se à estrutura administrativa governamental de Santo André e à população residente em territórios de vulnerabilidade socioambiental cadastrados.
 
 
-*b) Perfil do Público-Alvo (até 250 palavras)*
-O perfil do público-alvo foi delineado com base nas proto-personas construídas para o projeto (Jorge Faria, agente de campo, e Nayara Macedo, gestora).
+*b) Perfil do Público-Alvo*
+O perfil do público-alvo foi delineado a partir das proto-personas construídas para o projeto: Jorge Faria, agente de campo, e Nayara Macedo, gestora.
 
 No aspecto demográfico, identificou-se o corpo técnico operacional externo, composto por servidores de campo que atuam sob condições climáticas e geográficas adversas, utilizando dispositivos móveis em áreas de infraestrutura precária. Paralelamente, caracterizou-se o perfil gerencial e estratégico, composto por gestores administrativos que demandam visões analíticas agregadas para subsidiar decisões emergenciais e o Plano de Contingência municipal.
-No aspecto comportamental, constatou-se que a rotina operacional atual é fortemente baseada em formulários físicos em papel e planilhas descentralizadas, cenário que gera uma resistência potencial à transição para sistemas digitais em momentos de alta pressão operacional (risco mapeado como R5).
 
-Quanto às necessidades específicas, os agentes de campo demandam uma interface simplificada com captura automatizada de coordenadas GPS, registros fotográficos legíveis e suporte a redes de baixa conectividade. Em contrapartida, os gestores necessitam de painéis dotados de filtros dinâmicos por faixa etária, morbidades e criticidade de risco. Mapeou-se que as principais dores compreendem o retrabalho gerado por perdas de fichas físicas e o atraso na identificação de grupos prioritários (idosos, crianças e PCDs) em evacuações. As expectativas estão centradas na otimização do tempo de pronta-resposta e no aumento da eficiência preventiva institucional.
+No aspecto comportamental, constatou-se que a rotina operacional vigente é fortemente baseada em formulários físicos e planilhas descentralizadas, cenário que gera resistência potencial à transição para sistemas digitais em momentos de alta pressão operacional (risco mapeado como R5).
+
+Quanto às necessidades específicas, os agentes de campo demandam uma interface simplificada, com captura automatizada de coordenadas GPS, registros fotográficos legíveis e suporte a redes de baixa conectividade. Os gestores, por sua vez, necessitam de painéis com filtros dinâmicos por faixa etária, morbidades e criticidade de risco. As principais dores identificadas compreendem o retrabalho gerado pela perda de fichas físicas e o atraso na identificação de grupos prioritários (idosos, crianças e PCDs) durante evacuações. As expectativas concentram-se na otimização do tempo de pronta-resposta e no aumento da eficiência preventiva institucional.
 
 
 ## 6.5 Posicionamento
@@ -4176,7 +4177,6 @@ O Business Model Canvas foi estruturado e adaptado à natureza de uma solução 
 <img src="assets/canvas.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
-
 
 ## 6.7 Estratégia de Marketing 
 
@@ -4234,6 +4234,10 @@ sssry3n1-007. <br>
 <sup>15</sup>STANDISH GROUP. CHAOS Report. West Yarmouth, MA: Standish Group International, 1994–2013. Disponível em: https://www.standishgroup.com. Acesso em: 29 abr. 2026. [Síntese disponível em: https://caosdeuso.wordpress.com/2010/05/31/relatorio-do-caos/] <br>
 
 <sup>16</sup>TEIXEIRA, E. et al. RAPHE: Um Framework para Gestão de Riscos em Projetos Acadêmicos. Revista Ibérica de Sistemas e Tecnologias de Informação (RISTI), n. E59, p. 51–66, set. 2023. Disponível em: https://scielo.pt/scielo.php?script=sci_arttext&pid=S1646-98952023000300051. Acesso em: 29 abr. 2026. <br>
+
+<sup>17</sup>WORLD ECONOMIC FORUM (WEF). GovTech will be US$1.4 trillion opportunity by 2034. GovInsider, jan. 2025. Disponível em: https://govinsider.asia/intl-en/article/govtech-will-be-usdollar14-trillion-opportunity-by-2034-says-wef. Acesso em: 12 jun. 2026. <br>
+
+<sup>18</sup>BRAZILLAB; ORACLE. Mapa Govtech Brasil 2024. São Paulo: BrazilLab, 2024. Disponível em: https://www.brazillab.org.br/mapa-govtech. Acesso em: 12 jun. 2026. <br>
 
 # <a name="c9"></a>Anexos
 
