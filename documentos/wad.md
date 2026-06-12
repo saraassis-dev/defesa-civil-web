@@ -4174,9 +4174,11 @@ O Business Model Canvas foi estruturado e adaptado à natureza de uma solução 
 
 <div align="center">
 <sub>Figura 45 - Business Model Canvas. </sub>
-<img src="assets/canvas.png">
+<img src="assets/canvasModel.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
+[clique aqui para acessar o modelo](https://canva.link/zie6pibg99y9jxb)
 
 ## 6.7 Estratégia de Marketing 
 
