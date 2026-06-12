@@ -71,7 +71,7 @@ describe('Service de membros, saúde e responsável', () => {
     });
   });
 
-  test('CT23: atualiza endereço, construção e avaliação de risco da residência', async () => {
+  test('CT23/RN07: atualiza endereço, construção e avaliação de risco da residência', async () => {
     repositorio.findFamilyStatus.mockResolvedValue('ativo');
     repositorio.findFamilyAggregateById.mockResolvedValue(familyAggregate());
     repositorio.updateEndereco.mockResolvedValue();
@@ -91,7 +91,7 @@ describe('Service de membros, saúde e responsável', () => {
     expect(repositorio.updateAvaliacaoRisco).toHaveBeenCalled();
   });
 
-  test('CT24: adiciona foto ao endereço da família', async () => {
+  test('CT24/sem RN-RF013: adiciona foto ao endereço da família', async () => {
     repositorio.findEnderecoByMoradiaId.mockResolvedValue({ id: 'e1' });
     repositorio.insertPhoto.mockResolvedValue({
       id: 'f1',
@@ -107,7 +107,7 @@ describe('Service de membros, saúde e responsável', () => {
     })).resolves.toMatchObject({ id: 'f1' });
   });
 
-  test('CT25: retorna 404 quando a família não possui endereço para a foto', async () => {
+  test('CT25/sem RN-RF013: retorna 404 quando a família não possui endereço para a foto', async () => {
     repositorio.findEnderecoByMoradiaId.mockResolvedValue(null);
 
     await expect(addPhoto('1', {

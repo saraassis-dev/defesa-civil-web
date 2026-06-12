@@ -90,14 +90,14 @@ describe('Service de família e sincronização', () => {
     }))).rejects.toMatchObject({ statusCode: 400 });
   });
 
-  test('CT07: cria família válida por meio do repositório', async () => {
+  test('CT07/RN01: cria família válida por meio do repositório', async () => {
     repositorio.createFamilyAggregate.mockResolvedValue(familyAggregate());
 
     await expect(createFamilyAggregate(familyDto()))
       .resolves.toMatchObject({ idMoradia: '1' });
   });
 
-  test('CT08: pagina a listagem de famílias com limite controlado', async () => {
+  test('CT08/sem RN-RF010: pagina a listagem de famílias com limite controlado', async () => {
     repositorio.findFamilies.mockResolvedValue([
       familyAggregate({ id: '1' }),
       familyAggregate({ id: '2' }),

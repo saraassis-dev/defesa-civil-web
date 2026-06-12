@@ -43,7 +43,8 @@ async function syncOperations(server: { baseUrl: string }, operacoes: Record<str
 }
 
 function uniqueOfflineId(suffix: string) {
-  return `rf002-${Date.now()}-${Math.random().toString(36).slice(2)}-${suffix}`;
+  const runId = process.env.SUPABASE_TEST_RUN_ID || 'manual';
+  return `itest-${runId}-${Date.now()}-${Math.random().toString(36).slice(2)}-${suffix}`;
 }
 
 integrationTest('POST /familias cria familia e aplica prioridade maxima para acamado', async () => {
@@ -148,22 +149,48 @@ integrationTest('[POST /familias/sincronizar][RF002/sincronizacao offline] reuti
 
 integrationTest('GET /familias/mapa retorna pontos georreferenciados', async () => {
   const server = await startTestServer();
+  const bairro = `Bairro ${uniqueOfflineId('mapa')}`;
 
-  await postFamily(server);
-  const response = await fetch(`${server.baseUrl}/familias/mapa?bairro=Vila%20Luzita`);
+  const created = await postFamily(server, {
+    endereco: {
+      rua: 'Rua A',
+      numero: '100',
+      bairro,
+      coordenadas: { latitude: -23.7, longitude: -46.5 }
+    }
+  });
+  const response = await fetch(`${server.baseUrl}/familias/mapa?bairro=${encodeURIComponent(bairro)}`);
   const body = await response.json();
 
   assert.equal(response.status, 200);
   assert.equal(body.totalPontos, 1);
+  assert.equal(body.pontos[0].idMoradia, created.familia.id);
   assert.equal(body.pontos[0].totalMoradores, 2);
   await server.close();
 });
 
 integrationTest('GET /familias e GET /familias/busca retornam somente cadastros ativos por padrao', async () => {
   const server = await startTestServer();
+  const nomeBusca = `Maria ${uniqueOfflineId('busca-ativos')}`;
 
-  const active = await postFamily(server);
-  const inactive = await postFamily(server);
+  const active = await postFamily(server, {
+    responsavel: {
+      nomeCompleto: nomeBusca,
+      dataNascimento: '1980-05-10',
+      sexo: 'feminino',
+      telefone: '11999999999',
+      vulnerabilidade: { tipoMobilidade: 'normal' }
+    }
+  });
+  const inactive = await postFamily(server, {
+    responsavel: {
+      nomeCompleto: `${nomeBusca} Inativa`,
+      dataNascimento: '1980-05-10',
+      sexo: 'feminino',
+      telefone: '11999999999',
+      vulnerabilidade: { tipoMobilidade: 'normal' }
+    }
+  });
 
   await fetch(`${server.baseUrl}/familias/${inactive.familia.id}/inativar`, {
     method: 'PUT',
@@ -173,21 +200,25 @@ integrationTest('GET /familias e GET /familias/busca retornam somente cadastros 
 
   const listResponse = await fetch(`${server.baseUrl}/familias`);
   const listBody = await listResponse.json();
-  const searchResponse = await fetch(`${server.baseUrl}/familias/busca?nome=Maria`);
+  const searchResponse = await fetch(`${server.baseUrl}/familias/busca?nome=${encodeURIComponent(nomeBusca)}`);
   const searchBody = await searchResponse.json();
 
   assert.equal(listResponse.status, 200);
-  assert.equal(listBody.total, 1);
-  assert.equal(listBody.registros[0].id, active.familia.id);
+  assert.ok(listBody.registros.some((item: Record<string, any>) => item.id === active.familia.id));
+  assert.equal(listBody.registros.some((item: Record<string, any>) => item.id === inactive.familia.id), false);
   assert.equal(searchResponse.status, 200);
   assert.equal(searchBody.total, 1);
+  assert.equal(searchBody.registros[0].id, active.familia.id);
   await server.close();
 });
 
 integrationTest('GET /familias/busca combina filtros de setor, vulnerabilidade e prioridade', async () => {
   const server = await startTestServer();
+  const setor = `Setor ${uniqueOfflineId('filtros')}`;
 
-  await postFamily(server);
+  const expected = await postFamily(server, {
+    avaliacaoRisco: { areaRisco: setor, observacoes: 'Encosta monitorada' }
+  });
   await postFamily(server, {
     endereco: {
       rua: 'Rua B',
@@ -212,12 +243,12 @@ integrationTest('GET /familias/busca combina filtros de setor, vulnerabilidade e
     }]
   });
 
-  const response = await fetch(`${server.baseUrl}/familias/busca?setor_risco=Setor%201&vulnerabilidade=acamado&prioridade=maxima`);
+  const response = await fetch(`${server.baseUrl}/familias/busca?setor_risco=${encodeURIComponent(setor)}&vulnerabilidade=acamado&prioridade=maxima`);
   const body = await response.json();
 
   assert.equal(response.status, 200);
   assert.equal(body.total, 1);
-  assert.equal(body.registros[0].moradia.setorRisco, 'Setor 1');
+  assert.equal(body.registros[0].id, expected.familia.id);
   await server.close();
 });
 
@@ -491,7 +522,16 @@ test('GET /usuarios/permissoes retorna permissoes por perfil', async () => {
 
 integrationTest('GET /relatorios/exportar retorna CSV para gestor', async () => {
   const server = await startTestServer();
-  await postFamily(server);
+  const nomeRelatorio = `Maria ${uniqueOfflineId('relatorio')}`;
+  await postFamily(server, {
+    responsavel: {
+      nomeCompleto: nomeRelatorio,
+      dataNascimento: '1980-05-10',
+      sexo: 'feminino',
+      telefone: '11999999999',
+      vulnerabilidade: { tipoMobilidade: 'normal' }
+    }
+  });
 
   const response = await fetch(`${server.baseUrl}/relatorios/exportar?perfil=gestor`);
   const csv = await response.text();
@@ -500,7 +540,7 @@ integrationTest('GET /relatorios/exportar retorna CSV para gestor', async () => 
   assert.equal(response.headers.get('content-type')?.includes('text/csv'), true);
   assert.equal(response.headers.get('content-disposition'), 'attachment; filename="relatorio-familias-2026.csv"');
   assert.ok(csv.includes('"ID";"Responsável";"Bairro";"Área de Risco";"Grau de Risco";"Prioridade";"Total de Moradores";"Status"'));
-  assert.ok(csv.includes('Maria Silva'));
+  assert.ok(csv.includes(nomeRelatorio));
   await server.close();
 });
 

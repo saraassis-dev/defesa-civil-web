@@ -33,6 +33,7 @@ export interface MoradiaModel {
   destino_evacuacao: string | null;
   data_criacao: string;
   meio_recebimento_alerta: string | null;
+  possui_veiculo: boolean | null;
   status: StatusCadastro;
   offline_id: string | null;
   sincronizado_em: string | null;
@@ -51,6 +52,7 @@ export interface EnderecoModel {
   complemento: string | null;
   cidade: string;
   cep: string | null;
+  pais: string;
   referencia: string | null;
   coordenadas: unknown | null;
   estado: string;
@@ -94,6 +96,7 @@ export interface ChefeFamiliaModel {
   id_moradia: number;
   id_pessoa: number;
   nome_social: string | null;
+  apelido: string | null;
   cpf: string | null;
   rg: string | null;
   telefone: string | null;
@@ -129,6 +132,7 @@ export interface AnimalModel {
   especie: EspecieAnimal;
   quantidade: number;
   observacoes: string | null;
+  fotos: Array<{ tipo?: TipoFoto; url: string }> | null;
 }
 
 export interface FotoModel {

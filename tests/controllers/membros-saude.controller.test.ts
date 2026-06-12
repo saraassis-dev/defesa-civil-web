@@ -46,6 +46,16 @@ describe('Endpoints de membros, saúde e responsável', () => {
     expect(resposta.body.detalhes[0]).toContain('periodoGestacional');
   });
 
+  test('CI35 POST /familias/:id/saude: retorna 404 para pessoa ausente na família', async () => {
+    repositorio.findPersonInFamily.mockResolvedValue(null);
+
+    const resposta = await request(aplicacao)
+      .post('/familias/404/saude')
+      .send({ pessoaId: '10', tipoMobilidade: 'normal' });
+
+    expect(resposta.status).toBe(404);
+  });
+
   test('CI20 PUT /familias/:id/responsavel: atualiza nome social do responsável', async () => {
     const atualizado = familyAggregate({
       responsavel: { ...familyAggregate().responsavel, nomeSocial: 'Maria Social' }
@@ -80,6 +90,26 @@ describe('Endpoints de membros, saúde e responsável', () => {
     expect(resposta.status).toBe(403);
   });
 
+  test('CI36 PUT /familias/:id/responsavel: rejeita payload vazio', async () => {
+    const resposta = await request(aplicacao)
+      .put('/familias/1/responsavel')
+      .set('x-user-profile', 'gestor')
+      .send({});
+
+    expect(resposta.status).toBe(400);
+  });
+
+  test('CI37 PUT /familias/:id/responsavel: retorna 404 para família inexistente', async () => {
+    repositorio.findFamilyStatus.mockResolvedValue(null);
+
+    const resposta = await request(aplicacao)
+      .put('/familias/404/responsavel')
+      .set('x-user-profile', 'gestor')
+      .send({ nomeSocial: 'Maria Social' });
+
+    expect(resposta.status).toBe(404);
+  });
+
   test('CI22 PUT /familias/:id/residencia: atualiza os dados da residência', async () => {
     repositorio.findFamilyStatus.mockResolvedValue('ativo');
     repositorio.findFamilyAggregateById.mockResolvedValue(familyAggregate());
@@ -95,6 +125,35 @@ describe('Endpoints de membros, saúde e responsável', () => {
 
     expect(resposta.status).toBe(200);
     expect(repositorio.updateEndereco).toHaveBeenCalled();
+  });
+
+  test('CI38 PUT /familias/:id/residencia: rejeita payload vazio', async () => {
+    const resposta = await request(aplicacao)
+      .put('/familias/1/residencia')
+      .set('x-user-profile', 'gestor')
+      .send({});
+
+    expect(resposta.status).toBe(400);
+  });
+
+  test('CI39 PUT /familias/:id/residencia: bloqueia edição por analista', async () => {
+    const resposta = await request(aplicacao)
+      .put('/familias/1/residencia')
+      .set('x-user-profile', 'analista')
+      .send({ endereco: { bairro: 'Bairro Novo' } });
+
+    expect(resposta.status).toBe(403);
+  });
+
+  test('CI40 PUT /familias/:id/residencia: retorna 404 para família inexistente', async () => {
+    repositorio.findFamilyStatus.mockResolvedValue(null);
+
+    const resposta = await request(aplicacao)
+      .put('/familias/404/residencia')
+      .set('x-user-profile', 'gestor')
+      .send({ endereco: { bairro: 'Bairro Novo' } });
+
+    expect(resposta.status).toBe(404);
   });
 
   test('CI23 POST /familias/:id/fotos: adiciona foto válida', async () => {
@@ -121,6 +180,16 @@ describe('Endpoints de membros, saúde e responsável', () => {
       .send({ tipo: 'fachada' });
 
     expect(resposta.status).toBe(400);
+  });
+
+  test('CI41 POST /familias/:id/fotos: retorna 404 quando a família não possui endereço', async () => {
+    repositorio.findEnderecoByMoradiaId.mockResolvedValue(null);
+
+    const resposta = await request(aplicacao)
+      .post('/familias/404/fotos')
+      .send({ tipo: 'fachada', url: 'https://foto.test/fachada.jpg' });
+
+    expect(resposta.status).toBe(404);
   });
 
   test('CI25 POST /familias/:id/animais: registra animal com espécie válida', async () => {
@@ -150,6 +219,28 @@ describe('Endpoints de membros, saúde e responsável', () => {
 
     expect(resposta.status).toBe(400);
     expect(resposta.body.detalhes[0]).toContain('RN16');
+  });
+
+  test('CI42 POST /familias/:id/animais: bloqueia cadastro em família inativa', async () => {
+    repositorio.findFamilyAggregateById.mockResolvedValue(familyAggregate({
+      moradia: { ...familyAggregate().moradia, status: 'inativo' }
+    }));
+
+    const resposta = await request(aplicacao)
+      .post('/familias/1/animais')
+      .send({ animais: [{ especie: 'cao', porte: 'medio', quantidade: 1 }] });
+
+    expect(resposta.status).toBe(403);
+  });
+
+  test('CI43 POST /familias/:id/animais: retorna 404 para família inexistente', async () => {
+    repositorio.findFamilyAggregateById.mockResolvedValue(null);
+
+    const resposta = await request(aplicacao)
+      .post('/familias/404/animais')
+      .send({ animais: [{ especie: 'cao', porte: 'medio', quantidade: 1 }] });
+
+    expect(resposta.status).toBe(404);
   });
 
   test('CI27 POST /imoveis/:id/sinais-risco: registra sinal observado com foto', async () => {
@@ -182,6 +273,36 @@ describe('Endpoints de membros, saúde e responsável', () => {
     expect(resposta.status).toBe(400);
   });
 
+  test('CI44 POST /imoveis/:id/sinais-risco: retorna conflito de versão', async () => {
+    repositorio.findFamilySyncMetadata.mockResolvedValue({
+      versao: 2,
+      dataAtualizacao: '2026-06-12T10:00:00.000Z',
+      ultimaMutacaoCliente: null
+    });
+
+    const resposta = await request(aplicacao)
+      .post('/imoveis/1/sinais-risco')
+      .send({
+        baseVersion: 1,
+        avaliacaoRisco: { observacoes: 'Trinca estrutural' }
+      });
+
+    expect(resposta.status).toBe(409);
+  });
+
+  test('CI45 POST /imoveis/:id/sinais-risco: retorna 404 para imóvel inexistente', async () => {
+    repositorio.findFamilySyncMetadata.mockResolvedValue(null);
+
+    const resposta = await request(aplicacao)
+      .post('/imoveis/404/sinais-risco')
+      .send({
+        baseVersion: 1,
+        avaliacaoRisco: { observacoes: 'Trinca estrutural' }
+      });
+
+    expect(resposta.status).toBe(404);
+  });
+
   test('CI29 GET /usuarios/permissoes: retorna permissões do analista', async () => {
     const resposta = await request(aplicacao)
       .get('/usuarios/permissoes')
@@ -196,6 +317,16 @@ describe('Endpoints de membros, saúde e responsável', () => {
     const resposta = await request(aplicacao)
       .get('/usuarios/permissoes')
       .set('x-user-profile', 'agente_campo');
+
+    expect(resposta.status).toBe(200);
+    expect(resposta.body.perfil).toBe('agente_campo');
+    expect(resposta.body.permissoes).not.toContain('relatorios:exportar');
+  });
+
+  test('CI46 GET /usuarios/permissoes: restringe perfil desconhecido conforme RN10', async () => {
+    const resposta = await request(aplicacao)
+      .get('/usuarios/permissoes')
+      .set('x-user-profile', 'visitante');
 
     expect(resposta.status).toBe(200);
     expect(resposta.body.perfil).toBe('agente_campo');

@@ -4163,12 +4163,12 @@ Nesse exemplo, o Arrange configura a resposta do repository, o Act envia a requi
 ```text
 $ npm test
 Test Suites: 5 passed, 5 total
-Tests:       70 passed, 70 total
+Tests:       86 passed, 86 total
 Exit code:   0
 
 $ npm test -- --coverage
-Cobertura global de linhas: 85,05%
-Cobertura de linhas em Service: 93,20%
+Cobertura global de linhas: 85,63%
+Cobertura de linhas em Service: 93,60%
 ```
 
 Os resultados superam os mínimos exigidos de 50% de cobertura global e 80% na camada Service. Os casos unitários, os testes de endpoints e as evidências completas são apresentados nas subseções 5.1.2, 5.1.3 e 5.1.4. O relatório complementar está disponível em `documentos/relatorio-testes-automatizados.md`.
@@ -4184,7 +4184,7 @@ Os resultados superam os mínimos exigidos de 50% de cobertura global e 80% na c
 | CT05 | `createFamilyAggregate` | RN04 | RF003 | Pessoa em residência ativa | Erro 422 |
 | CT06 | `createFamilyAggregate` | RN14 | RF001 | Localização manual sem justificativa | Erro 400 |
 | CT07 | `createFamilyAggregate` | RN01 | RF001 | Cadastro válido | Família criada |
-| CT08 | `listFamilies` | — | RF010 | Paginação | Lista paginada |
+| CT08 | `listFamilies` | Não se aplica | RF010 | Paginação; RF sem RN associada na matriz | Lista paginada |
 | CT09 | `syncOfflineFamilies` | RN03 | RF002 | `offlineId` existente | Reutilizado |
 | CT10 | `syncOfflineFamilies` | RN02, RN03 | RF002 | Cadastro offline novo | Sincronizado |
 | CT11 | `syncOfflineFamilies` | RN03 | RF002 | Falha parcial | Lote preservado |
@@ -4199,29 +4199,46 @@ Os resultados superam os mínimos exigidos de 50% de cobertura global e 80% na c
 | CT20 | `registerResidentHealth` | RN11 | RF009 | Gestante sem período | Erro 400 |
 | CT21 | `registerResidentHealth` | RN11 | RF009 | Lactante com período | Registro aceito |
 | CT22 | `updateResponsible` | RN05 | RF014 | Nome social | Atualização auditada |
-| CT23 | `updateResidence` | — | RF015, RF016 | Residência | Blocos atualizados |
-| CT24 | `addPhoto` | — | RF013 | Foto válida | Foto criada |
-| CT25 | `addPhoto` | — | RF013 | Endereço inexistente | Erro 404 |
+| CT23 | `updateResidence` | RN07 | RF015, RF016 | Residência e avaliação de risco | Blocos atualizados |
+| CT24 | `addPhoto` | Não se aplica | RF013 | Foto válida; RF sem RN associada na matriz | Foto criada |
+| CT25 | `addPhoto` | Não se aplica | RF013 | Endereço inexistente; RF sem RN associada na matriz | Erro 404 |
 | CT26 | `addAnimals` | RN16 | RF018 | Sem espécie | Erro 400 |
 | CT27 | `addAnimals` | RN16 | RF018 | Espécie válida | Animal criado |
 | CT28 | `registerRiskSigns` | RN07 | RF016 | Sinal com foto | Foto classificada |
 | CT29 | `getPermissions` | RN10 | RF008 | Agente de campo | Permissões restritas |
 
-**CT01 — RN01.** Arrange: DTO sem `endereco`. Act: chamada de `createFamilyAggregate`. Assert: erro 400 e repository não chamado. O teste é determinístico por usar entrada fixa e falha se um cadastro puder começar sem endereço de moradia.
+**CT01 — RN01.** Arrange: DTO sem `endereco`. Act: chamada de `createFamilyAggregate`. Assert: erro 400 e repository não chamado. **Determinismo:** entrada fixa, repository mockado e nenhum I/O externo. **Caminho de falha:** o teste falha se um cadastro puder começar sem endereço de moradia.
 
-**CT02 — RN06.** Arrange: família com membro `acamado`. Act: cálculo da prioridade. Assert: prioridade máxima e pontuação maior ou igual a 100. O caminho de falha detecta a remoção da mobilidade da fórmula.
+**CT02 — RN06.** Arrange: família com membro `acamado`. Act: cálculo da prioridade. Assert: prioridade máxima e pontuação maior ou igual a 100. **Determinismo:** cálculo puro sobre fixture fixa, sem relógio, banco ou rede. **Caminho de falha:** detecta a remoção da mobilidade da fórmula.
 
-**CT03 — RN07.** Arrange: imóvel R4 sem vulnerabilidade especial. Act: cálculo da prioridade. Assert: prioridade alta. O caminho de falha detecta quando o grau de risco deixa de compor o cálculo.
+**CT03 — RN07.** Arrange: imóvel R4 sem vulnerabilidade especial. Act: cálculo da prioridade. Assert: prioridade alta. **Determinismo:** cálculo puro com grau de risco controlado e sem dependências externas. **Caminho de falha:** detecta quando o grau de risco deixa de compor o cálculo.
 
-**CT04 — RN08.** Arrange: repository retorna cadastro inativo. Act: nova tentativa de inativação. Assert: erro 409 e nenhuma atualização. O caminho de falha detecta repetição indevida da transição.
+**CT04 — RN08.** Arrange: repository retorna cadastro inativo. Act: nova tentativa de inativação. Assert: erro 409 e nenhuma atualização. **Determinismo:** estado do cadastro totalmente definido pelo mock e mocks reiniciados antes do teste. **Caminho de falha:** detecta repetição indevida da transição.
 
-**CT05 — RN04.** Arrange: pessoa identificada e vínculo ativo em outra moradia. Act: tentativa de cadastro. Assert: erro 422 e nenhuma persistência. O caminho de falha detecta duplicidade residencial ativa.
+**CT05 — RN04.** Arrange: pessoa identificada e vínculo ativo em outra moradia. Act: tentativa de cadastro. Assert: erro 422 e nenhuma persistência. **Determinismo:** vínculo ativo retornado por mock fixo, sem Supabase. **Caminho de falha:** detecta duplicidade residencial ativa.
 
 Os CT01–CT29 são complementados por testes em português dos métodos compartilhados do Service, necessários para preservar cobertura da camada sem excluir código do relatório.
 
 ### 5.1.3. Testes de Integração de Endpoints (black-box)
 
-Foram cobertos os 14 endpoints definidos para os dois recortes funcionais. Os testes usam Supertest sobre `createApp()`, sem `listen()` e sem Supabase real.
+Foram cobertos os 14 endpoints definidos para os dois recortes funcionais. Os testes usam Supertest sobre `createApp()`, sem `listen()` e sem Supabase real. Para endpoints orientados a um recurso identificado, foram exercitados sucesso, validação, regra de negócio e recurso não encontrado. Nos endpoints de coleção, cálculo ou consulta de permissões, os cenários 404 ou conflito são marcados como não aplicáveis porque não existe recurso individual a ser localizado ou estado persistido a ser conflitante.
+
+| Endpoint | Sucesso | Validação | Regra de negócio | Não encontrado |
+| --- | --- | --- | --- | --- |
+| `POST /familias` | CI01 | CI02 | CI03 (RN04) | Não se aplica: criação sem recurso prévio |
+| `GET /familias` | CI04 | CI05 | Não se aplica: consulta sem RN restritiva | Não se aplica: coleção vazia retorna 200 |
+| `POST /familias/sincronizar` | CI06 | CI08 | CI07 (RN03, falha parcial) | Não se aplica: lote não referencia recurso obrigatório |
+| `POST /familias/prioridade` | CI09, CI10 | CI31 | RN06/RN07 verificadas no resultado | Não se aplica: cálculo sem persistência |
+| `PUT /familias/:id` | CI11 | CI32 | CI12 | CI13 |
+| `PUT /familias/:id/inativar` | CI14 | CI33 | CI15 | CI34 |
+| `GET /familias/desatualizadas` | CI16 | CI17 | RN17 verificada pelo corte de 12 meses | Não se aplica: coleção vazia retorna 200 |
+| `POST /familias/:id/saude` | CI18 | CI19 (RN11) | CI19 (RN11) | CI35 |
+| `PUT /familias/:id/responsavel` | CI20 | CI36 | CI21 (RN10) | CI37 |
+| `PUT /familias/:id/residencia` | CI22 | CI38 | CI39 (RN10) | CI40 |
+| `POST /familias/:id/fotos` | CI23 | CI24 | Não se aplica: RF013 sem RN associada | CI41 |
+| `POST /familias/:id/animais` | CI25 | CI26 (RN16) | CI42 | CI43 |
+| `POST /imoveis/:id/sinais-risco` | CI27 | CI28 | CI44 (conflito de versão) | CI45 |
+| `GET /usuarios/permissoes` | CI29, CI30 | Não se aplica: sem payload | CI46 (RN10) | Não se aplica: consulta calculada por perfil |
 
 | ID | Endpoint | Cenário | Status | RN/RF |
 | --- | --- | --- | --- | --- |
@@ -4255,16 +4272,32 @@ Foram cobertos os 14 endpoints definidos para os dois recortes funcionais. Os te
 | CI28 | `POST /imoveis/:id/sinais-risco` | Grau inválido | 400 | RN07 |
 | CI29 | `GET /usuarios/permissoes` | Analista | 200 | RN10 |
 | CI30 | `GET /usuarios/permissoes` | Agente de campo | 200 | RN10 |
+| CI31 | `POST /familias/prioridade` | Grau de risco inválido | 400 | RN07/RF005 |
+| CI32 | `PUT /familias/:id` | Payload de atualização vazio | 400 | RF017 |
+| CI33 | `PUT /familias/:id/inativar` | Profissional ausente para auditoria | 400 | RN09/RF021 |
+| CI34 | `PUT /familias/:id/inativar` | Família inexistente | 404 | RN08/RF021 |
+| CI35 | `POST /familias/:id/saude` | Pessoa ausente na família | 404 | RN11/RF009 |
+| CI36 | `PUT /familias/:id/responsavel` | Payload vazio | 400 | RN05/RF014 |
+| CI37 | `PUT /familias/:id/responsavel` | Família inexistente | 404 | RN05/RF014 |
+| CI38 | `PUT /familias/:id/residencia` | Payload vazio | 400 | RF015, RF016 |
+| CI39 | `PUT /familias/:id/residencia` | Perfil sem permissão | 403 | RN10/RF017 |
+| CI40 | `PUT /familias/:id/residencia` | Família inexistente | 404 | RF015, RF016 |
+| CI41 | `POST /familias/:id/fotos` | Endereço da família inexistente | 404 | RF013 |
+| CI42 | `POST /familias/:id/animais` | Família inativa | 403 | RN16/RF018 |
+| CI43 | `POST /familias/:id/animais` | Família inexistente | 404 | RN16/RF018 |
+| CI44 | `POST /imoveis/:id/sinais-risco` | Conflito de versão | 409 | RN07/RF016 |
+| CI45 | `POST /imoveis/:id/sinais-risco` | Imóvel inexistente | 404 | RN07/RF016 |
+| CI46 | `GET /usuarios/permissoes` | Perfil desconhecido recebe acesso restrito | 200 | RN10/RF008 |
 
 ### 5.1.4. Evidências de Execução
 
-Execução realizada em 11 de junho de 2026, sem `RUN_SUPABASE_TESTS=true`.
+Execução realizada em 12 de junho de 2026, sem `RUN_SUPABASE_TESTS=true`.
 
 **Evidência 1 — `npm test`:**
 
 ```text
 Test Suites: 5 passed, 5 total
-Tests:       70 passed, 70 total
+Tests:       86 passed, 86 total
 Snapshots:   0 total
 Ran all test suites.
 Exit code: 0
@@ -4274,12 +4307,12 @@ Exit code: 0
 
 | Camada/arquivo | Statements | Branches | Functions | Lines |
 | --- | ---: | ---: | ---: | ---: |
-| All files | 79,30% | 67,66% | 82,35% | 85,05% |
-| `src/services` | 88,92% | 72,94% | 97,91% | 93,20% |
-| `familia.service.ts` | 90,00% | 74,86% | 100,00% | 93,64% |
-| `usuario.service.ts` | 73,68% | 55,00% | 80,00% | 85,71% |
-| `src/controllers` | 74,57% | 57,54% | 77,14% | 74,69% |
-| `src/middlewares` | 86,36% | 75,00% | 83,33% | 90,00% |
+| All files | 80,21% | 69,22% | 82,65% | 85,63% |
+| `src/services` | 90,31% | 74,87% | 97,91% | 93,60% |
+| `familia.service.ts` | 91,11% | 76,47% | 100,00% | 93,64% |
+| `usuario.service.ts` | 78,94% | 60,00% | 80,00% | 92,85% |
+| `src/controllers` | 76,16% | 62,90% | 78,94% | 76,13% |
+| `src/middlewares` | 90,90% | 80,00% | 83,33% | 95,00% |
 | `src/routes` | 100,00% | 100,00% | 100,00% | 100,00% |
 | `src/utils` | 66,98% | 61,76% | 58,62% | 73,03% |
 
@@ -4292,15 +4325,17 @@ O comando encerrou com código 0 e os thresholds configurados foram atendidos.
 | CT01, CT07, CI01, CI02 | RN01 | RF001 | `POST /familias` |
 | CT05, CI03 | RN04 | RF003 | `POST /familias` |
 | CT02, CT12, CI09 | RN06 | RF004, RF005 | `POST /familias/prioridade` |
-| CT03, CT28, CI10, CI27, CI28 | RN07 | RF005, RF016 | Prioridade e sinais de risco |
+| CT03, CT23, CT28, CI10, CI27, CI28, CI31, CI44, CI45 | RN07 | RF005, RF016 | Prioridade, residência e sinais de risco |
 | CT06 | RN14 | RF001 | `POST /familias` |
 | CT09, CT10, CT11, CI06, CI07, CI08 | RN02, RN03 | RF002 | `POST /familias/sincronizar` |
-| CT13–CT18, CI11–CI15 | RN08, RN09 | RF017, RF021 | Atualização e inativação |
+| CT13–CT18, CI11–CI15, CI32–CI34 | RN08, RN09 | RF017, RF021 | Atualização e inativação |
 | CT19, CI16, CI17 | RN17 | RF020 | `GET /familias/desatualizadas` |
-| CT20, CT21, CI18, CI19 | RN11 | RF009 | `POST /familias/{id}/saude` |
-| CT22, CI20 | RN05 | RF014 | `PUT /familias/{id}/responsavel` |
-| CT26, CT27, CI25, CI26 | RN16 | RF018 | `POST /familias/{id}/animais` |
-| CT29, CI21, CI29, CI30 | RN10 | RF008 | `GET /usuarios/permissoes` e autorização |
+| CT20, CT21, CI18, CI19, CI35 | RN11 | RF009 | `POST /familias/{id}/saude` |
+| CT22, CI20, CI36, CI37 | RN05 | RF014 | `PUT /familias/{id}/responsavel` |
+| CT24, CT25, CI23, CI24, CI41 | Não se aplica | RF013 | Fotos; RF sem RN associada na matriz |
+| CT08, CI04, CI05 | Não se aplica | RF010 | Listagem; RF sem RN associada na matriz |
+| CT26, CT27, CI25, CI26, CI42, CI43 | RN16 | RF018 | `POST /familias/{id}/animais` |
+| CT29, CI21, CI29, CI30, CI39, CI46 | RN10 | RF008, RF017 | Permissões e autorização |
 
 O mapeamento foi revisado contra a Matriz RF → RN → Endpoint da seção 3.1.4 e contra a RTM da seção 3.9. A documentação completa dos casos está em `documentos/relatorio-testes-automatizados.md`.
 

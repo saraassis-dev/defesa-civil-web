@@ -58,7 +58,7 @@ export async function createFamilyAggregate(dto: CreateFamilyDto): Promise<Famil
   await insertSingle(client, TABLES.avaliacaoRisco, toRiskAssessmentRow(dto.avaliacaoRisco, idMoradia), 'criar avaliacao de risco');
 
   const responsiblePerson = await insertSingle(client, TABLES.pessoa, toPersonRow(dto.responsavel, idMoradia), 'criar pessoa responsavel');
-  await insertSingle(client, TABLES.chefe, toResponsibleRow(dto.responsavel, idMoradia, responsiblePerson.id), 'criar chefe de familia');
+  await insertResponsibleRow(client, toResponsibleRow(dto.responsavel, idMoradia, responsiblePerson.id), 'criar chefe de familia');
   await insertPersonLink(idMoradia, responsiblePerson.id, dto.idProfissional, 'Cadastro do chefe de familia');
   await upsertVulnerability(responsiblePerson.id, dto.responsavel.vulnerabilidade);
 
@@ -123,7 +123,10 @@ export async function findFamilies(filters: FamilyFilters = {}): Promise<FamilyA
 
   // A listagem retorna o mesmo formato agregado usado no detalhe.
   // Isso evita respostas diferentes para o mesmo recurso.
-  const hydrated = await Promise.all((data ?? []).map((moradia: Row) => hydrateFamily(moradia)));
+  const results = await Promise.allSettled((data ?? []).map((moradia: Row) => hydrateFamily(moradia)));
+  const hydrated = results
+    .filter((result): result is PromiseFulfilledResult<FamilyAggregate> => result.status === 'fulfilled')
+    .map((result) => result.value);
   return applyFamilyFilters(hydrated, filters);
 }
 
@@ -245,7 +248,15 @@ export async function updatePessoa(pessoaId: string, dto: Partial<ResponsibleDto
 // Atualiza campos especificos do chefe de familia.
 export async function updateChefe(chefeId: string, dto: Partial<ResponsibleDto>): Promise<void> {
   const client: any = getSupabaseClient();
-  await updateRows(client, TABLES.chefe, { id: chefeId }, cleanRow(toResponsiblePatchRow(dto)), 'atualizar chefe de familia');
+  const values = cleanRow(toResponsiblePatchRow(dto));
+  try {
+    await updateRows(client, TABLES.chefe, { id: chefeId }, values, 'atualizar chefe de familia');
+  } catch (error) {
+    if (!isMissingColumnMessage(error)) throw error;
+    const fallback = { ...values };
+    delete fallback.rg;
+    await updateRows(client, TABLES.chefe, { id: chefeId }, fallback, 'atualizar chefe de familia');
+  }
 }
 
 // Atualiza o endereco da moradia, convertendo coordenadas para o formato aceito pelo banco.
@@ -859,6 +870,18 @@ async function insertEnderecoRow(client: any, values: Row, action: string): Prom
   }
 }
 
+async function insertResponsibleRow(client: any, values: Row, action: string): Promise<Row> {
+  // Alguns ambientes antigos ainda nao possuem a coluna opcional rg.
+  try {
+    return await insertSingle(client, TABLES.chefe, values, action);
+  } catch (error) {
+    if (!isMissingColumnMessage(error)) throw error;
+    const fallback = { ...values };
+    delete fallback.rg;
+    return insertSingle(client, TABLES.chefe, fallback, action);
+  }
+}
+
 async function insertMoradiaRow(client: any, values: Row, action: string): Promise<Row> {
   // Ajuste atual: evita falha em bancos que ainda nao aplicaram a coluna possui_veiculo.
   try {
@@ -1081,9 +1104,9 @@ function toRepositoryError(action: string, error: SupabaseError): Error {
 }
 
 function isMissingColumnError(error: SupabaseError): boolean {
-  return error.code === '42703' || error.message?.includes('offline_id') || error.message?.includes('sincronizado_em') || error.message?.includes('possui_veiculo') || error.message?.includes('fotos') || error.message?.includes('pais');
+  return error.code === '42703' || error.message?.includes('offline_id') || error.message?.includes('sincronizado_em') || error.message?.includes('possui_veiculo') || error.message?.includes('fotos') || error.message?.includes('pais') || error.message?.includes('rg');
 }
 
 function isMissingColumnMessage(error: unknown): boolean {
-  return error instanceof Error && (error.message.includes('offline_id') || error.message.includes('sincronizado_em') || error.message.includes('possui_veiculo') || error.message.includes('fotos') || error.message.includes('pais'));
+  return error instanceof Error && (error.message.includes('offline_id') || error.message.includes('sincronizado_em') || error.message.includes('possui_veiculo') || error.message.includes('fotos') || error.message.includes('pais') || error.message.includes('rg'));
 }
