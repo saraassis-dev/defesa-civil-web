@@ -4093,12 +4093,216 @@ A partir do feedback coletado com a Defesa Civil de Santo André durante a revie
 
 ## 5.1. Relatório de testes de integração de endpoints automatizados (sprint 4)
 
-*Liste e descreva os testes automatizados dos endpoints criados e planejados para sua solução, implementados com **Jest**. Cubra as duas abordagens:*
+### 5.1.1. Estratégia de Testes
 
-- ***White-box*** *— testes unitários de Service que exercitam ramos internos, exceções e regras de negócio (conhecimento da implementação).*
-- ***Black-box*** *— testes de integração dos endpoints via Jest + Supertest, verificando apenas o contrato HTTP (status, body, efeito observável), sem depender da implementação interna.*
+Durante a Sprint 4 foi criada uma suíte automatizada para verificar a qualidade dos principais endpoints REST do back-end do GeoRisco. A estratégia foi organizada em duas camadas complementares: testes unitários white-box dos Services e testes de integração black-box dos Controllers. Dessa forma, as regras de negócio são verificadas diretamente e, em seguida, os mesmos fluxos são exercitados pelo contrato HTTP da aplicação.
 
-*Posicione aqui também o relatório de cobertura de testes Jest se houver (através de link ou transcrito para estrutura markdown).*
+Nos testes de integração, cada rota é executada por meio de uma instância Express criada em memória pela função `createApp()`. O Supertest injeta as requisições nessa instância sem abrir uma porta ou iniciar o servidor. As dependências de persistência são substituídas por mocks dos repositories, impedindo chamadas ao Supabase e permitindo controlar os cenários de sucesso e erro.
+
+**Ferramentas utilizadas**
+
+| Ferramenta | Versão | Finalidade |
+| :--- | :---: | :--- |
+| Jest | 30.x | Runner, mocks, asserções e relatório de cobertura |
+| ts-jest | 29.x | Transformação dos arquivos TypeScript durante os testes |
+| Supertest | 7.x | Requisições HTTP contra a aplicação Express em memória |
+| Express | 4.x | Instância completa da WebAPI criada por `createApp()` |
+| `jest.mock()` e `jest.fn()` | Nativo do Jest | Isolamento dos repositories e simulação de respostas |
+
+**Estrutura dos testes**
+
+```text
+tests/
+├── controllers/
+│   ├── familia-sincronizacao.controller.test.ts
+│   └── membros-saude.controller.test.ts
+├── services/
+│   ├── familia-sincronizacao.service.test.ts
+│   ├── membros-saude.service.test.ts
+│   └── servicos-compartilhados.service.test.ts
+├── fixtures.ts
+└── jest.setup.ts
+```
+
+Os testes foram separados em dois recortes funcionais: **família e sincronização** e **membros, saúde e responsável**.
+
+| Camada | Abordagem | O que é verificado |
+| :--- | :--- | :--- |
+| Service | White-box unitário | Ramos internos, validações, exceções, autorização, regras de negócio e chamadas ao repository |
+| Controller | Black-box de integração | Método e rota, status HTTP, corpo, headers e efeito observável da requisição |
+
+**Padrão adotado**
+
+Cada caso segue o padrão **AAA (Arrange, Act, Assert)**:
+
+1. **Arrange:** prepara fixtures determinísticas e configura o retorno dos repositories mockados.
+2. **Act:** chama diretamente o Service ou executa uma requisição HTTP com Supertest.
+3. **Assert:** verifica o resultado, o status HTTP, o corpo da resposta e as chamadas de persistência.
+
+O determinismo é garantido por `jest.resetAllMocks()` antes de cada cenário, datas de referência fixas nos testes da RN17 e ausência de dependência da ordem de execução, do relógio real, de rede externa, de Supabase ou de dados residuais. Assim, `npm test` pode ser executado localmente sem `RUN_SUPABASE_TESTS=true`.
+
+**Exemplo resumido**
+
+```typescript
+test('CI01 POST /familias: cadastra uma família válida', async () => {
+  repositorio.createFamilyAggregate.mockResolvedValue(familyAggregate());
+
+  const resposta = await request(aplicacao)
+    .post('/familias')
+    .send(familyDto());
+
+  expect(resposta.status).toBe(201);
+  expect(resposta.body.familia.idMoradia).toBe('1');
+});
+```
+
+Nesse exemplo, o Arrange configura a resposta do repository, o Act envia a requisição `POST /familias` e o Assert confirma o status `201` e o identificador retornado. Nenhum banco externo é acessado.
+
+**Resultado da execução**
+
+```text
+$ npm test
+Test Suites: 5 passed, 5 total
+Tests:       70 passed, 70 total
+Exit code:   0
+
+$ npm test -- --coverage
+Cobertura global de linhas: 85,05%
+Cobertura de linhas em Service: 93,20%
+```
+
+Os resultados superam os mínimos exigidos de 50% de cobertura global e 80% na camada Service. Os casos unitários, os testes de endpoints e as evidências completas são apresentados nas subseções 5.1.2, 5.1.3 e 5.1.4. O relatório complementar está disponível em `documentos/relatorio-testes-automatizados.md`.
+
+### 5.1.2. Testes Unitários de Service (white-box)
+
+| ID | Service/método | RN | RF | Cenário | Resultado esperado |
+| --- | --- | --- | --- | --- | --- |
+| CT01 | `createFamilyAggregate` | RN01 | RF001 | Cadastro sem endereço | Erro 400 |
+| CT02 | `calculatePriorityFromPayloadService` | RN06 | RF004, RF005 | Morador acamado | Prioridade máxima |
+| CT03 | `calculatePriorityFromPayloadService` | RN07 | RF005 | Imóvel R4 | Prioridade alta |
+| CT04 | `inactivateFamily` | RN08 | RF021 | Cadastro já inativo | Erro 409 |
+| CT05 | `createFamilyAggregate` | RN04 | RF003 | Pessoa em residência ativa | Erro 422 |
+| CT06 | `createFamilyAggregate` | RN14 | RF001 | Localização manual sem justificativa | Erro 400 |
+| CT07 | `createFamilyAggregate` | RN01 | RF001 | Cadastro válido | Família criada |
+| CT08 | `listFamilies` | — | RF010 | Paginação | Lista paginada |
+| CT09 | `syncOfflineFamilies` | RN03 | RF002 | `offlineId` existente | Reutilizado |
+| CT10 | `syncOfflineFamilies` | RN02, RN03 | RF002 | Cadastro offline novo | Sincronizado |
+| CT11 | `syncOfflineFamilies` | RN03 | RF002 | Falha parcial | Lote preservado |
+| CT12 | `calculatePriorityFromPayloadService` | RN06 | RF004 | Sem vulnerabilidade | Não máxima |
+| CT13 | `updateFamilyAggregate` | RN09 | RF017 | Atualização válida | Histórico registrado |
+| CT14 | `updateFamilyAggregate` | RN08 | RF017 | Família inexistente | Erro 404 |
+| CT15 | `updateFamilyAggregate` | RN08 | RF017 | Família inativa | Erro 403 |
+| CT16 | `updateFamilyAggregate` | RN09 | RF017 | Versão defasada | Erro 409 |
+| CT17 | `inactivateFamily` | RN08, RN09 | RF021 | Família ativa | Inativada com histórico |
+| CT18 | `inactivateFamily` | RN09 | RF021 | Sem profissional | Erro 400 |
+| CT19 | `listOutdatedFamilies` | RN17 | RF020 | Referência fixa | Corte de 12 meses |
+| CT20 | `registerResidentHealth` | RN11 | RF009 | Gestante sem período | Erro 400 |
+| CT21 | `registerResidentHealth` | RN11 | RF009 | Lactante com período | Registro aceito |
+| CT22 | `updateResponsible` | RN05 | RF014 | Nome social | Atualização auditada |
+| CT23 | `updateResidence` | — | RF015, RF016 | Residência | Blocos atualizados |
+| CT24 | `addPhoto` | — | RF013 | Foto válida | Foto criada |
+| CT25 | `addPhoto` | — | RF013 | Endereço inexistente | Erro 404 |
+| CT26 | `addAnimals` | RN16 | RF018 | Sem espécie | Erro 400 |
+| CT27 | `addAnimals` | RN16 | RF018 | Espécie válida | Animal criado |
+| CT28 | `registerRiskSigns` | RN07 | RF016 | Sinal com foto | Foto classificada |
+| CT29 | `getPermissions` | RN10 | RF008 | Agente de campo | Permissões restritas |
+
+**CT01 — RN01.** Arrange: DTO sem `endereco`. Act: chamada de `createFamilyAggregate`. Assert: erro 400 e repository não chamado. O teste é determinístico por usar entrada fixa e falha se um cadastro puder começar sem endereço de moradia.
+
+**CT02 — RN06.** Arrange: família com membro `acamado`. Act: cálculo da prioridade. Assert: prioridade máxima e pontuação maior ou igual a 100. O caminho de falha detecta a remoção da mobilidade da fórmula.
+
+**CT03 — RN07.** Arrange: imóvel R4 sem vulnerabilidade especial. Act: cálculo da prioridade. Assert: prioridade alta. O caminho de falha detecta quando o grau de risco deixa de compor o cálculo.
+
+**CT04 — RN08.** Arrange: repository retorna cadastro inativo. Act: nova tentativa de inativação. Assert: erro 409 e nenhuma atualização. O caminho de falha detecta repetição indevida da transição.
+
+**CT05 — RN04.** Arrange: pessoa identificada e vínculo ativo em outra moradia. Act: tentativa de cadastro. Assert: erro 422 e nenhuma persistência. O caminho de falha detecta duplicidade residencial ativa.
+
+Os CT01–CT29 são complementados por testes em português dos métodos compartilhados do Service, necessários para preservar cobertura da camada sem excluir código do relatório.
+
+### 5.1.3. Testes de Integração de Endpoints (black-box)
+
+Foram cobertos os 14 endpoints definidos para os dois recortes funcionais. Os testes usam Supertest sobre `createApp()`, sem `listen()` e sem Supabase real.
+
+| ID | Endpoint | Cenário | Status | RN/RF |
+| --- | --- | --- | --- | --- |
+| CI01 | `POST /familias` | Cadastro válido | 201 | RN01 |
+| CI02 | `POST /familias` | Sem endereço | 400 | RN01 |
+| CI03 | `POST /familias` | Pessoa em residência ativa | 422 | RN04 |
+| CI04 | `GET /familias` | Listagem paginada | 200 | — |
+| CI05 | `GET /familias` | Paginação inválida | 400 | — |
+| CI06 | `POST /familias/sincronizar` | Cadastro offline novo | 200 | RN02, RN03 |
+| CI07 | `POST /familias/sincronizar` | Falha parcial | 200 | RN03 |
+| CI08 | `POST /familias/sincronizar` | Lote vazio | 400 | RN03 |
+| CI09 | `POST /familias/prioridade` | Morador acamado | 200 | RN06 |
+| CI10 | `POST /familias/prioridade` | Imóvel R4 | 200 | RN07 |
+| CI11 | `PUT /familias/:id` | Atualização válida | 200 | RN08, RN09 |
+| CI12 | `PUT /familias/:id` | Cadastro inativo | 403 | RN08 |
+| CI13 | `PUT /familias/:id` | Família inexistente | 404 | RN08 |
+| CI14 | `PUT /familias/:id/inativar` | Inativação válida | 200 | RN08, RN09 |
+| CI15 | `PUT /familias/:id/inativar` | Já inativo | 409 | RN08 |
+| CI16 | `GET /familias/desatualizadas` | Lista com referência | 200 | RN17 |
+| CI17 | `GET /familias/desatualizadas` | Data inválida | 400 | RN17 |
+| CI18 | `POST /familias/:id/saude` | Gestante completa | 201 | RN11 |
+| CI19 | `POST /familias/:id/saude` | Gestante sem período | 400 | RN11 |
+| CI20 | `PUT /familias/:id/responsavel` | Nome social | 200 | RN05 |
+| CI21 | `PUT /familias/:id/responsavel` | Analista sem edição | 403 | RN10 |
+| CI22 | `PUT /familias/:id/residencia` | Atualização válida | 200 | — |
+| CI23 | `POST /familias/:id/fotos` | Foto válida | 201 | — |
+| CI24 | `POST /familias/:id/fotos` | Foto sem URL | 400 | — |
+| CI25 | `POST /familias/:id/animais` | Animal válido | 201 | RN16 |
+| CI26 | `POST /familias/:id/animais` | Sem espécie | 400 | RN16 |
+| CI27 | `POST /imoveis/:id/sinais-risco` | Sinal com foto | 201 | RN07 |
+| CI28 | `POST /imoveis/:id/sinais-risco` | Grau inválido | 400 | RN07 |
+| CI29 | `GET /usuarios/permissoes` | Analista | 200 | RN10 |
+| CI30 | `GET /usuarios/permissoes` | Agente de campo | 200 | RN10 |
+
+### 5.1.4. Evidências de Execução
+
+Execução realizada em 11 de junho de 2026, sem `RUN_SUPABASE_TESTS=true`.
+
+**Evidência 1 — `npm test`:**
+
+```text
+Test Suites: 5 passed, 5 total
+Tests:       70 passed, 70 total
+Snapshots:   0 total
+Ran all test suites.
+Exit code: 0
+```
+
+**Evidência 2 — `npm test -- --coverage` / `npm run test:coverage`:**
+
+| Camada/arquivo | Statements | Branches | Functions | Lines |
+| --- | ---: | ---: | ---: | ---: |
+| All files | 79,30% | 67,66% | 82,35% | 85,05% |
+| `src/services` | 88,92% | 72,94% | 97,91% | 93,20% |
+| `familia.service.ts` | 90,00% | 74,86% | 100,00% | 93,64% |
+| `usuario.service.ts` | 73,68% | 55,00% | 80,00% | 85,71% |
+| `src/controllers` | 74,57% | 57,54% | 77,14% | 74,69% |
+| `src/middlewares` | 86,36% | 75,00% | 83,33% | 90,00% |
+| `src/routes` | 100,00% | 100,00% | 100,00% | 100,00% |
+| `src/utils` | 66,98% | 61,76% | 58,62% | 73,03% |
+
+O comando encerrou com código 0 e os thresholds configurados foram atendidos.
+
+**Mapeamento CT/CI → RN → RF:**
+
+| Casos | RN | RF | Endpoint relacionado |
+| --- | --- | --- | --- |
+| CT01, CT07, CI01, CI02 | RN01 | RF001 | `POST /familias` |
+| CT05, CI03 | RN04 | RF003 | `POST /familias` |
+| CT02, CT12, CI09 | RN06 | RF004, RF005 | `POST /familias/prioridade` |
+| CT03, CT28, CI10, CI27, CI28 | RN07 | RF005, RF016 | Prioridade e sinais de risco |
+| CT06 | RN14 | RF001 | `POST /familias` |
+| CT09, CT10, CT11, CI06, CI07, CI08 | RN02, RN03 | RF002 | `POST /familias/sincronizar` |
+| CT13–CT18, CI11–CI15 | RN08, RN09 | RF017, RF021 | Atualização e inativação |
+| CT19, CI16, CI17 | RN17 | RF020 | `GET /familias/desatualizadas` |
+| CT20, CT21, CI18, CI19 | RN11 | RF009 | `POST /familias/{id}/saude` |
+| CT22, CI20 | RN05 | RF014 | `PUT /familias/{id}/responsavel` |
+| CT26, CT27, CI25, CI26 | RN16 | RF018 | `POST /familias/{id}/animais` |
+| CT29, CI21, CI29, CI30 | RN10 | RF008 | `GET /usuarios/permissoes` e autorização |
+
+O mapeamento foi revisado contra a Matriz RF → RN → Endpoint da seção 3.1.4 e contra a RTM da seção 3.9. A documentação completa dos casos está em `documentos/relatorio-testes-automatizados.md`.
 
 ## 5.2. Testes de usabilidade (sprint 5)
 
