@@ -585,6 +585,8 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 
 &ensp;A arquitetura do sistema foi desenvolvida seguindo o padrão de Arquitetura em Camadas (Layered Architecture), utilizando TypeScript no ambiente Node.js. Essa abordagem garante separação de responsabilidades, facilita a manutenção do código, favorece a criação de testes automatizados e permite a evolução modular da solução. A estrutura real do projeto confirma essa organização por meio de diretórios específicos para `controllers`, `services`, `repositories`, `middlewares`, `dtos`, `routes`, `docs`, `utils`, `types` e `views`.
 
+&ensp;Uma particularidade importante desta arquitetura é a representação da camada **Model**. Embora o diagrama mantenha a camada Model para indicar as entidades de domínio e a direção das dependências (`Controller → Service → Repository → Model`), o código não utiliza uma camada Model tradicional baseada em classes com métodos de negócio. No projeto, essa responsabilidade é representada por interfaces e tipos TypeScript, como `georisco.model.ts`, `database.types.ts` e `dominio.types.ts`, além dos DTOs que transportam dados entre as camadas. Assim, os “models” funcionam como contratos tipados de domínio e persistência, enquanto as regras de negócio permanecem concentradas na camada Service.
+
 <p align="center"><sub>Figura 7 - Arquitetura em Camadas</sub></p>
 
 <p align="center">
@@ -603,12 +605,12 @@ Abaixo são descritas as responsabilidades de cada uma das camadas principais qu
   * *Exemplos:* `familia.service.ts`, `usuario.service.ts`, `relatorio.service.ts`.
 * **Camada Repository (`src/repositories`):** Abstrai o acesso ao Supabase/PostgreSQL. Os repositories executam consultas, inserções, atualizações e exclusões nas tabelas, evitando que controllers e services dependam diretamente dos detalhes de persistência.
   * *Exemplos:* `usuario.repository.ts`, `familia.repository.ts`, `territorio.repository.ts`, `relatorio.repository.ts`.
-* **Camada Model / Representação de Domínio (`src/database/models`, `src/database/database.types.ts`, `src/types`):** O diagrama arquitetural mantém a camada **Model** para representar as entidades do domínio e a direção das dependências (`Controller → Service → Repository → Model`). No código, porém, o projeto não utiliza uma camada Model tradicional com classes de negócio ativas. Essa responsabilidade é representada por interfaces e tipos TypeScript, como `georisco.model.ts`, `database.types.ts` e `dominio.types.ts`, além dos DTOs que transportam dados entre as camadas. Essa decisão evita ambiguidade: os “models” funcionam como contratos tipados de domínio e persistência, garantindo consistência estrutural sem concentrar regras de negócio fora da camada Service.
+* **Camada Model / Representação de Domínio (`src/database/models`, `src/database/database.types.ts`, `src/types`):** Representa os contratos tipados das entidades do domínio e da persistência, conforme a justificativa apresentada no início da seção.
 * **Middlewares (`src/middlewares`):** Executam tratamento transversal, como autenticação simulada por perfil, manipulação assíncrona e padronização de erros, mantendo essas preocupações fora dos controllers.
 * **Utils, Docs e Views (`src/utils`, `src/docs`, `src/views`):** Reúnem funções auxiliares, documentação OpenAPI e páginas de apoio/documentação. Esses módulos complementam a arquitetura sem assumir responsabilidades de regra de negócio.
 * **Persistência (Supabase / PostgreSQL):** Camada final de armazenamento físico, estruturada por tabelas relacionais em caixa alta, como `MORADIA`, `PESSOA`, `VULNERABILIDADE`, `PROFISSIONAL` e `VINCULO_MORADIA_PESSOA`, garantindo integridade referencial dos cadastros sociohabitacionais e georreferenciados coletados em campo.
 
-&ensp;Assim, o diagrama contempla as camadas Controller, Service, Repository e Model e indica corretamente a direção das dependências. A documentação também explicita que a camada Service concentra as regras de negócio, enquanto Repository concentra o acesso aos dados. A principal particularidade do projeto é que a camada Model aparece na implementação como representação tipada do domínio e do banco de dados, e não como uma camada tradicional de classes com métodos de negócio.
+&ensp;Assim, o diagrama contempla as camadas Controller, Service, Repository e Model e indica corretamente a direção das dependências. A documentação também explicita que a camada Service concentra as regras de negócio, enquanto Repository concentra o acesso aos dados.
 
 
 ### 3.2.2. Diagrama de Casos de Uso 
@@ -2421,57 +2423,7 @@ sequenceDiagram
 ```
 
 
-#### 3.2.4.9 Fluxo 9 - Visualizar Dados Georreferenciados no Mapa
-
-&emsp;O CSU09 - Visualizar Dados Georreferenciados em Mapa permite que o Gestor visualize os cadastros filtrados em um mapa operacional. O endpoint implementado para esse fluxo é `GET /familias/mapa`, exposto pelo `FamilyController`. O Service consulta os pontos georreferenciados, agrupa os dados por residência conforme RN15 e devolve também uma lista de alertas para cadastros sem coordenadas.
-
-##### Exceções previstas
-
-&emsp;Cadastros sem coordenadas não impedem a renderização do mapa. Eles são retornados em `alertas.semCoordenadas` para revisão posterior. Caso nenhum ponto possua coordenada, o endpoint ainda retorna `HTTP 200`, com `totalPontos` igual a zero e a lista de alertas preenchida. Filtros inválidos retornam `HTTP 400`, e falhas de consulta ou persistência no banco retornam `HTTP 500`.
-
-```mermaid
-sequenceDiagram
-    actor Gestor as Gestor
-    participant Frontend as Frontend
-    participant Controller as FamilyController
-    participant Service as FamilyService
-    participant Repository as FamilyRepository
-    participant DB as Banco de dados
-
-    Gestor->>Frontend: 1. Acionar visualizacao em mapa
-    Frontend->>Controller: 2. GET /familias/mapa
-    Controller->>Service: 3. getGroupedMapPoints(filtros)
-
-    alt filtros invalidos
-        Service-->>Controller: 4a. HTTP 400 Bad Request
-        Controller-->>Frontend: 5a. HTTP 400
-        Frontend-->>Gestor: 6a. Exibir ajuste necessario nos filtros
-    else filtros validos
-        Service->>Repository: 4. findMapPoints(filtros)
-        Repository->>DB: 5. SELECT familias com coordenadas e filtros
-        DB-->>Repository: 6. registrosMapa
-        Repository-->>Service: 7. retorno assincrono registros
-        Service->>Service: 8. agruparMarcadoresPorResidencia() - RN15
-        Service->>Service: 9. separarAlertasSemCoordenadas()
-        Service-->>Controller: 10. pontos e alertas
-        Controller-->>Frontend: 11. HTTP 200 OK
-
-        alt existem pontos com coordenadas
-            Frontend->>Frontend: 12. renderizarMapa(pontos)
-            Frontend-->>Gestor: 13. Exibir mapa e pontos agrupados
-        else nenhum ponto com coordenada
-            Frontend-->>Gestor: 12a. Exibir alertas sem coordenadas
-        else falha de persistencia
-            Repository-->>Service: 12b. erroPersistencia
-            Service-->>Controller: 13b. HTTP 500 Internal Server Error
-            Controller-->>Frontend: 14b. HTTP 500
-            Frontend-->>Gestor: 15b. Informar falha ao carregar mapa
-        end
-    end
-```
-
-
-#### 3.2.4.10 Fluxo 10 - Gerar Relatório Consolidado
+#### 3.2.4.9 Fluxo 9 - Gerar Relatório Consolidado
 
 &emsp;O CSU10 - Gerar Relatório Consolidado permite que o Gestor ou Analista exporte dados quantitativos consolidados em CSV a partir dos filtros operacionais. O endpoint implementado é `GET /relatorios/exportar`, exposto pelo `RelatorioController`. O Service aplica a RN10 por meio da validação de perfil, consulta os dados filtrados no Repository e gera o conteúdo CSV de forma assíncrona antes de devolver o arquivo na resposta HTTP.
 
@@ -2519,7 +2471,7 @@ sequenceDiagram
 ```
 
 
-#### 3.2.4.11 Fluxo 11 - Inativar Cadastro
+#### 3.2.4.10 Fluxo 10 - Inativar Cadastro
 
  O CSU11 - Inativar Cadastro permite que o Gestor da Defesa Civil altere o status de um cadastro para inativo, preservando todo o histórico da família no sistema. O caso de uso estende o CSU04 (Consultar Cadastro) e possui como pré-condição a localização de um cadastro ativo. Como pós-condição, o cadastro torna-se oculto nas buscas padrão, permanecendo armazenado no banco de dados conforme a RN09.
 
@@ -2628,9 +2580,6 @@ Fluxo alternativo cadastro já inativo (FE01)
 
 *Ao menos um fluxo relevante em UML ou BPMN. Use a notação da ferramenta escolhida de forma consistente (sem misturar convenções).*
 
-### 3.2.6. Diagrama de Implantação (sprints 4 e 5)
-
-*Diagrama UML de deployment mostrando nós físicos, artefatos e canais de comunicação. Representa a visão Engineering + Technology do RM-ODP.*
 
 ### 3.2.7. Padrões de Projeto Aplicados (sprints 3 a 5)
 
@@ -3005,7 +2954,7 @@ O Modelo Entidade-Relacionamento (MER) estabelece a arquitetura de persistência
 </div>
 
 
-&ensp;Para uma análise detalhada e em alta resolução deste fluxo, acesse o link: [Visualizar MER](https://drive.google.com/file/d/13JNqNTljgVF5_48cK5pVcwawP4rNzWYV/view?usp=sharing)
+&ensp;Para uma análise detalhada e em alta resolução deste fluxo, acesse o link: [Visualizar MER](https://drive.google.com/file/d/12C9js2wJQoFvjpuXiq4in1on3H5X-smg/view?usp=sharing)
 
 
 ### 3.6.1.2. Estrutura das Entidades
