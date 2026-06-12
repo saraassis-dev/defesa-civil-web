@@ -179,7 +179,6 @@ CREATE TABLE IF NOT EXISTS "CHEFE_FAMILIA" (
     nome_social VARCHAR(255),
     apelido VARCHAR(100),
     cpf VARCHAR(14) UNIQUE,
-    rg VARCHAR(20),
     telefone VARCHAR(20),
     email VARCHAR(255),
     nis VARCHAR(11),

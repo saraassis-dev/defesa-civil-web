@@ -95,7 +95,6 @@ export interface ChefeFamiliaModel {
   id_pessoa: number;
   nome_social: string | null;
   cpf: string | null;
-  rg: string | null;
   telefone: string | null;
   email: string | null;
   nis: string | null;

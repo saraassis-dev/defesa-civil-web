@@ -1270,8 +1270,6 @@ class ChefeDeFamilia {
 
   +cpf : String
 
-  +rg : String
-
   +telefone : String
 
   +email : String
@@ -1424,7 +1422,7 @@ Profissional "1" --> "0..*" VinculoMoradiaPessoa : realiza
 
 ## Decisões de Modelagem
 
-&emsp;A classe Pessoa centraliza os atributos compartilhados por todos os indivíduos cadastrados com nome completo, data de nascimento, sexo, renda, escolaridade e status de vida. ChefeDeFamilia estende Pessoa por herança, acrescentando os campos exclusivos do responsável formal pela unidade familiar: CPF, RG, contatos, estado civil e filiação. Os demais moradores são representados pela própria Pessoa, que passou a carregar os atributos parentesco e situacaoOperacional diretamente, eliminando a necessidade de uma entidade Membro separada. Essa decisão reduz a quantidade de tabelas e simplifica as consultas de composição familiar sem perda semântica.
+&emsp;A classe Pessoa centraliza os atributos compartilhados por todos os indivíduos cadastrados com nome completo, data de nascimento, sexo, renda, escolaridade e status de vida. ChefeDeFamilia estende Pessoa por herança, acrescentando os campos exclusivos do responsável formal pela unidade familiar: CPF, contatos, estado civil e filiação. Os demais moradores são representados pela própria Pessoa, que passou a carregar os atributos parentesco e situacaoOperacional diretamente, eliminando a necessidade de uma entidade Membro separada. Essa decisão reduz a quantidade de tabelas e simplifica as consultas de composição familiar sem perda semântica.
 
 &emsp;Moradia funciona como agregado raiz do sistema. Todas as informações estruturais e contextuais de um domicílio pendem dela: Endereco, InformacoesConstrucao, AvaliacaoRisco, pessoas, animais e fotos são entidades próprias vinculadas por chave estrangeira. A separação em entidades distintas foi escolhida porque cada grupo de atributos tem ciclo de vida e frequência de atualização diferentes,o endereço muda raramente, enquanto a avaliação de risco pode ser revisada a cada vistoria.
 
@@ -3207,7 +3205,7 @@ A tabela pessoa registra individualmente cada habitante do imóvel, independente
 <br>
 **Tabela: chefe\_familia - Migration 07**
  
-Esta tabela isola os dados do responsável legal ou principal pelo domicílio. Ela estende a tabela pessoa com dados focados em contato e identificação como cpf, rg, nis, telefone e informações secundárias como nome dos pais (importantes para evitar duplicidade de cadastros). Vincula-se unicamente a uma moradia e a uma pessoa. O objetivo é estabelecer um ponto de contato focal para comunicados de emergência e gestão de assistência humanitária (como entrega de cestas e direcionamento a abrigos).
+Esta tabela isola os dados do responsável legal ou principal pelo domicílio. Ela estende a tabela pessoa com dados focados em contato e identificação como cpf, nis, telefone e informações secundárias como nome dos pais (importantes para evitar duplicidade de cadastros). Vincula-se unicamente a uma moradia e a uma pessoa. O objetivo é estabelecer um ponto de contato focal para comunicados de emergência e gestão de assistência humanitária (como entrega de cestas e direcionamento a abrigos).
  
 | Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
 | ----- | ----- | ----- | ----- |
@@ -3216,7 +3214,6 @@ Esta tabela isola os dados do responsável legal ou principal pelo domicílio. E
 | id\_pessoa | BIGINT | NOT NULL, UNIQUE, FK → pessoa.id | Uma pessoa só pode ser chefe em um núcleo. RESTRICT delete. |
 | nome\_social | VARCHAR(255) | — | Somente coletado para o chefe (RN05). |
 | cpf | VARCHAR(14) | UNIQUE, CHECK (regex ou NULL) | Opcional (RF007). Único quando preenchido. |
-| rg | VARCHAR(20) | — | RG do responsável. |
 | telefone | VARCHAR(20) | — | Contato principal. |
 | email | VARCHAR(255) | — | E-mail do responsável. |
 | nis | VARCHAR(11) | CHECK (11 dígitos ou NULL) | NIS/PIS do responsável. |
@@ -3531,7 +3528,6 @@ CREATE TABLE IF NOT EXISTS "CHEFE_FAMILIA" (
     id_pessoa           BIGINT       NOT NULL UNIQUE,
     nome_social         VARCHAR(255),
     cpf                 VARCHAR(14)  UNIQUE,
-    rg                  VARCHAR(20),
     telefone            VARCHAR(20),
     email               VARCHAR(255),
     nis                 VARCHAR(11),
