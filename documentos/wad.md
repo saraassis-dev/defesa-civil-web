@@ -2623,59 +2623,6 @@ Interface simples e objetiva, desenvolvida para permitir autenticação rápida 
 <p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
 
 
-```mermaid
-sequenceDiagram
-    actor Gestor as Gestor
-    participant Frontend as Frontend
-    participant Controller as FamilyController
-    participant Service as FamilyService
-    participant Repository as FamilyRepository
-    participant DB as Banco de dados
-
-
-    Gestor->>Frontend: 1. Editar cadastro
-    Frontend->>Controller: 2. PUT /familias/{id}<br/>dados atualizados
-    Controller->>Service: 3. validarPermissaoEdicao(id)
-
-
-    Note over Controller,Service: RN10 - Validar permissão de edição
-
-
-    Service->>Repository: 4. consultarStatusCadastro(id)
-    Repository->>DB: 5. SELECT status
-    DB-->>Repository: 6. statusCadastro
-    Repository-->>Service: 7. cadastroEncontrado
-
-
-    alt cadastro ativo
-        Service->>Service: 8. validarAlteracoes()
-        Service->>Repository: 9. atualizarFamilia(dados)
-        Repository->>DB: 10. UPDATE familia
-        DB-->>Repository: 11. confirmacaoAtualizacao
-        Repository-->>Service: 12. dadosAtualizados
-
-
-        Service->>Service: 13. registrarHistorico()
-        Service->>Repository: 14. INSERT historico_edicao
-        Repository-->>Service: 15. historicoRegistrado
-
-
-        Service-->>Controller: 16. auditoriaConcluida
-        Controller-->>Frontend: 17. cadastroAtualizado
-        Frontend-->>Gestor: 18. HTTP 200 OK
-        Frontend-->>Gestor: 19. Exibir confirmação de atualização
-
-
-    else cadastro inativo
-        Service-->>Controller: 8a. edicaoNaoPermitida
-        Controller-->>Frontend: 9a. HTTP 403 - edição bloqueada
-        Frontend-->>Gestor: 10a. Opção de edição desabilitada
-    end
-```
-
-
-
-
 O fluxo principal de navegação foi estruturado para garantir agilidade tanto no uso em campo quanto no ambiente administrativo. O processo se inicia na Tela de Acesso, onde o gestor realiza sua autenticação por meio do código funcional. Após a validação, o usuário é direcionado ao Painel do Gestor ou ao Painel de Cadastro do Agente de campo.
 
 **Painel do Gestor:**
@@ -3047,19 +2994,172 @@ O MER representa a base estrutural atual do GeoRisco, com MORADIA como entidade 
 
 &emsp;O DER (Diagrama Entidade-Relacionamento) é uma representação visual utilizada na modelagem de bancos de dados para organizar e estruturar informações de um sistema. Ele mostra quais são as entidades do projeto, seus atributos e como elas se relacionam entre si. O objetivo principal do DER é facilitar o planejamento do banco de dados antes da implementação, garantindo maior organização, consistência e integridade das informações.
 
-<div align="center">
-<sub>Figura 28 - Diagrama entidade-relacionamento - Defesa Civil</sub>
-<img src="./assets/DER-Diagrama-ER.png">
-<sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
-</div>
+```mermaid
+erDiagram
+    PROFISSIONAL {
+        BIGSERIAL id PK
+        VARCHAR_14 cpf
+        VARCHAR_255 nome_completo
+        VARCHAR_100 cargo
+        TIMESTAMP criado_em
+    }
 
-&emsp;O Diagrama Entidade-Relacionamento apresentado representa um sistema de monitoramento social e habitacional voltado ao acompanhamento de famílias, moradias e situações de vulnerabilidade. A entidade central do modelo é MORADIA, responsável por conectar informações relacionadas aos moradores, endereço, avaliações de risco, animais, fotos e dados estruturais da construção.
+    MORADIA {
+        BIGSERIAL id PK
+        BIGINT id_profissional FK
+        TEXT destino_evacuacao
+        TIMESTAMP data_criacao
+        VARCHAR_100 meio_recebimento_alerta
+        VARCHAR_20 status
+        VARCHAR_100 offline_id
+        TIMESTAMP sincronizado_em
+        TIMESTAMP data_ultima_confirmacao
+        TIMESTAMP data_atualizacao
+        INTEGER versao
+        VARCHAR_100 ultima_mutacao_cliente
+        BOOLEAN possui_veiculo
+    }
 
-&emsp;A entidade PROFISSIONAL representa os responsáveis pelo cadastro e atualização das informações do sistema, enquanto a entidade PESSOA armazena os dados dos moradores da residência. A partir dela ocorre uma especialização em CHEFE_FAMILIA, que representa o responsável pela família, e MEMBRO, que representa os demais integrantes da residência.
+    ENDERECO {
+        BIGSERIAL id PK
+        BIGINT id_moradia FK
+        VARCHAR_255 rua
+        VARCHAR_20 numero
+        VARCHAR_150 bairro
+        TEXT complemento
+        VARCHAR_150 cidade
+        VARCHAR_9 cep
+        VARCHAR_80 pais
+        TEXT referencia
+        POINT coordenadas
+        VARCHAR_2 estado
+    }
 
-&emsp;O sistema também possui entidades como VULNERABILIDADE, utilizada para registrar condições médicas e sociais dos moradores; INFORMACOES_CONSTRUCAO e AVALIACAO_RISCO, responsáveis pelos dados estruturais e riscos da moradia; além de ENDERECO e FOTO, que armazenam informações de localização e registros visuais da residência. Por fim, a entidade HISTORICO_ALTERACAO registra todas as modificações realizadas no sistema, garantindo controle e rastreabilidade das informações cadastradas.
+    INFORMACOES_CONSTRUCAO {
+        BIGSERIAL id PK
+        BIGINT id_moradia FK
+        VARCHAR_10 numero_pavimentos
+        VARCHAR_100 tipo_construcao
+        VARCHAR_100 uso_imovel
+        VARCHAR_100 condicao_ocupacao
+        VARCHAR_50 tempo_residencia
+        VARCHAR_2 grau_risco
+    }
 
-&ensp; Para uma análise detalhada e em alta resolução deste fluxo, acesse o link: [Visualizar DER](https://drive.google.com/file/d/14Vj3XbaMZEEq74h5G6NmVU8xM7LLE12i/view?usp=sharing)
+    AVALIACAO_RISCO {
+        BIGSERIAL id PK
+        BIGINT id_moradia FK
+        TEXT observacoes
+        TEXT historico_ocorrencias
+        VARCHAR_150 area_risco
+    }
+
+    PESSOA {
+        BIGSERIAL id PK
+        BIGINT id_moradia FK
+        VARCHAR_255 nome_completo
+        VARCHAR_255 nome_social
+        VARCHAR_255 apelido
+        VARCHAR_14 cpf
+        DATE data_nascimento
+        VARCHAR_20 sexo
+        NUMERIC_10_2 renda
+        VARCHAR_100 escolaridade
+        VARCHAR_20 status_vida
+        VARCHAR_100 parentesco
+        VARCHAR_50 situacao_operacional
+        TIMESTAMP criado_em
+    }
+
+    CHEFE_FAMILIA {
+        BIGSERIAL id PK
+        BIGINT id_moradia FK
+        BIGINT id_pessoa FK
+        VARCHAR_20 telefone
+        VARCHAR_255 email
+        VARCHAR_11 nis
+        VARCHAR_50 cor_raca
+        VARCHAR_30 estado_civil
+        VARCHAR_255 nome_pai
+        VARCHAR_255 nome_mae
+        VARCHAR_150 escolaridade
+        VARCHAR_50 tempo_residencia
+        VARCHAR_20 telefone_emergencia
+    }
+
+    VULNERABILIDADE {
+        BIGSERIAL id PK
+        BIGINT id_pessoa FK
+        VARCHAR_50 tipo_deficiencia
+        TEXT observacao
+        VARCHAR_50 tipo_mobilidade
+        BOOLEAN necessita_medicacao
+        TEXT medicacao
+        BOOLEAN gestante
+        BOOLEAN lactante
+        VARCHAR_50 periodo_gestacao
+        VARCHAR_50 periodo_amamentacao
+    }
+
+    ANIMAL {
+        BIGSERIAL id PK
+        BIGINT id_moradia FK
+        VARCHAR_20 porte
+        VARCHAR_100 especie
+        INTEGER quantidade
+        TEXT observacoes
+        JSONB fotos
+    }
+
+    FOTO {
+        BIGSERIAL id PK
+        BIGINT id_endereco FK
+        VARCHAR_50 tipo
+        TEXT url
+    }
+
+    VINCULO_MORADIA_PESSOA {
+        BIGSERIAL id PK
+        BIGINT id_moradia FK
+        BIGINT id_profissional FK
+        BIGINT id_pessoa FK
+        VARCHAR_100 entidade_alterada
+        VARCHAR_100 campo_alterado
+        TEXT valor_anterior
+        TEXT valor_novo
+        TEXT motivo_alteracao
+        TIMESTAMP data_alteracao
+        VARCHAR_50 status_vinculo
+        TIMESTAMP data_fim
+        TIMESTAMP data_inicio
+    }
+
+    PROFISSIONAL ||--o{ MORADIA : cadastra
+    PROFISSIONAL o|--o{ VINCULO_MORADIA_PESSOA : registra
+
+    MORADIA ||--o| ENDERECO : possui
+    MORADIA ||--o| INFORMACOES_CONSTRUCAO : caracteriza
+    MORADIA ||--o| AVALIACAO_RISCO : recebe
+    MORADIA ||--o{ PESSOA : abriga
+    MORADIA ||--o| CHEFE_FAMILIA : possui
+    MORADIA ||--o{ ANIMAL : acomoda
+    MORADIA ||--o{ VINCULO_MORADIA_PESSOA : mantem
+
+    ENDERECO ||--o{ FOTO : possui
+
+    PESSOA ||--o| CHEFE_FAMILIA : pode_ser
+    PESSOA ||--o| VULNERABILIDADE : apresenta
+    PESSOA o|--o{ VINCULO_MORADIA_PESSOA : participa
+```
+&emsp;O Diagrama Entidade-Relacionamento apresentado representa o banco de dados do sistema de monitoramento social e habitacional voltado ao acompanhamento de famílias, moradias e situações de vulnerabilidade. A entidade central do modelo é MORADIA, responsável por conectar os registros do profissional cadastrador, dos moradores, do endereço, das características da construção, da avaliação de risco, dos animais e dos vínculos de auditoria. As fotografias da residência são associadas ao respectivo endereço.
+
+&emsp;A entidade PROFISSIONAL representa os agentes, analistas e gestores responsáveis pelos cadastros e pelas alterações realizadas no sistema. PESSOA armazena os dados de identificação comuns a todos os moradores, como nome completo, nome social, apelido, CPF, data de nascimento, sexo, renda e escolaridade. Também registra o parentesco, o status de vida e a situação operacional de cada integrante da residência.
+
+&emsp;O responsável pelo núcleo familiar também é registrado em PESSOA e recebe um registro complementar em CHEFE_FAMILIA. Essa entidade armazena informações relacionadas ao papel de responsável, como telefone, e-mail, NIS, cor ou raça, estado civil, filiação, escolaridade, tempo de residência e telefone de emergência. Não existe uma entidade MEMBRO separada: todos os integrantes da família são representados diretamente por PESSOA.
+
+&emsp;VULNERABILIDADE registra condições de deficiência, mobilidade, uso de medicação, gestação e lactação dos moradores. INFORMACOES_CONSTRUCAO e AVALIACAO_RISCO armazenam, respectivamente, as características estruturais do imóvel e a avaliação da área de risco. ENDERECO registra a localização postal e geográfica da moradia, enquanto FOTO mantém os registros visuais associados ao endereço. ANIMAL armazena os animais vinculados à moradia.
+
+&emsp;VINCULO_MORADIA_PESSOA concentra os vínculos residenciais, as transferências de moradores e o histórico das alterações realizadas, garantindo a rastreabilidade das informações. USUARIOS armazena dados gerais de contas de acesso e, no modelo físico atual, não possui relacionamento por chave estrangeira com as demais entidades.
 
 ### 3.6.3. Modelo Relacional e Modelo Físico 
 Esta seção apresenta o modelo relacional do domínio principal do sistema GeoRisco Santo André, seguido das migrations DDL numeradas e reproduzíveis prontas para execução no Supabase (PostgreSQL). As tabelas foram criadas em ordem de dependência (tabelas referenciadas antes das que as referenciam), com constraints `NOT NULL`, `UNIQUE`, `FOREIGN KEY` e `CHECK` refletindo a migration atual do projeto.
@@ -4088,12 +4188,216 @@ Foi consolidado junto à Defesa Civil de Santo André duas diretrizes mandatóri
 
 ## 5.1. Relatório de testes de integração de endpoints automatizados (sprint 4)
 
-*Liste e descreva os testes automatizados dos endpoints criados e planejados para sua solução, implementados com **Jest**. Cubra as duas abordagens:*
+### 5.1.1. Estratégia de Testes
 
-- ***White-box*** *— testes unitários de Service que exercitam ramos internos, exceções e regras de negócio (conhecimento da implementação).*
-- ***Black-box*** *— testes de integração dos endpoints via Jest + Supertest, verificando apenas o contrato HTTP (status, body, efeito observável), sem depender da implementação interna.*
+Durante a Sprint 4 foi criada uma suíte automatizada para verificar a qualidade dos principais endpoints REST do back-end do GeoRisco. A estratégia foi organizada em duas camadas complementares: testes unitários white-box dos Services e testes de integração black-box dos Controllers. Dessa forma, as regras de negócio são verificadas diretamente e, em seguida, os mesmos fluxos são exercitados pelo contrato HTTP da aplicação.
 
-*Posicione aqui também o relatório de cobertura de testes Jest se houver (através de link ou transcrito para estrutura markdown).*
+Nos testes de integração, cada rota é executada por meio de uma instância Express criada em memória pela função `createApp()`. O Supertest injeta as requisições nessa instância sem abrir uma porta ou iniciar o servidor. As dependências de persistência são substituídas por mocks dos repositories, impedindo chamadas ao Supabase e permitindo controlar os cenários de sucesso e erro.
+
+**Ferramentas utilizadas**
+
+| Ferramenta | Versão | Finalidade |
+| :--- | :---: | :--- |
+| Jest | 30.x | Runner, mocks, asserções e relatório de cobertura |
+| ts-jest | 29.x | Transformação dos arquivos TypeScript durante os testes |
+| Supertest | 7.x | Requisições HTTP contra a aplicação Express em memória |
+| Express | 4.x | Instância completa da WebAPI criada por `createApp()` |
+| `jest.mock()` e `jest.fn()` | Nativo do Jest | Isolamento dos repositories e simulação de respostas |
+
+**Estrutura dos testes**
+
+```text
+tests/
+├── controllers/
+│   ├── familia-sincronizacao.controller.test.ts
+│   └── membros-saude.controller.test.ts
+├── services/
+│   ├── familia-sincronizacao.service.test.ts
+│   ├── membros-saude.service.test.ts
+│   └── servicos-compartilhados.service.test.ts
+├── fixtures.ts
+└── jest.setup.ts
+```
+
+Os testes foram separados em dois recortes funcionais: **família e sincronização** e **membros, saúde e responsável**.
+
+| Camada | Abordagem | O que é verificado |
+| :--- | :--- | :--- |
+| Service | White-box unitário | Ramos internos, validações, exceções, autorização, regras de negócio e chamadas ao repository |
+| Controller | Black-box de integração | Método e rota, status HTTP, corpo, headers e efeito observável da requisição |
+
+**Padrão adotado**
+
+Cada caso segue o padrão **AAA (Arrange, Act, Assert)**:
+
+1. **Arrange:** prepara fixtures determinísticas e configura o retorno dos repositories mockados.
+2. **Act:** chama diretamente o Service ou executa uma requisição HTTP com Supertest.
+3. **Assert:** verifica o resultado, o status HTTP, o corpo da resposta e as chamadas de persistência.
+
+O determinismo é garantido por `jest.resetAllMocks()` antes de cada cenário, datas de referência fixas nos testes da RN17 e ausência de dependência da ordem de execução, do relógio real, de rede externa, de Supabase ou de dados residuais. Assim, `npm test` pode ser executado localmente sem `RUN_SUPABASE_TESTS=true`.
+
+**Exemplo resumido**
+
+```typescript
+test('CI01 POST /familias: cadastra uma família válida', async () => {
+  repositorio.createFamilyAggregate.mockResolvedValue(familyAggregate());
+
+  const resposta = await request(aplicacao)
+    .post('/familias')
+    .send(familyDto());
+
+  expect(resposta.status).toBe(201);
+  expect(resposta.body.familia.idMoradia).toBe('1');
+});
+```
+
+Nesse exemplo, o Arrange configura a resposta do repository, o Act envia a requisição `POST /familias` e o Assert confirma o status `201` e o identificador retornado. Nenhum banco externo é acessado.
+
+**Resultado da execução**
+
+```text
+$ npm test
+Test Suites: 5 passed, 5 total
+Tests:       70 passed, 70 total
+Exit code:   0
+
+$ npm test -- --coverage
+Cobertura global de linhas: 85,05%
+Cobertura de linhas em Service: 93,20%
+```
+
+Os resultados superam os mínimos exigidos de 50% de cobertura global e 80% na camada Service. Os casos unitários, os testes de endpoints e as evidências completas são apresentados nas subseções 5.1.2, 5.1.3 e 5.1.4. O relatório complementar está disponível em `documentos/relatorio-testes-automatizados.md`.
+
+### 5.1.2. Testes Unitários de Service (white-box)
+
+| ID | Service/método | RN | RF | Cenário | Resultado esperado |
+| --- | --- | --- | --- | --- | --- |
+| CT01 | `createFamilyAggregate` | RN01 | RF001 | Cadastro sem endereço | Erro 400 |
+| CT02 | `calculatePriorityFromPayloadService` | RN06 | RF004, RF005 | Morador acamado | Prioridade máxima |
+| CT03 | `calculatePriorityFromPayloadService` | RN07 | RF005 | Imóvel R4 | Prioridade alta |
+| CT04 | `inactivateFamily` | RN08 | RF021 | Cadastro já inativo | Erro 409 |
+| CT05 | `createFamilyAggregate` | RN04 | RF003 | Pessoa em residência ativa | Erro 422 |
+| CT06 | `createFamilyAggregate` | RN14 | RF001 | Localização manual sem justificativa | Erro 400 |
+| CT07 | `createFamilyAggregate` | RN01 | RF001 | Cadastro válido | Família criada |
+| CT08 | `listFamilies` | — | RF010 | Paginação | Lista paginada |
+| CT09 | `syncOfflineFamilies` | RN03 | RF002 | `offlineId` existente | Reutilizado |
+| CT10 | `syncOfflineFamilies` | RN02, RN03 | RF002 | Cadastro offline novo | Sincronizado |
+| CT11 | `syncOfflineFamilies` | RN03 | RF002 | Falha parcial | Lote preservado |
+| CT12 | `calculatePriorityFromPayloadService` | RN06 | RF004 | Sem vulnerabilidade | Não máxima |
+| CT13 | `updateFamilyAggregate` | RN09 | RF017 | Atualização válida | Histórico registrado |
+| CT14 | `updateFamilyAggregate` | RN08 | RF017 | Família inexistente | Erro 404 |
+| CT15 | `updateFamilyAggregate` | RN08 | RF017 | Família inativa | Erro 403 |
+| CT16 | `updateFamilyAggregate` | RN09 | RF017 | Versão defasada | Erro 409 |
+| CT17 | `inactivateFamily` | RN08, RN09 | RF021 | Família ativa | Inativada com histórico |
+| CT18 | `inactivateFamily` | RN09 | RF021 | Sem profissional | Erro 400 |
+| CT19 | `listOutdatedFamilies` | RN17 | RF020 | Referência fixa | Corte de 12 meses |
+| CT20 | `registerResidentHealth` | RN11 | RF009 | Gestante sem período | Erro 400 |
+| CT21 | `registerResidentHealth` | RN11 | RF009 | Lactante com período | Registro aceito |
+| CT22 | `updateResponsible` | RN05 | RF014 | Nome social | Atualização auditada |
+| CT23 | `updateResidence` | — | RF015, RF016 | Residência | Blocos atualizados |
+| CT24 | `addPhoto` | — | RF013 | Foto válida | Foto criada |
+| CT25 | `addPhoto` | — | RF013 | Endereço inexistente | Erro 404 |
+| CT26 | `addAnimals` | RN16 | RF018 | Sem espécie | Erro 400 |
+| CT27 | `addAnimals` | RN16 | RF018 | Espécie válida | Animal criado |
+| CT28 | `registerRiskSigns` | RN07 | RF016 | Sinal com foto | Foto classificada |
+| CT29 | `getPermissions` | RN10 | RF008 | Agente de campo | Permissões restritas |
+
+**CT01 — RN01.** Arrange: DTO sem `endereco`. Act: chamada de `createFamilyAggregate`. Assert: erro 400 e repository não chamado. O teste é determinístico por usar entrada fixa e falha se um cadastro puder começar sem endereço de moradia.
+
+**CT02 — RN06.** Arrange: família com membro `acamado`. Act: cálculo da prioridade. Assert: prioridade máxima e pontuação maior ou igual a 100. O caminho de falha detecta a remoção da mobilidade da fórmula.
+
+**CT03 — RN07.** Arrange: imóvel R4 sem vulnerabilidade especial. Act: cálculo da prioridade. Assert: prioridade alta. O caminho de falha detecta quando o grau de risco deixa de compor o cálculo.
+
+**CT04 — RN08.** Arrange: repository retorna cadastro inativo. Act: nova tentativa de inativação. Assert: erro 409 e nenhuma atualização. O caminho de falha detecta repetição indevida da transição.
+
+**CT05 — RN04.** Arrange: pessoa identificada e vínculo ativo em outra moradia. Act: tentativa de cadastro. Assert: erro 422 e nenhuma persistência. O caminho de falha detecta duplicidade residencial ativa.
+
+Os CT01–CT29 são complementados por testes em português dos métodos compartilhados do Service, necessários para preservar cobertura da camada sem excluir código do relatório.
+
+### 5.1.3. Testes de Integração de Endpoints (black-box)
+
+Foram cobertos os 14 endpoints definidos para os dois recortes funcionais. Os testes usam Supertest sobre `createApp()`, sem `listen()` e sem Supabase real.
+
+| ID | Endpoint | Cenário | Status | RN/RF |
+| --- | --- | --- | --- | --- |
+| CI01 | `POST /familias` | Cadastro válido | 201 | RN01 |
+| CI02 | `POST /familias` | Sem endereço | 400 | RN01 |
+| CI03 | `POST /familias` | Pessoa em residência ativa | 422 | RN04 |
+| CI04 | `GET /familias` | Listagem paginada | 200 | — |
+| CI05 | `GET /familias` | Paginação inválida | 400 | — |
+| CI06 | `POST /familias/sincronizar` | Cadastro offline novo | 200 | RN02, RN03 |
+| CI07 | `POST /familias/sincronizar` | Falha parcial | 200 | RN03 |
+| CI08 | `POST /familias/sincronizar` | Lote vazio | 400 | RN03 |
+| CI09 | `POST /familias/prioridade` | Morador acamado | 200 | RN06 |
+| CI10 | `POST /familias/prioridade` | Imóvel R4 | 200 | RN07 |
+| CI11 | `PUT /familias/:id` | Atualização válida | 200 | RN08, RN09 |
+| CI12 | `PUT /familias/:id` | Cadastro inativo | 403 | RN08 |
+| CI13 | `PUT /familias/:id` | Família inexistente | 404 | RN08 |
+| CI14 | `PUT /familias/:id/inativar` | Inativação válida | 200 | RN08, RN09 |
+| CI15 | `PUT /familias/:id/inativar` | Já inativo | 409 | RN08 |
+| CI16 | `GET /familias/desatualizadas` | Lista com referência | 200 | RN17 |
+| CI17 | `GET /familias/desatualizadas` | Data inválida | 400 | RN17 |
+| CI18 | `POST /familias/:id/saude` | Gestante completa | 201 | RN11 |
+| CI19 | `POST /familias/:id/saude` | Gestante sem período | 400 | RN11 |
+| CI20 | `PUT /familias/:id/responsavel` | Nome social | 200 | RN05 |
+| CI21 | `PUT /familias/:id/responsavel` | Analista sem edição | 403 | RN10 |
+| CI22 | `PUT /familias/:id/residencia` | Atualização válida | 200 | — |
+| CI23 | `POST /familias/:id/fotos` | Foto válida | 201 | — |
+| CI24 | `POST /familias/:id/fotos` | Foto sem URL | 400 | — |
+| CI25 | `POST /familias/:id/animais` | Animal válido | 201 | RN16 |
+| CI26 | `POST /familias/:id/animais` | Sem espécie | 400 | RN16 |
+| CI27 | `POST /imoveis/:id/sinais-risco` | Sinal com foto | 201 | RN07 |
+| CI28 | `POST /imoveis/:id/sinais-risco` | Grau inválido | 400 | RN07 |
+| CI29 | `GET /usuarios/permissoes` | Analista | 200 | RN10 |
+| CI30 | `GET /usuarios/permissoes` | Agente de campo | 200 | RN10 |
+
+### 5.1.4. Evidências de Execução
+
+Execução realizada em 11 de junho de 2026, sem `RUN_SUPABASE_TESTS=true`.
+
+**Evidência 1 — `npm test`:**
+
+```text
+Test Suites: 5 passed, 5 total
+Tests:       70 passed, 70 total
+Snapshots:   0 total
+Ran all test suites.
+Exit code: 0
+```
+
+**Evidência 2 — `npm test -- --coverage` / `npm run test:coverage`:**
+
+| Camada/arquivo | Statements | Branches | Functions | Lines |
+| --- | ---: | ---: | ---: | ---: |
+| All files | 79,30% | 67,66% | 82,35% | 85,05% |
+| `src/services` | 88,92% | 72,94% | 97,91% | 93,20% |
+| `familia.service.ts` | 90,00% | 74,86% | 100,00% | 93,64% |
+| `usuario.service.ts` | 73,68% | 55,00% | 80,00% | 85,71% |
+| `src/controllers` | 74,57% | 57,54% | 77,14% | 74,69% |
+| `src/middlewares` | 86,36% | 75,00% | 83,33% | 90,00% |
+| `src/routes` | 100,00% | 100,00% | 100,00% | 100,00% |
+| `src/utils` | 66,98% | 61,76% | 58,62% | 73,03% |
+
+O comando encerrou com código 0 e os thresholds configurados foram atendidos.
+
+**Mapeamento CT/CI → RN → RF:**
+
+| Casos | RN | RF | Endpoint relacionado |
+| --- | --- | --- | --- |
+| CT01, CT07, CI01, CI02 | RN01 | RF001 | `POST /familias` |
+| CT05, CI03 | RN04 | RF003 | `POST /familias` |
+| CT02, CT12, CI09 | RN06 | RF004, RF005 | `POST /familias/prioridade` |
+| CT03, CT28, CI10, CI27, CI28 | RN07 | RF005, RF016 | Prioridade e sinais de risco |
+| CT06 | RN14 | RF001 | `POST /familias` |
+| CT09, CT10, CT11, CI06, CI07, CI08 | RN02, RN03 | RF002 | `POST /familias/sincronizar` |
+| CT13–CT18, CI11–CI15 | RN08, RN09 | RF017, RF021 | Atualização e inativação |
+| CT19, CI16, CI17 | RN17 | RF020 | `GET /familias/desatualizadas` |
+| CT20, CT21, CI18, CI19 | RN11 | RF009 | `POST /familias/{id}/saude` |
+| CT22, CI20 | RN05 | RF014 | `PUT /familias/{id}/responsavel` |
+| CT26, CT27, CI25, CI26 | RN16 | RF018 | `POST /familias/{id}/animais` |
+| CT29, CI21, CI29, CI30 | RN10 | RF008 | `GET /usuarios/permissoes` e autorização |
+
+O mapeamento foi revisado contra a Matriz RF → RN → Endpoint da seção 3.1.4 e contra a RTM da seção 3.9. A documentação completa dos casos está em `documentos/relatorio-testes-automatizados.md`.
 
 ## 5.2. Testes de usabilidade (sprint 5)
 
@@ -4109,7 +4413,6 @@ Foi consolidado junto à Defesa Civil de Santo André duas diretrizes mandatóri
 
 ## 6.1 Resumo Executivo
 
-
 Identificou-se que o projeto GeoRisco surgiu da necessidade de modernizar o processo de cadastramento e monitoramento das populações residentes em áreas de risco de Santo André. Constatou-se que, atualmente, a Defesa Civil depende de registros físicos e bases de dados fragmentadas, o que dificulta a identificação rápida de famílias vulneráveis e compromete a tomada de decisão em situações de emergência.
 A oportunidade identificada reside na digitalização e integração dessas informações em uma única plataforma, capaz de transformar dados dispersos em inteligência operacional. Foi observado que, com o aumento da frequência de eventos climáticos extremos e a crescente necessidade de respostas rápidas e coordenadas, existe uma demanda por ferramentas que apoiem a gestão preventiva e emergencial dos territórios vulneráveis.
 Verificou-se que o GeoRisco se diferencia por combinar cadastro georreferenciado, identificação de perfis prioritários de evacuação e filtros inteligentes de busca. Diferentemente de bases tradicionais, como levantamentos censitários que dependem de endereços formalizados, constatou-se que a solução permite mapear famílias localizadas em áreas sem nomenclatura oficial de ruas ou bairros, utilizando coordenadas GPS precisas. Identificou-se ainda que o sistema cruza informações territoriais com indicadores de vulnerabilidade, como presença de idosos, crianças, gestantes, pessoas com deficiência e indivíduos com mobilidade reduzida.
@@ -4117,17 +4420,70 @@ Concluiu-se que, como resultado, será possível localizar e priorizar rapidamen
 
 
 
-## 4. Posicionamento e Branding 
-### 4.1 Proposta de Valor 
+## 6.2 Análise de Mercado
+
+a) Visão Geral do Setor
+O setor de GovTech corresponde ao ecossistema de inovação dedicado ao desenvolvimento de soluções tecnológicas para a modernização, a transparência e a eficiência da administração pública. No âmbito do projeto GeoRisco Santo André, esse segmento direciona-se especificamente à gestão de riscos socioambientais e à proteção civil.
+
+Do ponto de vista tecnológico, observa-se uma convergência entre sistemas de informação geográfica (SIG), coleta móvel de dados em tempo real e inteligência artificial aplicada à previsão de desastres meteorológicos. A viabilidade dessa integração é evidenciada pelo uso de sistemas preditivos por órgãos nacionais como o Cemaden, que emite alertas com até seis horas de antecedência à Defesa Civil⁴.
+
+Sob a perspectiva regulatória, a atuação municipal é balizada pela Política Nacional de Proteção e Defesa Civil (Lei nº 12.608/2012)² e pela Lei nº 14.750/2023³, que determinam a obrigatoriedade do mapeamento de áreas vulneráveis e do cadastramento de populações expostas a risco. Adicionalmente, as diretrizes de conformidade com a Lei Geral de Proteção de Dados - LGPD, Lei nº 13.709/2018⁸ - e as orientações da Estratégia de Governo Digital (Decreto nº 11.350/2023)⁹ estabelecem os parâmetros para a governança de dados sensíveis e para a transição de fluxos operacionais analógicos para plataformas digitais. Conclui-se que o setor apresenta um panorama regulatório e tecnológico favorável à introdução da solução proposta.
+
+b) Tamanho e Crescimento do Mercado
+Em termos quantitativos, o mercado global de GovTech foi avaliado em US$ 606 bilhões em 2024, com projeção de atingir US$ 1,42 trilhão até 2034, impulsionado por uma taxa de crescimento anual composta (CAGR) de 8%¹⁷. No cenário nacional, o Mapa Govtech 2024, elaborado pela BrazilLab em parceria com a Oracle, registrou um aumento de 493% no número de startups e pequenas e médias empresas que oferecem soluções tecnológicas para o setor público entre 2020 e 2024¹⁸, o que consolidou um ambiente propício à expansão dessas ferramentas.
+
+Localmente, a dimensão da demanda foi caracterizada a partir das atualizações do Plano Municipal de Redução de Riscos (PMRR) de Santo André, fornecidas pela Defesa Civil municipal⁵. Constatou-se uma redução no número de moradias classificadas nos graus de risco alto e muito alto (R3 e R4), atribuída a intervenções estruturais de drenagem, contenção de encostas e políticas habitacionais preventivas.
+
+Observou-se, contudo, que a permanência de habitações em setores de monitoramento contínuo justifica a necessidade de uma ferramenta estruturada de cadastro. O desafio central deslocou-se da identificação do perigo imediato para a atualização, o acompanhamento e a organização permanente dos dados socioestruturais das famílias residentes em territórios vulneráveis. Consolidou-se, assim, um mercado expansivo que demanda a articulação entre a Defesa Civil, programas de regularização fundiária e a produção de Habitações de Interesse Social (HIS), no qual o GeoRisco atuará como base analítica atualizada.
+
+c) Tendências de Mercado
+Identificaram-se macrotendências tecnológicas e mercadológicas com impacto direto na adoção e na sustentabilidade do projeto GeoRisco. A primeira refere-se ao emprego intensivo de inteligência artificial, sensoriamento remoto e imageamento por satélite de alta resolução voltados à modelagem preditiva e à gestão de crises climáticas, estabelecendo um horizonte para futuras expansões modulares da plataforma em análises de cenários.
+
+A segunda tendência refere-se à digitalização e à unificação de ecossistemas de dados governamentais, amparada pelas diretrizes nacionais de governo digital estabelecidas pelo Decreto nº 11.350/2023⁹. Esse movimento valida o escopo inicial da aplicação, voltado à substituição de processos manuais pela centralização em uma base única, estruturada e compartilhável entre secretarias, alinhando-se ao avanço observado na adoção de soluções digitais pela gestão pública brasileira¹⁴.
+
+A terceira tendência envolve o desenvolvimento de soluções móveis orientadas pelo conceito offline-first. Constatou-se que a capacidade de coletar dados estruturados e registros fotográficos em campo sem dependência de conectividade contínua constitui um diferencial crítico para operações em áreas periféricas ou em encostas com instabilidade crônica de sinal de rede.
+
+Por fim, observou-se uma exigência crescente por mecanismos rigorosos de governança, anonimização e segurança da informação aplicados a populações vulneráveis, reforçando a necessidade de conformidade nativa com a LGPD⁸. Conclui-se que as tendências identificadas reforçam a relevância do escopo atual do produto e indicam caminhos consolidados para sua evolução tecnológica de longo prazo.
+
+
+
+## 6.3 Público-Alvo
+
+a) Segmentação de Mercado
+
+A segmentação foi delimitada ao ambiente institucional e geográfico do município de Santo André, abrangendo os atores impactados diretamente pela ferramenta. Mapearam-se três segmentos interdependentes, que caracterizam um modelo de segmentação multilateral, no qual o valor gerado para um grupo depende diretamente do uso da plataforma pelos demais segmentos:
+
+Usuários Operacionais Internos: agentes de campo da Defesa Civil, responsáveis pela coleta socioestrutural georreferenciada, e gestores do órgão, encarregados da análise macro, da triagem e da ativação dos planos de contingência.
+Órgãos Públicos Parceiros: secretarias municipais de Desenvolvimento Urbano e Habitação, Assistência Social, Saúde, e Infraestrutura e Obras, além de departamentos de atuação territorial específica (como Paranapiacaba e Parque Andreense), que demandam o compartilhamento de dados para ações preventivas transversais.
+Segmento Comunitário: Núcleos Comunitários de Proteção e Defesa Civil (NUPDECs), fundamentais para a sensibilização, o engajamento e a atualização capilar das informações nos territórios.
+
+Geograficamente, os beneficiários diretos concentram-se nos setores prioritários de risco mapeados pelo município, destacando-se bairros como Jardim Irene, Recreio da Borda do Campo, Cata Preta, Sítio dos Vianas, Vila América e Paranapiacaba. Conclui-se que o público-alvo institucional da aplicação restringe-se à estrutura administrativa governamental de Santo André e à população residente em territórios de vulnerabilidade socioambiental cadastrados.
+
+
+b) Perfil do Público-Alvo
+
+O perfil do público-alvo foi delineado a partir das proto-personas construídas para o projeto: Jorge Faria, agente de campo, e Nayara Macedo, gestora.
+
+No aspecto demográfico, identificou-se o corpo técnico operacional externo, composto por servidores de campo que atuam sob condições climáticas e geográficas adversas, utilizando dispositivos móveis em áreas de infraestrutura precária. Paralelamente, caracterizou-se o perfil gerencial e estratégico, composto por gestores administrativos que demandam visões analíticas agregadas para subsidiar decisões emergenciais e o Plano de Contingência municipal.
+
+No aspecto comportamental, constatou-se que a rotina operacional vigente é fortemente baseada em formulários físicos e planilhas descentralizadas, cenário que gera resistência potencial à transição para sistemas digitais em momentos de alta pressão operacional (risco mapeado como R5).
+
+Quanto às necessidades específicas, os agentes de campo demandam uma interface simplificada, com captura automatizada de coordenadas GPS, registros fotográficos legíveis e suporte a redes de baixa conectividade. Os gestores, por sua vez, necessitam de painéis com filtros dinâmicos por faixa etária, morbidades e criticidade de risco. As principais dores identificadas compreendem o retrabalho gerado pela perda de fichas físicas e o atraso na identificação de grupos prioritários (idosos, crianças e PCDs) durante evacuações. As expectativas concentram-se na otimização do tempo de pronta-resposta e no aumento da eficiência preventiva institucional.
+
+
+## 6.4 Posicionamento
+
+a) Proposta de Valor Única
 
 &ensp;Identificou-se que o principal valor entregue pelo GeoRisco à Defesa Civil de Santo André é a transformação de informações dispersas em inteligência operacional capaz de apoiar decisões rápidas e precisas durante situações de emergência. Constatou-se que, sem uma solução integrada, gestores dependem de planilhas desatualizadas, formulários físicos e registros descentralizados, o que prolonga o tempo de localização de famílias vulneráveis e reduz a eficácia das operações de campo. Como diferencial competitivo, verificou-se que a solução integra geolocalização, dados socioestruturais e informações de vulnerabilidade em um único ambiente digital, permitindo uma visão abrangente e atualizada do território e da população atendida.
 &ensp;Foi observado que a aplicação permite o cadastro georreferenciado de famílias, associando a localização exata das residências a informações socioestruturais e perfis de vulnerabilidade, como idosos, crianças, gestantes, pessoas com deficiência e indivíduos com mobilidade reduzida. Dessa forma, identificou-se que os gestores conseguem visualizar e localizar rapidamente os grupos que demandam atendimento prioritário em cenários de evacuação e resposta a desastres.
+
 Verificou-se ainda que, além de reduzir a dependência de registros físicos e processos manuais, o sistema centraliza dados que antes estavam distribuídos em diferentes formulários e planilhas, proporcionando maior confiabilidade das informações e maior eficiência operacional. Constatou-se que o uso de filtros inteligentes e consultas geográficas permite que padrões territoriais sejam identificados, ações preventivas sejam planejadas e a alocação de recursos humanos e logísticos seja otimizada.
 &ensp;Concluiu-se que, ao conectar geolocalização, vulnerabilidade social e gestão de risco em uma única solução, o GeoRisco contribui para fortalecer a capacidade de resposta da instituição, reduzir o tempo de reação em emergências e apoiar uma gestão pública baseada em dados, com impacto direto na proteção das populações mais vulneráveis e na redução dos impactos humanos e sociais causados por desastres.
 
 
 
-### 4.2  Posicionamento e Diferenciação 
+b) Estratégia de Diferenciação
 
 &ensp;Foi identificado que o GeoRisco se posiciona como uma solução de inteligência geográfica especializada na gestão de riscos e na proteção de populações vulneráveis em contexto municipal. Pretende-se que a aplicação seja percebida não como uma ferramenta genérica de mapeamento, mas como um instrumento de apoio à decisão crítica, voltado especificamente às necessidades operacionais da Defesa Civil.
 No que diz respeito à análise competitiva, verificou-se que os concorrentes indiretos incluem planilhas eletrônicas, formulários físicos e plataformas de monitoramento climático, como o sistema de alertas do Centro Nacional de Monitoramento e Alertas de Desastres Naturais (CEMADEN), que fornecem informações territoriais, mas não realizam o cruzamento entre localização, composição familiar e vulnerabilidades sociais. Como concorrentes diretos, foram identificados sistemas de informação geográfica de uso geral amplamente adotados pelo setor público brasileiro, como o QGIS e o ArcGIS (Esri), além de soluções desenvolvidas internamente por municípios, como o SIGER, implantado pela Defesa Civil de Aracaju em 2026. Constatou-se, contudo, que essas plataformas não foram desenvolvidas com foco no perfil sociofamiliar das populações em risco nem oferecem mecanismos nativos de priorização para evacuação.
@@ -4137,16 +4493,28 @@ No que diz respeito à análise competitiva, verificou-se que os concorrentes in
 &ensp;Concluiu-se que a identidade da marca está associada a inovação, confiabilidade, prevenção e proteção da vida. A percepção de valor desejada é a de uma solução que organiza informações e, ao mesmo tempo, apoia decisões críticas em momentos de crise, contribuindo para cidades mais resilientes e seguras.
 
 
-### 6.1 Estratégia de Marketing (4Ps)
 
-#### 6.1.1 Produto/Serviço
+## 6.5 Business Model Canvas
+O Business Model Canvas foi estruturado e adaptado à natureza de uma solução voltada ao setor público (GovTech). Os conceitos de cliente, receita e valor foram interpretados sob a ótica da eficiência operacional, modernização administrativa e impacto social na gestão de desastres urbanos.
+
+<div align="center">
+<sub>Figura 45 - Business Model Canvas. </sub>
+<img src="assets/canvasModel.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+[clique aqui para acessar o modelo](https://canva.link/zie6pibg99y9jxb)
+
+## 6.6 Estratégia de Marketing 
+
+a) Produto/Serviço
+
 &ensp;Identificou-se que o GeoRisco é uma aplicação web desenvolvida para apoiar a Defesa Civil no cadastramento, monitoramento e gerenciamento de populações residentes em áreas de risco. Verificou-se que a solução integra informações territoriais, sociais e geográficas em uma única plataforma, permitindo uma gestão mais eficiente das ações preventivas e emergenciais.
 Constatou-se que, entre as principais funcionalidades, estão o cadastro georreferenciado de famílias por meio de coordenadas GPS, a consulta de informações por filtros avançados e a identificação de perfis prioritários para evacuação, como idosos, crianças, gestantes, pessoas com deficiência e indivíduos com mobilidade reduzida. Foi observado que o sistema disponibiliza um painel de visualização que auxilia na tomada de decisão durante operações de campo.
 
 &ensp;Verificou-se que os principais benefícios incluem a centralização de informações, a redução da dependência de registros físicos e a melhoria da velocidade de resposta em situações de emergência. Concluiu-se que, como diferencial, o GeoRisco permite mapear residências localizadas em áreas sem endereçamento formal, ampliando a cobertura territorial da Defesa Civil e possibilitando uma gestão baseada em dados.
 
-
-#### 6.1.2 Preço
+b) Preço
 
 &ensp;Identificou-se que, por se tratar de uma solução voltada ao setor público, o modelo de monetização proposto baseia-se no licenciamento institucional por órgão ou município. Verificou-se que a cobrança ocorre por meio de assinatura anual, contemplando acesso à plataforma, suporte técnico, atualizações, manutenção da infraestrutura tecnológica e evolução contínua das funcionalidades.
 Constatou-se que esse modelo é adequado ao mercado da Defesa Civil, pois oferece previsibilidade orçamentária para a administração pública e facilita processos de contratação por meio de licitações e contratos administrativos. Foi observado que o modelo contribui para a redução de custos relacionados à manutenção de sistemas fragmentados, ao armazenamento de documentos físicos e ao retrabalho decorrente da descentralização das informações.
@@ -4154,72 +4522,20 @@ Constatou-se que esse modelo é adequado ao mercado da Defesa Civil, pois oferec
 &ensp;Verificou-se que a precificação pode variar conforme o porte do município, a quantidade de usuários cadastrados e os módulos contratados. Concluiu-se que o valor da solução está associado não apenas à infraestrutura tecnológica disponibilizada, mas também ao conhecimento especializado incorporado ao produto. Para municípios de médio porte, como Santo André, identificou-se que o investimento é justificado pelos ganhos operacionais proporcionados pela redução do tempo de localização de informações, pela melhoria da coordenação das equipes de campo e pelo fortalecimento das ações de prevenção e resposta a desastres.
 
 
-#### 6.1.2 Praça 
 
-&ensp;Verificou-se que o GeoRisco será disponibilizado por meio de uma plataforma web hospedada em ambiente de nuvem, permitindo acesso remoto por gestores, agentes da Defesa Civil e demais órgãos autorizados. Constatou-se que essa abordagem elimina a necessidade de instalações complexas e facilita a adoção da solução em diferentes unidades administrativas.
+c) Praça (Distribuição)
+
+ensp;Verificou-se que o GeoRisco será disponibilizado por meio de uma plataforma web hospedada em ambiente de nuvem, permitindo acesso remoto por gestores, agentes da Defesa Civil e demais órgãos autorizados. Constatou-se que essa abordagem elimina a necessidade de instalações complexas e facilita a adoção da solução em diferentes unidades administrativas.
 Identificou-se que a distribuição ocorrerá prioritariamente por meio de parcerias institucionais com prefeituras, coordenadorias municipais de Defesa Civil e secretarias relacionadas à gestão de riscos e proteção ambiental. Foi observado que o sistema poderá ser acessado por computadores, tablets e dispositivos móveis, favorecendo tanto o uso administrativo quanto as atividades realizadas em campo.
 
 &ensp;Verificou-se ainda que, além da disponibilização direta para órgãos públicos, a estratégia de distribuição contempla a participação em programas de transformação digital do setor público, editais de inovação governamental e iniciativas voltadas à construção de cidades resilientes. Concluiu-se que a adoção de infraestrutura em nuvem garante escalabilidade, segurança das informações e facilidade de atualização, permitindo que novos municípios utilizem a plataforma sem necessidade de investimentos significativos em infraestrutura própria.
 
-### 6.4 Promoção
+
+d) Promoção (até 200 palavras)
 
 &ensp;Identificou-se que, por se tratar de uma solução sem fins lucrativos voltada ao setor público municipal, a estratégia de promoção do GeoRisco é direcionada à demonstração de valor institucional, e não à captação comercial de clientes.
 Constatou-se que a principal ação promocional prevista é a apresentação dos resultados obtidos no projeto-piloto em Santo André para outras coordenadorias de Defesa Civil do estado de São Paulo. Foi planejada a participação no Encontro Estadual de Defesa Civil de São Paulo, evento que reúne anualmente representantes dos municípios paulistas, como canal prioritário de visibilidade da solução. Verificou-se que a apresentação de dados concretos obtidos durante a operação do sistema em Santo André constitui o principal argumento de disseminação junto a outros gestores públicos.
 &ensp;Verificou-se ainda que a produção de um relatório técnico sobre os resultados do piloto, a ser distribuído junto a secretarias municipais e estaduais de proteção civil, contribui para ampliar o reconhecimento da solução sem necessidade de investimento em mídia paga. Concluiu-se que a divulgação em portais institucionais voltados à gestão pública e a participação em eventos do setor de defesa civil e cidades resilientes são os canais mais adequados para ampliar a visibilidade do projeto de forma orgânica e condizente com seu perfil institucional.
-
-
-
-
-## 6.2 Análise de Mercado
-
-*a) Visão Geral do Setor (até 250 palavras)*
-*Contextualize o setor no qual a aplicação está inserida, considerando aspectos econômicos, tecnológicos e regulatórios. Utilize fontes confiáveis.*
-
-*b) Tamanho e Crescimento do Mercado (até 250 palavras)*
-*Apresente dados quantitativos sobre o tamanho atual e projeções de crescimento do mercado. Utilize fontes confiáveis.*
-
-*c) Tendências de Mercado (até 300 palavras)*
-*Identifique e analise tendências relevantes (tecnológicas, comportamentais e mercadológicas) que influenciam o setor. Utilize fontes confiáveis.*
-
-## 6.3 Análise da Concorrência
-
-*a) Principais Concorrentes (até 250 palavras)*
-*Liste os concorrentes diretos e indiretos, destacando suas principais características e posicionamento no mercado.*
-
-*b) Vantagens Competitivas da Aplicação Web (até 250 palavras)*
-*Descreva os diferenciais da sua aplicação em relação aos concorrentes, sem necessidade de citação de fontes.*
-
-
-## 6.4 Público-Alvo
-
-*a) Segmentação de Mercado (até 250 palavras)*
-Descreva os principais segmentos de mercado a serem atendidos pela aplicação. Utilize bases de dados e fontes confiáveis.*
-
-*b) Perfil do Público-Alvo (até 250 palavras)*
-*Caracterize o público-alvo com dados demográficos, psicográficos e comportamentais, incluindo necessidades específicas. Utilize fontes obrigatórias.*
-
-
-## 6.5 Posicionamento
-
-*a) Proposta de Valor Única (até 250 palavras)*
-*Defina de maneira clara o que torna a sua aplicação única e valiosa para o mercado.*
-
-*b) Estratégia de Diferenciação (até 250 palavras)*
-*Explique como sua aplicação se destacará da concorrência, evidenciando a lógica por trás do posicionamento.*
-
-## 6.6 Estratégia de Marketing 
-
-*a) Produto/Serviço (até 200 palavras)*
-*Descreva as funcionalidades, benefícios e diferenciais da aplicação*
-
-*b) Preço (até 200 palavras)*
-*Explique o modelo de precificação adotado e justifique com base nas análises anteriores.*
-
-*c) Praça (Distribuição) (até 200 palavras)*
-*Apresente os canais digitais utilizados para distribuir e entregar a aplicação ao público.*
-
-*d) Promoção (até 200 palavras)*
-*Descreva as estratégias digitais planejadas, como SEO, redes sociais, marketing de conteúdo e campanhas pagas.*
 
 # <a name="c7"></a>7. Conclusões e trabalhos futuros (sprint 5)
 
