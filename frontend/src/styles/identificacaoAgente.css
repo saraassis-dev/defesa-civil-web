@@ -1,0 +1,130 @@
+.agente-identificacao-page {
+  width: 100%;
+  max-width: 744px;
+  min-height: 100vh;
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background:
+    linear-gradient(rgba(247, 247, 246, 0.35), rgba(247, 247, 246, 0.35)),
+    url("../assets/imagemFundoInicial.png") center / cover no-repeat;
+  overflow: hidden;
+}
+
+.agente-identificacao-card {
+  width: min(493px, 100%);
+  height: 622px;
+  position: relative;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid #004fa3;
+  border-radius: 30px;
+  box-shadow: 0 10px 4px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+}
+
+.agente-identificacao-field {
+  width: 336px;
+  position: absolute;
+  left: 78px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #00336a;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.agente-identificacao-field.nome {
+  top: 178px;
+}
+
+.agente-identificacao-field.cpf {
+  top: 290px;
+}
+
+.agente-identificacao-field input {
+  width: 100%;
+  height: 64px;
+  background: #c2cfdc;
+  border: 2px solid #00336a;
+  border-radius: 8px;
+  color: #000000;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 400;
+}
+
+.agente-identificacao-button {
+  width: 192px;
+  height: 44px;
+  position: absolute;
+  top: 400px;
+  left: 150px;
+  background: #f7f7f6;
+  color: #00336a;
+  border: 1px solid #00336a;
+  border-radius: 10px;
+  font-size: 20px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.agente-identificacao-feedback {
+  width: calc(100% - 72px);
+  position: absolute;
+  top: 468px;
+  left: 36px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.agente-identificacao-feedback.erro {
+  background: #ffe8e8;
+  border: 1px solid #b42318;
+  color: #8a1f17;
+}
+
+.agente-identificacao-feedback.sucesso {
+  background: #e7f6ed;
+  border: 1px solid #1f7a3f;
+  color: #175c30;
+}
+
+@media (max-width: 430px) {
+  .agente-identificacao-page {
+    padding: 20px 12px;
+  }
+
+  .agente-identificacao-card {
+    height: 560px;
+  }
+
+  .agente-identificacao-field {
+    width: calc(100% - 48px);
+    left: 24px;
+  }
+
+  .agente-identificacao-field.nome {
+    top: 150px;
+  }
+
+  .agente-identificacao-field.cpf {
+    top: 262px;
+  }
+
+  .agente-identificacao-button {
+    width: calc(100% - 120px);
+    top: 380px;
+    left: 60px;
+  }
+
+  .agente-identificacao-feedback {
+    top: 440px;
+  }
+}

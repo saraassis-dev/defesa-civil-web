@@ -14,6 +14,7 @@ export function createFamilyRouter(): Router {
 
   // RF002 - sincronizacao offline. Mantido logo apos o cadastro principal.
   router.post('/familias/sincronizar', asyncHandler(familyController.syncFamilies));
+  router.post('/familias/sincronizar-operacoes', asyncHandler(familyController.syncOperations));
 
   // RF005 - calculo sem persistencia; util para o front validar prioridade antes de salvar.
   router.post('/familias/prioridade', asyncHandler(familyController.calculatePriority));
@@ -47,6 +48,7 @@ export function createFamilyRouter(): Router {
 
   // RF014/RF015/RF016/RF017/RF021 - edicoes com auditoria e regra de permissao.
   router.put('/familias/:id/responsavel', asyncHandler(familyController.updateResponsible));
+  router.put('/familias/:id/membros/:membroId', asyncHandler(familyController.updateMember));
   router.put('/familias/:id/residencia', asyncHandler(familyController.updateResidence));
   router.post('/familias/:id/transferir-moradores', asyncHandler(familyController.transferResidents));
   router.put('/familias/:id/inativar', asyncHandler(familyController.inactivateFamily));

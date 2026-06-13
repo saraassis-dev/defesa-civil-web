@@ -1,0 +1,660 @@
+﻿import { useEffect, useState } from "react";
+import { getCurrentLocation } from "../../helpers/geolocation.helper";
+import { aplicarEstadoVisualCampos } from "../../helpers/camposVisuais.helper";
+import "../../styles/cadastroNovo.css";
+import logoSecundaria from "../../../../assets/logosecundaria.svg";
+
+type CadastroNovoProps = {
+  dados: any;
+  onAtualizarDados: (novosDados: any) => void;
+  onCancelar?: () => void;
+  onProximo?: () => void;
+  onIrFotos?: () => void;
+};
+
+// ALTERADO APENAS AQUI: Adaptação estrutural para a logo unificada global
+function LogoTopo() {
+  return (
+    <div className="visao-agente-logo-container">
+      <img
+        className="visao-agente-logo-nova"
+        src={logoSecundaria}
+        alt="Logo GeoRisco"
+      />
+    </div>
+  );
+}
+
+function formatCoordinate(value: number) {
+  return value.toFixed(6);
+}
+
+function somenteDigitos(valor: string, limite: number) {
+  return valor.replace(/\D/g, "").slice(0, limite);
+}
+
+function formatarCpf(valor: string) {
+  const digitos = somenteDigitos(valor, 11);
+  return digitos
+    .replace(/^(\d{3})(\d)/, "$1.$2")
+    .replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3")
+    .replace(/^(\d{3})\.(\d{3})\.(\d{3})(\d)/, "$1.$2.$3-$4");
+}
+
+function formatarTelefone(valor: string) {
+  const digitos = somenteDigitos(valor, 11);
+  if (digitos.length <= 2) return digitos ? `(${digitos}` : "";
+  if (digitos.length <= 7) return `(${digitos.slice(0, 2)}) ${digitos.slice(2)}`;
+  return `(${digitos.slice(0, 2)}) ${digitos.slice(2, 7)}-${digitos.slice(7)}`;
+}
+
+function formatarCep(valor: string) {
+  const digitos = somenteDigitos(valor, 8);
+  if (digitos.length <= 5) return digitos;
+  return `${digitos.slice(0, 5)}-${digitos.slice(5)}`;
+}
+
+function formatarRenda(valor: string) {
+  const limpo = valor.replace(/[^\d,]/g, "");
+  const [inteiro, decimal = ""] = limpo.split(",");
+  const temVirgula = limpo.includes(",");
+  return temVirgula ? `${inteiro},${decimal.slice(0, 2)}` : inteiro;
+}
+
+function formatarEstado(valor: string) {
+  return valor
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z]/g, "")
+    .slice(0, 2)
+    .toUpperCase();
+}
+
+export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onProximo, onIrFotos }: CadastroNovoProps) {
+  const [mensagemGps, setMensagemGps] = useState("Localização ainda não capturada.");
+  const [capturandoGps, setCapturandoGps] = useState(false);
+  const [modoManual, setModoManual] = useState(false);
+  const [coordenadasManuais, setCoordenadasManuais] = useState({
+    latitude: dados.endereco.coordenadas?.latitude ? String(dados.endereco.coordenadas.latitude) : "",
+    longitude: dados.endereco.coordenadas?.longitude ? String(dados.endereco.coordenadas.longitude) : ""
+  });
+
+  useEffect(() => {
+    return aplicarEstadoVisualCampos(".cadastro-novo-page");
+  }, [dados, modoManual, coordenadasManuais]);
+
+  const mudarCampoSubObjeto = (subObjeto: "endereco" | "responsavel" | "construcao" | "moradia", campo: string, valor: any) => {
+    onAtualizarDados({
+      [subObjeto]: {
+        ...dados[subObjeto],
+        [campo]: valor
+      }
+    });
+  };
+
+  const mudarCamposVulnerabilidade = (campos: Record<string, any>) => {
+    onAtualizarDados({
+      responsavel: {
+        ...dados.responsavel,
+        vulnerabilidade: {
+          ...dados.responsavel.vulnerabilidade,
+          ...campos,
+        },
+      },
+    });
+  };
+
+  function avancarParaFamilia() {
+    onProximo?.();
+  }
+
+  async function sincronizarLocalizacao() {
+    setCapturandoGps(true);
+    setMensagemGps("Solicitando permissão e capturando coordenadas...");
+
+    try {
+      const location = await getCurrentLocation();
+
+      onAtualizarDados({
+        endereco: {
+          ...dados.endereco,
+          coordenadas: {
+            latitude: location.latitude,
+            longitude: location.longitude,
+            accuracy: location.accuracy,
+            capturadoEm: location.capturadoEm,
+            origem: location.origem
+          }
+        }
+      });
+
+      setCoordenadasManuais({
+        latitude: String(location.latitude),
+        longitude: String(location.longitude),
+      });
+      setMensagemGps(
+        location.origem === "cache"
+          ? "Sem nova leitura do GPS. Usando a última coordenada salva neste navegador."
+          : "Coordenadas capturadas com sucesso pelo GPS.",
+      );
+      setModoManual(false);
+    } catch (error) {
+      setMensagemGps(error instanceof Error ? error.message : "Não foi possível capturar a localização.");
+    } finally {
+      setCapturandoGps(false);
+    }
+  }
+
+  function atualizarLocalizacaoManual(campo: "latitude" | "longitude", valor: string) {
+    const proximasCoordenadas = {
+      ...coordenadasManuais,
+      [campo]: valor,
+    };
+
+    setCoordenadasManuais(proximasCoordenadas);
+
+    const latitude = Number(proximasCoordenadas.latitude);
+    const longitude = Number(proximasCoordenadas.longitude);
+
+    if (
+      proximasCoordenadas.latitude.trim() === "" ||
+      proximasCoordenadas.longitude.trim() === "" ||
+      !Number.isFinite(latitude) ||
+      !Number.isFinite(longitude)
+    ) {
+      setMensagemGps("Informe latitude e longitude para preparar as coordenadas manuais.");
+      return;
+    }
+
+    onAtualizarDados({
+      endereco: {
+        ...dados.endereco,
+        coordenadas: {
+          latitude,
+          longitude,
+          accuracy: null,
+          capturadoEm: new Date().toISOString(),
+          origem: "manual"
+        }
+      }
+    });
+    setMensagemGps("Coordenadas manuais prontas para salvar no cadastro.");
+  }
+
+  return (
+    <main className="cadastro-novo-page">
+      <header className="cadastro-topbar">
+        <LogoTopo />
+        <nav className="cadastro-etapas" aria-label="Etapas do cadastro">
+          <button className="ativa" type="button">Residência</button>
+          <button type="button" onClick={avancarParaFamilia}>Família</button>
+          <button type="button" onClick={onIrFotos}>Fotos</button>
+        </nav>
+      </header>
+
+      {/* CARD DE CONFIGURAÇÃO DO GPS AUTOMÁTICO / MANUAL */}
+      <section className="cadastro-gps-card" aria-label="Status de sincronização do GPS">
+        <div>
+          <h2>Status de sincronização do GPS</h2>
+          {dados.endereco.coordenadas ? (
+            <div className="cadastro-gps-coordenadas">
+              <p>Latitude: {formatCoordinate(dados.endereco.coordenadas.latitude)}</p>
+              <p>Longitude: {formatCoordinate(dados.endereco.coordenadas.longitude)}</p>
+              <span>
+                Precisão:{" "}
+                {dados.endereco.coordenadas.accuracy !== null ? `${Math.round(dados.endereco.coordenadas.accuracy)}m` : "não informada"}
+              </span>
+              <span>Origem: {dados.endereco.coordenadas.origem === "cache" ? "última captura local" : "GPS do dispositivo"}</span>
+              <span>Capturado em: {new Date(dados.endereco.coordenadas.capturadoEm).toLocaleString("pt-BR")}</span>
+            </div>
+          ) : (
+            <p>{mensagemGps}</p>
+          )}
+          {dados.endereco.coordenadas ? <small>{mensagemGps}</small> : null}
+        </div>
+
+        <div className="cadastro-gps-actions">
+          <button type="button" onClick={sincronizarLocalizacao} disabled={capturandoGps}>
+            {capturandoGps ? "Capturando..." : "Sincronizar"}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setModoManual((ativo) => !ativo);
+            }}
+          >
+            Inserir manualmente
+          </button>
+        </div>
+      </section>
+
+      {modoManual ? (
+        <section className="cadastro-gps-manual" aria-label="Inserção manual das coordenadas">
+          <label>
+            <span>Latitude</span>
+            <input
+              type="number"
+              step="any"
+              value={coordenadasManuais.latitude}
+              placeholder="-23.6638"
+              onChange={(event) => atualizarLocalizacaoManual("latitude", event.target.value)}
+            />
+          </label>
+          <label>
+            <span>Longitude</span>
+            <input
+              type="number"
+              step="any"
+              value={coordenadasManuais.longitude}
+              placeholder="-46.5383"
+              onChange={(event) => atualizarLocalizacaoManual("longitude", event.target.value)}
+            />
+          </label>
+        </section>
+      ) : null}
+
+      <form className="cadastro-form" onSubmit={(e) => e.preventDefault()}>
+
+        {/* SEÇÃO 1: LOCALIZAÇÃO DA RESIDÊNCIA */}
+        <section className="cadastro-section">
+          <h1>Localização da Residência</h1>
+          <div className="cadastro-grid">
+            <label className="cadastro-field">
+              <span>Logradouro (Rua)</span>
+              <input
+                type="text"
+                value={dados.endereco.rua}
+                placeholder="Rua Vianas"
+                onChange={(e) => mudarCampoSubObjeto("endereco", "rua", e.target.value)}
+              />
+            </label>
+            <label className="cadastro-field meio">
+              <span>Número</span>
+              <input
+                type="text"
+                value={dados.endereco.numero}
+                placeholder="123"
+                onChange={(e) => mudarCampoSubObjeto("endereco", "numero", e.target.value)}
+              />
+            </label>
+            <label className="cadastro-field meio">
+              <span>Complemento</span>
+              <input
+                type="text"
+                value={dados.endereco.complemento}
+                placeholder="Casa 2"
+                onChange={(e) => mudarCampoSubObjeto("endereco", "complemento", e.target.value)}
+              />
+            </label>
+            <label className="cadastro-field">
+              <span>Bairro/Região <strong>*</strong><span className="cadastro-required-text">Campo obrigatório</span></span>
+              <input
+                type="text"
+                value={dados.endereco.bairro}
+                placeholder="Vianas"
+                onChange={(e) => mudarCampoSubObjeto("endereco", "bairro", e.target.value)}
+              />
+            </label>
+            <label className="cadastro-field">
+              <span>Cidade</span>
+              <input
+                type="text"
+                value={dados.endereco.cidade}
+                placeholder="Santo André"
+                onChange={(e) => mudarCampoSubObjeto("endereco", "cidade", e.target.value)}
+              />
+            </label>
+            <label className="cadastro-field meio">
+              <span>Estado</span>
+              <input
+                type="text"
+                value={dados.endereco.estado}
+                maxLength={2}
+                placeholder="SP"
+                onChange={(e) => mudarCampoSubObjeto("endereco", "estado", formatarEstado(e.target.value))}
+              />
+            </label>
+            <label className="cadastro-field meio">
+              <span>País</span>
+              <input
+                type="text"
+                value={dados.endereco.pais}
+                placeholder="Brasil"
+                onChange={(e) => mudarCampoSubObjeto("endereco", "pais", e.target.value)}
+              />
+            </label>
+            <label className="cadastro-field">
+              <span>CEP</span>
+              <input
+                type="text"
+                value={dados.endereco.cep}
+                inputMode="numeric"
+                maxLength={9}
+                placeholder="00000-000"
+                onChange={(e) => mudarCampoSubObjeto("endereco", "cep", formatarCep(e.target.value))}
+              />
+            </label>
+            <label className="cadastro-field">
+              <span>Ponto de referência</span>
+              <input
+                type="text"
+                value={dados.endereco.referencia}
+                placeholder="Próximo à escola municipal"
+                onChange={(e) => mudarCampoSubObjeto("endereco", "referencia", e.target.value)}
+              />
+            </label>
+            <label className="cadastro-field">
+              <span>Condição de Ocupação</span>
+              <select
+                value={dados.construcao.condicaoOcupacao}
+                onChange={(e) => mudarCampoSubObjeto("construcao", "condicaoOcupacao", e.target.value)}
+              >
+                <option value="">Selecione</option>
+                <option value="proprio">Próprio</option>
+                <option value="alugado">Alugado</option>
+                <option value="cedido">Cedido</option>
+                <option value="irregular">Irregular</option>
+                <option value="invasao">Invasão</option>
+              </select>
+            </label>
+            <label className="cadastro-field">
+              <span>Tempo de Residência</span>
+              <input
+                type="text"
+                value={dados.construcao.tempoResidencia}
+                placeholder="5 anos"
+                onChange={(e) => mudarCampoSubObjeto("construcao", "tempoResidencia", e.target.value)}
+              />
+            </label>
+            <label className="cadastro-field">
+              <span>Tipo de Construção <strong>*</strong><span className="cadastro-required-text">Campo obrigatório</span></span>
+              <select
+                value={dados.construcao.tipoConstrucao}
+                onChange={(e) => mudarCampoSubObjeto("construcao", "tipoConstrucao", e.target.value)}
+              >
+                <option value="">Selecione</option>
+                <option value="alvenaria">Alvenaria</option>
+                <option value="madeira">Madeira</option>
+                <option value="misto">Misto</option>
+                <option value="metalica">Metálica</option>
+                <option value="outro">Outro</option>
+              </select>
+            </label>
+            <label className="cadastro-field">
+              <span>Possui veículo?</span>
+              <select
+                value={dados.moradia.possuiVeiculo === null ? "" : String(dados.moradia.possuiVeiculo)}
+                onChange={(e) => {
+                  const value = e.target.value === "" ? null : e.target.value === "true";
+                  mudarCampoSubObjeto("moradia", "possuiVeiculo", value);
+                }}
+              >
+                <option value="">Selecione</option>
+                <option value="true">Sim</option>
+                <option value="false">Não</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        {/* SEÇÃO 2: DADOS DO RESPONSÁVEL FAMILIAR */}
+        <section className="cadastro-section">
+          <h2>Responsável Familiar</h2>
+          <div className="cadastro-grid">
+            <label className="cadastro-field">
+              <span>Nome Completo <strong>*</strong><span className="cadastro-required-text">Campo obrigatório</span></span>
+              <input
+                type="text"
+                value={dados.responsavel.nomeCompleto}
+                placeholder="Maria Silva Santos"
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "nomeCompleto", e.target.value)}
+              />
+            </label>
+            <label className="cadastro-field">
+              <span>Nome Social</span>
+              <input
+                type="text"
+                value={dados.responsavel.nomeSocial}
+                placeholder="Maria"
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "nomeSocial", e.target.value)}
+              />
+            </label>
+            <label className="cadastro-field">
+              <span>Apelido</span>
+              <input
+                type="text"
+                value={dados.responsavel.apelido ?? ""}
+                placeholder="Maria"
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "apelido", e.target.value)}
+              />
+            </label>
+            <label className="cadastro-field">
+              <span>CPF</span>
+              <input
+                type="text"
+                value={dados.responsavel.cpf}
+                inputMode="numeric"
+                maxLength={14}
+                placeholder="000.000.000-00"
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "cpf", formatarCpf(e.target.value))}
+              />
+            </label>
+            <label className="cadastro-field">
+              <span>Data de Nascimento <strong>*</strong><span className="cadastro-required-text">Campo obrigatório</span></span>
+              <input
+                type="date"
+                value={dados.responsavel.dataNascimento}
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "dataNascimento", e.target.value)}
+              />
+            </label>
+            <label className="cadastro-field meio telefone-field">
+              <span>Telefone / Contato <strong>*</strong><span className="cadastro-required-text">Campo obrigatório</span></span>
+              <input
+                type="text"
+                value={dados.responsavel.telefone}
+                inputMode="numeric"
+                maxLength={15}
+                placeholder="(00) 00000-0000"
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "telefone", formatarTelefone(e.target.value))}
+              />
+            </label>
+            <label className="cadastro-field meio telefone-field">
+              <span>Telefone de emergência</span>
+              <input
+                type="text"
+                value={dados.responsavel.telefoneEmergencia}
+                inputMode="numeric"
+                maxLength={15}
+                placeholder="(00) 00000-0000"
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "telefoneEmergencia", formatarTelefone(e.target.value))}
+              />
+            </label>
+            <label className="cadastro-field">
+              <span>Email</span>
+              <input
+                type="email"
+                value={dados.responsavel.email}
+                placeholder="nome@email.com"
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "email", e.target.value)}
+              />
+            </label>
+            <label className="cadastro-field">
+              <span>Escolaridade</span>
+              <select
+                value={dados.responsavel.escolaridade}
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "escolaridade", e.target.value)}
+              >
+                <option value="">Selecione</option>
+                <option value="ensino_fundamental_incompleto">Ensino fundamental incompleto</option>
+                <option value="ensino_fundamental_completo">Ensino fundamental completo</option>
+                <option value="ensino_medio_incompleto">Ensino médio incompleto</option>
+                <option value="ensino_medio_completo">Ensino médio completo</option>
+                <option value="ensino_superior_incompleto">Ensino superior incompleto</option>
+                <option value="ensino_superior_completo">Ensino superior completo</option>
+              </select>
+            </label>
+            <label className="cadastro-field">
+              <span>Renda Bruta Mensal (R$)</span>
+              <input
+                type="text"
+                inputMode="decimal"
+                value={dados.responsavel.renda}
+                placeholder="2500,00"
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "renda", formatarRenda(e.target.value))}
+              />
+            </label>
+            <label className="cadastro-field">
+              <span>Nome da mãe</span>
+              <input
+                type="text"
+                value={dados.responsavel.nomeMae}
+                placeholder="Ana Silva Santos"
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "nomeMae", e.target.value)}
+              />
+            </label>
+            <label className="cadastro-field">
+              <span>Nome do pai</span>
+              <input
+                type="text"
+                value={dados.responsavel.nomePai}
+                placeholder="José Silva Santos"
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "nomePai", e.target.value)}
+              />
+            </label>
+            <label className="cadastro-field">
+              <span>NIS</span>
+              <input
+                type="text"
+                value={dados.responsavel.nis}
+                placeholder="00000000000"
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "nis", e.target.value)}
+              />
+            </label>
+            <label className="cadastro-field">
+              <span>Status de vida</span>
+              <select
+                value={dados.responsavel.statusVida}
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "statusVida", e.target.value)}
+              >
+                <option value="ativo">Vivo</option>
+                <option value="falecido">Falecido</option>
+                <option value="evacuado">Evacuado</option>
+                <option value="desaparecido">Desaparecido</option>
+              </select>
+            </label>
+            <label className="cadastro-field">
+              <span>Estado civil</span>
+              <select
+                value={dados.responsavel.estadoCivil}
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "estadoCivil", e.target.value)}
+              >
+                <option value="solteiro">Solteiro</option>
+                <option value="casado">Casado</option>
+                <option value="divorciado">Divorciado</option>
+                <option value="viuvo">Viúvo</option>
+                <option value="uniao_estavel">União estável</option>
+                <option value="outro">Outro</option>
+              </select>
+            </label>
+            <label className="cadastro-field">
+              <span>Raça</span>
+              <select
+                value={dados.responsavel.corRaca}
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "corRaca", e.target.value)}
+              >
+                <option value="branca">Branca</option>
+                <option value="preta">Preta</option>
+                <option value="parda">Parda</option>
+                <option value="amarela">Amarela</option>
+                <option value="indigena">Indígena</option>
+                <option value="nao_informado">Não informado</option>
+              </select>
+            </label>
+          </div>
+
+          {/* CHECKBOX SIMPLIFICADO PARA O SEXO */}
+          <fieldset className="cadastro-opcoes">
+            <legend>Sexo <strong className="cadastro-required">*</strong><span className="cadastro-required-text">Campo obrigatório</span></legend>
+            <div>
+              {["masculino", "feminino", "nao_informado"].map((opcao) => (
+                <label key={opcao}>
+                  <input
+                    type="radio"
+                    name="sexo-responsavel"
+                    checked={dados.responsavel.sexo === opcao}
+                    onChange={() => mudarCampoSubObjeto("responsavel", "sexo", opcao)}
+                  />
+                  {opcao === "nao_informado" ? "Prefiro não responder" : opcao.charAt(0).toUpperCase() + opcao.slice(1)}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset className="cadastro-opcoes">
+            <legend>Gestante / Lactante</legend>
+            <div>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={Boolean(dados.responsavel.vulnerabilidade?.gestante)}
+                  onChange={(e) => {
+                    mudarCamposVulnerabilidade({
+                      gestante: e.target.checked,
+                      periodoGestacional: e.target.checked ? dados.responsavel.vulnerabilidade?.periodoGestacional ?? "" : "",
+                    });
+                  }}
+                />
+                Gestante
+              </label>
+
+              <label>
+                <input
+                  type="checkbox"
+                  checked={Boolean(dados.responsavel.vulnerabilidade?.lactante)}
+                  onChange={(e) => {
+                    mudarCamposVulnerabilidade({
+                      lactante: e.target.checked,
+                      periodoAmamentacao: e.target.checked ? dados.responsavel.vulnerabilidade?.periodoAmamentacao ?? "" : "",
+                    });
+                  }}
+                />
+                Lactante
+              </label>
+            </div>
+          </fieldset>
+
+          <div className="cadastro-grid">
+            {dados.responsavel.vulnerabilidade?.gestante ? (
+              <label className="cadastro-field">
+                <span>Tempo de gestação</span>
+                <input
+                  type="text"
+                  value={dados.responsavel.vulnerabilidade?.periodoGestacional ?? ""}
+                  placeholder="20 semanas"
+                  onChange={(e) => mudarCamposVulnerabilidade({ periodoGestacional: e.target.value })}
+                />
+              </label>
+            ) : null}
+
+            {dados.responsavel.vulnerabilidade?.lactante ? (
+              <label className="cadastro-field">
+                <span>Tempo de lactante</span>
+                <input
+                  type="text"
+                  value={dados.responsavel.vulnerabilidade?.periodoAmamentacao ?? ""}
+                  placeholder="3 meses"
+                  onChange={(e) => mudarCamposVulnerabilidade({ periodoAmamentacao: e.target.value })}
+                />
+              </label>
+            ) : null}
+          </div>
+        </section>
+
+        <footer className="cadastro-actions">
+          <button type="button" onClick={onCancelar}>Cancelar</button>
+          <button type="button" onClick={avancarParaFamilia}>Próximo</button>
+        </footer>
+      </form>
+    </main>
+  );
+}

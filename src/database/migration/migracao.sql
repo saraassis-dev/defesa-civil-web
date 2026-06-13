@@ -29,11 +29,76 @@ CREATE TABLE IF NOT EXISTS "MORADIA" (
     sincronizado_em TIMESTAMP,
     data_ultima_confirmacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     data_atualizacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    versao INTEGER NOT NULL DEFAULT 1,
+    ultima_mutacao_cliente VARCHAR(100),
     CONSTRAINT fk_moradia_profissional
         FOREIGN KEY (id_profissional) REFERENCES "PROFISSIONAL"(id),
     CONSTRAINT chk_moradia_status
         CHECK (status IN ('ativo', 'inativo'))
 );
+
+ALTER TABLE "MORADIA"
+    ADD COLUMN IF NOT EXISTS data_atualizacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP;
+
+ALTER TABLE "MORADIA"
+    ADD COLUMN IF NOT EXISTS versao INTEGER NOT NULL DEFAULT 1;
+
+ALTER TABLE "MORADIA"
+    ADD COLUMN IF NOT EXISTS ultima_mutacao_cliente VARCHAR(100);
+
+ALTER TABLE "MORADIA"
+    ADD COLUMN IF NOT EXISTS possui_veiculo BOOLEAN;
+
+ALTER TABLE "MORADIA"
+    ALTER COLUMN data_atualizacao SET DEFAULT CURRENT_TIMESTAMP;
+
+CREATE OR REPLACE FUNCTION atualizar_metadados_moradia()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF ROW(
+        NEW.id_profissional,
+        NEW.destino_evacuacao,
+        NEW.meio_recebimento_alerta,
+        NEW.possui_veiculo,
+        NEW.status,
+        NEW.offline_id,
+        NEW.sincronizado_em,
+        NEW.data_ultima_confirmacao,
+        NEW.ultima_mutacao_cliente
+    ) IS DISTINCT FROM ROW(
+        OLD.id_profissional,
+        OLD.destino_evacuacao,
+        OLD.meio_recebimento_alerta,
+        OLD.possui_veiculo,
+        OLD.status,
+        OLD.offline_id,
+        OLD.sincronizado_em,
+        OLD.data_ultima_confirmacao,
+        OLD.ultima_mutacao_cliente
+    ) THEN
+        NEW.data_atualizacao = CURRENT_TIMESTAMP;
+        NEW.versao = COALESCE(OLD.versao, 1) + 1;
+    END IF;
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_trigger
+        WHERE tgname = 'trg_moradia_atualizar_metadados'
+          AND tgrelid = '"MORADIA"'::regclass
+    ) THEN
+        CREATE TRIGGER trg_moradia_atualizar_metadados
+            BEFORE UPDATE ON "MORADIA"
+            FOR EACH ROW
+            EXECUTE FUNCTION atualizar_metadados_moradia();
+    END IF;
+END;
+$$;
 
 CREATE TABLE IF NOT EXISTS "ENDERECO" (
     id BIGSERIAL PRIMARY KEY,
@@ -44,6 +109,7 @@ CREATE TABLE IF NOT EXISTS "ENDERECO" (
     complemento TEXT,
     cidade VARCHAR(150) DEFAULT 'Santo Andre',
     cep VARCHAR(9),
+    pais VARCHAR(80) DEFAULT 'Brasil',
     referencia TEXT,
     coordenadas POINT,
     estado VARCHAR(2) DEFAULT 'SP',
@@ -113,8 +179,8 @@ CREATE TABLE IF NOT EXISTS "CHEFE_FAMILIA" (
     id_moradia BIGINT UNIQUE NOT NULL,
     id_pessoa BIGINT UNIQUE NOT NULL,
     nome_social VARCHAR(255),
+    apelido VARCHAR(100),
     cpf VARCHAR(14) UNIQUE,
-    rg VARCHAR(20),
     telefone VARCHAR(20),
     email VARCHAR(255),
     nis VARCHAR(11),
@@ -134,6 +200,9 @@ CREATE TABLE IF NOT EXISTS "CHEFE_FAMILIA" (
     CONSTRAINT chk_chefe_estado_civil
         CHECK (estado_civil IS NULL OR estado_civil IN ('solteiro', 'casado', 'divorciado', 'viuvo', 'uniao_estavel', 'outro'))
 );
+
+ALTER TABLE "CHEFE_FAMILIA"
+    ADD COLUMN IF NOT EXISTS apelido VARCHAR(100);
 
 CREATE TABLE IF NOT EXISTS "VULNERABILIDADE" (
     id BIGSERIAL PRIMARY KEY,
@@ -166,6 +235,7 @@ CREATE TABLE IF NOT EXISTS "ANIMAL" (
     especie VARCHAR(100) NOT NULL,
     quantidade INTEGER DEFAULT 1,
     observacoes TEXT,
+    fotos JSONB,
     CONSTRAINT fk_animal_moradia
         FOREIGN KEY (id_moradia) REFERENCES "MORADIA"(id) ON DELETE CASCADE,
     CONSTRAINT chk_animal_especie
@@ -175,6 +245,12 @@ CREATE TABLE IF NOT EXISTS "ANIMAL" (
     CONSTRAINT chk_animal_quantidade
         CHECK (quantidade > 0)
 );
+
+ALTER TABLE "ANIMAL"
+    ADD COLUMN IF NOT EXISTS fotos JSONB;
+
+ALTER TABLE "ENDERECO"
+    ADD COLUMN IF NOT EXISTS pais VARCHAR(80) DEFAULT 'Brasil';
 
 CREATE TABLE IF NOT EXISTS "FOTO" (
     id BIGSERIAL PRIMARY KEY,

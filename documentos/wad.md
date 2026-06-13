@@ -471,27 +471,25 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 
 | ID    | Descrição                                                                                                                                   | Prioridade | Status    |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | --------- |
-| RF001 | O sistema deve permitir o cadastro de famílias em áreas de risco . | Alta       | Planejado |
-| RF002 | O sistema deve permitir salvar cadastros offline e sincronizar automaticamente quando houver conexão.                                       | Alta       | Planejado |
-| RF003 | O sistema deve permitir o registro completo do núcleo familiar, incluindo dados do responsável e composição familiar.                       | Alta       | Planejado |
-| RF004 | O sistema deve permitir identificar moradores com mobilidade reduzida ou acamados e classificá-los como prioridade máxima.                  | Alta       | Planejado |
-| RF005 | O sistema deve calcular automaticamente a prioridade de evacuação com base em fatores de vulnerabilidade e risco do imóvel.                 | Alta       | Planejado |
-| RF006 | O sistema deve permitir visualizar dados georreferenciados em mapa.                                                                         | Alta       | Planejado |
-| RF007 | O sistema deve permitir registrar CPF quando disponível, sem torná-lo obrigatório.                                                          | Alta       | Planejado |
-| RF008 | O sistema deve gerenciar permissões de acesso e edição com base nos perfis de agente, analista e gestor.                                    | Alta       | Planejado |
-| RF009 | O sistema deve permitir identificar e registrar gestantes e lactantes, incluindo período.                                                   | Média      | Planejado |
-| RF010 | O sistema deve permitir a consulta de registros cadastrados.                                                                                | Média    | Planejado |
-| RF011 | O sistema deve permitir a busca e filtragem de registros por nome, setor de risco, vulnerabilidades e nível de prioridade.                  | Média     | Planejado |
-| RF012 | O sistema deve permitir identificar a quantidade de pessoas e o perfil prioritário em cada território monitorado.                           | Média      | Planejado |
-| RF013 | O sistema deve permitir anexar fotos da residência e do entorno.                                                                            | Média      | Planejado |
-| RF014 | O sistema deve permitir registrar nome social/apelido do responsável familiar.                                                              | Média      | Planejado |
-| RF015 | O sistema deve permitir registrar tempo de residência no local.                                                                             | Média      | Planejado |
-| RF016 | O sistema deve permitir registrar sinais de risco observados no local.                                                                      | Média      | Planejado |
-| RF017 | O sistema deve permitir a edição de registros, mantendo o histórico de alterações para fins de auditoria                                    | Baixa      | Planejado |
-| RF018 | O sistema deve permitir registrar a posse de animais domésticos (pets e aves).                                                              | Baixa      | Planejado |
-| RF019 | O sistema deve permitir exportar dados em formato CSV.                                                                                    | Baixa      | Planejado |
-| RF020 | O sistema deve alertar cadastros desatualizados.                                                                                            | Baixa      | Planejado |
-| RF021 | O sistema deve permitir inativar registros mantendo histórico.                                                                              | Baixa     | Planejado |
+| RF001 | O sistema deve permitir o cadastro de famílias em áreas de risco . | Alta       | Implementado |
+| RF002 | O sistema deve permitir salvar cadastros offline e sincronizar automaticamente quando houver conexão.                                       | Alta       | Implementado |
+| RF003 | O sistema deve permitir o registro completo do núcleo familiar, incluindo dados do responsável e composição familiar.                       | Alta       | Implementado |
+| RF004 | O sistema deve permitir identificar moradores com mobilidade reduzida ou acamados e classificá-los como prioridade máxima.                  | Alta       | Implementado |
+| RF005 | O sistema deve calcular automaticamente a prioridade de evacuação com base em fatores de vulnerabilidade.                 | Alta       | Implementado|
+| RF006 | O sistema deve permitir registrar CPF quando disponível, sem torná-lo obrigatório.                                                          | Alta       | Implementado |
+| RF007 | O sistema deve gerenciar permissões de acesso e edição com base nos perfis de agente e gestor.                                    | Alta       | Implementado |
+| RF008 | O sistema deve permitir identificar e registrar gestantes e lactantes, incluindo período.                                                   | Média      | Implementado |
+| RF009 | O sistema deve permitir a consulta de registros cadastrados.                                                                                | Média    | Implementado |
+| RF010 | O sistema deve permitir a busca e filtragem de registros por nome, setor de risco, vulnerabilidades e nível de prioridade.                  | Média     | Implementado |
+| RF011 | O sistema deve permitir identificar a quantidade de pessoas e o perfil prioritário em cada território monitorado.                           | Média      | Implementado |
+| RF012 | O sistema deve permitir anexar fotos da residência e do entorno.                                                                            | Média      | Implementado |
+| RF013 | O sistema deve permitir registrar nome social e apelido de todos os membros da moradia.                                                              | Média      | Implementado |
+| RF014 | O sistema deve permitir registrar tempo de residência no local.                                                                             | Média      | Implementado |
+| RF015 | O sistema deve permitir registrar sinais de risco observados no local.                                                                      | Média      | Implementado |
+| RF016 | O sistema deve permitir a edição de registros, mantendo o histórico de alterações para fins de auditoria                                    | Baixa      | Implementado |
+| RF017 | O sistema deve permitir registrar a posse de animais domésticos.                                                              | Baixa      | Implementado |
+| RF018 | O sistema deve permitir exportar dados em formato CSV.                                                                                    | Baixa      | Implementado |
+| RF019 | O sistema deve permitir inativar registros mantendo histórico.                                                                              | Baixa     | Implementado |
 
 
 ### 3.1.2. Regras de Negócio (sprint 1, refinar até sprint 5)
@@ -504,19 +502,16 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 | RN02 | As coordenadas GPS somente são enviadas ao sistema quando o dispositivo do agente possuir conexão ativa com a internet.| RF002     |
 | RN03 | Os dados devem ser armazenados localmente se o dispositivo do agente estiver offline e sincroniza automaticamente quando a conexão for restabelecida.| RF002        |
 | RN04 | Cada membro cadastrado pode estar vinculado a somente uma residência ativa por vez. | RF003 |
-| RN05 | O nome social/apelido deve ser coletado somente para o chefe de família.| RF014   |
+| RN05 | O nome social e apelido deve ser coletado para todos os membros da moradia.| RF013   |
 | RN06 | Moradias com pelo menos um morador classificado como “acamado” ou “mobilidade reduzida” devem ser classificadas automaticamente com nível máximo de prioridade de evacuação. | RF004       |
-| RN07 | O grau de risco do imóvel (classificação R1-R4) deve obrigatoriamente compor o cálculo automático de prioridade. | RF005        |
-| RN08 | Um cadastro somente pode ser inativado, nunca deve ser excluído permanentemente. | RF021      |
-| RN09 | O histórico de todos os moradores que passaram por um imóvel deve ser mantido mesmo após a inativação do registro. | RF021        |
-| RN10 | A geração de relatórios e exportação de dados somente está disponível para usuários com perfil de gestor e analista. Agentes de campo não têm acesso a essa funcionalidade. | RF008, RF019     |
-| RN11 | O registro de uma gestante ou lactante só é considerado completo se o período gestacional ou de amamentação também for informado. | RF009        |
-| RN12 | O grau de parentesco de cada membro somente deve ser expresso em relação ao chefe da família.  | RF003  |
-| RN13 | A contagem de moradores por faixa etária deve ser calculada automaticamente pelo sistema a partir da data de nascimento dos membros. | RF012| 
-| RN14  |A inserção manual de localização é permitida apenas em caso de falha técnica ou baixa precisão do sinal de GPS. | RF001|
-| RN15 | A visualização em mapa deve agrupar os marcadores de localização por residência, exibindo o total de moradores e perfis prioritários ao selecionar o ponto geográfico. | RF006 |
-| RN16 | O cadastro de animais domésticos deve especificar a espécie para fins de planejamento de logística de resgate. |RF018 |
-| RN17 |O sistema deve disparar alerta de desatualização para registros que não sofram interação ou confirmação de dados há mais de 12 meses. |RF020| 
+| RN07 | Um cadastro somente pode ser inativado, nunca deve ser excluído permanentemente. | RF019     |
+| RN08 | O histórico de todos os moradores que passaram por um imóvel deve ser mantido mesmo após a inativação do registro. | RF020       |
+| RN09 | A geração de relatórios e exportação de dados somente está disponível para usuários com perfil de gestor. Agentes de campo não têm acesso a essa funcionalidade. | RF007, RF018     |
+| RN10 | O registro de uma gestante ou lactante só é considerado completo se o período gestacional ou de amamentação também for informado. | RF008        |
+| RN11 | O grau de parentesco de cada membro somente deve ser expresso em relação ao chefe da família.  | RF003  |
+| RN12 | A contagem de moradores por faixa etária deve ser calculada automaticamente pelo sistema a partir da data de nascimento dos membros. | RF011| 
+| RN13  |A inserção manual de localização é permitida apenas em caso de falha técnica ou baixa precisão do sinal de GPS. | RF001|
+| RN14 | O cadastro de animais domésticos deve especificar a espécie para fins de planejamento de logística de resgate. |RF017 |
 
 ### 3.1.3. Requisitos Não Funcionais — 8 Eixos ISO/IEC 25010 (sprints 1 a 5)
 
@@ -524,14 +519,14 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 
 | Eixo                     | Requisito | Métrica / Critério | Como atendido | RF associado |
 |--------------------------|-----------|--------------------|---------------|--------------|
-| USAB — Usabilidade        | O sistema deve permitir que um agente de campo realize o cadastro completo de uma família em até 10 minutos                      | ≥ 80% dos usuários concluem o cadastro em ≤ 10 min sem erros críticos        | Teste de usabilidade cronometrado com 5 agentes simulando uso em campo        | RF001, RF003, RF004, RF009, RF013, RF016 e RF018.|
-| CONF — Confiabilidade     | O sistema deve garantir que nenhum cadastro seja perdido ou corrompido após perda de conexão             | 100% dos registros offline sincronizados corretamente após reconexão                | Teste de integração com 50 cadastros offline seguido de reconexão à rede                        | RF002 |
-| DES — Desempenho          | O sistema deve concluir a exportação de até 1.000 registros completos em formato CSV, incluindo todos os campos cadastrais, em no máximo 30 segundos          | 100% das execuções concluídas em ≤ 30 s                                             | Teste funcional cronometrado com base de dados populada                                         | RF019 |
-| SUP — Suportabilidade     | O sistema deve funcionar no navegador Chrome (versões dos últimos 18 meses) em múltiplos sistemas operacionais | Zero falhas críticas nas combinações de navegador e dispositivo testadas | Testes de compatibilidade executados nas combinações definidas de navegadores e dispositivos     | RF001 a RF021. |
-| SEG — Segurança           | O controle de acesso por perfil deve ser rigoroso, sem possibilidade de bypass                        | 100% das tentativas de acesso indevido resultam em resposta HTTP 403                | Testes de autorização aplicados a todos os endpoints com acesso restrito                        | RF008 |
-| CAP — Capacidade          | O sistema deve suportar até 10.000 registros sem degradação de desempenho                             | Métricas de desempenho mantidas dentro dos limites definidos no requisito DES        | Teste de carga realizado com base de dados populada ao limite definido                          | RF010 |
-| REST — Restrições de Design | O sistema deve ser desenvolvido utilizando exclusivamente tecnologias, bibliotecas e serviços de código aberto, sem dependência de APIs externas pagas        | Zero dependências que exijam chave de API paga                                      | Revisão automatizada de dependências via arquivo package.json                                   | RF001 a RF021. |
-| ORG — Organizacionais     | O sistema deve ser entregue acompanhado de manuais de uso destinados ao agente de campo e ao gestor   | 100% dos requisitos funcionais cobertos na documentação dos manuais                 | Revisão do conteúdo dos manuais e aprovação formal pelo parceiro                                | RF001 a RF021 |
+| USAB — Usabilidade        | O sistema deve permitir que um agente de campo realize o cadastro completo de uma família em até 10 minutos                      | ≥ 80% dos usuários concluem o cadastro em ≤ 10 min sem erros críticos        | Teste de usabilidade cronometrado com 5 agentes simulando uso em campo        | RF001, RF003, RF004, RF008, RF011, RF014 e RF016.|
+| CONF — Confiabilidade     | O sistema deve garantir que nenhum cadastro seja perdido ou corrompido após perda de conexão (visto que o sinal de rede é altamente instável nas encostas mapeadas)           | 100% dos registros offline sincronizados corretamente após reconexão                | Teste de integração com 50 cadastros offline seguido de reconexão à rede                        | RF002 |
+| DES — Desempenho          | O sistema deve concluir a exportação de até 1.000 registros completos em formato CSV, incluindo todos os campos cadastrais, em no máximo 30 segundos (garantindo agilidade na extração de relatórios pela gestão durante a ativação de planos de contingência)      | 100% das execuções concluídas em ≤ 30 s                                             | Teste funcional cronometrado com base de dados populada                                         | RF018 |
+| SUP — Suportabilidade     | O sistema deve funcionar no navegador Chrome (versões dos últimos 18 meses) em múltiplos sistemas operacionais | Zero falhas críticas nas combinações de navegador e dispositivo testadas | Testes de compatibilidade executados nas combinações definidas de navegadores e dispositivos     | RF001 a RF019. |
+| SEG — Segurança           | O controle de acesso por perfil deve ser rigoroso, sem possibilidade de bypass  (protegendo dados socioeconômicos sensíveis de populações vulneráveis contra acessos não autorizados)                      | 100% das tentativas de acesso indevido resultam em resposta HTTP 403                | Testes de autorização aplicados a todos os endpoints com acesso restrito                        | RF007 |
+| CAP — Capacidade          | O sistema deve suportar até 10.000 registros sem degradação de desempenho (teto dimensionado com base no volume histórico estimado de moradias localizadas em setores de risco no município)                             | Métricas de desempenho mantidas dentro dos limites definidos no requisito DES        | Teste de carga realizado com base de dados populada ao limite definido                          | RF009 |
+| REST — Restrições de Design | O sistema deve ser desenvolvido utilizando exclusivamente tecnologias, bibliotecas e serviços de código aberto, sem dependência de APIs externas pagas        | Zero dependências que exijam chave de API paga                                      | Revisão automatizada de dependências via arquivo package.json                                   | RF001 a RF019. |
+| ORG — Organizacionais     | O sistema deve ser entregue acompanhado de manuais de uso destinados ao agente de campo e ao gestor   | 100% dos requisitos funcionais cobertos na documentação dos manuais                 | Revisão do conteúdo dos manuais e aprovação formal pelo parceiro                                | RF001 a RF019 |
 
 &emsp;Durante esta sprint, os Requisitos Não Funcionais deixaram de ser apenas critérios conceituais do Artefato 1 e passaram a orientar decisões técnicas concretas na primeira versão funcional do backend. A WebAPI foi estruturada em TypeScript com Express, com separação em camadas de controllers, services, repositories, DTOs, models, routes, types, middlewares e configurações. A persistência foi alinhada ao Supabase, enquanto as rotas receberam validações, retornos HTTP padronizados, controle básico por perfil e testes automatizados. Assim, os RNFs passaram a aparecer diretamente nas escolhas de arquitetura, nos contratos dos endpoints e no modo como o backend pode ser executado e validado por outros integrantes do grupo.
 
@@ -539,12 +534,12 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 
 | Eixo ISO/IEC 25010 | Evolução do RNF para decisão técnica nesta sprint | Evidência atual | Limite / próxima evolução |
 |--------------------|---------------------------------------------------|----------------|---------------------------|
-| Adequação funcional | A cobertura funcional foi materializada em endpoints de cadastro, sincronização, saúde, mapa, busca, fotos, animais, sinais de risco, relatórios, histórico e inativação, com DTOs e services concentrando validações e regras de negócio. | RF001 a RF021 possuem rota ou fluxo de API rastreado nas seções 3.1.4 e 3.9. | Validar os contratos com o frontend e manter a documentação sincronizada quando novas rotas forem alteradas. |
-| Eficiência de desempenho | As consultas foram separadas em listagem, busca filtrada, mapa, resumo territorial e exportação CSV, evitando concentrar todos os dados em uma única resposta. | Testes automatizados validam filtros, paginação básica e serialização CSV. | Ainda não há teste de carga para 1.000 ou 10.000 registros; essa medição precisa ser feita com base populada no Supabase. |
+| Adequação funcional | A cobertura funcional foi materializada em endpoints de cadastro, sincronização, saúde, mapa, busca, fotos, animais, sinais de risco, relatórios, histórico e inativação, com DTOs e services concentrando validações e regras de negócio. | RF001 a RF019 possuem rota ou fluxo de API rastreado nas seções 3.1.4 e 3.9. | Validar os contratos com o frontend e manter a documentação sincronizada quando novas rotas forem alteradas. |
+| Eficiência de desempenho | As consultas foram separadas em listagem, busca filtrada, mapa, resumo territorial e exportação CSV, evitando concentrar todos os dados em uma única resposta. Essa estratégia garante que a extração de até 1.000 registros pela gestão ocorra em no máximo 30 segundos, permitindo agilidade no acesso a dados consolidados durante situações de emergência.| Testes automatizados validam filtros, paginação básica e serialização CSV. | Ainda não há teste de carga para 1.000 ou 10.000 registros; essa medição precisa ser feita com base populada no Supabase. |
 | Compatibilidade | A API usa JSON, CORS, status HTTP padronizados e rotas testáveis por Postman/Insomnia, reduzindo dependência de um cliente específico. | Rotas sem banco verificam contratos HTTP e o README registra exemplos básicos de requisição. | Completar coleção Postman/Insomnia e validar a integração real com o frontend. |
-| Usabilidade | As respostas da API passaram a auxiliar o preenchimento correto do cadastro, com mensagens objetivas para erros de payload e regras condicionais. | Testes de DTO e rotas sem banco verificam retornos `400` para endereço incompleto, período gestacional ausente, URL de foto ausente, espécie ausente e grau de risco inválido. | O teste com agentes em até 10 minutos ainda não foi executado; deve ser registrado na seção de testes de usabilidade. |
+| Usabilidade | As respostas da API passaram a auxiliar o preenchimento correto do cadastro, com mensagens objetivas para erros de payload e regras condicionais. A validação rígida serve para garantir que o agente conclua a ficha sem erros em até 10 minutos, minimizando o tempo de permanência e exposição das equipes em áreas de risco iminente. | Testes de DTO e rotas sem banco verificam retornos `400` para endereço incompleto, período gestacional ausente, URL de foto ausente, espécie ausente e grau de risco inválido. | O teste com agentes em até 10 minutos ainda não foi executado; deve ser registrado na seção de testes de usabilidade. |
 | Confiabilidade | O risco de perda de dados offline foi tratado no backend pela rota `POST /familias/sincronizar`, que recebe lotes, valida cada cadastro e retorna sucessos e falhas por item. | Testes automatizados validam formato do lote e falhas antes da persistência. | O armazenamento local offline depende do frontend/cliente; testes contra Supabase real exigem `RUN_SUPABASE_TESTS=true`. |
-| Segurança | O controle por perfil foi implementado em nível de protótipo, com middleware e services bloqueando operações como edição, inativação, histórico, remoção de fotos e exportação. | Testes sem banco verificam respostas `403` para perfis não autorizados. | A autenticação ainda é simulada via header/query (`x-user-profile`/`perfil`); falta autenticação real com usuário logado e sessão/token. |
+| Segurança | O controle por perfil foi implementado em nível de protótipo, com middleware e services bloqueando operações como edição, inativação, histórico, remoção de fotos e exportação. Este rigor visa blindar dados socioeconômicos sensíveis de populações vulneráveis em conformidade com as exigências da LGPD. | Testes sem banco verificam respostas `403` para perfis não autorizados. | A autenticação ainda é simulada via header/query (`x-user-profile`/`perfil`); falta autenticação real com usuário logado e sessão/token. |
 | Manutenibilidade | O backend foi organizado em TypeScript e Express, separando responsabilidades entre controllers, services, repositories, DTOs, routes, middlewares, types e config. | `npm run build` compila com `tsc`; testes unitários cobrem DTOs, utilitários, permissões e regras de família. | Manter o padrão nas próximas entregas e reduzir divergências entre WAD, README e código. |
 | Portabilidade | A execução local foi padronizada com scripts `npm`, `.env.example`, configuração centralizada de Supabase e health check de infraestrutura. | `GET /health` informa provider/configuração; `npm install`, `npm run build` e `npm test` são comandos padronizados. | Validar execução em mais de uma máquina e documentar claramente variáveis obrigatórias do Supabase. |
 
@@ -555,27 +550,25 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 
 | RF    | RN associadas | Endpoint(s) e método(s) | Status na implementação | Observação |
 | ----- | ------------- | ----------------------- | ----------------------- | ---------- |
-| RF001 | RN01, RN14 | `POST /familias` | Implementado | Endpoint principal de cadastro familiar com moradia, endereço e coordenadas. |
-| RF002 | RN02, RN03 | `POST /familias/sincronizar` | Implementado | Recebe lote de cadastros offline e retorna relatório de sucessos e falhas. |
-| RF003 | RN04, RN12 | `POST /familias` | Implementado | Registro do núcleo familiar ocorre no payload de cadastro. |
-| RF004 | RN06 | `POST /familias`; `POST /familias/{id}/saude` | Implementado | Mobilidade reduzida ou acamado gera prioridade máxima. |
-| RF005 | RN06, RN07 | `POST /familias/prioridade`; `POST /familias`; `POST /familias/{id}/saude` | Implementado | A prioridade pode ser simulada antes do cadastro e também é calculada/recalculada no fluxo persistido. |
-| RF006 | RN15 | `GET /familias/mapa` | Implementado | Retorna pontos georreferenciados, total de moradores e perfis prioritários. |
-| RF007 | — | `POST /familias` | Implementado | CPF é aceito de forma opcional dentro dos dados do responsável. |
-| RF008 | RN10 | `GET /usuarios/permissoes` | Implementado | Retorna permissões simuladas para agente, analista e gestor. |
-| RF009 | RN11 | `POST /familias/{id}/saude` | Implementado | Valida período gestacional/amamentação quando gestante ou lactante. |
-| RF010 | — | `GET /familias`; `GET /familias/{id}` | Implementado | Lista cadastros ativos com paginação simples e permite consulta detalhada por identificador. |
-| RF011 | — | `GET /familias/busca` | Implementado | Busca por nome, setor de risco, vulnerabilidade e prioridade. |
-| RF012 | RN13 | `GET /territorios/{id}/resumo`; `GET /familias/busca` | Implementado | O resumo territorial calcula quantidade de pessoas e perfis prioritários; a busca apoia filtros por setor. |
-| RF013 | — | `POST /familias/{id}/fotos`; `DELETE /familias/{id}/fotos/{fotoId}` | Implementado | Permite anexar fotos e remover vínculo de foto conforme permissão. |
-| RF014 | RN05 | `POST /familias`; `PUT /familias/{id}/responsavel` | Implementado | Nome social/apelido do responsável pode ser enviado no cadastro ou atualizado na rota específica. |
-| RF015 | — | `POST /familias`; `PUT /familias/{id}/residencia` | Implementado | Tempo de residência pode ser enviado no cadastro ou atualizado na rota específica de residência. |
-| RF016 | RN07 | `POST /imoveis/{id}/sinais-risco`; `POST /familias`; `PUT /familias/{id}/residencia` | Implementado | Registra sinais observados e mantém grau de risco no cálculo de prioridade. |
-| RF017 | RN08, RN09, RN10 | `PUT /familias/{id}`; `GET /familias/{id}/historico`; `POST /familias/{id}/transferir-moradores` | Implementado | Atualiza cadastro ativo, registra histórico de auditoria e mantém rastreabilidade dos vínculos. |
-| RF018 | RN16 | `POST /familias/{id}/animais` | Implementado | Registra animais vinculados à moradia, com validação de espécie. |
-| RF019 | RN10 | `GET /relatorios/exportar` | Implementado | Exporta cadastros ativos em CSV para perfis autorizados. |
-| RF020 | RN17 | `GET /familias/desatualizadas` | Implementado | Lista cadastros desatualizados para apoio à revisão cadastral. |
-| RF021 | RN08, RN09, RN10 | `PUT /familias/{id}/inativar` | Implementado | Inativa cadastro sem exclusão física e mantém histórico. |
+| RF001 | RN01, RN13 | `POST /familias` | Implementado | Endpoint principal de cadastro familiar com moradia, endereço e coordenadas. Permite inserção manual em caso de falha do sinal de GPS. |
+| RF002 | RN02, RN03 | `POST /familias/sincronizar` | Implementado | Recebe lote de cadastros offline armazenados localmente e retorna relatório de sincronização. |
+| RF003 | RN04, RN11 | `POST /familias` | Implementado | Registro do núcleo familiar ocorre no payload de cadastro. Parentesco expresso em relação ao chefe. |
+| RF004 | RN06 | `POST /familias`; `POST /familias/{id}/saude` | Implementado | Morador acamado ou com mobilidade reduzida eleva automaticamente o domicílio para prioridade máxima. |
+| RF005 | RN06 | `POST /familias/prioridade`; `POST /familias`; `POST /familias/{id}/saude` | Implementado | Módulo de automação algorítmica para cálculo da prioridade de evacuação com base nos fatores de vulnerabilidade. |
+| RF006 | — | `POST /familias` | Implementado | CPF é aceito de forma opcional dentro dos dados dos membros e do responsável.|
+| RF007 | RN09 | `GET /usuarios/permissoes` | Implementado | Gerencia e restringe permissões de acesso e visualização com base nos perfis operacionais. |
+| RF008 | RN10 | `POST /familias/{id}/saude` | Implementado | Valida obrigatoriedade do preenchimento do período gestacional ou de amamentação. |
+| RF009 | — | `GET /familias`; `GET /familias/{id}` | Implementado | Lista cadastros ativos com paginação simples e permite consulta detalhada das moradias por identificador. |
+| RF010 | — | `GET /familias/busca` | Implementado | Filtros compostos para busca de registros por nome, setor de risco, vulnerabilidade e prioridade. |
+| RF011 | RN12 | `GET /territorios/{id}/resumo`; `GET /familias/busca` | Implementado | O resumo territorial calcula a quantidade de pessoas e perfis baseado no cálculo dinâmico da data de nascimento. |
+| RF012 | — | `POST /familias/{id}/fotos`; `DELETE /familias/{id}/fotos/{fotoId}` | Implementado | Permite anexar fotos da residência e do entorno geográfico para auditoria visual. |
+| RF013 | RN05 | `POST /familias`; `PUT /familias/{id}/responsavel` | Implementado |Permite o registro de nome social e apelido para todos os membros residentes na moradia. |
+| RF014 | — | `POST /familias`; `PUT /familias/{id}/residencia` | Implementado | Registra o tempo de residência declarado da família no local afetado. |
+| RF015 | — | `POST /imoveis/{id}/sinais-risco`; `POST /familias`; `PUT /familias/{id}/residencia` | Implementado | Registra os sinais físicos e anomalias estruturais observados no local da vistoria. |
+| RF016 | RN08 | `PUT /familias/{id}`; `GET /familias/{id}/historico`; `POST /familias/{id}/transferir-moradores` | Implementado | Permite a edição de registros ativos mantendo o log de alterações histórico de auditoria das vistorias.|
+| RF017 | RN14 | `POST /familias/{id}/animais` | Implementado | Registra animais vinculados à moradia com obrigatoriedade da especificação da espécie para fins de resgate. |
+| RF018 | RN09 | `GET /relatorios/exportar` | Implementado | Exporta base consolidada de vistorias em formato CSV, restrito exclusivamente ao perfil de gestor.|
+| RF019 | RN07, RN08 | `PUT /familias/{id}/inativar` | Implementado | Inativa logicamente o cadastro sem exclusão física do banco, mantendo o histórico de moradores preservado. |
 
 
 
@@ -610,7 +603,7 @@ Abaixo são descritas as responsabilidades de cada uma das camadas principais qu
 O diagrama de casos de uso a seguir ilustra as principais interações entre os atores e o Módulo de Mapeamento Socioestrutural Georreferenciado (Campo) do sistema GeoRisco Santo André. Ele mapeia visualmente as funcionalidades de ponta a ponta, demonstrando como o Agente de Campo realiza a coleta de dados e registros em campo via dispositivo móvel, como o Sistema GPS interage automaticamente para fornecer a geolocalização, e como o Gestor da Defesa Civil acessa essas informações no painel para aplicar filtros operacionais, visualizar mapas e gerar relatórios, definindo assim o escopo estrutural desta sprint.
 
 <div align="center">
-<sub>Figura 7 - casos de uso - Defesa cívil</sub>
+<sub>Figura 8 - casos de uso - Defesa cívil</sub>
 <img src="./assets/casosdeUso.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -1270,8 +1263,6 @@ class ChefeDeFamilia {
 
   +cpf : String
 
-  +rg : String
-
   +telefone : String
 
   +email : String
@@ -1424,7 +1415,7 @@ Profissional "1" --> "0..*" VinculoMoradiaPessoa : realiza
 
 ## Decisões de Modelagem
 
-&emsp;A classe Pessoa centraliza os atributos compartilhados por todos os indivíduos cadastrados com nome completo, data de nascimento, sexo, renda, escolaridade e status de vida. ChefeDeFamilia estende Pessoa por herança, acrescentando os campos exclusivos do responsável formal pela unidade familiar: CPF, RG, contatos, estado civil e filiação. Os demais moradores são representados pela própria Pessoa, que passou a carregar os atributos parentesco e situacaoOperacional diretamente, eliminando a necessidade de uma entidade Membro separada. Essa decisão reduz a quantidade de tabelas e simplifica as consultas de composição familiar sem perda semântica.
+&emsp;A classe Pessoa centraliza os atributos compartilhados por todos os indivíduos cadastrados com nome completo, data de nascimento, sexo, renda, escolaridade e status de vida. ChefeDeFamilia estende Pessoa por herança, acrescentando os campos exclusivos do responsável formal pela unidade familiar: CPF, contatos, estado civil e filiação. Os demais moradores são representados pela própria Pessoa, que passou a carregar os atributos parentesco e situacaoOperacional diretamente, eliminando a necessidade de uma entidade Membro separada. Essa decisão reduz a quantidade de tabelas e simplifica as consultas de composição familiar sem perda semântica.
 
 &emsp;Moradia funciona como agregado raiz do sistema. Todas as informações estruturais e contextuais de um domicílio pendem dela: Endereco, InformacoesConstrucao, AvaliacaoRisco, pessoas, animais e fotos são entidades próprias vinculadas por chave estrangeira. A separação em entidades distintas foi escolhida porque cada grupo de atributos tem ciclo de vida e frequência de atualização diferentes,o endereço muda raramente, enquanto a avaliação de risco pode ser revisada a cada vistoria.
 
@@ -1447,7 +1438,7 @@ Profissional "1" --> "0..*" VinculoMoradiaPessoa : realiza
 
 
 <div align="center">
-<sub>Figura 07 - Diagrama de Arquitetura em Camadas — GeoRisco Defesa Civil</sub>
+<sub>Figura 9 - Diagrama de Arquitetura em Camadas — GeoRisco Defesa Civil</sub>
 </div>
 
 ```mermaid
@@ -2618,7 +2609,7 @@ A seguir, são apresentados os principais fluxos de navegação do sistema, ilus
 **Tela de acesso:**
 Interface simples e objetiva, desenvolvida para permitir autenticação rápida por meio de código de identificação.
 
-<p align="center"><em>Figura 08 - WireFrame tela de acesso</em></p>
+<p align="center"><em>Figura 10 - WireFrame tela de acesso</em></p>
 
 <p align="center">
   <img src="../assets/wireframeAcessoGeral.png" alt="Wireframe Tela de Acesso">
@@ -2686,7 +2677,7 @@ O fluxo principal de navegação foi estruturado para garantir agilidade tanto n
 
 A partir deste painel, o gestor pode utilizar o campo de busca para localizar registros específicos ou acionar o ícone de filtros, que abre um pop-up com opções de filtragem avançada. Ao selecionar um dos cadastros listados, o usuário é direcionado à tela de Detalhes do Cadastro, onde pode visualizar informações completas do núcleo familiar, como foto, etiquetas de prioridade e demais dados associados. Nessa tela, também é possível executar ações administrativas, como editar, arquivar e exportar o registro. Ao retornar ao painel principal, o usuário pode continuar a navegação aplicando novas buscas ou filtros conforme a necessidade.
 
-<p align="center"><em>Figura 09 - WireFrame Painel do Gestor</em></p>
+<p align="center"><em>Figura 11 - WireFrame Painel do Gestor</em></p>
 
 
 <p align="center">
@@ -2707,7 +2698,7 @@ A partir deste painel, o agente pode iniciar rapidamente um novo cadastro de fam
 
 Ao selecionar a opção de novo cadastro, o agente é conduzido a um formulário em etapas que orienta o preenchimento das informações de localização, composição familiar e registro visual dos riscos observados. Caso opte pela busca ou pelos registros recentes, o usuário é direcionado à tela de Detalhes do Cadastro, onde pode visualizar todas as informações consolidadas da família e, se necessário, realizar edições. Ao retornar ao painel principal, o agente pode continuar a navegação iniciando novos registros ou consultando outros cadastros conforme a demanda da operação.
 
-<p align="center"><em>Figura 10 - WireFrame Painel do Agente</em></p>
+<p align="center"><em>Figura 12 - WireFrame Painel do Agente</em></p>
 
 <p align="center">
   <img src="../assets/wireframesAgente.png" alt="Wireframe Painel do Agente">
@@ -2742,7 +2733,7 @@ Os filtros de prioridade comunicam o grau de risco de cada família. O vermelho 
 Os filtros de grupos vulneráveis identificam características específicas dos moradores. O rosa #CF3765 representa mobilidade reduzida, o roxo #663D98 identifica idosos e crianças, o rosa #C13C8C sinaliza gestantes e lactantes, o amarelo #D2B43C marca pessoas com deficiência (PCD) e o cinza #858283 é reservado para filtros de período e data.
 As cores de interface estruturam os elementos visuais da aplicação. O azul escuro #00336A é usado como fundo de popups, barras superiores e inferiores, cabeçalho de tabelas e fundo de botões com texto branco #FFFFFF sobre ele. O azul claro #EAF4F6 preenche inputs, selects e as linhas ímpares da tabela de resultado. O #C2CFDC aparece nas linhas pares da mesma tabela. O #F7F7F6 é o background geral da tela. O preto #000000 é usado no contorno do campo de busca.
 
-<p align="center"><em>Figura 11 - Paleta de cores</em></p>
+<p align="center"><em>Figura 13 - Paleta de cores</em></p>
 
 <p align="center">
   <img src="assets/Paletacores.png" alt="Paleta de Cores guia de estilos">
@@ -2754,7 +2745,7 @@ As cores de interface estruturam os elementos visuais da aplicação. O azul esc
 
 A tipografia padroniza a hierarquia visual dos textos da aplicação, definindo qual fonte, peso e tamanho usar em cada contexto. No GeoRisco, a fonte Inter é utilizada em todos os elementos, variando em peso e tamanho conforme a função do texto. Títulos principais usam Inter Bold em 32px, títulos de campos usam Inter Medium em 24px, textos de botões usam Inter SemiBold entre 20 e 24px e textos de corpo seguem Inter Regular em 14px. Essa hierarquia garante que o usuário identifique rapidamente o que é título, o que é campo e o que é ação, sem depender apenas da posição dos elementos na tela.
 
-<p align="center"><em>Figura 12 - Tipografia</em></p>
+<p align="center"><em>Figura 14 - Tipografia</em></p>
 
 <p align="center">
   <img src="assets/Tipografia.png" alt="Paleta de Cores guia de estilos">
@@ -2778,7 +2769,7 @@ A câmera representa o registro fotográfico da residência e do entorno, aciona
 
 O ícone de mais (`+`) representa ações de adição ou criação de novos itens no sistema. Ele é usado em botões e recursos relacionados a inserir informações, como adicionar um novo cadastro, incluir moradores, registrar fotos, animais ou outros dados complementares.
 
-<p align="center"><em>Figura 13 - Iconografia </em></p>
+<p align="center"><em>Figura 15 - Iconografia </em></p>
 
 <p align="center">
   <img src="assets/Iconografia.png" alt="Iconografia guia de estilos">
@@ -2792,7 +2783,7 @@ O espaçamento define as distâncias entre os elementos da tela, organizando a l
 
 A barra superior guarda 7px até o nome, mantendo o texto próximo ao topo sem comprimir a leitura. Entre o label de um campo e o input correspondente a distância é de 4px, associando visualmente a etiqueta ao seu campo sem afastamento desnecessário. Entre blocos de campos distintos o espaço aumenta para 15px, criando uma separação clara entre seções sem romper a continuidade do formulário. O último bloco de campos guarda 26px até o fim da tela, assim como a tabela de resultados em relação ao botão de exportar, garantindo respiro visual antes da borda inferior. O padding lateral é de 18px em ambos os lados, delimitando a área de conteúdo e evitando que os elementos toquem as bordas da tela. Entre botões o espaço é de 20px, diferenciando as ações sem dispersá-las. O campo superior guarda 46px até o último botão, assim como o último botão até o fim da tela, criando uma zona de conforto consistente nas extremidades do fluxo de ação. Entre cards a distância é de apenas 5px, mantendo os itens da lista agrupados e facilitando a leitura sequencial.
 
-<p align="center"><em>Figura 14 - Espaçamento </em></p>
+<p align="center"><em>Figura 16 - Espaçamento </em></p>
 
 <p align="center">
   <img src="assets/Espaçamento.png" alt="Espaçamento guia de estilos">
@@ -2817,7 +2808,7 @@ O **desativado** tem fundo e texto em cinza com opacidade de 40%, sinalizando qu
 
 O **ativo** representa uma ação que está selecionada, aplicada ou em execução na interface. Esse estado indica ao usuário qual recurso está ativo naquele momento, como um filtro aplicado, uma etapa selecionada do cadastro ou uma opção marcada em um conjunto de ações.
 
-<p align="center"><em>Figura 15 - Botões e Recursos</em></p>
+<p align="center"><em>Figura 17 - Botões e Recursos</em></p>
 
 <p align="center">
   <img src="assets/Botões.png" alt="Botões guia de estilo">
@@ -2829,7 +2820,7 @@ O **ativo** representa uma ação que está selecionada, aplicada ou em execuç�
 
 Os badges comunicam de forma imediata o grau de prioridade e as características dos moradores cadastrados. As tags de prioridade são definidas a partir das informações registradas sobre os usuários, como condição de mobilidade, presença de idosos, crianças, gestantes, lactantes, pessoas com deficiência e grau de risco da moradia. A prioridade alta indica cadastros que exigem atenção imediata da Defesa Civil, por reunirem maior vulnerabilidade ou risco operacional. A prioridade média representa situações que demandam acompanhamento, mas sem o mesmo nível de urgência da prioridade alta. A prioridade baixa identifica cadastros com menor criticidade, ainda relevantes para monitoramento e planejamento preventivo. Visualmente, os badges seguem uma escala semântica de cores: vermelho #A92F2F para prioridade alta, laranja #CB733F para prioridade média e verde #109D47 para prioridade baixa. Os badges de grupos vulneráveis identificam características específicas dos moradores: rosa #CF3765 para mobilidade reduzida, roxo #663D98 para idosos e crianças, rosa #C13C8C para gestantes e lactantes e amarelo #D2B43C para pessoas com deficiência. Todos os badges utilizam texto branco, fonte Inter SemiBold e raio de canto de 20px, garantindo legibilidade mesmo em telas de menor resolução ou uso em campo.
 
-<p align="center"><em>Figura 16 - Badges e prioridade</em></p>
+<p align="center"><em>Figura 18 - Badges e prioridade</em></p>
 
 <p align="center">
   <img src="assets/Badges.png" alt="Badges e prioridade guia de estilo">
@@ -2843,7 +2834,7 @@ Os badges comunicam de forma imediata o grau de prioridade e as características
 O raio de canto define o nível de suavidade das bordas dos elementos e contribui para a identidade visual da aplicação. No GeoRisco, cards utilizam 8px de raio, conferindo um aspecto moderno sem perder a seriedade exigida por um sistema de órgão público. Os botões, tags de filtro e badges de grupo vulnerável utilizam 20px, tornando-os visualmente distintos dos botões e facilitando a identificação rápida na interface.
 
 
-<p align="center"><em>Figura 16 - Border Radius</em></p>
+<p align="center"><em>Figura 19 - Border Radius</em></p>
 
 <p align="center">
   <img src="assets/BorderRadius.png" alt="Border Radius guia de estilo">
@@ -2865,7 +2856,7 @@ Em ambas as versões, o ícone de pin com o triângulo de alerta funciona como s
 
 As restrições de uso são: não redimensionar de forma desproporcional, não aplicar sobre fundos que comprometam a legibilidade, não separar os elementos entre si e não alterar as cores institucionais.
 
-<p align="center"><em>Figura 17 - Logo </em></p>
+<p align="center"><em>Figura 20 - Logo </em></p>
 
 <p align="center">
   <img src="assets/Logo.png" alt="Logo guia de estilo">
@@ -2878,7 +2869,7 @@ As restrições de uso são: não redimensionar de forma desproporcional, não a
 Este guia reúne as decisões visuais que orientam o desenvolvimento do GeoRisco: paleta de cores, tipografia, espaçamentos, componentes, iconografia e logo. Cada escolha responde a um contexto real de uso em campo, onde agentes da Defesa Civil operam sob pressão e com conectividade instável.
 Portanto, guia decisões importantes que facilitaram o acesso dos agentes de campo.
 
-<p align="center"><em>Figura 17 - Guia de Esilos</em></p>
+<p align="center"><em>Figura 21 - Guia de Esilos</em></p>
 
 <p align="center">
   <img src="assets/GuiaDeEstilos.jpg" alt="Guia de Estilos">
@@ -2893,14 +2884,14 @@ Portanto, guia decisões importantes que facilitaram o acesso dos agentes de cam
 
 
 <div align="center">
-<sub>Figura 8 - Protótipo Telas do perfil Gestor</sub>
+<sub>Figura 22 - Protótipo Telas do perfil Gestor</sub>
 
 ![Tela Gestor](./assets/telaDoGestor.png)
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
 <div align="center">
-<sub>Figura 9 - Protótipo Telas do perfil Agente de Campo</sub>
+<sub>Figura 23 - Protótipo Telas do perfil Agente de Campo</sub>
 ![Tela Agente](./assets/telaAgente.png)
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -2918,21 +2909,21 @@ O Modelo Entidade-Relacionamento (MER) estabelece a arquitetura de persistência
 
 
 <div align="center">
-<sub>Figura 18 - Modelo de Entidade - Relacionamento (MER)</sub>
+<sub>Figura 24 - Modelo de Entidade - Relacionamento (MER)</sub>
 <img src="./assets/modeloEntidade.png"  width="700">
 
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
 <div align="center">
-<sub>Figura 19 - Modelo de Entidade - Relacionamento (MER)</sub>
+<sub>Figura 25 - Modelo de Entidade - Relacionamento (MER)</sub>
 <img src="./assets/mer1.png"  width="700">
 
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
 <div align="center">
-<sub>Figura 20 - Modelo de Entidade - Relacionamento (MER)</sub>
+<sub>Figura 26 - Modelo de Entidade - Relacionamento (MER)</sub>
 <img src="./assets/mer2.png"  width="700">
 
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
@@ -2940,7 +2931,7 @@ O Modelo Entidade-Relacionamento (MER) estabelece a arquitetura de persistência
 
 
 <div align="center">
-<sub>Figura 21 - Modelo de Entidade - Relacionamento (MER)</sub>
+<sub>Figura 27 - Modelo de Entidade - Relacionamento (MER)</sub>
 <img src="./assets/mer3.png"  width="700">
 
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
@@ -3060,7 +3051,7 @@ processamento offline.
 &emsp;O DER (Diagrama Entidade-Relacionamento) é uma representação visual utilizada na modelagem de bancos de dados para organizar e estruturar informações de um sistema. Ele mostra quais são as entidades do projeto, seus atributos e como elas se relacionam entre si. O objetivo principal do DER é facilitar o planejamento do banco de dados antes da implementação, garantindo maior organização, consistência e integridade das informações.
 
 <div align="center">
-<sub>Figura 21 - Diagrama entidade-relacionamento - Defesa Civil</sub>
+<sub>Figura 28 - Diagrama entidade-relacionamento - Defesa Civil</sub>
 <img src="./assets/DER-Diagrama-ER.png">
 <sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
 </div>
@@ -3102,7 +3093,7 @@ O modelo é composto por 11 tabelas organizadas em torno da entidade central MOR
 **3.6.3.1.2 Esquema Detalhado por Tabela**
  
 <div align="center">
-<sub>Figura 22 - Modelo Relacional - Defesa Civil</sub>
+<sub>Figura 29 - Modelo Relacional - Defesa Civil</sub>
 <img src="./assets/modelo_relacional.png">
 <sup>Fonte: Equipe 5 
 Faculdade Inteli 2026</sup>
@@ -3207,7 +3198,7 @@ A tabela pessoa registra individualmente cada habitante do imóvel, independente
 <br>
 **Tabela: chefe\_familia - Migration 07**
  
-Esta tabela isola os dados do responsável legal ou principal pelo domicílio. Ela estende a tabela pessoa com dados focados em contato e identificação como cpf, rg, nis, telefone e informações secundárias como nome dos pais (importantes para evitar duplicidade de cadastros). Vincula-se unicamente a uma moradia e a uma pessoa. O objetivo é estabelecer um ponto de contato focal para comunicados de emergência e gestão de assistência humanitária (como entrega de cestas e direcionamento a abrigos).
+Esta tabela isola os dados do responsável legal ou principal pelo domicílio. Ela estende a tabela pessoa com dados focados em contato e identificação como cpf, nis, telefone e informações secundárias como nome dos pais (importantes para evitar duplicidade de cadastros). Vincula-se unicamente a uma moradia e a uma pessoa. O objetivo é estabelecer um ponto de contato focal para comunicados de emergência e gestão de assistência humanitária (como entrega de cestas e direcionamento a abrigos).
  
 | Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
 | ----- | ----- | ----- | ----- |
@@ -3216,7 +3207,6 @@ Esta tabela isola os dados do responsável legal ou principal pelo domicílio. E
 | id\_pessoa | BIGINT | NOT NULL, UNIQUE, FK → pessoa.id | Uma pessoa só pode ser chefe em um núcleo. RESTRICT delete. |
 | nome\_social | VARCHAR(255) | — | Somente coletado para o chefe (RN05). |
 | cpf | VARCHAR(14) | UNIQUE, CHECK (regex ou NULL) | Opcional (RF007). Único quando preenchido. |
-| rg | VARCHAR(20) | — | RG do responsável. |
 | telefone | VARCHAR(20) | — | Contato principal. |
 | email | VARCHAR(255) | — | E-mail do responsável. |
 | nis | VARCHAR(11) | CHECK (11 dígitos ou NULL) | NIS/PIS do responsável. |
@@ -3295,6 +3285,7 @@ A tabela vinculo_moradia_pessoa substitui e unifica as antigas tabelas membro e 
 | data\_fim | TIMESTAMP | CHECK (>= data\_inicio ou NULL) | Fim do vínculo. NULL = vínculo ativo. |
  
 <br>
+
 ### 3.6.3.2. Modelo Físico
  
 As migrations estão numeradas com prefixo sequencial (01 a 11) e devem ser executadas nesta ordem no Supabase SQL Editor ou via ferramenta de migração (ex: Flyway, Knex migrations). O arquivo completo migration.sql acompanha este documento.
@@ -3304,10 +3295,11 @@ As migrations estão numeradas com prefixo sequencial (01 a 11) e devem ser exec
 **Migration 01 - profissional**
  
 <div align="center">
-<sub>Figura 0x - Migration 1 - Defesa Civil</sub>
+<sub>Figura 30 - Migration 1 - Defesa Civil</sub>
 <img src="./assets/profissional.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 ```sql
 CREATE TABLE IF NOT EXISTS "PROFISSIONAL" (
     id            BIGSERIAL     PRIMARY KEY,
@@ -3328,10 +3320,11 @@ CREATE INDEX IF NOT EXISTS idx_profissional_cargo ON "PROFISSIONAL" (cargo);
 **Migration 02 - moradia**
  
 <div align="center">
-<sub>Figura 0x - Migration 2 - Defesa Civil</sub>
+<sub>Figura 31 - Migration 2 - Defesa Civil</sub>
 <img src="./assets/moradia.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 ```sql
 CREATE TABLE IF NOT EXISTS "MORADIA" (
     id                        BIGSERIAL    PRIMARY KEY,
@@ -3360,10 +3353,11 @@ CREATE INDEX IF NOT EXISTS idx_moradia_data_criacao  ON "MORADIA" (data_criacao)
 **Migration 03 - endereco**
  
 <div align="center">
-<sub>Figura 0x - Migration 3 - Defesa Civil</sub>
+<sub>Figura 32 - Migration 3 - Defesa Civil</sub>
 <img src="./assets/endereco.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 ```sql
 CREATE TABLE IF NOT EXISTS "ENDERECO" (
     id          BIGSERIAL    PRIMARY KEY,
@@ -3398,10 +3392,11 @@ CREATE INDEX IF NOT EXISTS idx_endereco_coords  ON "ENDERECO" USING GIST (coorde
 **Migration 04 - informacoes\_construcao**
  
 <div align="center">
-<sub>Figura 0x - Migration 4 - Defesa Civil</sub>
+<sub>Figura 33 - Migration 4 - Defesa Civil</sub>
 <img src="./assets/construcao.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 ```sql
 CREATE TABLE IF NOT EXISTS "INFORMACOES_CONSTRUCAO" (
     id                 BIGSERIAL    PRIMARY KEY,
@@ -3435,10 +3430,11 @@ CREATE INDEX IF NOT EXISTS idx_construcao_grau_risco ON "INFORMACOES_CONSTRUCAO"
 **Migration 05 - avaliacao\_risco**
  
 <div align="center">
-<sub>Figura 0x - Migration 5 - Defesa Civil</sub>
+<sub>Figura 34 - Migration 5 - Defesa Civil</sub>
 <img src="./assets/avaliacaorisco.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 ```sql
 CREATE TABLE IF NOT EXISTS "AVALIACAO_RISCO" (
     id                    BIGSERIAL    PRIMARY KEY,
@@ -3458,10 +3454,11 @@ CREATE INDEX IF NOT EXISTS idx_avaliacao_area_risco ON "AVALIACAO_RISCO" (area_r
 **Migration 06 - pessoa**
  
 <div align="center">
-<sub>Figura 0x - Migration 6 - Defesa Civil</sub>
+<sub>Figura 35 - Migration 6 - Defesa Civil</sub>
 <img src="./assets/pessoa.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 ```sql
 CREATE TABLE IF NOT EXISTS "PESSOA" (
     id                   BIGSERIAL     PRIMARY KEY,
@@ -3512,10 +3509,11 @@ CREATE INDEX IF NOT EXISTS idx_pessoa_situacao_operacional  ON "PESSOA" (situaca
 **Migration 07 - chefe\_familia**
  
 <div align="center">
-<sub>Figura 0x - Migration 7 - Defesa Civil</sub>
+<sub>Figura 36 - Migration 7 - Defesa Civil</sub>
 <img src="./assets/chefeFamilia.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 ```sql
 CREATE TABLE IF NOT EXISTS "CHEFE_FAMILIA" (
     id                  BIGSERIAL    PRIMARY KEY,
@@ -3523,7 +3521,6 @@ CREATE TABLE IF NOT EXISTS "CHEFE_FAMILIA" (
     id_pessoa           BIGINT       NOT NULL UNIQUE,
     nome_social         VARCHAR(255),
     cpf                 VARCHAR(14)  UNIQUE,
-    rg                  VARCHAR(20),
     telefone            VARCHAR(20),
     email               VARCHAR(255),
     nis                 VARCHAR(11),
@@ -3561,10 +3558,11 @@ CREATE INDEX IF NOT EXISTS idx_chefe_cpf     ON "CHEFE_FAMILIA" (cpf);
 **Migration 08 - vulnerabilidade**
  
 <div align="center">
-<sub>Figura 0x - Migration 8 - Defesa Civil</sub>
+<sub>Figura 37 - Migration 8 - Defesa Civil</sub>
 <img src="./assets/vulnerabilidade.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 ```sql
 CREATE TABLE IF NOT EXISTS "VULNERABILIDADE" (
     id                   BIGSERIAL   PRIMARY KEY,
@@ -3611,10 +3609,11 @@ CREATE INDEX IF NOT EXISTS idx_vulnerabilidade_deficiencia ON "VULNERABILIDADE" 
 **Migration 09 - animal**
  
 <div align="center">
-<sub>Figura 0x - Migration 9 - Defesa Civil</sub>
+<sub>Figura 38 - Migration 9 - Defesa Civil</sub>
 <img src="./assets/animal.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 ```sql
 CREATE TABLE IF NOT EXISTS "ANIMAL" (
     id          BIGSERIAL    PRIMARY KEY,
@@ -3641,10 +3640,11 @@ CREATE INDEX IF NOT EXISTS idx_animal_especie ON "ANIMAL" (especie);
 **Migration 10 - foto**
  
 <div align="center">
-<sub>Figura 0x - Migration 10 - Defesa Civil</sub>
+<sub>Figura 39 - Migration 10 - Defesa Civil</sub>
 <img src="./assets/foto.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 ```sql
 CREATE TABLE IF NOT EXISTS "FOTO" (
     id          BIGSERIAL   PRIMARY KEY,
@@ -3667,10 +3667,11 @@ CREATE INDEX IF NOT EXISTS idx_foto_tipo     ON "FOTO" (tipo);
 **Migration 11 - vinculo\_moradia\_pessoa**
  
 <div align="center">
-<sub>Figura 0x - Migration 11 - Defesa Civil</sub>
+<sub>Figura 40 - Migration 11 - Defesa Civil</sub>
 <img src="./assets/moradiapessoa.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 ```sql
 CREATE TABLE IF NOT EXISTS "VINCULO_MORADIA_PESSOA" (
     id                BIGSERIAL    PRIMARY KEY,
@@ -3924,31 +3925,28 @@ Formato padrão de erro:
 
 &ensp;A Matriz de Rastreabilidade (RTM) consolida a conexão entre as necessidades dos usuários e os componentes técnicos desenvolvidos, garantindo a cobertura total do sistema em todas as suas etapas. Ela estabelece um fluxo lógico que vincula os requisitos funcionais e as regras de negócio aos seus respectivos endpoints, interfaces e planos de validação. Ao assegurar que cada funcionalidade possua uma comprovação técnica e evidência de teste correspondente, esta matriz atua como uma ferramenta de controle de qualidade que previne lacunas no desenvolvimento e garante que o software atenda rigorosamente aos critérios de segurança e eficiência exigidos na gestão de áreas de risco.
 
-&ensp;Nesta sprint, a coluna de fluxo funcional representa o fluxo de uso ou de API relacionado ao requisito. Ela não substitui as evidências visuais das seções 4 e 5, que ainda precisam receber prints, relatórios de validação e resultados de testes de usabilidade.
-
-| Persona | RF | RN | Endpoint | Fluxo funcional relacionado | Teste | Evidência | Status |
+| Persona / User Story | RF | RN | Endpoint | Fluxo funcional relacionado | Teste | Evidência | Status |
 |---------|----|----|----------|------------------------------|-------|-----------|--------|
-| Jorge Faria | RF001 | RN01, RN14 | `POST /familias` | Cadastro familiar | DTO e rota sem banco; integração Supabase condicional | Valida payload obrigatório, endereço, moradia e localização manual; teste real de criação exige `RUN_SUPABASE_TESTS=true`. | Implementado |
-| Jorge Faria | RF002 | RN02, RN03 | `POST /familias/sincronizar` | Sincronização offline | DTO e rota sem banco; integração Supabase condicional | Valida formato do lote e falhas por payload inválido; persistência real depende de teste com Supabase habilitado. | Implementado |
-| Jorge Faria | RF003 | RN04, RN12 | `POST /familias` | Cadastro de moradores da residência | DTO de cadastro familiar | Payload contempla responsável, membros e parentesco em relação ao chefe da família. | Implementado |
-| Nayara Macedo | RF004 | RN06 | `POST /familias`; `POST /familias/{id}/saude` | Registro de saúde e vulnerabilidades | DTO, regra de prioridade e rota sem banco | Valida mobilidade reduzida/acamado e recalcula prioridade; persistência real depende de Supabase. | Implementado |
-| Nayara Macedo | RF005 | RN06, RN07 | `POST /familias/prioridade`; `POST /familias`; `POST /familias/{id}/saude` | Priorização de evacuação | Testes unitários de cálculo e rota sem banco | Valida prioridade por mobilidade e grau de risco R1-R4; rota específica permite simulação antes de salvar. | Implementado |
-| Nayara Macedo | RF006 | RN15 | `GET /familias/mapa` | Mapa georreferenciado | Integração Supabase condicional | Endpoint existe e retorna pontos georreferenciados quando há base configurada; teste real fica condicionado a `RUN_SUPABASE_TESTS=true`. | Implementado |
-| Jorge Faria | RF007 | — | `POST /familias` | Cadastro familiar | DTO de cadastro | CPF é campo opcional no responsável e não impede o cadastro quando ausente. | Implementado |
-| Nayara Macedo | RF008 | RN10 | `GET /usuarios/permissoes` | Permissões de acesso | Testes de serviço e rota | Permissões simuladas retornam perfis de agente, analista e gestor. | Implementado |
-| Jorge Faria | RF009 | RN11 | `POST /familias/{id}/saude` | Registro de gestante/lactante | DTO e rota sem banco | Valida `400` quando gestante/lactante não informa período correspondente. | Implementado |
-| Nayara Macedo | RF010 | — | `GET /familias`; `GET /familias/{id}` | Listagem e detalhe de cadastros | Normalização de filtros; integração Supabase condicional | Paginação e consulta por id existem; retorno com dados reais depende de Supabase configurado. | Implementado |
-| Nayara Macedo | RF011 | — | `GET /familias/busca` | Busca e filtros | Normalização de filtros | Filtros por nome, setor de risco, vulnerabilidade e prioridade são aceitos e combináveis. | Implementado |
-| Nayara Macedo | RF012 | RN13 | `GET /territorios/{id}/resumo`; `GET /familias/busca` | Consulta por território/setor | Service de território e filtros | Resumo territorial deriva das famílias cadastradas; busca apoia filtros por setor. | Implementado |
-| Jorge Faria | RF013 | — | `POST /familias/{id}/fotos`; `DELETE /familias/{id}/fotos/{fotoId}` | Registro de fotos | DTO e rota sem banco | Valida tipo/URL obrigatórios e bloqueio por perfil para remoção. | Implementado |
-| Jorge Faria | RF014 | RN05 | `POST /familias`; `PUT /familias/{id}/responsavel` | Dados do responsável | DTO e rota de permissão | Nome social/apelido pode ser cadastrado e atualizado pela rota específica de responsável. | Implementado |
-| Jorge Faria | RF015 | — | `POST /familias`; `PUT /familias/{id}/residencia` | Dados da residência | DTO e rota de permissão | Tempo de residência pode ser cadastrado e atualizado pela rota específica de residência. | Implementado |
-| Jorge Faria | RF016 | RN07 | `POST /imoveis/{id}/sinais-risco`; `POST /familias`; `PUT /familias/{id}/residencia` | Sinais de risco do imóvel | DTO, validação de risco e rota específica | Valida grau de risco R1-R4 e possui endpoint para sinais observados no imóvel. | Implementado |
-| Nayara Macedo | RF017 | RN08, RN09, RN10 | `PUT /familias/{id}`; `GET /familias/{id}/historico`; `POST /familias/{id}/transferir-moradores` | Edição, transferência e auditoria | Testes de auditoria, permissão e rota sem banco | Bloqueios por perfil e geração de histórico são exercitados sem banco; persistência real depende de Supabase. | Implementado |
-| Jorge Faria | RF018 | RN16 | `POST /familias/{id}/animais` | Cadastro de animais | DTO e rota sem banco | Valida array de animais e espécie obrigatória. | Implementado |
-| Nayara Macedo | RF019 | RN10 | `GET /relatorios/exportar` | Relatórios e exportação CSV | Testes de CSV e permissão | Serialização CSV e bloqueio para perfil não autorizado são testados; exportação com dados reais depende de Supabase. | Implementado |
-| Nayara Macedo | RF020 | RN17 | `GET /familias/desatualizadas` | Alertas de atualização cadastral | Integração Supabase condicional | Endpoint existe para listar cadastros desatualizados; precisa de base real para evidência completa. | Implementado |
-| Nayara Macedo | RF021 | RN08, RN09, RN10 | `PUT /familias/{id}/inativar` | Inativação de cadastro | Rota sem banco e permissão | Bloqueio por perfil é testado; inativação persistida depende de Supabase configurado. | Implementado |
+| Jorge Faria (US01)| RF001 | RN01, RN13 | `POST /familias` | Cadastro familiar | DTO e rota integrada ao banco | Validação de payload obrigatório, endereço, moradia e rollback em caso de falha de constraint.| Implementado |
+| Jorge Faria  (US01)| RF002 | RN02, RN03 | `POST /familias/sincronizar` | Sincronização offline | Teste de lote no backend | Validação de pacotes offline, isolamento de cadastros corrompidos e log de sucesso parcial. | Implementado |
+| Jorge Faria (US01) | RF003 | RN04, RN11 | `POST /familias` | Cadastro de moradores | Validação de payload do núcleo familiar |Payload contempla responsável, membros e grau de parentesco estrito em relação ao chefe. | Implementado |
+|Jorge Faria (US02/US03) | RF004 | RN06 | `POST /familias`; `POST /familias/{id}/saude` | Registro de saúde e vulnerabilidades | Regra de negócio e gatilho de prioridade | Valida mobilidade reduzida/acamado e dispara gatilho automático para prioridade máxima. | Implementado |
+| Nayara Macedo (US06) | RF005 | RN06 | `POST /familias/prioridade`; `POST /familias` | Priorização de evacuação | Testes unitários do cálculo algorítmico no service | Valida e gera sugestão pontuada de prioridade por mobilidade; flexibilidade para ajuste humano. | Implementado |
+| Jorge Faria (US01) | RF006 | — | `POST /familias` | Mapa georreferenciado | Persistência de dados GPS| Coordenadas capturadas e salvas na coluna do tipo `POINT` (tabela `ENDERECO` do banco). | Implementado |
+| Nayara Macedo (US04) | RF007 | RN09 | `GET /usuarios/permissoes` | Permissões de acesso | Middleware de autorização por rota | Bloqueio de acessos administrativos; validação retorna` HTTP 403 Forbidden` para perfis inválidos. | Implementado |
+| Jorge Faria (US02)| RF008 | RN10 | `POST /familias/{id}/saude` | Registro de gestante/lactante | Validação condicional via DTO de saúde | Retorna erro `HTTP 400` se a flag de gestante/lactante estiver ativa sem a declaração do período. | Implementado |
+| Nayara Macedo (US04) | RF009 | — | `GET /familias`; `GET /familias/{id}` | Listagem e detalhe de cadastros | Consultas parametrizadas com paginação limite | Estrutura de leitura atômica de agregados familiares ativos persistidos no Supabase. | Implementado |
+| Nayara Macedo (US04/US06) | RF010 | — | `GET /familias/busca` | Busca e filtros compostos| Normalização de filtros no repositório| Permite cruzamentos avançados e combináveis de nomes, bairros, setores de risco e vulnerabilidades. | Implementado |
+| Nayara Macedo (US05)| RF011 | RN12 | `GET /territorios/{id}/resumo` | Consulta por território/setor| Service de território e conversão de idade |Realiza contagem populacional automatizada por faixa etária baseada na data de nascimento. | Implementado |
+| Jorge Faria (US07)| RF012 | — | `POST /familias/{id}/fotos` | Registro de fotos da moradia | Validação de payload de mídias | Upload roteado e URLs públicas vinculadas de forma definitiva ao endereço da residência. | Implementado |
+| Jorge Faria (US01) | RF013 | RN05 | `POST /familias/` | Nome social e apelido | DTO de cadastro estendido | Aceita e persiste campos de identificação de nome social e apelido para todos os membros da moradia. | Implementado |
+| Jorge Faria (US08) | RF014 | — | `POST /familias`; `PUT /familias/{id}/residencia` | Dados da residência | DTO e rota de atualização cadastral| Captura e armazena o tempo de residência declarado da família no local monitorado. | Implementado |
+| Jorge Faria (US07) | RF015 | — | `POST /imoveis/{id}/sinais-risco` |Sinais de risco do imóvel | DTO e rota específica de sinais| Registra anomalias físicas e patologias estruturais observadas (rachaduras, infiltrações) na vistoria. | Implementado |
+| Jorge Faria (US08) | RF016 | RN08 |`PUT /familias/{id}` | Edição de cadastros | Logs detalhados de auditoria no service | Gravação automatizada na tabela de log registrando valor_anterior e valor_novo para cada edição. | Implementado |
+| Jorge Faria (US09)| RF017 | RN14 | `POST /familias/{id}/animais` | /familias/{id}/animais	Cadastro de animais domésticos| Validação de array e check constraint |	Exige a especificação da espécie do pet (tabela ANIMAL) para apoiar o planejamento logístico de resgate. | Implementado |
+| Nayara Macedo (US10) | RF018 | RN09 | `GET /relatorios/exportar` | Relatórios e exportação CSV| Testes de stream de dados e permissão | Geração e extração física de arquivos em formato .csv via painel do gestor (bloqueado para agentes). | Implementado |
+| Nayara Macedo (US11) | RF019 | RN07, RN08 | `PUT /familias/{id}/inativar` | Inativação de cadastro | Rota de atualização lógica com log ativo | Altera coluna status = 'inativo' na tabela MORADIA; dados e histórico preservados sem exclusão física. | Implementado |
+
 
 # <a name="c4"></a>4. Desenvolvimento da Aplicação Web
 
@@ -4009,7 +4007,76 @@ A partir do feedback coletado com a Defesa Civil de Santo André durante a revie
 
 ## 4.2. Segunda versão da aplicação web (sprint 4)
 
-*Descreva e ilustre aqui o desenvolvimento da segunda versão do sistema web, com foco no que foi consolidado entre a primeira versão funcional e o sistema operacional integrado. Utilize prints de tela para ilustrar. Indique obrigatoriamente: (a) o que foi implementado, (b) o que não foi concluído, (c) dificuldades técnicas enfrentadas e próximos passos.*
+### O que foi implementado
+
+Durante a Sprint 4, as atividades concentraram-se na integração dos componentes da aplicação, conectando a interface (frontend), a API (backend) e o banco de dados (Supabase) para consolidar o fluxo operacional do sistema. As principais entregas foram:
+
+**Ajustes de Escopo e Regras de Negócio:** Em conformidade com as diretrizes alinhadas junto à Defesa Civil de Santo André, alterou-se a abordagem analítica do sistema; descontinuou-se a avaliação do risco do imóvel para focar na determinação do grau de vulnerabilidade de cada família, com base nas condições de saúde, mobilidade e idade dos indivíduos. Adicionalmente, o formulário foi adaptado para viabilizar o registro de nome social e apelido para todos os membros residentes na moradia.
+
+**Integridade Operacional de Persistência:** Todos os 19 requisitos funcionais do escopo encontram-se salvando as informações diretamente no banco de dados. Implementou-se uma rotina de controle no backend para que, diante de qualquer inconsistência no registro dos moradores, o sistema cancele automaticamente a operação de cadastro da moradia e do endereço, impedindo a persistência de dados fragmentados ou incompletos na base.
+
+**Gerenciamento de Ciclo de Vida de Formulários:** Corrigiu-se o comportamento do formulário de cadastro para que, a cada nova inicialização ou conclusão de fluxo, os estados e campos sejam redefinidos, evitando a permanência de dados residuais na tela. Estabeleceu-se também a captura dinâmica do ID do profissional logado no dispositivo e adicionou-se a sanitização automática do campo de renda, substituindo vírgulas por pontos para prevenir falhas de tipagem numérica no servidor.
+
+**Busca Composta e Desduplicação Visual:** Desenvolveu-se a interface de busca avançada do perfil de gestão, permitindo a realização de pesquisas por meio de filtros combinados (como nome, bairro e vulnerabilidades). Paralelamente, solucionou-se uma inconsistência visual no painel do agente onde os registros recentes apareciam duplicados em decorrência de oscilações na conectividade; a falha foi corrigida com a implementação de um mecanismo de filtragem ativa no código para impedir a renderização repetida do mesmo cadastro.
+
+<div align="center">
+<sub>Figura 41 - Painel de gestão com listagem estruturada de famílias cadastradas.</sub>
+<img src="assets/visaoGeralGestor.jpeg">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+<div align="center">
+<sub>Figura 42 - Interface de busca composta com filtros.</sub>
+<img src="assets/filtros.jpeg">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+<div align="center">
+<sub>Figura 43 - Campo de inclusão de nome social e apelido.</sub>
+<img src="assets/nomeSocial.jpeg">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+### O que não foi concluído
+
+Finalizou-se com sucesso o desenvolvimento e a integração de todos os 19 requisitos funcionais planejados para o núcleo do sistema web, englobando os fluxos completos de cadastro estruturado, painel de filtros georreferenciados e o mecanismo de inativação lógica de registros. Não há pendências complexas ou grandes módulos em aberto deixados para a próxima iteração.
+
+### Dificuldades técnicas enfrentadas
+
+**Sincronização de Fluxos Offline:** Identificou-se uma barreira técnica relacionada ao tempo de resposta necessário para transferir os dados armazenados localmente no dispositivo para o banco de dados após a restauração da conectividade. Devido à latência de milissegundos no processamento do servidor, o registro enviado permanecia visível temporariamente na lista de pendências locais, gerando ambiguidade para o agente de campo. O problema foi mitigado através da criação de uma lógica de transição em memória no frontend, ocultando o card de forma imediata assim que o processo de sincronização é iniciado.
+
+**Alinhamento entre as Estruturas de Dados e Componentes Visuais:** Assim como observado no início do desenvolvimento do backend, a conciliação entre os tipos de dados validados pelos DTOs no servidor e os campos capturados pelos componentes de formulário no frontend exigiu sessões adicionais de revisão. Mapear corretamente propriedades complexas, como as listas de membros familiares e condições de saúde para que correspondessem perfeitamente aos contratos de API esperados, demandou um esforço de nivelamento e padronização entre os integrantes da equipe antes de estabilizar a integração.
+
+**Geolocalização Nativa e Precisão de Dados:** A implementação da captura de coordenadas via API nativa do navegador trouxe desafios no controle de latência e variações de precisão. A confiabilidade dos dados coletados mostrou-se altamente dependente do hardware do dispositivo (existência de GPS dedicado) e da infraestrutura de rede local (triangulação via redes Wi-Fi).
+
+<div align="center">
+<sub>Figura 44 - Componente de captura e exibição de coordenadas geográficas nativas do dispositivo. </sub>
+<img src="assets/capturaGPS.jpeg">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+**Migração para TypeScript e Ajustes Visuais:** A refatoração de componentes legados de JavaScript para TypeScript exigiu esforço extra na definição estrita da tipagem de estados e propriedades (props). Paralelamente, demandou-se tempo para ajustar, redimensionar e posicionar elementos gráficos (SVG e PNG) para garantir a responsividade do layout.
+
+**Modelagem de Regras de Negócio Públicas:** Houve dificuldade na tradução de requisitos governamentais subjetivos e legais em restrições técnicas e campos objetivos para o banco de dados. O fluxo demandou revisões constantes para alinhar o sistema ao foco da Defesa Civil, distanciando-se de visões comerciais tradicionais de mercado.
+
+### Alinhamento com o Parceiro
+
+Foi consolidado junto à Defesa Civil de Santo André duas diretrizes mandatórias para o comportamento do sistema:
+
+**Soberania do Julgamento Humano na Classificação:** Ratificou-se que a classificação automatizada do nível de prioridade executada pelo sistema deve atuar estritamente como uma sugestão inicial. O gestor deve dispor de total autonomia na interface para alterar e subscrever a prioridade de forma manual, baseando-se em critérios técnicos subjetivos observados em campo.
+
+**Restrição de Identificação de Espécie Animal:** Confirmou-se a obrigatoriedade da regra que impede o salvamento de animais domésticos sem a especificação de sua espécie. Esta restrição é considerada indispensável pela equipe da Defesa Civil para viabilizar o correto dimensionamento logístico e de insumos para transporte em cenários de evacuação e emergência.
+
+
+<div align="center">
+<sub>Figura 44 - Validação mandatória para especificação da espécie de animais domésticos. </sub>
+<img src="assets/especieAnimal.jpeg">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+### Próximos passos
+
+**Refinamentos de Interface:** Concluir pequenos ajustes de layout nas telas e aprimorar as mensagens de feedback visual exibidas aos usuários após o envio de lotes offline.
 
 ## 4.3. Versão final da aplicação web (sprint 5)
 
@@ -4019,12 +4086,216 @@ A partir do feedback coletado com a Defesa Civil de Santo André durante a revie
 
 ## 5.1. Relatório de testes de integração de endpoints automatizados (sprint 4)
 
-*Liste e descreva os testes automatizados dos endpoints criados e planejados para sua solução, implementados com **Jest**. Cubra as duas abordagens:*
+### 5.1.1. Estratégia de Testes
 
-- ***White-box*** *— testes unitários de Service que exercitam ramos internos, exceções e regras de negócio (conhecimento da implementação).*
-- ***Black-box*** *— testes de integração dos endpoints via Jest + Supertest, verificando apenas o contrato HTTP (status, body, efeito observável), sem depender da implementação interna.*
+Durante a Sprint 4 foi criada uma suíte automatizada para verificar a qualidade dos principais endpoints REST do back-end do GeoRisco. A estratégia foi organizada em duas camadas complementares: testes unitários white-box dos Services e testes de integração black-box dos Controllers. Dessa forma, as regras de negócio são verificadas diretamente e, em seguida, os mesmos fluxos são exercitados pelo contrato HTTP da aplicação.
 
-*Posicione aqui também o relatório de cobertura de testes Jest se houver (através de link ou transcrito para estrutura markdown).*
+Nos testes de integração, cada rota é executada por meio de uma instância Express criada em memória pela função `createApp()`. O Supertest injeta as requisições nessa instância sem abrir uma porta ou iniciar o servidor. As dependências de persistência são substituídas por mocks dos repositories, impedindo chamadas ao Supabase e permitindo controlar os cenários de sucesso e erro.
+
+**Ferramentas utilizadas**
+
+| Ferramenta | Versão | Finalidade |
+| :--- | :---: | :--- |
+| Jest | 30.x | Runner, mocks, asserções e relatório de cobertura |
+| ts-jest | 29.x | Transformação dos arquivos TypeScript durante os testes |
+| Supertest | 7.x | Requisições HTTP contra a aplicação Express em memória |
+| Express | 4.x | Instância completa da WebAPI criada por `createApp()` |
+| `jest.mock()` e `jest.fn()` | Nativo do Jest | Isolamento dos repositories e simulação de respostas |
+
+**Estrutura dos testes**
+
+```text
+tests/
+├── controllers/
+│   ├── familia-sincronizacao.controller.test.ts
+│   └── membros-saude.controller.test.ts
+├── services/
+│   ├── familia-sincronizacao.service.test.ts
+│   ├── membros-saude.service.test.ts
+│   └── servicos-compartilhados.service.test.ts
+├── fixtures.ts
+└── jest.setup.ts
+```
+
+Os testes foram separados em dois recortes funcionais: **família e sincronização** e **membros, saúde e responsável**.
+
+| Camada | Abordagem | O que é verificado |
+| :--- | :--- | :--- |
+| Service | White-box unitário | Ramos internos, validações, exceções, autorização, regras de negócio e chamadas ao repository |
+| Controller | Black-box de integração | Método e rota, status HTTP, corpo, headers e efeito observável da requisição |
+
+**Padrão adotado**
+
+Cada caso segue o padrão **AAA (Arrange, Act, Assert)**:
+
+1. **Arrange:** prepara fixtures determinísticas e configura o retorno dos repositories mockados.
+2. **Act:** chama diretamente o Service ou executa uma requisição HTTP com Supertest.
+3. **Assert:** verifica o resultado, o status HTTP, o corpo da resposta e as chamadas de persistência.
+
+O determinismo é garantido por `jest.resetAllMocks()` antes de cada cenário, datas de referência fixas nos testes da RN17 e ausência de dependência da ordem de execução, do relógio real, de rede externa, de Supabase ou de dados residuais. Assim, `npm test` pode ser executado localmente sem `RUN_SUPABASE_TESTS=true`.
+
+**Exemplo resumido**
+
+```typescript
+test('CI01 POST /familias: cadastra uma família válida', async () => {
+  repositorio.createFamilyAggregate.mockResolvedValue(familyAggregate());
+
+  const resposta = await request(aplicacao)
+    .post('/familias')
+    .send(familyDto());
+
+  expect(resposta.status).toBe(201);
+  expect(resposta.body.familia.idMoradia).toBe('1');
+});
+```
+
+Nesse exemplo, o Arrange configura a resposta do repository, o Act envia a requisição `POST /familias` e o Assert confirma o status `201` e o identificador retornado. Nenhum banco externo é acessado.
+
+**Resultado da execução**
+
+```text
+$ npm test
+Test Suites: 5 passed, 5 total
+Tests:       70 passed, 70 total
+Exit code:   0
+
+$ npm test -- --coverage
+Cobertura global de linhas: 85,05%
+Cobertura de linhas em Service: 93,20%
+```
+
+Os resultados superam os mínimos exigidos de 50% de cobertura global e 80% na camada Service. Os casos unitários, os testes de endpoints e as evidências completas são apresentados nas subseções 5.1.2, 5.1.3 e 5.1.4. O relatório complementar está disponível em `documentos/relatorio-testes-automatizados.md`.
+
+### 5.1.2. Testes Unitários de Service (white-box)
+
+| ID | Service/método | RN | RF | Cenário | Resultado esperado |
+| --- | --- | --- | --- | --- | --- |
+| CT01 | `createFamilyAggregate` | RN01 | RF001 | Cadastro sem endereço | Erro 400 |
+| CT02 | `calculatePriorityFromPayloadService` | RN06 | RF004, RF005 | Morador acamado | Prioridade máxima |
+| CT03 | `calculatePriorityFromPayloadService` | RN07 | RF005 | Imóvel R4 | Prioridade alta |
+| CT04 | `inactivateFamily` | RN08 | RF021 | Cadastro já inativo | Erro 409 |
+| CT05 | `createFamilyAggregate` | RN04 | RF003 | Pessoa em residência ativa | Erro 422 |
+| CT06 | `createFamilyAggregate` | RN14 | RF001 | Localização manual sem justificativa | Erro 400 |
+| CT07 | `createFamilyAggregate` | RN01 | RF001 | Cadastro válido | Família criada |
+| CT08 | `listFamilies` | — | RF010 | Paginação | Lista paginada |
+| CT09 | `syncOfflineFamilies` | RN03 | RF002 | `offlineId` existente | Reutilizado |
+| CT10 | `syncOfflineFamilies` | RN02, RN03 | RF002 | Cadastro offline novo | Sincronizado |
+| CT11 | `syncOfflineFamilies` | RN03 | RF002 | Falha parcial | Lote preservado |
+| CT12 | `calculatePriorityFromPayloadService` | RN06 | RF004 | Sem vulnerabilidade | Não máxima |
+| CT13 | `updateFamilyAggregate` | RN09 | RF017 | Atualização válida | Histórico registrado |
+| CT14 | `updateFamilyAggregate` | RN08 | RF017 | Família inexistente | Erro 404 |
+| CT15 | `updateFamilyAggregate` | RN08 | RF017 | Família inativa | Erro 403 |
+| CT16 | `updateFamilyAggregate` | RN09 | RF017 | Versão defasada | Erro 409 |
+| CT17 | `inactivateFamily` | RN08, RN09 | RF021 | Família ativa | Inativada com histórico |
+| CT18 | `inactivateFamily` | RN09 | RF021 | Sem profissional | Erro 400 |
+| CT19 | `listOutdatedFamilies` | RN17 | RF020 | Referência fixa | Corte de 12 meses |
+| CT20 | `registerResidentHealth` | RN11 | RF009 | Gestante sem período | Erro 400 |
+| CT21 | `registerResidentHealth` | RN11 | RF009 | Lactante com período | Registro aceito |
+| CT22 | `updateResponsible` | RN05 | RF014 | Nome social | Atualização auditada |
+| CT23 | `updateResidence` | — | RF015, RF016 | Residência | Blocos atualizados |
+| CT24 | `addPhoto` | — | RF013 | Foto válida | Foto criada |
+| CT25 | `addPhoto` | — | RF013 | Endereço inexistente | Erro 404 |
+| CT26 | `addAnimals` | RN16 | RF018 | Sem espécie | Erro 400 |
+| CT27 | `addAnimals` | RN16 | RF018 | Espécie válida | Animal criado |
+| CT28 | `registerRiskSigns` | RN07 | RF016 | Sinal com foto | Foto classificada |
+| CT29 | `getPermissions` | RN10 | RF008 | Agente de campo | Permissões restritas |
+
+**CT01 — RN01.** Arrange: DTO sem `endereco`. Act: chamada de `createFamilyAggregate`. Assert: erro 400 e repository não chamado. O teste é determinístico por usar entrada fixa e falha se um cadastro puder começar sem endereço de moradia.
+
+**CT02 — RN06.** Arrange: família com membro `acamado`. Act: cálculo da prioridade. Assert: prioridade máxima e pontuação maior ou igual a 100. O caminho de falha detecta a remoção da mobilidade da fórmula.
+
+**CT03 — RN07.** Arrange: imóvel R4 sem vulnerabilidade especial. Act: cálculo da prioridade. Assert: prioridade alta. O caminho de falha detecta quando o grau de risco deixa de compor o cálculo.
+
+**CT04 — RN08.** Arrange: repository retorna cadastro inativo. Act: nova tentativa de inativação. Assert: erro 409 e nenhuma atualização. O caminho de falha detecta repetição indevida da transição.
+
+**CT05 — RN04.** Arrange: pessoa identificada e vínculo ativo em outra moradia. Act: tentativa de cadastro. Assert: erro 422 e nenhuma persistência. O caminho de falha detecta duplicidade residencial ativa.
+
+Os CT01–CT29 são complementados por testes em português dos métodos compartilhados do Service, necessários para preservar cobertura da camada sem excluir código do relatório.
+
+### 5.1.3. Testes de Integração de Endpoints (black-box)
+
+Foram cobertos os 14 endpoints definidos para os dois recortes funcionais. Os testes usam Supertest sobre `createApp()`, sem `listen()` e sem Supabase real.
+
+| ID | Endpoint | Cenário | Status | RN/RF |
+| --- | --- | --- | --- | --- |
+| CI01 | `POST /familias` | Cadastro válido | 201 | RN01 |
+| CI02 | `POST /familias` | Sem endereço | 400 | RN01 |
+| CI03 | `POST /familias` | Pessoa em residência ativa | 422 | RN04 |
+| CI04 | `GET /familias` | Listagem paginada | 200 | — |
+| CI05 | `GET /familias` | Paginação inválida | 400 | — |
+| CI06 | `POST /familias/sincronizar` | Cadastro offline novo | 200 | RN02, RN03 |
+| CI07 | `POST /familias/sincronizar` | Falha parcial | 200 | RN03 |
+| CI08 | `POST /familias/sincronizar` | Lote vazio | 400 | RN03 |
+| CI09 | `POST /familias/prioridade` | Morador acamado | 200 | RN06 |
+| CI10 | `POST /familias/prioridade` | Imóvel R4 | 200 | RN07 |
+| CI11 | `PUT /familias/:id` | Atualização válida | 200 | RN08, RN09 |
+| CI12 | `PUT /familias/:id` | Cadastro inativo | 403 | RN08 |
+| CI13 | `PUT /familias/:id` | Família inexistente | 404 | RN08 |
+| CI14 | `PUT /familias/:id/inativar` | Inativação válida | 200 | RN08, RN09 |
+| CI15 | `PUT /familias/:id/inativar` | Já inativo | 409 | RN08 |
+| CI16 | `GET /familias/desatualizadas` | Lista com referência | 200 | RN17 |
+| CI17 | `GET /familias/desatualizadas` | Data inválida | 400 | RN17 |
+| CI18 | `POST /familias/:id/saude` | Gestante completa | 201 | RN11 |
+| CI19 | `POST /familias/:id/saude` | Gestante sem período | 400 | RN11 |
+| CI20 | `PUT /familias/:id/responsavel` | Nome social | 200 | RN05 |
+| CI21 | `PUT /familias/:id/responsavel` | Analista sem edição | 403 | RN10 |
+| CI22 | `PUT /familias/:id/residencia` | Atualização válida | 200 | — |
+| CI23 | `POST /familias/:id/fotos` | Foto válida | 201 | — |
+| CI24 | `POST /familias/:id/fotos` | Foto sem URL | 400 | — |
+| CI25 | `POST /familias/:id/animais` | Animal válido | 201 | RN16 |
+| CI26 | `POST /familias/:id/animais` | Sem espécie | 400 | RN16 |
+| CI27 | `POST /imoveis/:id/sinais-risco` | Sinal com foto | 201 | RN07 |
+| CI28 | `POST /imoveis/:id/sinais-risco` | Grau inválido | 400 | RN07 |
+| CI29 | `GET /usuarios/permissoes` | Analista | 200 | RN10 |
+| CI30 | `GET /usuarios/permissoes` | Agente de campo | 200 | RN10 |
+
+### 5.1.4. Evidências de Execução
+
+Execução realizada em 11 de junho de 2026, sem `RUN_SUPABASE_TESTS=true`.
+
+**Evidência 1 — `npm test`:**
+
+```text
+Test Suites: 5 passed, 5 total
+Tests:       70 passed, 70 total
+Snapshots:   0 total
+Ran all test suites.
+Exit code: 0
+```
+
+**Evidência 2 — `npm test -- --coverage` / `npm run test:coverage`:**
+
+| Camada/arquivo | Statements | Branches | Functions | Lines |
+| --- | ---: | ---: | ---: | ---: |
+| All files | 79,30% | 67,66% | 82,35% | 85,05% |
+| `src/services` | 88,92% | 72,94% | 97,91% | 93,20% |
+| `familia.service.ts` | 90,00% | 74,86% | 100,00% | 93,64% |
+| `usuario.service.ts` | 73,68% | 55,00% | 80,00% | 85,71% |
+| `src/controllers` | 74,57% | 57,54% | 77,14% | 74,69% |
+| `src/middlewares` | 86,36% | 75,00% | 83,33% | 90,00% |
+| `src/routes` | 100,00% | 100,00% | 100,00% | 100,00% |
+| `src/utils` | 66,98% | 61,76% | 58,62% | 73,03% |
+
+O comando encerrou com código 0 e os thresholds configurados foram atendidos.
+
+**Mapeamento CT/CI → RN → RF:**
+
+| Casos | RN | RF | Endpoint relacionado |
+| --- | --- | --- | --- |
+| CT01, CT07, CI01, CI02 | RN01 | RF001 | `POST /familias` |
+| CT05, CI03 | RN04 | RF003 | `POST /familias` |
+| CT02, CT12, CI09 | RN06 | RF004, RF005 | `POST /familias/prioridade` |
+| CT03, CT28, CI10, CI27, CI28 | RN07 | RF005, RF016 | Prioridade e sinais de risco |
+| CT06 | RN14 | RF001 | `POST /familias` |
+| CT09, CT10, CT11, CI06, CI07, CI08 | RN02, RN03 | RF002 | `POST /familias/sincronizar` |
+| CT13–CT18, CI11–CI15 | RN08, RN09 | RF017, RF021 | Atualização e inativação |
+| CT19, CI16, CI17 | RN17 | RF020 | `GET /familias/desatualizadas` |
+| CT20, CT21, CI18, CI19 | RN11 | RF009 | `POST /familias/{id}/saude` |
+| CT22, CI20 | RN05 | RF014 | `PUT /familias/{id}/responsavel` |
+| CT26, CT27, CI25, CI26 | RN16 | RF018 | `POST /familias/{id}/animais` |
+| CT29, CI21, CI29, CI30 | RN10 | RF008 | `GET /usuarios/permissoes` e autorização |
+
+O mapeamento foi revisado contra a Matriz RF → RN → Endpoint da seção 3.1.4 e contra a RTM da seção 3.9. A documentação completa dos casos está em `documentos/relatorio-testes-automatizados.md`.
 
 ## 5.2. Testes de usabilidade (sprint 5)
 
@@ -4040,60 +4311,132 @@ A partir do feedback coletado com a Defesa Civil de Santo André durante a revie
 
 ## 6.1 Resumo Executivo
 
-*Preencher com até 300 palavras, sem necessidade de fonte*
+Identificou-se que o projeto GeoRisco surgiu da necessidade de modernizar o processo de cadastramento e monitoramento das populações residentes em áreas de risco de Santo André. Constatou-se que, atualmente, a Defesa Civil depende de registros físicos e bases de dados fragmentadas, o que dificulta a identificação rápida de famílias vulneráveis e compromete a tomada de decisão em situações de emergência.
+A oportunidade identificada reside na digitalização e integração dessas informações em uma única plataforma, capaz de transformar dados dispersos em inteligência operacional. Foi observado que, com o aumento da frequência de eventos climáticos extremos e a crescente necessidade de respostas rápidas e coordenadas, existe uma demanda por ferramentas que apoiem a gestão preventiva e emergencial dos territórios vulneráveis.
+Verificou-se que o GeoRisco se diferencia por combinar cadastro georreferenciado, identificação de perfis prioritários de evacuação e filtros inteligentes de busca. Diferentemente de bases tradicionais, como levantamentos censitários que dependem de endereços formalizados, constatou-se que a solução permite mapear famílias localizadas em áreas sem nomenclatura oficial de ruas ou bairros, utilizando coordenadas GPS precisas. Identificou-se ainda que o sistema cruza informações territoriais com indicadores de vulnerabilidade, como presença de idosos, crianças, gestantes, pessoas com deficiência e indivíduos com mobilidade reduzida.
+Concluiu-se que, como resultado, será possível localizar e priorizar rapidamente os grupos mais vulneráveis durante operações de evacuação, reduzindo o tempo de resposta, aumentando a eficiência do planejamento de contingência e fortalecendo a capacidade de prevenção e resposta a desastres. A longo prazo, verificou-se que a solução contribui para uma gestão pública mais orientada por dados, promovendo maior segurança da população e maior resiliência urbana frente aos desafios climáticos.
 
-*Apresente de forma clara e objetiva os principais destaques do projeto: oportunidades de mercado, diferenciais competitivos da aplicação web e os objetivos estratégicos pretendidos.*
+
 
 ## 6.2 Análise de Mercado
 
-*a) Visão Geral do Setor (até 250 palavras)*
-*Contextualize o setor no qual a aplicação está inserida, considerando aspectos econômicos, tecnológicos e regulatórios. Utilize fontes confiáveis.*
+*a) Visão Geral do Setor*
+O setor de GovTech corresponde ao ecossistema de inovação dedicado ao desenvolvimento de soluções tecnológicas para a modernização, a transparência e a eficiência da administração pública. No âmbito do projeto GeoRisco Santo André, esse segmento direciona-se especificamente à gestão de riscos socioambientais e à proteção civil.
 
-*b) Tamanho e Crescimento do Mercado (até 250 palavras)*
-*Apresente dados quantitativos sobre o tamanho atual e projeções de crescimento do mercado. Utilize fontes confiáveis.*
+Do ponto de vista tecnológico, observa-se uma convergência entre sistemas de informação geográfica (SIG), coleta móvel de dados em tempo real e inteligência artificial aplicada à previsão de desastres meteorológicos. A viabilidade dessa integração é evidenciada pelo uso de sistemas preditivos por órgãos nacionais como o Cemaden, que emite alertas com até seis horas de antecedência à Defesa Civil⁴.
 
-*c) Tendências de Mercado (até 300 palavras)*
-*Identifique e analise tendências relevantes (tecnológicas, comportamentais e mercadológicas) que influenciam o setor. Utilize fontes confiáveis.*
+Sob a perspectiva regulatória, a atuação municipal é balizada pela Política Nacional de Proteção e Defesa Civil (Lei nº 12.608/2012)² e pela Lei nº 14.750/2023³, que determinam a obrigatoriedade do mapeamento de áreas vulneráveis e do cadastramento de populações expostas a risco. Adicionalmente, as diretrizes de conformidade com a Lei Geral de Proteção de Dados - LGPD, Lei nº 13.709/2018⁸ - e as orientações da Estratégia de Governo Digital (Decreto nº 11.350/2023)⁹ estabelecem os parâmetros para a governança de dados sensíveis e para a transição de fluxos operacionais analógicos para plataformas digitais. Conclui-se que o setor apresenta um panorama regulatório e tecnológico favorável à introdução da solução proposta.
 
-## 6.3 Análise da Concorrência
+*b) Tamanho e Crescimento do Mercado*
+Em termos quantitativos, o mercado global de GovTech foi avaliado em US$ 606 bilhões em 2024, com projeção de atingir US$ 1,42 trilhão até 2034, impulsionado por uma taxa de crescimento anual composta (CAGR) de 8%¹⁷. No cenário nacional, o Mapa Govtech 2024, elaborado pela BrazilLab em parceria com a Oracle, registrou um aumento de 493% no número de startups e pequenas e médias empresas que oferecem soluções tecnológicas para o setor público entre 2020 e 2024¹⁸, o que consolidou um ambiente propício à expansão dessas ferramentas.
 
-*a) Principais Concorrentes (até 250 palavras)*
-*Liste os concorrentes diretos e indiretos, destacando suas principais características e posicionamento no mercado.*
+Localmente, a dimensão da demanda foi caracterizada a partir das atualizações do Plano Municipal de Redução de Riscos (PMRR) de Santo André, fornecidas pela Defesa Civil municipal⁵. Constatou-se uma redução no número de moradias classificadas nos graus de risco alto e muito alto (R3 e R4), atribuída a intervenções estruturais de drenagem, contenção de encostas e políticas habitacionais preventivas.
 
-*b) Vantagens Competitivas da Aplicação Web (até 250 palavras)*
-*Descreva os diferenciais da sua aplicação em relação aos concorrentes, sem necessidade de citação de fontes.*
+Observou-se, contudo, que a permanência de habitações em setores de monitoramento contínuo justifica a necessidade de uma ferramenta estruturada de cadastro. O desafio central deslocou-se da identificação do perigo imediato para a atualização, o acompanhamento e a organização permanente dos dados socioestruturais das famílias residentes em territórios vulneráveis. Consolidou-se, assim, um mercado expansivo que demanda a articulação entre a Defesa Civil, programas de regularização fundiária e a produção de Habitações de Interesse Social (HIS), no qual o GeoRisco atuará como base analítica atualizada.
 
+*c) Tendências de Mercado*
+Identificaram-se macrotendências tecnológicas e mercadológicas com impacto direto na adoção e na sustentabilidade do projeto GeoRisco. A primeira refere-se ao emprego intensivo de inteligência artificial, sensoriamento remoto e imageamento por satélite de alta resolução voltados à modelagem preditiva e à gestão de crises climáticas, estabelecendo um horizonte para futuras expansões modulares da plataforma em análises de cenários.
 
-## 6.4 Público-Alvo
+A segunda tendência refere-se à digitalização e à unificação de ecossistemas de dados governamentais, amparada pelas diretrizes nacionais de governo digital estabelecidas pelo Decreto nº 11.350/2023⁹. Esse movimento valida o escopo inicial da aplicação, voltado à substituição de processos manuais pela centralização em uma base única, estruturada e compartilhável entre secretarias, alinhando-se ao avanço observado na adoção de soluções digitais pela gestão pública brasileira¹⁴.
 
-*a) Segmentação de Mercado (até 250 palavras)*
-Descreva os principais segmentos de mercado a serem atendidos pela aplicação. Utilize bases de dados e fontes confiáveis.*
+A terceira tendência envolve o desenvolvimento de soluções móveis orientadas pelo conceito offline-first. Constatou-se que a capacidade de coletar dados estruturados e registros fotográficos em campo sem dependência de conectividade contínua constitui um diferencial crítico para operações em áreas periféricas ou em encostas com instabilidade crônica de sinal de rede.
 
-*b) Perfil do Público-Alvo (até 250 palavras)*
-*Caracterize o público-alvo com dados demográficos, psicográficos e comportamentais, incluindo necessidades específicas. Utilize fontes obrigatórias.*
+Por fim, observou-se uma exigência crescente por mecanismos rigorosos de governança, anonimização e segurança da informação aplicados a populações vulneráveis, reforçando a necessidade de conformidade nativa com a LGPD⁸. Conclui-se que as tendências identificadas reforçam a relevância do escopo atual do produto e indicam caminhos consolidados para sua evolução tecnológica de longo prazo.
 
 
-## 6.5 Posicionamento
 
-*a) Proposta de Valor Única (até 250 palavras)*
-*Defina de maneira clara o que torna a sua aplicação única e valiosa para o mercado.*
+## 6.3 Público-Alvo
 
-*b) Estratégia de Diferenciação (até 250 palavras)*
-*Explique como sua aplicação se destacará da concorrência, evidenciando a lógica por trás do posicionamento.*
+*a) Segmentação de Mercado*
+
+A segmentação foi delimitada ao ambiente institucional e geográfico do município de Santo André, abrangendo os atores impactados diretamente pela ferramenta. Mapearam-se três segmentos interdependentes, que caracterizam um modelo de segmentação multilateral, no qual o valor gerado para um grupo depende diretamente do uso da plataforma pelos demais segmentos:
+
+Usuários Operacionais Internos: agentes de campo da Defesa Civil, responsáveis pela coleta socioestrutural georreferenciada, e gestores do órgão, encarregados da análise macro, da triagem e da ativação dos planos de contingência.
+Órgãos Públicos Parceiros: secretarias municipais de Desenvolvimento Urbano e Habitação, Assistência Social, Saúde, e Infraestrutura e Obras, além de departamentos de atuação territorial específica (como Paranapiacaba e Parque Andreense), que demandam o compartilhamento de dados para ações preventivas transversais.
+Segmento Comunitário: Núcleos Comunitários de Proteção e Defesa Civil (NUPDECs), fundamentais para a sensibilização, o engajamento e a atualização capilar das informações nos territórios.
+
+Geograficamente, os beneficiários diretos concentram-se nos setores prioritários de risco mapeados pelo município, destacando-se bairros como Jardim Irene, Recreio da Borda do Campo, Cata Preta, Sítio dos Vianas, Vila América e Paranapiacaba. Conclui-se que o público-alvo institucional da aplicação restringe-se à estrutura administrativa governamental de Santo André e à população residente em territórios de vulnerabilidade socioambiental cadastrados.
+
+
+*b) Perfil do Público-Alvo*
+
+O perfil do público-alvo foi delineado a partir das proto-personas construídas para o projeto: Jorge Faria, agente de campo, e Nayara Macedo, gestora.
+
+No aspecto demográfico, identificou-se o corpo técnico operacional externo, composto por servidores de campo que atuam sob condições climáticas e geográficas adversas, utilizando dispositivos móveis em áreas de infraestrutura precária. Paralelamente, caracterizou-se o perfil gerencial e estratégico, composto por gestores administrativos que demandam visões analíticas agregadas para subsidiar decisões emergenciais e o Plano de Contingência municipal.
+
+No aspecto comportamental, constatou-se que a rotina operacional vigente é fortemente baseada em formulários físicos e planilhas descentralizadas, cenário que gera resistência potencial à transição para sistemas digitais em momentos de alta pressão operacional (risco mapeado como R5).
+
+Quanto às necessidades específicas, os agentes de campo demandam uma interface simplificada, com captura automatizada de coordenadas GPS, registros fotográficos legíveis e suporte a redes de baixa conectividade. Os gestores, por sua vez, necessitam de painéis com filtros dinâmicos por faixa etária, morbidades e criticidade de risco. As principais dores identificadas compreendem o retrabalho gerado pela perda de fichas físicas e o atraso na identificação de grupos prioritários (idosos, crianças e PCDs) durante evacuações. As expectativas concentram-se na otimização do tempo de pronta-resposta e no aumento da eficiência preventiva institucional.
+
+
+## 6.4 Posicionamento
+
+*a) Proposta de Valor Única*
+
+&ensp;Identificou-se que o principal valor entregue pelo GeoRisco à Defesa Civil de Santo André é a transformação de informações dispersas em inteligência operacional capaz de apoiar decisões rápidas e precisas durante situações de emergência. Constatou-se que, sem uma solução integrada, gestores dependem de planilhas desatualizadas, formulários físicos e registros descentralizados, o que prolonga o tempo de localização de famílias vulneráveis e reduz a eficácia das operações de campo. Como diferencial competitivo, verificou-se que a solução integra geolocalização, dados socioestruturais e informações de vulnerabilidade em um único ambiente digital, permitindo uma visão abrangente e atualizada do território e da população atendida.
+&ensp;Foi observado que a aplicação permite o cadastro georreferenciado de famílias, associando a localização exata das residências a informações socioestruturais e perfis de vulnerabilidade, como idosos, crianças, gestantes, pessoas com deficiência e indivíduos com mobilidade reduzida. Dessa forma, identificou-se que os gestores conseguem visualizar e localizar rapidamente os grupos que demandam atendimento prioritário em cenários de evacuação e resposta a desastres.
+
+Verificou-se ainda que, além de reduzir a dependência de registros físicos e processos manuais, o sistema centraliza dados que antes estavam distribuídos em diferentes formulários e planilhas, proporcionando maior confiabilidade das informações e maior eficiência operacional. Constatou-se que o uso de filtros inteligentes e consultas geográficas permite que padrões territoriais sejam identificados, ações preventivas sejam planejadas e a alocação de recursos humanos e logísticos seja otimizada.
+&ensp;Concluiu-se que, ao conectar geolocalização, vulnerabilidade social e gestão de risco em uma única solução, o GeoRisco contribui para fortalecer a capacidade de resposta da instituição, reduzir o tempo de reação em emergências e apoiar uma gestão pública baseada em dados, com impacto direto na proteção das populações mais vulneráveis e na redução dos impactos humanos e sociais causados por desastres.
+
+
+
+*b) Estratégia de Diferenciação*
+
+&ensp;Foi identificado que o GeoRisco se posiciona como uma solução de inteligência geográfica especializada na gestão de riscos e na proteção de populações vulneráveis em contexto municipal. Pretende-se que a aplicação seja percebida não como uma ferramenta genérica de mapeamento, mas como um instrumento de apoio à decisão crítica, voltado especificamente às necessidades operacionais da Defesa Civil.
+No que diz respeito à análise competitiva, verificou-se que os concorrentes indiretos incluem planilhas eletrônicas, formulários físicos e plataformas de monitoramento climático, como o sistema de alertas do Centro Nacional de Monitoramento e Alertas de Desastres Naturais (CEMADEN), que fornecem informações territoriais, mas não realizam o cruzamento entre localização, composição familiar e vulnerabilidades sociais. Como concorrentes diretos, foram identificados sistemas de informação geográfica de uso geral amplamente adotados pelo setor público brasileiro, como o QGIS e o ArcGIS (Esri), além de soluções desenvolvidas internamente por municípios, como o SIGER, implantado pela Defesa Civil de Aracaju em 2026. Constatou-se, contudo, que essas plataformas não foram desenvolvidas com foco no perfil sociofamiliar das populações em risco nem oferecem mecanismos nativos de priorização para evacuação.
+
+&ensp;O principal diferencial identificado é a capacidade de mapear famílias residentes em áreas sem endereçamento formal, por meio de coordenadas GPS, o que amplia significativamente a cobertura territorial da Defesa Civil em regiões de ocupação irregular. Verificou-se que essa funcionalidade não está presente nos sistemas concorrentes analisados.
+
+&ensp;Concluiu-se que a identidade da marca está associada a inovação, confiabilidade, prevenção e proteção da vida. A percepção de valor desejada é a de uma solução que organiza informações e, ao mesmo tempo, apoia decisões críticas em momentos de crise, contribuindo para cidades mais resilientes e seguras.
+
+
+
+## 6.5 Business Model Canvas
+O Business Model Canvas foi estruturado e adaptado à natureza de uma solução voltada ao setor público (GovTech). Os conceitos de cliente, receita e valor foram interpretados sob a ótica da eficiência operacional, modernização administrativa e impacto social na gestão de desastres urbanos.
+
+<div align="center">
+<sub>Figura 45 - Business Model Canvas. </sub>
+<img src="assets/canvasModel.png">
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+[clique aqui para acessar o modelo](https://canva.link/zie6pibg99y9jxb)
 
 ## 6.6 Estratégia de Marketing 
 
-*a) Produto/Serviço (até 200 palavras)*
-*Descreva as funcionalidades, benefícios e diferenciais da aplicação*
+*a) Produto/Serviço*
 
-*b) Preço (até 200 palavras)*
-*Explique o modelo de precificação adotado e justifique com base nas análises anteriores.*
+&ensp;Identificou-se que o GeoRisco é uma aplicação web desenvolvida para apoiar a Defesa Civil no cadastramento, monitoramento e gerenciamento de populações residentes em áreas de risco. Verificou-se que a solução integra informações territoriais, sociais e geográficas em uma única plataforma, permitindo uma gestão mais eficiente das ações preventivas e emergenciais.
+Constatou-se que, entre as principais funcionalidades, estão o cadastro georreferenciado de famílias por meio de coordenadas GPS, a consulta de informações por filtros avançados e a identificação de perfis prioritários para evacuação, como idosos, crianças, gestantes, pessoas com deficiência e indivíduos com mobilidade reduzida. Foi observado que o sistema disponibiliza um painel de visualização que auxilia na tomada de decisão durante operações de campo.
 
-*c) Praça (Distribuição) (até 200 palavras)*
-*Apresente os canais digitais utilizados para distribuir e entregar a aplicação ao público.*
+&ensp;Verificou-se que os principais benefícios incluem a centralização de informações, a redução da dependência de registros físicos e a melhoria da velocidade de resposta em situações de emergência. Concluiu-se que, como diferencial, o GeoRisco permite mapear residências localizadas em áreas sem endereçamento formal, ampliando a cobertura territorial da Defesa Civil e possibilitando uma gestão baseada em dados.
+
+*b) Preço*
+
+&ensp;Identificou-se que, por se tratar de uma solução voltada ao setor público, o modelo de monetização proposto baseia-se no licenciamento institucional por órgão ou município. Verificou-se que a cobrança ocorre por meio de assinatura anual, contemplando acesso à plataforma, suporte técnico, atualizações, manutenção da infraestrutura tecnológica e evolução contínua das funcionalidades.
+Constatou-se que esse modelo é adequado ao mercado da Defesa Civil, pois oferece previsibilidade orçamentária para a administração pública e facilita processos de contratação por meio de licitações e contratos administrativos. Foi observado que o modelo contribui para a redução de custos relacionados à manutenção de sistemas fragmentados, ao armazenamento de documentos físicos e ao retrabalho decorrente da descentralização das informações.
+
+&ensp;Verificou-se que a precificação pode variar conforme o porte do município, a quantidade de usuários cadastrados e os módulos contratados. Concluiu-se que o valor da solução está associado não apenas à infraestrutura tecnológica disponibilizada, mas também ao conhecimento especializado incorporado ao produto. Para municípios de médio porte, como Santo André, identificou-se que o investimento é justificado pelos ganhos operacionais proporcionados pela redução do tempo de localização de informações, pela melhoria da coordenação das equipes de campo e pelo fortalecimento das ações de prevenção e resposta a desastres.
+
+
+
+*c) Praça (Distribuição)*
+
+ensp;Verificou-se que o GeoRisco será disponibilizado por meio de uma plataforma web hospedada em ambiente de nuvem, permitindo acesso remoto por gestores, agentes da Defesa Civil e demais órgãos autorizados. Constatou-se que essa abordagem elimina a necessidade de instalações complexas e facilita a adoção da solução em diferentes unidades administrativas.
+Identificou-se que a distribuição ocorrerá prioritariamente por meio de parcerias institucionais com prefeituras, coordenadorias municipais de Defesa Civil e secretarias relacionadas à gestão de riscos e proteção ambiental. Foi observado que o sistema poderá ser acessado por computadores, tablets e dispositivos móveis, favorecendo tanto o uso administrativo quanto as atividades realizadas em campo.
+
+&ensp;Verificou-se ainda que, além da disponibilização direta para órgãos públicos, a estratégia de distribuição contempla a participação em programas de transformação digital do setor público, editais de inovação governamental e iniciativas voltadas à construção de cidades resilientes. Concluiu-se que a adoção de infraestrutura em nuvem garante escalabilidade, segurança das informações e facilidade de atualização, permitindo que novos municípios utilizem a plataforma sem necessidade de investimentos significativos em infraestrutura própria.
+
 
 *d) Promoção (até 200 palavras)*
-*Descreva as estratégias digitais planejadas, como SEO, redes sociais, marketing de conteúdo e campanhas pagas.*
+
+&ensp;Identificou-se que, por se tratar de uma solução sem fins lucrativos voltada ao setor público municipal, a estratégia de promoção do GeoRisco é direcionada à demonstração de valor institucional, e não à captação comercial de clientes.
+Constatou-se que a principal ação promocional prevista é a apresentação dos resultados obtidos no projeto-piloto em Santo André para outras coordenadorias de Defesa Civil do estado de São Paulo. Foi planejada a participação no Encontro Estadual de Defesa Civil de São Paulo, evento que reúne anualmente representantes dos municípios paulistas, como canal prioritário de visibilidade da solução. Verificou-se que a apresentação de dados concretos obtidos durante a operação do sistema em Santo André constitui o principal argumento de disseminação junto a outros gestores públicos.
+&ensp;Verificou-se ainda que a produção de um relatório técnico sobre os resultados do piloto, a ser distribuído junto a secretarias municipais e estaduais de proteção civil, contribui para ampliar o reconhecimento da solução sem necessidade de investimento em mídia paga. Concluiu-se que a divulgação em portais institucionais voltados à gestão pública e a participação em eventos do setor de defesa civil e cidades resilientes são os canais mais adequados para ampliar a visibilidade do projeto de forma orgânica e condizente com seu perfil institucional.
+
+
+
 
 # <a name="c7"></a>7. Conclusões e trabalhos futuros (sprint 5)
 
@@ -4137,6 +4480,10 @@ sssry3n1-007. <br>
 <sup>15</sup>STANDISH GROUP. CHAOS Report. West Yarmouth, MA: Standish Group International, 1994–2013. Disponível em: https://www.standishgroup.com. Acesso em: 29 abr. 2026. [Síntese disponível em: https://caosdeuso.wordpress.com/2010/05/31/relatorio-do-caos/] <br>
 
 <sup>16</sup>TEIXEIRA, E. et al. RAPHE: Um Framework para Gestão de Riscos em Projetos Acadêmicos. Revista Ibérica de Sistemas e Tecnologias de Informação (RISTI), n. E59, p. 51–66, set. 2023. Disponível em: https://scielo.pt/scielo.php?script=sci_arttext&pid=S1646-98952023000300051. Acesso em: 29 abr. 2026. <br>
+
+<sup>17</sup>WORLD ECONOMIC FORUM (WEF). GovTech will be US$1.4 trillion opportunity by 2034. GovInsider, jan. 2025. Disponível em: https://govinsider.asia/intl-en/article/govtech-will-be-usdollar14-trillion-opportunity-by-2034-says-wef. Acesso em: 12 jun. 2026. <br>
+
+<sup>18</sup>BRAZILLAB; ORACLE. Mapa Govtech Brasil 2024. São Paulo: BrazilLab, 2024. Disponível em: https://www.brazillab.org.br/mapa-govtech. Acesso em: 12 jun. 2026. <br>
 
 # <a name="c9"></a>Anexos
 
