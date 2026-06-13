@@ -4242,9 +4242,12 @@ O mapeamento foi revisado contra a Matriz RF → RN → Endpoint da seção 3.1.
 
 ## 6.1 Resumo Executivo
 
-*Preencher com até 300 palavras, sem necessidade de fonte*
+Identificou-se que o projeto GeoRisco surgiu da necessidade de modernizar o processo de cadastramento e monitoramento das populações residentes em áreas de risco de Santo André. Constatou-se que, atualmente, a Defesa Civil depende de registros físicos e bases de dados fragmentadas, o que dificulta a identificação rápida de famílias vulneráveis e compromete a tomada de decisão em situações de emergência.
+A oportunidade identificada reside na digitalização e integração dessas informações em uma única plataforma, capaz de transformar dados dispersos em inteligência operacional. Foi observado que, com o aumento da frequência de eventos climáticos extremos e a crescente necessidade de respostas rápidas e coordenadas, existe uma demanda por ferramentas que apoiem a gestão preventiva e emergencial dos territórios vulneráveis.
+Verificou-se que o GeoRisco se diferencia por combinar cadastro georreferenciado, identificação de perfis prioritários de evacuação e filtros inteligentes de busca. Diferentemente de bases tradicionais, como levantamentos censitários que dependem de endereços formalizados, constatou-se que a solução permite mapear famílias localizadas em áreas sem nomenclatura oficial de ruas ou bairros, utilizando coordenadas GPS precisas. Identificou-se ainda que o sistema cruza informações territoriais com indicadores de vulnerabilidade, como presença de idosos, crianças, gestantes, pessoas com deficiência e indivíduos com mobilidade reduzida.
+Concluiu-se que, como resultado, será possível localizar e priorizar rapidamente os grupos mais vulneráveis durante operações de evacuação, reduzindo o tempo de resposta, aumentando a eficiência do planejamento de contingência e fortalecendo a capacidade de prevenção e resposta a desastres. A longo prazo, verificou-se que a solução contribui para uma gestão pública mais orientada por dados, promovendo maior segurança da população e maior resiliência urbana frente aos desafios climáticos.
 
-*Apresente de forma clara e objetiva os principais destaques do projeto: oportunidades de mercado, diferenciais competitivos da aplicação web e os objetivos estratégicos pretendidos.*
+
 
 ## 6.2 Análise de Mercado
 
@@ -4272,18 +4275,11 @@ A terceira tendência envolve o desenvolvimento de soluções móveis orientadas
 Por fim, observou-se uma exigência crescente por mecanismos rigorosos de governança, anonimização e segurança da informação aplicados a populações vulneráveis, reforçando a necessidade de conformidade nativa com a LGPD⁸. Conclui-se que as tendências identificadas reforçam a relevância do escopo atual do produto e indicam caminhos consolidados para sua evolução tecnológica de longo prazo.
 
 
-## 6.3 Análise da Concorrência
 
-*a) Principais Concorrentes (até 250 palavras)*
-*Liste os concorrentes diretos e indiretos, destacando suas principais características e posicionamento no mercado.*
-
-*b) Vantagens Competitivas da Aplicação Web (até 250 palavras)*
-*Descreva os diferenciais da sua aplicação em relação aos concorrentes, sem necessidade de citação de fontes.*
-
-
-## 6.4 Público-Alvo
+## 6.3 Público-Alvo
 
 *a) Segmentação de Mercado*
+
 A segmentação foi delimitada ao ambiente institucional e geográfico do município de Santo André, abrangendo os atores impactados diretamente pela ferramenta. Mapearam-se três segmentos interdependentes, que caracterizam um modelo de segmentação multilateral, no qual o valor gerado para um grupo depende diretamente do uso da plataforma pelos demais segmentos:
 
 Usuários Operacionais Internos: agentes de campo da Defesa Civil, responsáveis pela coleta socioestrutural georreferenciada, e gestores do órgão, encarregados da análise macro, da triagem e da ativação dos planos de contingência.
@@ -4294,6 +4290,7 @@ Geograficamente, os beneficiários diretos concentram-se nos setores prioritári
 
 
 *b) Perfil do Público-Alvo*
+
 O perfil do público-alvo foi delineado a partir das proto-personas construídas para o projeto: Jorge Faria, agente de campo, e Nayara Macedo, gestora.
 
 No aspecto demográfico, identificou-se o corpo técnico operacional externo, composto por servidores de campo que atuam sob condições climáticas e geográficas adversas, utilizando dispositivos móveis em áreas de infraestrutura precária. Paralelamente, caracterizou-se o perfil gerencial e estratégico, composto por gestores administrativos que demandam visões analíticas agregadas para subsidiar decisões emergenciais e o Plano de Contingência municipal.
@@ -4303,15 +4300,30 @@ No aspecto comportamental, constatou-se que a rotina operacional vigente é fort
 Quanto às necessidades específicas, os agentes de campo demandam uma interface simplificada, com captura automatizada de coordenadas GPS, registros fotográficos legíveis e suporte a redes de baixa conectividade. Os gestores, por sua vez, necessitam de painéis com filtros dinâmicos por faixa etária, morbidades e criticidade de risco. As principais dores identificadas compreendem o retrabalho gerado pela perda de fichas físicas e o atraso na identificação de grupos prioritários (idosos, crianças e PCDs) durante evacuações. As expectativas concentram-se na otimização do tempo de pronta-resposta e no aumento da eficiência preventiva institucional.
 
 
-## 6.5 Posicionamento
+## 6.4 Posicionamento
 
-*a) Proposta de Valor Única (até 250 palavras)*
-*Defina de maneira clara o que torna a sua aplicação única e valiosa para o mercado.*
+*a) Proposta de Valor Única*
 
-*b) Estratégia de Diferenciação (até 250 palavras)*
-*Explique como sua aplicação se destacará da concorrência, evidenciando a lógica por trás do posicionamento.*
+&ensp;Identificou-se que o principal valor entregue pelo GeoRisco à Defesa Civil de Santo André é a transformação de informações dispersas em inteligência operacional capaz de apoiar decisões rápidas e precisas durante situações de emergência. Constatou-se que, sem uma solução integrada, gestores dependem de planilhas desatualizadas, formulários físicos e registros descentralizados, o que prolonga o tempo de localização de famílias vulneráveis e reduz a eficácia das operações de campo. Como diferencial competitivo, verificou-se que a solução integra geolocalização, dados socioestruturais e informações de vulnerabilidade em um único ambiente digital, permitindo uma visão abrangente e atualizada do território e da população atendida.
+&ensp;Foi observado que a aplicação permite o cadastro georreferenciado de famílias, associando a localização exata das residências a informações socioestruturais e perfis de vulnerabilidade, como idosos, crianças, gestantes, pessoas com deficiência e indivíduos com mobilidade reduzida. Dessa forma, identificou-se que os gestores conseguem visualizar e localizar rapidamente os grupos que demandam atendimento prioritário em cenários de evacuação e resposta a desastres.
 
-## 6.6 Business Model Canvas
+Verificou-se ainda que, além de reduzir a dependência de registros físicos e processos manuais, o sistema centraliza dados que antes estavam distribuídos em diferentes formulários e planilhas, proporcionando maior confiabilidade das informações e maior eficiência operacional. Constatou-se que o uso de filtros inteligentes e consultas geográficas permite que padrões territoriais sejam identificados, ações preventivas sejam planejadas e a alocação de recursos humanos e logísticos seja otimizada.
+&ensp;Concluiu-se que, ao conectar geolocalização, vulnerabilidade social e gestão de risco em uma única solução, o GeoRisco contribui para fortalecer a capacidade de resposta da instituição, reduzir o tempo de reação em emergências e apoiar uma gestão pública baseada em dados, com impacto direto na proteção das populações mais vulneráveis e na redução dos impactos humanos e sociais causados por desastres.
+
+
+
+*b) Estratégia de Diferenciação*
+
+&ensp;Foi identificado que o GeoRisco se posiciona como uma solução de inteligência geográfica especializada na gestão de riscos e na proteção de populações vulneráveis em contexto municipal. Pretende-se que a aplicação seja percebida não como uma ferramenta genérica de mapeamento, mas como um instrumento de apoio à decisão crítica, voltado especificamente às necessidades operacionais da Defesa Civil.
+No que diz respeito à análise competitiva, verificou-se que os concorrentes indiretos incluem planilhas eletrônicas, formulários físicos e plataformas de monitoramento climático, como o sistema de alertas do Centro Nacional de Monitoramento e Alertas de Desastres Naturais (CEMADEN), que fornecem informações territoriais, mas não realizam o cruzamento entre localização, composição familiar e vulnerabilidades sociais. Como concorrentes diretos, foram identificados sistemas de informação geográfica de uso geral amplamente adotados pelo setor público brasileiro, como o QGIS e o ArcGIS (Esri), além de soluções desenvolvidas internamente por municípios, como o SIGER, implantado pela Defesa Civil de Aracaju em 2026. Constatou-se, contudo, que essas plataformas não foram desenvolvidas com foco no perfil sociofamiliar das populações em risco nem oferecem mecanismos nativos de priorização para evacuação.
+
+&ensp;O principal diferencial identificado é a capacidade de mapear famílias residentes em áreas sem endereçamento formal, por meio de coordenadas GPS, o que amplia significativamente a cobertura territorial da Defesa Civil em regiões de ocupação irregular. Verificou-se que essa funcionalidade não está presente nos sistemas concorrentes analisados.
+
+&ensp;Concluiu-se que a identidade da marca está associada a inovação, confiabilidade, prevenção e proteção da vida. A percepção de valor desejada é a de uma solução que organiza informações e, ao mesmo tempo, apoia decisões críticas em momentos de crise, contribuindo para cidades mais resilientes e seguras.
+
+
+
+## 6.5 Business Model Canvas
 O Business Model Canvas foi estruturado e adaptado à natureza de uma solução voltada ao setor público (GovTech). Os conceitos de cliente, receita e valor foram interpretados sob a ótica da eficiência operacional, modernização administrativa e impacto social na gestão de desastres urbanos.
 
 <div align="center">
@@ -4322,19 +4334,40 @@ O Business Model Canvas foi estruturado e adaptado à natureza de uma solução 
 
 [clique aqui para acessar o modelo](https://canva.link/zie6pibg99y9jxb)
 
-## 6.7 Estratégia de Marketing 
+## 6.6 Estratégia de Marketing 
 
-*a) Produto/Serviço (até 200 palavras)*
-*Descreva as funcionalidades, benefícios e diferenciais da aplicação*
+*a) Produto/Serviço*
 
-*b) Preço (até 200 palavras)*
-*Explique o modelo de precificação adotado e justifique com base nas análises anteriores.*
+&ensp;Identificou-se que o GeoRisco é uma aplicação web desenvolvida para apoiar a Defesa Civil no cadastramento, monitoramento e gerenciamento de populações residentes em áreas de risco. Verificou-se que a solução integra informações territoriais, sociais e geográficas em uma única plataforma, permitindo uma gestão mais eficiente das ações preventivas e emergenciais.
+Constatou-se que, entre as principais funcionalidades, estão o cadastro georreferenciado de famílias por meio de coordenadas GPS, a consulta de informações por filtros avançados e a identificação de perfis prioritários para evacuação, como idosos, crianças, gestantes, pessoas com deficiência e indivíduos com mobilidade reduzida. Foi observado que o sistema disponibiliza um painel de visualização que auxilia na tomada de decisão durante operações de campo.
 
-*c) Praça (Distribuição) (até 200 palavras)*
-*Apresente os canais digitais utilizados para distribuir e entregar a aplicação ao público.*
+&ensp;Verificou-se que os principais benefícios incluem a centralização de informações, a redução da dependência de registros físicos e a melhoria da velocidade de resposta em situações de emergência. Concluiu-se que, como diferencial, o GeoRisco permite mapear residências localizadas em áreas sem endereçamento formal, ampliando a cobertura territorial da Defesa Civil e possibilitando uma gestão baseada em dados.
+
+*b) Preço*
+
+&ensp;Identificou-se que, por se tratar de uma solução voltada ao setor público, o modelo de monetização proposto baseia-se no licenciamento institucional por órgão ou município. Verificou-se que a cobrança ocorre por meio de assinatura anual, contemplando acesso à plataforma, suporte técnico, atualizações, manutenção da infraestrutura tecnológica e evolução contínua das funcionalidades.
+Constatou-se que esse modelo é adequado ao mercado da Defesa Civil, pois oferece previsibilidade orçamentária para a administração pública e facilita processos de contratação por meio de licitações e contratos administrativos. Foi observado que o modelo contribui para a redução de custos relacionados à manutenção de sistemas fragmentados, ao armazenamento de documentos físicos e ao retrabalho decorrente da descentralização das informações.
+
+&ensp;Verificou-se que a precificação pode variar conforme o porte do município, a quantidade de usuários cadastrados e os módulos contratados. Concluiu-se que o valor da solução está associado não apenas à infraestrutura tecnológica disponibilizada, mas também ao conhecimento especializado incorporado ao produto. Para municípios de médio porte, como Santo André, identificou-se que o investimento é justificado pelos ganhos operacionais proporcionados pela redução do tempo de localização de informações, pela melhoria da coordenação das equipes de campo e pelo fortalecimento das ações de prevenção e resposta a desastres.
+
+
+
+*c) Praça (Distribuição)*
+
+ensp;Verificou-se que o GeoRisco será disponibilizado por meio de uma plataforma web hospedada em ambiente de nuvem, permitindo acesso remoto por gestores, agentes da Defesa Civil e demais órgãos autorizados. Constatou-se que essa abordagem elimina a necessidade de instalações complexas e facilita a adoção da solução em diferentes unidades administrativas.
+Identificou-se que a distribuição ocorrerá prioritariamente por meio de parcerias institucionais com prefeituras, coordenadorias municipais de Defesa Civil e secretarias relacionadas à gestão de riscos e proteção ambiental. Foi observado que o sistema poderá ser acessado por computadores, tablets e dispositivos móveis, favorecendo tanto o uso administrativo quanto as atividades realizadas em campo.
+
+&ensp;Verificou-se ainda que, além da disponibilização direta para órgãos públicos, a estratégia de distribuição contempla a participação em programas de transformação digital do setor público, editais de inovação governamental e iniciativas voltadas à construção de cidades resilientes. Concluiu-se que a adoção de infraestrutura em nuvem garante escalabilidade, segurança das informações e facilidade de atualização, permitindo que novos municípios utilizem a plataforma sem necessidade de investimentos significativos em infraestrutura própria.
+
 
 *d) Promoção (até 200 palavras)*
-*Descreva as estratégias digitais planejadas, como SEO, redes sociais, marketing de conteúdo e campanhas pagas.*
+
+&ensp;Identificou-se que, por se tratar de uma solução sem fins lucrativos voltada ao setor público municipal, a estratégia de promoção do GeoRisco é direcionada à demonstração de valor institucional, e não à captação comercial de clientes.
+Constatou-se que a principal ação promocional prevista é a apresentação dos resultados obtidos no projeto-piloto em Santo André para outras coordenadorias de Defesa Civil do estado de São Paulo. Foi planejada a participação no Encontro Estadual de Defesa Civil de São Paulo, evento que reúne anualmente representantes dos municípios paulistas, como canal prioritário de visibilidade da solução. Verificou-se que a apresentação de dados concretos obtidos durante a operação do sistema em Santo André constitui o principal argumento de disseminação junto a outros gestores públicos.
+&ensp;Verificou-se ainda que a produção de um relatório técnico sobre os resultados do piloto, a ser distribuído junto a secretarias municipais e estaduais de proteção civil, contribui para ampliar o reconhecimento da solução sem necessidade de investimento em mídia paga. Concluiu-se que a divulgação em portais institucionais voltados à gestão pública e a participação em eventos do setor de defesa civil e cidades resilientes são os canais mais adequados para ampliar a visibilidade do projeto de forma orgânica e condizente com seu perfil institucional.
+
+
+
 
 # <a name="c7"></a>7. Conclusões e trabalhos futuros (sprint 5)
 
