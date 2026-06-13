@@ -18,6 +18,7 @@ import {
 } from '../types/dominio.types';
 import { calculatePriorityFromInputs, calculatePriorityScoreFromInputs, normalizeVulnerability } from '../utils/prioridade.util';
 import { calculateAge } from '../utils/idade.util';
+import { createHttpError } from '../utils/http.util';
 
 type Row = Record<string, any>;
 type SupabaseError = {
@@ -591,7 +592,7 @@ async function assertProfessionalExists(idProfissional: number): Promise<void> {
   // Garante que historico e cadastro apontem para um profissional existente.
   const client: any = getSupabaseClient();
   const row = await selectMaybeSingle(client, TABLES.profissional, { id: idProfissional }, 'buscar profissional');
-  if (!row) throw new Error(`Profissional ${idProfissional} nao encontrado`);
+  if (!row) throw createHttpError(400, `Profissional ${idProfissional} nao encontrado. Faca login novamente antes de cadastrar a familia.`);
 }
 
 async function insertMoradiaWithOptionalOfflineId(dto: CreateFamilyDto): Promise<Row> {
