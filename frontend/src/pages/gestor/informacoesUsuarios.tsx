@@ -28,6 +28,18 @@ const prioridadeLabel: Record<Prioridade, string> = {
   baixa: "Baixa",
 };
 
+const filtroLabels: Record<string, string> = {
+  idosos: "Idosos",
+  construcao: "Tipo de construção",
+  criancas: "Crianças",
+  desativados: "Desativados",
+  pcd: "PCD",
+  periodo: "Período de Cadastro",
+  mobilidade: "Mobilidade reduzida",
+  gestante: "Gestante / Lactante",
+  chefe: "Chefe de Família",
+};
+
 function formatarDataRegistro(valor: unknown): string {
   if (!valor) return "Não informado";
 
@@ -39,6 +51,7 @@ function formatarDataRegistro(valor: unknown): string {
 
 function FiltroPopup({
   onClose,
+  onFiltrar,
   filtrosAtivos,
   onAlternarFiltro,
   dataInicio,
@@ -47,6 +60,7 @@ function FiltroPopup({
   setDataFim,
 }: {
   onClose: () => void;
+  onFiltrar: () => void;
   filtrosAtivos: Record<string, boolean>;
   onAlternarFiltro: (nome: string) => void;
   dataInicio: string;
@@ -140,6 +154,12 @@ function FiltroPopup({
             );
           })}
         </div>
+
+        <div className="filtro-actions">
+          <button className="filtro-aplicar" type="button" onClick={onFiltrar}>
+            Filtrar
+          </button>
+        </div>
       </section>
     </div>
   );
@@ -184,7 +204,27 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
     });
   };
 
-  const buscarUsuariosFiltrados = async () => {
+  function obterFiltrosSelecionados(): string[] {
+    const selecionados = Object.entries(filtrosAtivos)
+      .filter(([, ativo]) => ativo)
+      .map(([chave]) => {
+        if (chave === "periodo") {
+          const inicio = dataInicio ? formatarDataRegistro(dataInicio) : "início não informado";
+          const fim = dataFim ? formatarDataRegistro(dataFim) : "fim não informado";
+          return `${filtroLabels[chave]} (${inicio} até ${fim})`;
+        }
+
+        return filtroLabels[chave] ?? chave;
+      });
+
+    if (pesquisaNome.trim()) {
+      selecionados.unshift(`Nome: ${pesquisaNome.trim()}`);
+    }
+
+    return selecionados;
+  }
+
+  const buscarUsuariosFiltrados = async (mostrarResumoFiltros = false) => {
     setCarregando(true);
     setErro("");
     setFeedback({ tipo: "info", texto: "Consultando cadastros no banco de dados..." });
@@ -226,11 +266,18 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
       }).filter((usuario: UsuarioResumo) => Boolean(usuario.idUnico));
 
       setListaUsuarios(usuariosMapeados);
+      const filtrosSelecionados = obterFiltrosSelecionados();
+      const resumoFiltros = filtrosSelecionados.length > 0
+        ? `Filtrado por: ${filtrosSelecionados.join(", ")}.`
+        : "Filtrado por: todos os cadastros.";
+
       setFeedback({
         tipo: usuariosMapeados.length > 0 ? "sucesso" : "info",
-        texto: usuariosMapeados.length > 0
-          ? `${usuariosMapeados.length} cadastro(s) encontrado(s) para a consulta atual.`
-          : "Nenhum cadastro encontrado para os filtros aplicados.",
+        texto: mostrarResumoFiltros
+          ? `${resumoFiltros} ${usuariosMapeados.length} cadastro(s) encontrado(s).`
+          : usuariosMapeados.length > 0
+            ? `${usuariosMapeados.length} cadastro(s) encontrado(s) para a consulta atual.`
+            : "Nenhum cadastro encontrado para os filtros aplicados.",
       });
     } catch (error) {
       console.error("Erro ao buscar famílias com filtros:", error);
@@ -243,7 +290,12 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
 
   useEffect(() => {
     buscarUsuariosFiltrados();
-  }, [pesquisaNome, filtrosAtivos, dataInicio, dataFim]);
+  }, [pesquisaNome]);
+
+  function aplicarFiltros() {
+    setFiltroAberto(false);
+    buscarUsuariosFiltrados(true);
+  }
 
   async function exportarUsuarios() {
     setExportando(true);
@@ -361,6 +413,7 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
       {filtroAberto ? (
         <FiltroPopup
           onClose={() => setFiltroAberto(false)}
+          onFiltrar={aplicarFiltros}
           filtrosAtivos={filtrosAtivos}
           onAlternarFiltro={alternarFiltro}
           dataInicio={dataInicio}
