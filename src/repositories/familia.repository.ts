@@ -52,16 +52,18 @@ export async function createFamilyAggregate(dto: CreateFamilyDto): Promise<Famil
   // Todo o resto pendura nesse id para montar o agregado completo.
   const moradia = await insertMoradiaWithOptionalOfflineId(dto);
   const idMoradia = moradia.id;
-
+  
   const endereco = await insertEnderecoRow(client, toAddressRow(dto.endereco, idMoradia), 'criar endereco');
   await insertSingle(client, TABLES.construcao, toConstructionRow(dto.construcao, idMoradia), 'criar informacoes de construcao');
   await insertSingle(client, TABLES.avaliacaoRisco, toRiskAssessmentRow(dto.avaliacaoRisco, idMoradia), 'criar avaliacao de risco');
 
+  
   const responsiblePerson = await insertSingle(client, TABLES.pessoa, toPersonRow(dto.responsavel, idMoradia), 'criar pessoa responsavel');
   await insertResponsibleRow(client, dto.responsavel, idMoradia, responsiblePerson.id);
+  
   await insertPersonLink(idMoradia, responsiblePerson.id, dto.idProfissional, 'Cadastro do chefe de familia');
   await upsertVulnerability(responsiblePerson.id, dto.responsavel.vulnerabilidade);
-
+  
   for (const membro of dto.membros) {
     const person = await insertSingle(client, TABLES.pessoa, toPersonRow(membro, idMoradia), 'criar membro familiar');
     await insertPersonLink(idMoradia, person.id, dto.idProfissional, 'Cadastro de morador');
@@ -169,10 +171,9 @@ export async function upsertVulnerability(pessoaId: string | number, dto: Partia
     .from(TABLES.vulnerabilidade)
     .upsert(toVulnerabilityRow(pessoaId, normalizeVulnerability(dto)), { onConflict: 'id_pessoa' })
     .select()
-    .single();
 
   if (error) throw toRepositoryError('salvar vulnerabilidade', error);
-  return normalizeVulnerabilityRow(data);
+  return normalizeVulnerabilityRow(data[0]);
 }
 
 // Busca o endereco porque fotos sao ligadas a ENDERECO, nao diretamente a MORADIA.
@@ -604,9 +605,9 @@ async function insertMoradiaWithOptionalOfflineId(dto: CreateFamilyDto): Promise
     possui_veiculo: dto.moradia.possuiVeiculo ?? null,
     status: dto.moradia.status || 'ativo'
   };
-
+  
   if (!dto.offlineId) return insertMoradiaRow(client, base, 'criar moradia');
-
+  
   try {
     // offline_id existe na migration atual. O fallback cobre bancos antigos do grupo.
     return await insertMoradiaRow(client, {
@@ -756,10 +757,9 @@ async function insertSingle(client: any, table: string, values: Row, action: str
     .from(table)
     .insert(values)
     .select()
-    .single();
 
   if (error) throw toRepositoryError(action, error);
-  return data;
+  return data[0];
 }
 
 async function insertSingleWithOptionalColumns(client: any, table: string, values: Row, action: string, optionalColumns: string[]): Promise<Row> {
@@ -961,6 +961,7 @@ async function insertMoradiaRow(client: any, values: Row, action: string): Promi
     delete fallback.possui_veiculo;
     delete fallback.offline_id;
     delete fallback.sincronizado_em;
+    
     return insertSingle(client, TABLES.moradia, fallback, action);
   }
 }
