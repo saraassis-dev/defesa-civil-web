@@ -110,10 +110,10 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
 
   async function sincronizarLocalizacao() {
     setCapturandoGps(true);
-    setMensagemGps("Solicitando permissão e capturando coordenadas...");
+    setMensagemGps("Solicitando permissão e capturando coordenadas do GPS do dispositivo...");
 
     try {
-      const location = await getCurrentLocation();
+      const location = await getCurrentLocation({ allowCachedLocation: false });
 
       onAtualizarDados({
         endereco: {
@@ -124,7 +124,9 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
             accuracy: location.accuracy,
             capturadoEm: location.capturadoEm,
             origem: location.origem
-          }
+          },
+          localizacaoManual: false,
+          justificativaLocalizacaoManual: null
         }
       });
 
@@ -132,14 +134,11 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
         latitude: String(location.latitude),
         longitude: String(location.longitude),
       });
-      setMensagemGps(
-        location.origem === "cache"
-          ? "Sem nova leitura do GPS. Usando a última coordenada salva neste navegador."
-          : "Coordenadas capturadas com sucesso pelo GPS.",
-      );
+      setMensagemGps("Coordenadas capturadas diretamente pelo GPS do dispositivo.");
       setModoManual(false);
     } catch (error) {
-      setMensagemGps(error instanceof Error ? error.message : "Não foi possível capturar a localização.");
+      const mensagem = error instanceof Error ? error.message : "Não foi possível capturar a localização.";
+      setMensagemGps(`${mensagem} Se estiver sem sinal de GPS, insira as coordenadas manualmente.`);
     } finally {
       setCapturandoGps(false);
     }
@@ -175,7 +174,9 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
           accuracy: null,
           capturadoEm: new Date().toISOString(),
           origem: "manual"
-        }
+        },
+        localizacaoManual: true,
+        justificativaLocalizacaoManual: "Coordenadas inseridas manualmente em atendimento offline."
       }
     });
     setMensagemGps("Coordenadas manuais prontas para salvar no cadastro.");
@@ -204,7 +205,14 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
                 Precisão:{" "}
                 {dados.endereco.coordenadas.accuracy !== null ? `${Math.round(dados.endereco.coordenadas.accuracy)}m` : "não informada"}
               </span>
-              <span>Origem: {dados.endereco.coordenadas.origem === "cache" ? "última captura local" : "GPS do dispositivo"}</span>
+              <span>
+                Origem:{" "}
+                {dados.endereco.coordenadas.origem === "manual"
+                  ? "inserção manual"
+                  : dados.endereco.coordenadas.origem === "cache"
+                    ? "última captura local"
+                    : "GPS do dispositivo"}
+              </span>
               <span>Capturado em: {new Date(dados.endereco.coordenadas.capturadoEm).toLocaleString("pt-BR")}</span>
             </div>
           ) : (
