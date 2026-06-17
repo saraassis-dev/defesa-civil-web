@@ -102,6 +102,11 @@ function obterMensagemErroCadastro(erro: any) {
   return erro?.response?.data?.erro || "Dados inválidos para cadastro.";
 }
 
+function obterIdProfissionalAutenticado() {
+  const idProfissional = Number(localStorage.getItem("profissional-id"));
+  return Number.isInteger(idProfissional) && idProfissional > 0 ? idProfissional : null;
+}
+
 function validarCamposObrigatoriosCadastro(dados: any) {
   // Ajuste atual: permite navegar entre etapas e exige obrigatorios apenas ao concluir.
   const camposFaltando: string[] = [];
@@ -345,11 +350,21 @@ export default function Fotos({
     setEnviando(true);
     setFeedbackFotos({ tipo: "info", texto: "Enviando cadastro. Aguarde..." });
 
+    const idProfissional = obterIdProfissionalAutenticado();
+    if (!idProfissional) {
+      setFeedbackFotos({
+        tipo: "erro",
+        texto: "Identifique o agente novamente antes de concluir o cadastro.",
+      });
+      setEnviando(false);
+      return;
+    }
+
     const dadosNormalizados = normalizarCadastroParaEnvio(dados);
 
     const payloadFinal = {
       ...dadosNormalizados,
-      idProfissional: Number(localStorage.getItem("profissional-id")) || 1,
+      idProfissional,
       construcao: {
         ...dadosNormalizados.construcao,
         condicaoOcupacao: dadosNormalizados.construcao?.condicaoOcupacao || "proprio",
@@ -418,10 +433,16 @@ export default function Fotos({
         }
       }
     } catch (erro: any) {
-      if (erro?.response?.status === 400) {
+      if (erro?.response) {
+        const status = erro.response.status;
         const mensagem = obterMensagemErroCadastro(erro);
-        console.error("Cadastro rejeitado pela validacao do backend:", mensagem);
-        setFeedbackFotos({ tipo: "erro", texto: `Revise o cadastro antes de enviar: ${mensagem}` });
+        console.error("Backend rejeitou o cadastro:", { status, mensagem });
+        setFeedbackFotos({
+          tipo: "erro",
+          texto: status >= 500
+            ? `Erro interno no servidor ao salvar o cadastro: ${mensagem}`
+            : `Revise o cadastro antes de enviar: ${mensagem}`,
+        });
         return;
       }
 
