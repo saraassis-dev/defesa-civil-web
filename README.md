@@ -26,9 +26,29 @@ Aplicacao web georreferenciada desenvolvida pelo grupo Garotas do ENIAC para apo
 | Sara Nunes de Assis | [Perfil](https://www.linkedin.com/in/saranunesdeassis/) |
 | Yasmin Mineiro de Pinho | [Perfil](https://www.linkedin.com/in/yasmin-pinho-1112413a9/) |
 
-## Objetivo
 
-O GeoRisco centraliza dados socioestruturais de familias localizadas em areas de risco. A aplicacao relaciona moradias, coordenadas geograficas, composicao familiar, condicoes de saude e vulnerabilidades para apoiar a priorizacao de atendimentos, evacuacoes e a elaboracao do Plano de Contingencia municipal.
+## Professores
+
+| Função | Nome |
+|---------|---------|
+| Orientadora | [Camila Naves Arantes](https://www.linkedin.com/in/camilanarantes/) |
+| Docente | [Bruna Mayer Costa](https://www.linkedin.com/in/bruna-mayer/) |
+| Docente | [Claudio Fernando André](https://www.linkedin.com/in/profclaudioandre/) |
+| Docente | [Crishna Irion](https://www.linkedin.com/in/crishna-irion-phd-7b5aa311/) |
+| Docente | [Fabio Cassio de Souza](https://www.linkedin.com/in/fabiocassiosouza/) |
+| Docente | [Henrique Mohallem Paiva](https://www.linkedin.com/in/henrique-mohallem-paiva-6854b460/) |
+
+## Descrição
+
+&nbsp; &nbsp; &nbsp; &nbsp;O GeoRisco Santo André é uma aplicação web georreferenciada desenvolvida para apoiar a Defesa Civil de Santo André no cadastro e no monitoramento de famílias residentes em áreas de risco.
+
+&nbsp; &nbsp; &nbsp; &nbsp;O projeto busca substituir registros físicos e informações fragmentadas por uma base de dados estruturada. A solução permite relacionar a localização das moradias às condições socioestruturais e aos perfis de vulnerabilidade de seus moradores, como crianças, pessoas idosas, gestantes e pessoas com deficiência ou mobilidade reduzida.
+
+&nbsp; &nbsp; &nbsp; &nbsp;A aplicação contempla o cadastro de famílias e imóveis, a captura de coordenadas geográficas, a classificação de prioridades de evacuação e a consulta de registros por filtros operacionais. Dessa forma, contribui para reduzir retrabalho, apoiar decisões em situações de emergência e fortalecer o planejamento do Plano de Contingência municipal.
+
+### Objetivo do projeto
+
+Centralizar dados socioestruturais de populações situadas em áreas de risco e disponibilizar informações que auxiliem a Defesa Civil na identificação e na priorização de grupos vulneráveis durante ações preventivas, evacuações e atendimentos emergenciais.
 
 ## Funcionalidades principais
 
