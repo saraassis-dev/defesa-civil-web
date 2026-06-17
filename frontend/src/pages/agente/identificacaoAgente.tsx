@@ -1,8 +1,13 @@
 import { useState } from "react";
+import setaIcone from "../../assets/seta.svg";
 import api from "../../services/api";
 import "../../styles/identificacaoAgente.css";
 
-export default function IdentificacaoAgente() {
+type IdentificacaoAgenteProps = {
+  onVoltar?: () => void;
+};
+
+export default function IdentificacaoAgente({ onVoltar }: IdentificacaoAgenteProps) {
   const [nome, setNome] = useState("");
   const [cpf, setCpf] = useState("");
   const [carregando, setCarregando] = useState(false);
@@ -55,6 +60,10 @@ export default function IdentificacaoAgente() {
 
   return (
     <main className="agente-identificacao-page">
+      <button className="agente-identificacao-voltar" type="button" onClick={onVoltar} aria-label="Voltar">
+        <img src={setaIcone} alt="" aria-hidden="true" />
+      </button>
+
       <section className="agente-identificacao-card" aria-labelledby="identificacao-titulo">
         <label className="agente-identificacao-field nome" htmlFor="nome-agente">
           <span id="identificacao-titulo">Insira seu nome:</span>

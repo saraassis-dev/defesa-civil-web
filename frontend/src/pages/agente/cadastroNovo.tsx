@@ -1,6 +1,7 @@
 ﻿import { useEffect, useState } from "react";
 import { getCurrentLocation } from "../../helpers/geolocation.helper";
 import { aplicarEstadoVisualCampos } from "../../helpers/camposVisuais.helper";
+import setaIcone from "../../assets/seta.svg";
 import "../../styles/cadastroNovo.css";
 import logoSecundaria from "../../../../assets/logosecundaria.svg";
 
@@ -191,6 +192,9 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
           <button type="button" onClick={avancarParaFamilia}>Família</button>
           <button type="button" onClick={onIrFotos}>Fotos</button>
         </nav>
+        <button className="cadastro-voltar" type="button" onClick={onCancelar} aria-label="Voltar">
+          <img src={setaIcone} alt="" aria-hidden="true" />
+        </button>
       </header>
 
       {/* CARD DE CONFIGURAÇÃO DO GPS AUTOMÁTICO / MANUAL */}

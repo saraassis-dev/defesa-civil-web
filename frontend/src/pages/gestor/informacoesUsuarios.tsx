@@ -1,9 +1,9 @@
 ﻿import { useState, useEffect } from "react";
 import filtroIcone from "../../assets/filtro.svg";
 import iconeLogo from "../../assets/iconeLogoBranco.svg";
+import limparFiltro from "../../assets/limparFiltro.png";
 import pesquisarIcone from "../../assets/pesquisar.svg";
 import setaIcone from "../../assets/seta.svg";
-import vetorFiltro from "../../assets/vetorFiltro.svg";
 import { baixarRelatorioCsv } from "../../helpers/relatorio.helper";
 import api from "../../services/api";
 import "../../styles/informacoesUsuarios.css";
@@ -28,17 +28,34 @@ const prioridadeLabel: Record<Prioridade, string> = {
   baixa: "Baixa",
 };
 
-const filtroLabels: Record<string, string> = {
-  idosos: "Idosos",
-  construcao: "Tipo de construção",
-  criancas: "Crianças",
-  desativados: "Desativados",
-  pcd: "PCD",
-  periodo: "Período de Cadastro",
-  mobilidade: "Mobilidade reduzida",
-  gestante: "Gestante / Lactante",
-  chefe: "Chefe de Família",
-};
+const filtrosEstrutura = [
+  { nome: "Idosos", color: "#109d47", tamanho: "grande", chave: "idosos" },
+  { nome: "Tipo de construção", color: "#743814", chave: "construcao" },
+  { nome: "Crianças", color: "#7628ae", tamanho: "grande", chave: "criancas" },
+  { nome: "Desativados", color: "#000000", chave: "desativados" },
+  { nome: "PCD", color: "#cb733f", tamanho: "grande", chave: "pcd" },
+  { nome: "Período de Cadastro", color: "#858283", tamanho: "grande", chave: "periodo" },
+  { nome: "Mobilidade reduzida", color: "#7a1c1c", chave: "mobilidade" },
+  { nome: "Gestante / Lactante", color: "#c13c8c", chave: "gestante" },
+  { nome: "Chefe de Família", color: "#c13c3e", chave: "chefe" },
+];
+
+const filtroLabels = filtrosEstrutura.reduce<Record<string, string>>((acc, filtro) => {
+  acc[filtro.chave] = filtro.nome;
+  return acc;
+}, {});
+
+const filtroCores = filtrosEstrutura.reduce<Record<string, string>>((acc, filtro) => {
+  acc[filtro.chave] = filtro.color;
+  return acc;
+}, {});
+
+function criarFiltrosVazios(): Record<string, boolean> {
+  return filtrosEstrutura.reduce<Record<string, boolean>>((acc, filtro) => {
+    acc[filtro.chave] = false;
+    return acc;
+  }, {});
+}
 
 function formatarDataRegistro(valor: unknown): string {
   if (!valor) return "Não informado";
@@ -54,6 +71,7 @@ function FiltroPopup({
   onFiltrar,
   filtrosAtivos,
   onAlternarFiltro,
+  onLimparFiltros,
   dataInicio,
   setDataInicio,
   dataFim,
@@ -63,28 +81,19 @@ function FiltroPopup({
   onFiltrar: () => void;
   filtrosAtivos: Record<string, boolean>;
   onAlternarFiltro: (nome: string) => void;
+  onLimparFiltros: () => void;
   dataInicio: string;
   setDataInicio: (data: string) => void;
   dataFim: string;
   setDataFim: (data: string) => void;
 }) {
-  const filtrosEstrutura = [
-    { nome: "Idosos", color: "#109d47", tamanho: "grande", chave: "idosos" },
-    { nome: "Tipo de construção", color: "#743814", chave: "construcao" },
-    { nome: "Crianças", color: "#7628ae", tamanho: "grande", chave: "criancas" },
-    { nome: "Desativados", color: "#000000", chave: "desativados" },
-    { nome: "PCD", color: "#cb733f", tamanho: "grande", chave: "pcd" },
-    { nome: "Período de Cadastro", color: "#858283", tamanho: "grande", chave: "periodo" },
-    { nome: "Mobilidade reduzida", color: "#7a1c1c", chave: "mobilidade" },
-    { nome: "Gestante / Lactante", color: "#c13c8c", chave: "gestante" },
-    { nome: "Chefe de Família", color: "#c13c3e", chave: "chefe" },
-  ];
-
   return (
     <div className="filtro-overlay" role="dialog" aria-modal="true" aria-labelledby="filtro-titulo">
       <section className="filtro-popup">
         <div className="filtro-header">
-          <img className="filtro-header-icon" src={vetorFiltro} alt="" aria-hidden="true" />
+          <button className="filtro-limpar-button" type="button" onClick={onLimparFiltros} aria-label="Limpar filtros">
+            <img className="filtro-header-icon" src={limparFiltro} alt="" aria-hidden="true" />
+          </button>
           <h2 id="filtro-titulo">Filtrar por</h2>
           <button className="filtro-fechar" type="button" onClick={onClose} aria-label="Fechar filtros">
             x
@@ -181,17 +190,11 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
 
   const [dataInicio, setDataInicio] = useState("");
   const [dataFim, setDataFim] = useState("");
+  const [dataInicioAplicada, setDataInicioAplicada] = useState("");
+  const [dataFimAplicada, setDataFimAplicada] = useState("");
 
-  const [filtrosAtivos, setFiltrosAtivos] = useState<Record<string, boolean>>({
-    idosos: false,
-    criancas: false,
-    pcd: false,
-    mobilidade: false,
-    gestante: false,
-    chefe: false,
-    desativados: false,
-    periodo: false,
-  });
+  const [filtrosAtivos, setFiltrosAtivos] = useState<Record<string, boolean>>(criarFiltrosVazios);
+  const [filtrosAplicados, setFiltrosAplicados] = useState<Record<string, boolean>>(criarFiltrosVazios);
 
   const alternarFiltro = (chave: string) => {
     setFiltrosAtivos((prev) => {
@@ -204,27 +207,32 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
     });
   };
 
-  function obterFiltrosSelecionados(): string[] {
-    const selecionados = Object.entries(filtrosAtivos)
+  function obterFiltrosAplicadosDetalhes() {
+    return Object.entries(filtrosAplicados)
       .filter(([, ativo]) => ativo)
       .map(([chave]) => {
+        let label = filtroLabels[chave] ?? chave;
+
         if (chave === "periodo") {
-          const inicio = dataInicio ? formatarDataRegistro(dataInicio) : "início não informado";
-          const fim = dataFim ? formatarDataRegistro(dataFim) : "fim não informado";
-          return `${filtroLabels[chave]} (${inicio} até ${fim})`;
+          const inicio = dataInicioAplicada ? formatarDataRegistro(dataInicioAplicada) : "início não informado";
+          const fim = dataFimAplicada ? formatarDataRegistro(dataFimAplicada) : "fim não informado";
+          label = `${label} (${inicio} até ${fim})`;
         }
 
-        return filtroLabels[chave] ?? chave;
+        return {
+          chave,
+          label,
+          color: filtroCores[chave] ?? "#00336a",
+        };
       });
-
-    if (pesquisaNome.trim()) {
-      selecionados.unshift(`Nome: ${pesquisaNome.trim()}`);
-    }
-
-    return selecionados;
   }
 
-  const buscarUsuariosFiltrados = async (mostrarResumoFiltros = false) => {
+  const buscarUsuariosFiltrados = async (
+    mostrarResumoFiltros = false,
+    filtrosConsulta = filtrosAplicados,
+    inicioConsulta = dataInicioAplicada,
+    fimConsulta = dataFimAplicada
+  ) => {
     setCarregando(true);
     setErro("");
     setFeedback({ tipo: "info", texto: "Consultando cadastros no banco de dados..." });
@@ -233,15 +241,15 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
       const params: any = {};
 
       if (pesquisaNome.trim() !== "") params.nome = pesquisaNome.trim();
-      if (filtrosAtivos.idosos) params.idoso = "true";
-      if (filtrosAtivos.criancas) params.crianca = "true";
-      if (filtrosAtivos.gestante) params.gestante = "true";
-      if (filtrosAtivos.pcd) params.vulnerabilidade = "pcd";
-      if (filtrosAtivos.mobilidade) params.tipoMobilidade = "reduzida";
-      if (filtrosAtivos.desativados) params.incluirInativos = "true";
+      if (filtrosConsulta.idosos) params.idoso = "true";
+      if (filtrosConsulta.criancas) params.crianca = "true";
+      if (filtrosConsulta.gestante) params.gestante = "true";
+      if (filtrosConsulta.pcd) params.vulnerabilidade = "pcd";
+      if (filtrosConsulta.mobilidade) params.tipoMobilidade = "reduzida";
+      if (filtrosConsulta.desativados) params.incluirInativos = "true";
 
-      if (filtrosAtivos.periodo && dataInicio) params.dataInicio = dataInicio;
-      if (filtrosAtivos.periodo && dataFim) params.dataFim = dataFim;
+      if (filtrosConsulta.periodo && inicioConsulta) params.dataInicio = inicioConsulta;
+      if (filtrosConsulta.periodo && fimConsulta) params.dataFim = fimConsulta;
 
       const resposta = await api.get("/familias/busca", { params });
       const registrosBanco = resposta.data?.registros || [];
@@ -266,15 +274,11 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
       }).filter((usuario: UsuarioResumo) => Boolean(usuario.idUnico));
 
       setListaUsuarios(usuariosMapeados);
-      const filtrosSelecionados = obterFiltrosSelecionados();
-      const resumoFiltros = filtrosSelecionados.length > 0
-        ? `Filtrado por: ${filtrosSelecionados.join(", ")}.`
-        : "Filtrado por: todos os cadastros.";
 
       setFeedback({
         tipo: usuariosMapeados.length > 0 ? "sucesso" : "info",
         texto: mostrarResumoFiltros
-          ? `${resumoFiltros} ${usuariosMapeados.length} cadastro(s) encontrado(s).`
+          ? `${usuariosMapeados.length} cadastro(s) encontrado(s).`
           : usuariosMapeados.length > 0
             ? `${usuariosMapeados.length} cadastro(s) encontrado(s) para a consulta atual.`
             : "Nenhum cadastro encontrado para os filtros aplicados.",
@@ -292,9 +296,56 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
     buscarUsuariosFiltrados();
   }, [pesquisaNome]);
 
-  function aplicarFiltros() {
+  function abrirFiltros() {
+    setFiltrosAtivos(filtrosAplicados);
+    setDataInicio(dataInicioAplicada);
+    setDataFim(dataFimAplicada);
+    setFiltroAberto(true);
+  }
+
+  function fecharFiltros() {
+    setFiltrosAtivos(filtrosAplicados);
+    setDataInicio(dataInicioAplicada);
+    setDataFim(dataFimAplicada);
     setFiltroAberto(false);
-    buscarUsuariosFiltrados(true);
+  }
+
+  function aplicarFiltros() {
+    setFiltrosAplicados(filtrosAtivos);
+    setDataInicioAplicada(dataInicio);
+    setDataFimAplicada(dataFim);
+    setFiltroAberto(false);
+    buscarUsuariosFiltrados(true, filtrosAtivos, dataInicio, dataFim);
+  }
+
+  function limparFiltros() {
+    const filtrosVazios = criarFiltrosVazios();
+
+    setFiltrosAtivos(filtrosVazios);
+    setFiltrosAplicados(filtrosVazios);
+    setDataInicio("");
+    setDataFim("");
+    setDataInicioAplicada("");
+    setDataFimAplicada("");
+    buscarUsuariosFiltrados(false, filtrosVazios, "", "");
+  }
+
+  function removerFiltroAplicado(chave: string) {
+    const novosFiltros = { ...filtrosAplicados, [chave]: false };
+    const novoInicio = chave === "periodo" ? "" : dataInicioAplicada;
+    const novoFim = chave === "periodo" ? "" : dataFimAplicada;
+
+    setFiltrosAplicados(novosFiltros);
+    setFiltrosAtivos((prev) => ({ ...prev, [chave]: false }));
+
+    if (chave === "periodo") {
+      setDataInicio("");
+      setDataFim("");
+      setDataInicioAplicada("");
+      setDataFimAplicada("");
+    }
+
+    buscarUsuariosFiltrados(true, novosFiltros, novoInicio, novoFim);
   }
 
   async function exportarUsuarios() {
@@ -311,6 +362,8 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
       setExportando(false);
     }
   }
+
+  const filtrosAplicadosDetalhes = obterFiltrosAplicadosDetalhes();
 
   return (
     <div className="usuarios-page">
@@ -341,7 +394,7 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
         <button
           className="usuarios-filtrar"
           type="button"
-          onClick={() => setFiltroAberto(true)}
+          onClick={abrirFiltros}
           aria-label="Filtrar usuários"
         >
           <img src={filtroIcone} alt="" aria-hidden="true" />
@@ -352,11 +405,25 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
         <h1>Cadastros</h1>
         <p className="usuarios-subtitulo">Selecione o cadastro para ver mais informações.</p>
 
-        {feedback ? (
-          <p className={`usuarios-feedback ${feedback.tipo}`} role="status">
-            {feedback.texto}
-          </p>
+        {filtrosAplicadosDetalhes.length > 0 ? (
+          <div className="usuarios-filtros-aplicados" aria-label="Filtros aplicados">
+            {filtrosAplicadosDetalhes.map((filtro) => (
+              <span className="usuarios-filtro-chip" style={{ backgroundColor: filtro.color }} key={filtro.chave}>
+                {filtro.label}
+                <button
+                  className="usuarios-filtro-remover"
+                  type="button"
+                  onClick={() => removerFiltroAplicado(filtro.chave)}
+                  aria-label={`Remover filtro ${filtro.label}`}
+                >
+                  x
+                </button>
+              </span>
+            ))}
+          </div>
         ) : null}
+
+        {feedback ? <p className={`usuarios-feedback ${feedback.tipo}`} role="status">{feedback.texto}</p> : null}
 
         <section className="usuarios-card" aria-label="Tabela de usuários">
           <div className="usuarios-grid usuarios-grid-header">
@@ -412,10 +479,11 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
 
       {filtroAberto ? (
         <FiltroPopup
-          onClose={() => setFiltroAberto(false)}
+          onClose={fecharFiltros}
           onFiltrar={aplicarFiltros}
           filtrosAtivos={filtrosAtivos}
           onAlternarFiltro={alternarFiltro}
+          onLimparFiltros={limparFiltros}
           dataInicio={dataInicio}
           setDataInicio={setDataInicio}
           dataFim={dataFim}
