@@ -1,6 +1,7 @@
 import request from 'supertest';
 import { createApp } from '../../src/app';
 import { familyAggregate, familyDto } from '../fixtures';
+import { createHttpError } from '../../src/utils/http.util';
 
 jest.mock('../../src/repositories/familia.repository');
 
@@ -22,6 +23,19 @@ describe('Endpoints de família e sincronização', () => {
 
     expect(resposta.status).toBe(201);
     expect(resposta.body.familia.idMoradia).toBe('1');
+  });
+
+  test('CI01b POST /familias: rejeita profissional inexistente sem retornar 500', async () => {
+    repositorio.createFamilyAggregate.mockRejectedValue(
+      createHttpError(400, 'Profissional 999 nao encontrado. Faca login novamente antes de cadastrar a familia.')
+    );
+
+    const resposta = await request(aplicacao)
+      .post('/familias')
+      .send(familyDto({ idProfissional: 999 }));
+
+    expect(resposta.status).toBe(400);
+    expect(resposta.body.erro).toContain('Profissional 999 nao encontrado');
   });
 
   test('CI02 POST /familias: rejeita cadastro sem endereço conforme RN01', async () => {

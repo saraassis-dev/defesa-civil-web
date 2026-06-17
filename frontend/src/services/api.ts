@@ -10,11 +10,13 @@ api.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
     // Busca os dados da memória local do navegador (ou assume o padrão se estiver vazio)
     const perfilAtual = localStorage.getItem('user-profile') || 'agente_campo';
-    const profissionalId = localStorage.getItem('profissional-id') || '1';
+    const profissionalId = localStorage.getItem('profissional-id');
 
     // Injeta os headers exatamente como o seu backend espera (seção 3.7 do WAD)
     config.headers['x-user-profile'] = perfilAtual;
-    config.headers['x-profissional-id'] = profissionalId;
+    if (profissionalId) {
+      config.headers['x-profissional-id'] = profissionalId;
+    }
 
     return config;
   },
