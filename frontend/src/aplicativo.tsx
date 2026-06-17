@@ -316,6 +316,14 @@ export default function App() {
     alert("CÃ³digo nÃ£o reconhecido! Use '100' para Agente ou '001' para Gestor.");
   };
 
+  const voltarParaCodigoAgente = () => {
+    localStorage.removeItem("user-profile");
+    window.history.pushState({}, "", "/");
+    setFluxoAtivo("login");
+    setTelaAgente("login");
+    setCodigoAcesso("");
+  };
+
   async function iniciarEdicaoGestor(id: string) {
     try {
       const resposta = await api.get(`/familias/${id}`);
@@ -331,7 +339,7 @@ export default function App() {
 
   if (fluxoAtivo === "agente") {
     if (telaAgente === "identificacaoAgente") {
-      return <IdentificacaoAgente />;
+      return <IdentificacaoAgente onVoltar={voltarParaCodigoAgente} />;
     }
 
     if (telaAgente === "visaoGeral") {
