@@ -352,7 +352,7 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onArq
     try {
       setProcessandoAcao("exportar");
       setFeedbackAcao({ tipo: "info", texto: "Gerando relatório. Aguarde..." });
-      await baixarRelatorioCsv("relatorio-familias.csv");
+      await baixarRelatorioCsv(`relatorio-familia-${cadastroId}.csv`, { idMoradia: cadastroId, incluirInativos: "true" });
       setFeedbackAcao({ tipo: "sucesso", texto: "Relatório exportado com sucesso." });
     } catch (error) {
       console.error("Erro ao exportar relatório:", error);

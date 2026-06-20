@@ -43,6 +43,18 @@ const opcoesParentesco = [
   { valor: "nao_parente", rotulo: "Nao parente" },
 ];
 
+const opcoesEscolaridade = [
+  { valor: "nao_informado", rotulo: "Nao informado" },
+  { valor: "nao_alfabetizado", rotulo: "Nao alfabetizado" },
+  { valor: "fundamental_incompleto", rotulo: "Ensino fundamental incompleto" },
+  { valor: "fundamental_completo", rotulo: "Ensino fundamental completo" },
+  { valor: "medio_incompleto", rotulo: "Ensino medio incompleto" },
+  { valor: "medio_completo", rotulo: "Ensino medio completo" },
+  { valor: "superior_incompleto", rotulo: "Ensino superior incompleto" },
+  { valor: "superior_completo", rotulo: "Ensino superior completo" },
+  { valor: "pos_graduacao", rotulo: "Pos-graduacao" },
+];
+
 function normalizarParentesco(valor: unknown) {
   const texto = String(valor ?? "")
     .trim()
@@ -97,6 +109,15 @@ function formatarRenda(valor: string) {
   return temVirgula ? `${inteiro},${decimal.slice(0, 2)}` : inteiro;
 }
 
+function formatarCpf(valor: string) {
+  const digitos = valor.replace(/\D/g, "").slice(0, 11);
+
+  if (digitos.length <= 3) return digitos;
+  if (digitos.length <= 6) return `${digitos.slice(0, 3)}.${digitos.slice(3)}`;
+  if (digitos.length <= 9) return `${digitos.slice(0, 3)}.${digitos.slice(3, 6)}.${digitos.slice(6)}`;
+  return `${digitos.slice(0, 3)}.${digitos.slice(3, 6)}.${digitos.slice(6, 9)}-${digitos.slice(9)}`;
+}
+
 export default function EditarMembro({
   modo = "editar",
   dados,
@@ -126,7 +147,7 @@ export default function EditarMembro({
       setNomeCompleto(membroEditando.nomeCompleto || membroEditando.nome_completo || "");
       setNomeSocial(membroEditando.nomeSocial || membroEditando.nome_social || "");
       setApelido(membroEditando.apelido || "");
-      setCpf(membroEditando.cpf || "");
+      setCpf(formatarCpf(membroEditando.cpf || ""));
       setRenda(membroEditando.renda ? String(membroEditando.renda).replace(".", ",") : "");
       setDataNascimento(membroEditando.dataNascimento || membroEditando.data_nascimento || "");
       setParentesco(normalizarParentesco(membroEditando.parentesco));
@@ -169,7 +190,7 @@ export default function EditarMembro({
       nomeCompleto: nomeCompleto.trim(),
       nomeSocial: nomeSocial.trim() || null,
       apelido: apelido.trim() || null,
-      cpf: cpf.trim() || null,
+      cpf: cpf.replace(/\D/g, "") || null,
       renda: Number(renda.replace(",", ".")) || 0,
       dataNascimento,
       parentesco: normalizarParentesco(parentesco),
@@ -250,7 +271,14 @@ export default function EditarMembro({
         {/* Bloco 2: Socioeconômico e Idade */}
         <label className="editar-membro-field">
           <span>CPF</span>
-          <input type="text" value={cpf} onChange={(e) => setCpf(e.target.value)} placeholder="000.000.000-00" />
+          <input
+            type="text"
+            inputMode="numeric"
+            maxLength={14}
+            value={cpf}
+            onChange={(e) => setCpf(formatarCpf(e.target.value))}
+            placeholder="000.000.000-00"
+          />
         </label>
 
         <label className="editar-membro-field">
@@ -278,7 +306,14 @@ export default function EditarMembro({
 
         <label className="editar-membro-field">
           <span>Escolaridade</span>
-          <input type="text" value={escolaridade} onChange={(e) => setEscolaridade(e.target.value)} placeholder="Ex: Ensino Médio" />
+          <select value={escolaridade} onChange={(e) => setEscolaridade(e.target.value)}>
+            <option value="">Selecione</option>
+            {opcoesEscolaridade.map((opcao) => (
+              <option key={opcao.valor} value={opcao.valor}>
+                {opcao.rotulo}
+              </option>
+            ))}
+          </select>
         </label>
 
         {/* Ações */}

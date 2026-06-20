@@ -256,6 +256,33 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
       });
   }
 
+  function montarParametrosConsulta(
+    filtrosConsulta = filtrosAplicados,
+    inicioConsulta = dataInicioAplicada,
+    fimConsulta = dataFimAplicada,
+    construcaoConsulta = tipoConstrucaoAplicado
+  ) {
+    const params: any = {};
+
+    if (pesquisaNome.trim() !== "" && filtrosConsulta.chefe) {
+      params.chefeFamilia = pesquisaNome.trim();
+    } else if (pesquisaNome.trim() !== "") {
+      params.nome = pesquisaNome.trim();
+    }
+    if (filtrosConsulta.idosos) params.idoso = "true";
+    if (filtrosConsulta.criancas) params.crianca = "true";
+    if (filtrosConsulta.gestante) params.gestante = "true";
+    if (filtrosConsulta.pcd) params.vulnerabilidade = "pcd";
+    if (filtrosConsulta.mobilidade) params.tipoMobilidade = "reduzida";
+    if (filtrosConsulta.desativados) params.incluirInativos = "true";
+    if (filtrosConsulta.construcao && construcaoConsulta) params.tipoConstrucao = construcaoConsulta;
+
+    if (filtrosConsulta.periodo && inicioConsulta) params.dataInicio = inicioConsulta;
+    if (filtrosConsulta.periodo && fimConsulta) params.dataFim = fimConsulta;
+
+    return params;
+  }
+
   const buscarUsuariosFiltrados = async (
     mostrarResumoFiltros = false,
     filtrosConsulta = filtrosAplicados,
@@ -268,23 +295,7 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
     setFeedback({ tipo: "info", texto: "Consultando cadastros no banco de dados..." });
 
     try {
-      const params: any = {};
-
-      if (pesquisaNome.trim() !== "" && filtrosConsulta.chefe) {
-        params.chefeFamilia = pesquisaNome.trim();
-      } else if (pesquisaNome.trim() !== "") {
-        params.nome = pesquisaNome.trim();
-      }
-      if (filtrosConsulta.idosos) params.idoso = "true";
-      if (filtrosConsulta.criancas) params.crianca = "true";
-      if (filtrosConsulta.gestante) params.gestante = "true";
-      if (filtrosConsulta.pcd) params.vulnerabilidade = "pcd";
-      if (filtrosConsulta.mobilidade) params.tipoMobilidade = "reduzida";
-      if (filtrosConsulta.desativados) params.incluirInativos = "true";
-      if (filtrosConsulta.construcao && construcaoConsulta) params.tipoConstrucao = construcaoConsulta;
-
-      if (filtrosConsulta.periodo && inicioConsulta) params.dataInicio = inicioConsulta;
-      if (filtrosConsulta.periodo && fimConsulta) params.dataFim = fimConsulta;
+      const params = montarParametrosConsulta(filtrosConsulta, inicioConsulta, fimConsulta, construcaoConsulta);
 
       const resposta = await api.get("/familias/busca", { params });
       const registrosBanco = resposta.data?.registros || [];
@@ -399,7 +410,7 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
     setFeedback({ tipo: "info", texto: "Gerando relatório consolidado. Aguarde..." });
 
     try {
-      await baixarRelatorioCsv("relatorio-familias.csv");
+      await baixarRelatorioCsv("relatorio-familias.csv", montarParametrosConsulta());
       setFeedback({ tipo: "sucesso", texto: "Relatório exportado com sucesso." });
     } catch (error) {
       console.error("Erro ao exportar relatório:", error);
