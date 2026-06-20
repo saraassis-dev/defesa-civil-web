@@ -241,6 +241,7 @@ export interface FamilyFilters {
   // Filtros compartilhados por listagem, busca, mapa e relatorio.
   pagina?: number;
   limite?: number;
+  idMoradia?: string;
   incluirInativos?: boolean;
   nome?: string;
   bairro?: string;
