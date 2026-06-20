@@ -10,11 +10,12 @@
 
 .cadastro-topbar {
   min-height: 90px;
+  position: relative;
   background: #00336a;
   display: flex;
   align-items: center;
   gap: 40px;
-  padding: 14px 20px;
+  padding: 14px 96px 14px 20px;
 }
 
 .cadastro-logo {
@@ -67,6 +68,46 @@
   background: #ffffff;
   color: #00336a;
   border-color: #00336a;
+}
+
+.cadastro-voltar {
+  width: 61px;
+  height: 57px;
+  position: absolute;
+  top: 50%;
+  right: 20px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  padding: 0;
+  background: #00336a;
+  border: 1px solid #ffffff;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.cadastro-voltar img {
+  width: 61px;
+  height: 57px;
+  display: block;
+}
+
+@media (max-width: 760px) {
+  .cadastro-topbar {
+    padding-right: 78px;
+  }
+
+  .cadastro-voltar {
+    width: 50px;
+    height: 48px;
+    right: 14px;
+  }
+
+  .cadastro-voltar img {
+    width: 100%;
+    height: 100%;
+  }
 }
 
 .cadastro-gps-card {

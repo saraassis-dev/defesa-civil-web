@@ -32,7 +32,6 @@ export function validarCadastroParaOffline(familia: any): string[] {
     return ['Cadastro deve ser um objeto'];
   }
 
-  validarIdProfissional(familia, erros);
   validarMoradia(familia, erros);
   validarEndereco(familia, erros);
   validarConstrucao(familia, erros);
@@ -43,15 +42,6 @@ export function validarCadastroParaOffline(familia: any): string[] {
   validarArrayOpcional(familia.animais, 'Animais', erros);
 
   return erros;
-}
-
-function validarIdProfissional(familia: CadastroOffline, erros: string[]) {
-  const idProfissional = familia.idProfissional ?? familia.id_profissional;
-  const idNumerico = Number(idProfissional);
-
-  if (!Number.isInteger(idNumerico) || idNumerico <= 0) {
-    erros.push('ID do profissional deve ser um número inteiro positivo');
-  }
 }
 
 function validarMoradia(familia: CadastroOffline, erros: string[]) {

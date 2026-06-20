@@ -46,7 +46,12 @@ export async function createFamilyAggregate(dto: CreateFamilyDto, actor?: Actor)
   assertAddressStartsRegistration(dto);
   assertManualLocationIsJustified(dto);
  await assertMembersHaveNoActiveResidence(dto);
-  return familyRepository.createFamilyAggregate(dto);
+  return familyRepository.createFamilyAggregate({
+    ...dto,
+    operadorNome: dto.operadorNome ?? actor?.operadorNome ?? null,
+    operadorCpf: dto.operadorCpf ?? actor?.operadorCpf ?? null,
+    idProfissional: dto.idProfissional ?? actor?.idProfissional
+  });
 }
 
 export async function syncOfflineFamilies(dto: { cadastros: CreateFamilyDto[] }, actor?: Actor): Promise<SyncFamiliesResult> {
@@ -364,18 +369,22 @@ export async function transferResidents(familyId: string, dto: TransferResidents
   await assertFamilyCanBeEdited(familyId);
 
   const idProfissional = dto.idProfissional ?? actor.idProfissional;
-  if (!idProfissional) throw createHttpError(400, 'idProfissional e obrigatorio para transferir moradores');
+  const auditoria = getAuditActor(actor, dto);
 
   try {
     const resultado = await familyRepository.transferResidentsByChief(familyId, {
       ...dto,
       idProfissional,
+      operadorNome: auditoria.operadorNome,
+      operadorCpf: auditoria.operadorCpf,
       motivoAlteracao: dto.motivoAlteracao || 'Transferencia de moradores entre moradias'
     });
 
     const history = await familyRepository.insertHistory({
       idMoradia: familyId,
-      idProfissional: String(idProfissional),
+      idProfissional: idProfissional ? String(idProfissional) : null,
+      operadorNome: auditoria.operadorNome,
+      operadorCpf: auditoria.operadorCpf,
       entidadeAlterada: 'VINCULO_MORADIA_PESSOA',
       campoAlterado: 'id_moradia',
       valorAnterior: familyId,
@@ -507,12 +516,14 @@ export async function inactivateFamily(familyId: string, actor: Actor, motivo = 
   assertCanInactivate(actor.profile);
   const family = await getFamilyDetails(familyId);
   if (family.moradia.status === 'inativo') throw createHttpError(409, 'Familia ja esta inativa');
-  if (!actor.idProfissional) throw createHttpError(400, 'idProfissional e obrigatorio para registrar historico');
+  const auditoria = getAuditActor(actor);
 
   await familyRepository.updateMoradiaStatus(familyId, 'inativo');
   const history = await familyRepository.insertHistory({
     idMoradia: familyId,
-    idProfissional: String(actor.idProfissional),
+    idProfissional: actor.idProfissional ? String(actor.idProfissional) : null,
+    operadorNome: auditoria.operadorNome,
+    operadorCpf: auditoria.operadorCpf,
     entidadeAlterada: 'moradia',
     campoAlterado: 'status',
     valorAnterior: 'ativo',
@@ -562,7 +573,12 @@ function isUnsupportedOperation(tipo: unknown): boolean {
 }
 
 async function touchAndReloadFamily(familyId: string, dto: UpdateFamilyDto = {}, shouldTouch = true) {
-  if (shouldTouch) await familyRepository.touchMoradiaSyncMetadata(familyId, dto.clientMutationId);
+  if (shouldTouch) {
+    await familyRepository.touchMoradiaSyncMetadata(familyId, dto.clientMutationId, {
+      operadorNome: dto.operadorNome,
+      operadorCpf: dto.operadorCpf
+    });
+  }
   return getFamilyDetails(familyId);
 }
 
@@ -607,16 +623,25 @@ function assertHealthPeriods(dto: HealthDto) {
 async function saveHistory(before: unknown, after: unknown, actor: Actor, motivoAlteracao: string): Promise<HistoryEntry[]> {
   const idMoradia = (after as { idMoradia?: string }).idMoradia;
   if (!idMoradia) return [];
-  if (!actor.idProfissional) throw createHttpError(400, 'idProfissional e obrigatorio para registrar historico');
+  const auditoria = getAuditActor(actor);
 
   // Auditoria e gerada por diferenca entre o agregado antes/depois.
   const entries = buildHistoryEntries(before, after, {
     idMoradia,
-    idProfissional: String(actor.idProfissional),
+    idProfissional: actor.idProfissional ? String(actor.idProfissional) : null,
+    operadorNome: auditoria.operadorNome,
+    operadorCpf: auditoria.operadorCpf,
     motivoAlteracao
   });
 
   return familyRepository.insertHistoryMany(entries);
+}
+
+function getAuditActor(actor?: Actor, dto?: UpdateFamilyDto | TransferResidentsDto): Pick<Actor, 'operadorNome' | 'operadorCpf'> {
+  return {
+    operadorNome: dto && 'operadorNome' in dto && dto.operadorNome !== undefined ? dto.operadorNome : actor?.operadorNome ?? null,
+    operadorCpf: dto && 'operadorCpf' in dto && dto.operadorCpf !== undefined ? dto.operadorCpf : actor?.operadorCpf ?? null
+  };
 }
 
 function priorityWeight(priority: string): number {
