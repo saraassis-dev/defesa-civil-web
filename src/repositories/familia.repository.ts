@@ -762,6 +762,7 @@ function applyFamilyFilters(families: FamilyAggregate[], filters: FamilyFilters)
   // Filtros em memoria porque o agregado vem de varias tabelas normalizadas.
   // Para volume alto, isso pode virar view/materialized view no banco.
   return families.filter((family) => {
+    if (filters.idMoradia && String(family.idMoradia) !== String(filters.idMoradia) && String(family.id) !== String(filters.idMoradia)) return false;
     if (!filters.incluirInativos && family.moradia.status === 'inativo') return false;
     if (filters.status && family.moradia.status !== filters.status) return false;
     if (filters.idProfissional && Number(family.idProfissional) !== filters.idProfissional) return false;
