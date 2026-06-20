@@ -33,7 +33,12 @@ function mapearFamiliaParaFormulario(familia: any, base: any) {
 
   return {
     ...base,
-    idProfissional: Number(localStorage.getItem("profissional-id")) || Number(familia.idProfissional) || base.idProfissional,
+    idProfissional: familia.idProfissional ? Number(familia.idProfissional) : base.idProfissional,
+    ...obterOperadorAuditoria(),
+    operador: {
+      nome: localStorage.getItem("operador-nome") ?? familia.operadorAtualizacaoNome ?? familia.operadorCadastroNome ?? "",
+      cpf: localStorage.getItem("operador-cpf") ?? familia.operadorAtualizacaoCpf ?? familia.operadorCadastroCpf ?? "",
+    },
     moradia: {
       ...base.moradia,
       ...(familia.moradia ?? {}),
@@ -83,9 +88,22 @@ function mapearFamiliaParaFormulario(familia: any, base: any) {
   };
 }
 
-function criarCadastroVazio(idProfissional: number) {
+function obterOperadorAuditoria() {
   return {
-    idProfissional,
+    operadorNome: localStorage.getItem("operador-nome") ?? "",
+    operadorCpf: localStorage.getItem("operador-cpf") ?? "",
+  };
+}
+
+function criarCadastroVazio() {
+  const operador = obterOperadorAuditoria();
+  return {
+    idProfissional: undefined,
+    ...operador,
+    operador: {
+      nome: operador.operadorNome,
+      cpf: operador.operadorCpf,
+    },
     moradia: {
       status: "ativo",
       destinoEvacuacao: "",
@@ -185,11 +203,11 @@ export default function App() {
   const [tela, setTela] = useState<Tela>("login");
 
   const [telaAgente, setTelaAgente] = useState<TelaAgente>(() => {
-    const idProfissionalExistente = localStorage.getItem("profissional-id");
+    const operadorIdentificado = localStorage.getItem("operador-nome") !== null || localStorage.getItem("operador-cpf") !== null;
     const perfilSalvo = localStorage.getItem("user-profile");
 
     if (perfilSalvo === "agente_campo") {
-      return idProfissionalExistente ? "visaoGeral" : "identificacaoAgente";
+      return operadorIdentificado ? "visaoGeral" : "identificacaoAgente";
     }
 
     return "login";
@@ -202,7 +220,8 @@ export default function App() {
   const [indiceMembroEditando, setIndiceMembroEditando] = useState<number | null>(null);
 
   const [cadastroDados, setCadastroDados] = useState({
-    idProfissional: Number(localStorage.getItem("profissional-id")) || 1,
+    idProfissional: undefined as number | undefined,
+    ...obterOperadorAuditoria(),
 
     moradia: {
       status: "ativo",
@@ -316,6 +335,14 @@ export default function App() {
     alert("CÃ³digo nÃ£o reconhecido! Use '100' para Agente ou '001' para Gestor.");
   };
 
+  const voltarParaCodigoAgente = () => {
+    localStorage.removeItem("user-profile");
+    window.history.pushState({}, "", "/");
+    setFluxoAtivo("login");
+    setTelaAgente("login");
+    setCodigoAcesso("");
+  };
+
   async function iniciarEdicaoGestor(id: string) {
     try {
       const resposta = await api.get(`/familias/${id}`);
@@ -331,7 +358,7 @@ export default function App() {
 
   if (fluxoAtivo === "agente") {
     if (telaAgente === "identificacaoAgente") {
-      return <IdentificacaoAgente />;
+      return <IdentificacaoAgente onVoltar={voltarParaCodigoAgente} />;
     }
 
     if (telaAgente === "visaoGeral") {
@@ -341,6 +368,8 @@ export default function App() {
             localStorage.removeItem("user-profile");
             localStorage.removeItem("profissional-id");
             localStorage.removeItem("profissional-nome");
+            localStorage.removeItem("operador-nome");
+            localStorage.removeItem("operador-cpf");
 
             window.history.pushState({}, "", "/");
 
@@ -354,8 +383,7 @@ export default function App() {
             setIndiceAnimalEditando(null);
             setIndiceMembroEditando(null);
             
-            const idAgenteReal = Number(localStorage.getItem("profissional-id")) || 1;
-            setCadastroDados(criarCadastroVazio(idAgenteReal));
+            setCadastroDados(criarCadastroVazio());
 
             setTelaAgente("cadastroNovo");
           }}
@@ -473,8 +501,7 @@ export default function App() {
             setIndiceAnimalEditando(null);
             setIndiceMembroEditando(null);
             
-            const idAgenteReal = Number(localStorage.getItem("profissional-id")) || 1;
-            setCadastroDados(criarCadastroVazio(idAgenteReal));
+            setCadastroDados(criarCadastroVazio());
 
             setTelaAgente("visaoGeral");
           }}
@@ -490,6 +517,8 @@ export default function App() {
           onVoltar={() => {
             localStorage.removeItem("user-profile");
             localStorage.removeItem("profissional-id");
+            localStorage.removeItem("operador-nome");
+            localStorage.removeItem("operador-cpf");
 
             window.history.pushState({}, "", "/");
 
