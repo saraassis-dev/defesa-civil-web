@@ -21,8 +21,61 @@ type EditarMembroProps = {
 
 const gruposOpcoes: GrupoOpcoes[] = [
   { titulo: "Sexo", opcoes: ["Masculino", "Feminino", "Prefiro não responder"], chave: "sexo" },
-  { titulo: "Status de Vida", opcoes: ["Falecido", "Vivo", "Desaparecido"], chave: "statusVida" },
 ];
+
+const opcoesParentesco = [
+  { valor: "conjuge", rotulo: "Conjuge" },
+  { valor: "filho", rotulo: "Filho" },
+  { valor: "filha", rotulo: "Filha" },
+  { valor: "pai", rotulo: "Pai" },
+  { valor: "mae", rotulo: "Mae" },
+  { valor: "irmao", rotulo: "Irmao" },
+  { valor: "irma", rotulo: "Irma" },
+  { valor: "avo", rotulo: "Avo" },
+  { valor: "avoa", rotulo: "Avoa" },
+  { valor: "neto", rotulo: "Neto" },
+  { valor: "neta", rotulo: "Neta" },
+  { valor: "tio", rotulo: "Tio" },
+  { valor: "tia", rotulo: "Tia" },
+  { valor: "sobrinho", rotulo: "Sobrinho" },
+  { valor: "sobrinha", rotulo: "Sobrinha" },
+  { valor: "outro_parente", rotulo: "Outro parente" },
+  { valor: "nao_parente", rotulo: "Nao parente" },
+];
+
+function normalizarParentesco(valor: unknown) {
+  const texto = String(valor ?? "")
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, "_");
+
+  const aliases: Record<string, string> = {
+    conjugue: "conjuge",
+    cônjuge: "conjuge",
+    esposo: "conjuge",
+    esposa: "conjuge",
+    companheiro: "conjuge",
+    companheira: "conjuge",
+    irmao: "irmao",
+    irma: "irma",
+    avo: "avo",
+    avô: "avo",
+    avoh: "avo",
+    avoa: "avoa",
+    avó: "avoa",
+    mae: "mae",
+    mãe: "mae",
+    outro: "outro_parente",
+    outros: "outro_parente",
+    nao_parentesco: "nao_parente",
+    sem_parentesco: "nao_parente",
+  };
+
+  const normalizado = aliases[texto] ?? texto;
+  return opcoesParentesco.some((opcao) => opcao.valor === normalizado) ? normalizado : "";
+}
 
 // ALTERADO APENAS AQUI: Ajuste estrutural focado na logo unificada global
 function LogoTopo() {
@@ -66,7 +119,6 @@ export default function EditarMembro({
 
   // Estados para as opções de seleção única (Radio Buttons)
   const [sexo, setSexo] = useState("Feminino");
-  const [statusVida, setStatusVida] = useState("Vivo");
 
   // ===================== EFEITO COLATERAL DE CARREGAMENTO (MOLDA EDIÇÃO) =====================
   useEffect(() => {
@@ -77,15 +129,13 @@ export default function EditarMembro({
       setCpf(membroEditando.cpf || "");
       setRenda(membroEditando.renda ? String(membroEditando.renda).replace(".", ",") : "");
       setDataNascimento(membroEditando.dataNascimento || membroEditando.data_nascimento || "");
-      setParentesco(membroEditando.parentesco || "");
+      setParentesco(normalizarParentesco(membroEditando.parentesco));
       setEscolaridade(membroEditando.escolaridade || "");
 
       // Normaliza as respostas textuais do banco de dados para os botões visuais
       const sOriginal = String(membroEditando.sexo || "").toLowerCase();
       setSexo(sOriginal === "masculino" ? "Masculino" : sOriginal === "feminino" ? "Feminino" : "Prefiro não responder");
 
-      const vOriginal = String(membroEditando.statusVida || membroEditando.status_vida || "").toLowerCase();
-      setStatusVida(vOriginal === "falecido" ? "Falecido" : vOriginal === "desaparecido" ? "Desaparecido" : "Vivo");
     } else {
       // Se mudar para o modo "adicionar", limpa os inputs da memória
       setNomeCompleto("");
@@ -97,7 +147,6 @@ export default function EditarMembro({
       setParentesco("");
       setEscolaridade("");
       setSexo("Feminino");
-      setStatusVida("Vivo");
     }
   }, [modo, membroEditando]);
 
@@ -123,10 +172,10 @@ export default function EditarMembro({
       cpf: cpf.trim() || null,
       renda: Number(renda.replace(",", ".")) || 0,
       dataNascimento,
-      parentesco: parentesco.trim().toLowerCase(), // Evita erros de domínio no Postgres
+      parentesco: normalizarParentesco(parentesco),
       escolaridade: escolaridade.trim() || null,
       sexo: sexo === "Masculino" ? "masculino" : sexo === "Feminino" ? "feminino" : "nao_informado",
-      statusVida: statusVida === "Vivo" ? "ativo" : statusVida === "Falecido" ? "falecido" : "desaparecido",
+      statusVida: membroEditando?.statusVida || membroEditando?.status_vida || "ativo",
       vulnerabilidade: membroEditando?.vulnerabilidade || {
         tipoMobilidade: "normal",
         tipoDeficiencia: "nenhuma"
@@ -216,33 +265,21 @@ export default function EditarMembro({
 
         {/* Bloco 3: Escola e Parentesco */}
         <label className="editar-membro-field">
-          <span>Parentesco (Ex: filho, conjuge, irmao, mae)<strong> *</strong></span>
-          <input type="text" value={parentesco} onChange={(e) => setParentesco(e.target.value)} placeholder="Ex: filho, conjuge" />
+          <span>Parentesco<strong> *</strong></span>
+          <select value={parentesco} onChange={(e) => setParentesco(e.target.value)}>
+            <option value="">Selecione</option>
+            {opcoesParentesco.map((opcao) => (
+              <option key={opcao.valor} value={opcao.valor}>
+                {opcao.rotulo}
+              </option>
+            ))}
+          </select>
         </label>
 
         <label className="editar-membro-field">
           <span>Escolaridade</span>
           <input type="text" value={escolaridade} onChange={(e) => setEscolaridade(e.target.value)} placeholder="Ex: Ensino Médio" />
         </label>
-
-        {/* Seleção de Status de Vida (Radio único) */}
-        <fieldset className="editar-membro-opcoes">
-          <legend>Status de Vida</legend>
-          <div>
-            {gruposOpcoes[1].opcoes.map((opcao) => (
-              <label key={opcao}>
-                <input
-                  type="radio"
-                  name="statusVida"
-                  value={opcao}
-                  checked={statusVida === opcao}
-                  onChange={() => setStatusVida(opcao)}
-                />
-                {opcao}
-              </label>
-            ))}
-          </div>
-        </fieldset>
 
         {/* Ações */}
         <footer className="editar-membro-actions">

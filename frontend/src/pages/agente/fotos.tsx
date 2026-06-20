@@ -102,9 +102,17 @@ function obterMensagemErroCadastro(erro: any) {
   return erro?.response?.data?.erro || "Dados inválidos para cadastro.";
 }
 
-function obterIdProfissionalAutenticado() {
-  const idProfissional = Number(localStorage.getItem("profissional-id"));
-  return Number.isInteger(idProfissional) && idProfissional > 0 ? idProfissional : null;
+function obterOperadorAuditoria() {
+  const operadorNome = localStorage.getItem("operador-nome") ?? "";
+  const operadorCpf = localStorage.getItem("operador-cpf") ?? "";
+  return {
+    operadorNome,
+    operadorCpf,
+    operador: {
+      nome: operadorNome,
+      cpf: operadorCpf,
+    },
+  };
 }
 
 function validarCamposObrigatoriosCadastro(dados: any) {
@@ -350,21 +358,13 @@ export default function Fotos({
     setEnviando(true);
     setFeedbackFotos({ tipo: "info", texto: "Enviando cadastro. Aguarde..." });
 
-    const idProfissional = obterIdProfissionalAutenticado();
-    if (!idProfissional) {
-      setFeedbackFotos({
-        tipo: "erro",
-        texto: "Identifique o agente novamente antes de concluir o cadastro.",
-      });
-      setEnviando(false);
-      return;
-    }
-
     const dadosNormalizados = normalizarCadastroParaEnvio(dados);
+    const operadorAuditoria = obterOperadorAuditoria();
 
     const payloadFinal = {
       ...dadosNormalizados,
-      idProfissional,
+      ...operadorAuditoria,
+      idProfissional: dadosNormalizados.idProfissional,
       construcao: {
         ...dadosNormalizados.construcao,
         condicaoOcupacao: dadosNormalizados.construcao?.condicaoOcupacao || "proprio",
@@ -421,16 +421,25 @@ export default function Fotos({
         })
         : await api.post("/familias", payloadFinal);
 
-      if (resposta.status === 201 || resposta.status === 200) {
+      const familiaSalva = resposta.data?.familia;
+      const idMoradiaSalva = familiaSalva?.idMoradia || familiaSalva?.id_moradia || familiaSalva?.id;
+
+      if ((resposta.status === 201 || resposta.status === 200) && idMoradiaSalva) {
         console.log("Cadastro enviado com sucesso para o backend.", resposta.data);
         setFeedbackFotos({
           tipo: "sucesso",
-          texto: modo === "editar" ? "Cadastro atualizado com sucesso." : "Cadastro de família realizado com sucesso.",
+          texto: modo === "editar" ? "Cadastro atualizado com sucesso." : `Cadastro de família salvo no banco. ID: ${idMoradiaSalva}.`,
         });
 
         if (onConcluir) {
           window.setTimeout(onConcluir, 900);
         }
+      } else {
+        console.error("Backend respondeu sem confirmar o ID da moradia salva.", resposta.data);
+        setFeedbackFotos({
+          tipo: "erro",
+          texto: "O backend respondeu, mas não confirmou o ID salvo no Supabase. Verifique o servidor antes de tentar novamente.",
+        });
       }
     } catch (erro: any) {
       if (erro?.response) {
