@@ -13,46 +13,25 @@ export default function IdentificacaoAgente({ onVoltar }: IdentificacaoAgentePro
   const [carregando, setCarregando] = useState(false);
   const [feedback, setFeedback] = useState<{ tipo: "erro" | "sucesso"; texto: string } | null>(null);
 
-  const lidarComLoginSimulado = async () => {
-    if (!cpf.trim()) {
-      setFeedback({ tipo: "erro", texto: "Informe o CPF para entrar." });
-      return;
-    }
-
+  const lidarComEntrada = () => {
     setCarregando(true);
     setFeedback(null);
 
     try {
-      // Ajuste atual: a identificação do agente é feita pelo CPF cadastrado no Supabase.
-      const resposta = await api.post("/usuarios/login", {
-        cpf: cpf.trim()
-      });
+      const nomeOperador = nome.trim();
+      const cpfOperador = cpf.trim();
 
-      const idRealDoProfissional = resposta.data.id;
-      const nomeProfissional = resposta.data.nome || nome.trim() || "Agente";
+      localStorage.setItem("operador-nome", nomeOperador);
+      localStorage.setItem("operador-cpf", cpfOperador);
+      localStorage.setItem("profissional-nome", nomeOperador);
+      localStorage.setItem("user-profile", "agente_campo");
+      localStorage.removeItem("profissional-id");
 
-      localStorage.setItem("profissional-id", String(idRealDoProfissional));
-      localStorage.setItem("profissional-nome", nomeProfissional);
-      if (resposta.data.perfil) {
-        localStorage.setItem("user-profile", resposta.data.perfil);
-      }
-
-      setFeedback({ tipo: "sucesso", texto: "Agente identificado com sucesso." });
+      setFeedback({ tipo: "sucesso", texto: "Operador identificado para auditoria." });
       window.location.href = "/agente";
-    } catch (error: any) {
-      console.error("Erro na identificação do agente:", error);
-      const status = error?.response?.status;
-      const mensagemBackend = error?.response?.data?.erro || error?.response?.data?.mensagem;
-
-      if (status === 400) {
-        setFeedback({ tipo: "erro", texto: mensagemBackend || "Informe um CPF válido." });
-      } else if (status === 404) {
-        setFeedback({ tipo: "erro", texto: mensagemBackend || "CPF não cadastrado." });
-      } else if (!error?.response) {
-        setFeedback({ tipo: "erro", texto: "Erro de conexão com o backend. Verifique se o servidor está rodando na porta 3000." });
-      } else {
-        setFeedback({ tipo: "erro", texto: mensagemBackend || "Não foi possível identificar o agente agora." });
-      }
+    } catch (error) {
+      console.error("Erro na identificacao do operador:", error);
+      setFeedback({ tipo: "erro", texto: "Nao foi possivel registrar a identificacao local." });
     } finally {
       setCarregando(false);
     }
@@ -70,7 +49,7 @@ export default function IdentificacaoAgente({ onVoltar }: IdentificacaoAgentePro
           <input
             id="nome-agente"
             type="text"
-            placeholder="xxxxxxxxx"
+            placeholder="Nome do operador"
             value={nome}
             onChange={(e) => setNome(e.target.value)}
             disabled={carregando}
@@ -82,7 +61,7 @@ export default function IdentificacaoAgente({ onVoltar }: IdentificacaoAgentePro
           <input
             id="cpf-agente"
             type="text"
-            placeholder="xxxxxxxxx"
+            placeholder="CPF do operador"
             value={cpf}
             onChange={(e) => setCpf(e.target.value)}
             disabled={carregando}
@@ -92,7 +71,7 @@ export default function IdentificacaoAgente({ onVoltar }: IdentificacaoAgentePro
         <button
           className="agente-identificacao-button"
           type="button"
-          onClick={lidarComLoginSimulado}
+          onClick={lidarComEntrada}
           disabled={carregando}
         >
           {carregando ? "Carregando..." : "Entrar"}

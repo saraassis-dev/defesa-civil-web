@@ -6,7 +6,9 @@ export function buildHistoryEntries(
   after: unknown,
   metadata: {
     idMoradia: string;
-    idProfissional: string;
+    idProfissional?: string | null;
+    operadorNome?: string | null;
+    operadorCpf?: string | null;
     motivoAlteracao: string;
   }
 ): HistoryEntry[] {
@@ -23,6 +25,8 @@ export function buildHistoryEntries(
     entries.push({
       idMoradia: metadata.idMoradia,
       idProfissional: metadata.idProfissional,
+      operadorNome: metadata.operadorNome,
+      operadorCpf: metadata.operadorCpf,
       entidadeAlterada: field.split('.')[0],
       campoAlterado: field,
       valorAnterior: beforeFlat[field] ?? null,

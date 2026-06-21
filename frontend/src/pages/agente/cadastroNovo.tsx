@@ -543,18 +543,6 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               />
             </label>
             <label className="cadastro-field">
-              <span>Status de vida</span>
-              <select
-                value={dados.responsavel.statusVida}
-                onChange={(e) => mudarCampoSubObjeto("responsavel", "statusVida", e.target.value)}
-              >
-                <option value="ativo">Vivo</option>
-                <option value="falecido">Falecido</option>
-                <option value="evacuado">Evacuado</option>
-                <option value="desaparecido">Desaparecido</option>
-              </select>
-            </label>
-            <label className="cadastro-field">
               <span>Estado civil</span>
               <select
                 value={dados.responsavel.estadoCivil}
