@@ -95,7 +95,8 @@
   font-weight: 500;
 }
 
-.editar-membro-field input {
+.editar-membro-field input,
+.editar-membro-field select {
   width: 100%;
   height: 50px;
   background: #c2cfdc;

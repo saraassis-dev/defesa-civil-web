@@ -228,16 +228,21 @@ describe('Endpoints de família e sincronização', () => {
     expect(resposta.status).toBe(409);
   });
 
-  test('CI33 PUT /familias/:id/inativar: exige profissional para auditoria', async () => {
+  test('CI33 PUT /familias/:id/inativar: aceita auditoria por operador livre', async () => {
     repositorio.findFamilyAggregateById.mockResolvedValue(familyAggregate());
 
     const resposta = await request(aplicacao)
       .put('/familias/1/inativar')
       .set('x-user-profile', 'gestor')
+      .set('x-operador-nome', 'Operador Campo')
+      .set('x-operador-cpf', '123.456.789-00')
       .send({});
 
-    expect(resposta.status).toBe(400);
-    expect(resposta.body.erro).toContain('idProfissional');
+    expect(resposta.status).toBe(200);
+    expect(repositorio.insertHistory).toHaveBeenCalledWith(expect.objectContaining({
+      operadorNome: 'Operador Campo',
+      operadorCpf: '123.456.789-00'
+    }));
   });
 
   test('CI34 PUT /familias/:id/inativar: retorna 404 para família inexistente', async () => {

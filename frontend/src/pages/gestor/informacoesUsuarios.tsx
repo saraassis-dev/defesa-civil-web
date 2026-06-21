@@ -76,6 +76,8 @@ function FiltroPopup({
   setDataInicio,
   dataFim,
   setDataFim,
+  tipoConstrucao,
+  setTipoConstrucao,
 }: {
   onClose: () => void;
   onFiltrar: () => void;
@@ -86,6 +88,8 @@ function FiltroPopup({
   setDataInicio: (data: string) => void;
   dataFim: string;
   setDataFim: (data: string) => void;
+  tipoConstrucao: string;
+  setTipoConstrucao: (tipo: string) => void;
 }) {
   return (
     <div className="filtro-overlay" role="dialog" aria-modal="true" aria-labelledby="filtro-titulo">
@@ -104,6 +108,7 @@ function FiltroPopup({
           {filtrosEstrutura.map((filtro) => {
             const isActive = filtrosAtivos[filtro.chave] || false;
             const isPeriodo = filtro.chave === "periodo";
+            const isConstrucao = filtro.chave === "construcao";
 
             return (
               <div
@@ -159,6 +164,21 @@ function FiltroPopup({
                     </label>
                   </div>
                 )}
+
+                {isConstrucao && isActive && (
+                  <select
+                    value={tipoConstrucao}
+                    onChange={(e) => setTipoConstrucao(e.target.value)}
+                    style={{ height: "34px", border: `1px solid ${filtro.color}`, borderRadius: "6px", padding: "4px 8px" }}
+                  >
+                    <option value="">Selecione</option>
+                    <option value="alvenaria">Alvenaria</option>
+                    <option value="madeira">Madeira</option>
+                    <option value="misto">Misto</option>
+                    <option value="metalica">Metálica</option>
+                    <option value="outro">Outro</option>
+                  </select>
+                )}
               </div>
             );
           })}
@@ -202,6 +222,9 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
       if (chave === "periodo" && prev.periodo === true) {
         setDataInicio("");
         setDataFim("");
+      }
+      if (chave === "construcao" && prev.construcao === true) {
+        setTipoConstrucao("");
       }
       return novoEstado;
     });
@@ -353,7 +376,7 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
     setFeedback({ tipo: "info", texto: "Gerando relatório consolidado. Aguarde..." });
 
     try {
-      await baixarRelatorioCsv("relatorio-familias.csv");
+      await baixarRelatorioCsv("relatorio-familias.csv", montarParametrosConsulta());
       setFeedback({ tipo: "sucesso", texto: "Relatório exportado com sucesso." });
     } catch (error) {
       console.error("Erro ao exportar relatório:", error);
@@ -488,6 +511,8 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
           setDataInicio={setDataInicio}
           dataFim={dataFim}
           setDataFim={setDataFim}
+          tipoConstrucao={tipoConstrucao}
+          setTipoConstrucao={setTipoConstrucao}
         />
       ) : null}
     </div>
