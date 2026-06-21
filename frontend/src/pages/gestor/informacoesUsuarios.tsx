@@ -76,6 +76,8 @@ function FiltroPopup({
   setDataInicio,
   dataFim,
   setDataFim,
+  tipoConstrucao,
+  setTipoConstrucao,
 }: {
   onClose: () => void;
   onFiltrar: () => void;
@@ -86,6 +88,8 @@ function FiltroPopup({
   setDataInicio: (data: string) => void;
   dataFim: string;
   setDataFim: (data: string) => void;
+  tipoConstrucao: string;
+  setTipoConstrucao: (tipo: string) => void;
 }) {
   return (
     <div className="filtro-overlay" role="dialog" aria-modal="true" aria-labelledby="filtro-titulo">
@@ -104,6 +108,7 @@ function FiltroPopup({
           {filtrosEstrutura.map((filtro) => {
             const isActive = filtrosAtivos[filtro.chave] || false;
             const isPeriodo = filtro.chave === "periodo";
+            const isConstrucao = filtro.chave === "construcao";
 
             return (
               <div
@@ -159,6 +164,21 @@ function FiltroPopup({
                     </label>
                   </div>
                 )}
+
+                {isConstrucao && isActive && (
+                  <select
+                    value={tipoConstrucao}
+                    onChange={(e) => setTipoConstrucao(e.target.value)}
+                    style={{ height: "34px", border: `1px solid ${filtro.color}`, borderRadius: "6px", padding: "4px 8px" }}
+                  >
+                    <option value="">Selecione</option>
+                    <option value="alvenaria">Alvenaria</option>
+                    <option value="madeira">Madeira</option>
+                    <option value="misto">Misto</option>
+                    <option value="metalica">Metálica</option>
+                    <option value="outro">Outro</option>
+                  </select>
+                )}
               </div>
             );
           })}
@@ -192,6 +212,8 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
   const [dataFim, setDataFim] = useState("");
   const [dataInicioAplicada, setDataInicioAplicada] = useState("");
   const [dataFimAplicada, setDataFimAplicada] = useState("");
+  const [tipoConstrucao, setTipoConstrucao] = useState("");
+  const [tipoConstrucaoAplicado, setTipoConstrucaoAplicado] = useState("");
 
   const [filtrosAtivos, setFiltrosAtivos] = useState<Record<string, boolean>>(criarFiltrosVazios);
   const [filtrosAplicados, setFiltrosAplicados] = useState<Record<string, boolean>>(criarFiltrosVazios);
@@ -202,6 +224,9 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
       if (chave === "periodo" && prev.periodo === true) {
         setDataInicio("");
         setDataFim("");
+      }
+      if (chave === "construcao" && prev.construcao === true) {
+        setTipoConstrucao("");
       }
       return novoEstado;
     });
@@ -219,6 +244,10 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
           label = `${label} (${inicio} até ${fim})`;
         }
 
+        if (chave === "construcao") {
+          label = tipoConstrucaoAplicado ? `${label} (${tipoConstrucaoAplicado})` : `${label} (tipo não informado)`;
+        }
+
         return {
           chave,
           label,
@@ -227,29 +256,46 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
       });
   }
 
+  function montarParametrosConsulta(
+    filtrosConsulta = filtrosAplicados,
+    inicioConsulta = dataInicioAplicada,
+    fimConsulta = dataFimAplicada,
+    construcaoConsulta = tipoConstrucaoAplicado
+  ) {
+    const params: any = {};
+
+    if (pesquisaNome.trim() !== "" && filtrosConsulta.chefe) {
+      params.chefeFamilia = pesquisaNome.trim();
+    } else if (pesquisaNome.trim() !== "") {
+      params.nome = pesquisaNome.trim();
+    }
+    if (filtrosConsulta.idosos) params.idoso = "true";
+    if (filtrosConsulta.criancas) params.crianca = "true";
+    if (filtrosConsulta.gestante) params.gestante = "true";
+    if (filtrosConsulta.pcd) params.vulnerabilidade = "pcd";
+    if (filtrosConsulta.mobilidade) params.tipoMobilidade = "reduzida";
+    if (filtrosConsulta.desativados) params.incluirInativos = "true";
+    if (filtrosConsulta.construcao && construcaoConsulta) params.tipoConstrucao = construcaoConsulta;
+
+    if (filtrosConsulta.periodo && inicioConsulta) params.dataInicio = inicioConsulta;
+    if (filtrosConsulta.periodo && fimConsulta) params.dataFim = fimConsulta;
+
+    return params;
+  }
+
   const buscarUsuariosFiltrados = async (
     mostrarResumoFiltros = false,
     filtrosConsulta = filtrosAplicados,
     inicioConsulta = dataInicioAplicada,
-    fimConsulta = dataFimAplicada
+    fimConsulta = dataFimAplicada,
+    construcaoConsulta = tipoConstrucaoAplicado
   ) => {
     setCarregando(true);
     setErro("");
     setFeedback({ tipo: "info", texto: "Consultando cadastros no banco de dados..." });
 
     try {
-      const params: any = {};
-
-      if (pesquisaNome.trim() !== "") params.nome = pesquisaNome.trim();
-      if (filtrosConsulta.idosos) params.idoso = "true";
-      if (filtrosConsulta.criancas) params.crianca = "true";
-      if (filtrosConsulta.gestante) params.gestante = "true";
-      if (filtrosConsulta.pcd) params.vulnerabilidade = "pcd";
-      if (filtrosConsulta.mobilidade) params.tipoMobilidade = "reduzida";
-      if (filtrosConsulta.desativados) params.incluirInativos = "true";
-
-      if (filtrosConsulta.periodo && inicioConsulta) params.dataInicio = inicioConsulta;
-      if (filtrosConsulta.periodo && fimConsulta) params.dataFim = fimConsulta;
+      const params = montarParametrosConsulta(filtrosConsulta, inicioConsulta, fimConsulta, construcaoConsulta);
 
       const resposta = await api.get("/familias/busca", { params });
       const registrosBanco = resposta.data?.registros || [];
@@ -300,6 +346,7 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
     setFiltrosAtivos(filtrosAplicados);
     setDataInicio(dataInicioAplicada);
     setDataFim(dataFimAplicada);
+    setTipoConstrucao(tipoConstrucaoAplicado);
     setFiltroAberto(true);
   }
 
@@ -307,6 +354,7 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
     setFiltrosAtivos(filtrosAplicados);
     setDataInicio(dataInicioAplicada);
     setDataFim(dataFimAplicada);
+    setTipoConstrucao(tipoConstrucaoAplicado);
     setFiltroAberto(false);
   }
 
@@ -314,8 +362,9 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
     setFiltrosAplicados(filtrosAtivos);
     setDataInicioAplicada(dataInicio);
     setDataFimAplicada(dataFim);
+    setTipoConstrucaoAplicado(tipoConstrucao);
     setFiltroAberto(false);
-    buscarUsuariosFiltrados(true, filtrosAtivos, dataInicio, dataFim);
+    buscarUsuariosFiltrados(true, filtrosAtivos, dataInicio, dataFim, tipoConstrucao);
   }
 
   function limparFiltros() {
@@ -327,13 +376,16 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
     setDataFim("");
     setDataInicioAplicada("");
     setDataFimAplicada("");
-    buscarUsuariosFiltrados(false, filtrosVazios, "", "");
+    setTipoConstrucao("");
+    setTipoConstrucaoAplicado("");
+    buscarUsuariosFiltrados(false, filtrosVazios, "", "", "");
   }
 
   function removerFiltroAplicado(chave: string) {
     const novosFiltros = { ...filtrosAplicados, [chave]: false };
     const novoInicio = chave === "periodo" ? "" : dataInicioAplicada;
     const novoFim = chave === "periodo" ? "" : dataFimAplicada;
+    const novaConstrucao = chave === "construcao" ? "" : tipoConstrucaoAplicado;
 
     setFiltrosAplicados(novosFiltros);
     setFiltrosAtivos((prev) => ({ ...prev, [chave]: false }));
@@ -345,7 +397,12 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
       setDataFimAplicada("");
     }
 
-    buscarUsuariosFiltrados(true, novosFiltros, novoInicio, novoFim);
+    if (chave === "construcao") {
+      setTipoConstrucao("");
+      setTipoConstrucaoAplicado("");
+    }
+
+    buscarUsuariosFiltrados(true, novosFiltros, novoInicio, novoFim, novaConstrucao);
   }
 
   async function exportarUsuarios() {
@@ -353,7 +410,7 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
     setFeedback({ tipo: "info", texto: "Gerando relatório consolidado. Aguarde..." });
 
     try {
-      await baixarRelatorioCsv("relatorio-familias.csv");
+      await baixarRelatorioCsv("relatorio-familias.csv", montarParametrosConsulta());
       setFeedback({ tipo: "sucesso", texto: "Relatório exportado com sucesso." });
     } catch (error) {
       console.error("Erro ao exportar relatório:", error);
@@ -488,6 +545,8 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
           setDataInicio={setDataInicio}
           dataFim={dataFim}
           setDataFim={setDataFim}
+          tipoConstrucao={tipoConstrucao}
+          setTipoConstrucao={setTipoConstrucao}
         />
       ) : null}
     </div>

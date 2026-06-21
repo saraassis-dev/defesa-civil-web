@@ -52,10 +52,12 @@ type Cadastro = {
   lactante: string;
   tempoLactante: string;
   observacoes: string;
+  historicoOcorrencias: string;
+  observacoesSaude: string;
   prioridades: Prioridade[];
   fotos: Array<{ url: string; tipo: string }>;
   membrosFamilia: MembroFamilia[];
-  animais: Array<{ descricao: string; fotos: Array<{ url: string }> }>;
+  animais: Array<{ descricao: string; observacoes: string; fotos: Array<{ url: string }> }>;
 };
 
 function InfoField({
@@ -199,6 +201,14 @@ function formatarNomeSocialApelido(responsavel: any) {
   return partes.length ? partes.join(" / ") : "Não informado";
 }
 
+function juntarObservacoes(...valores: unknown[]) {
+  const partes = valores
+    .filter((valor) => valor !== null && valor !== undefined && String(valor).trim() !== "")
+    .map((valor) => String(valor).trim());
+
+  return partes.length ? partes.join("\n") : "Não informado";
+}
+
 function mapearFamiliaParaCadastro(familia: any): Cadastro {
   // Ajuste atual: converte GET /familias/:id para o formato que a tela de detalhes ja renderiza.
   const responsavel = familia.responsavel ?? {};
@@ -234,7 +244,18 @@ function mapearFamiliaParaCadastro(familia: any): Cadastro {
     tempoGestacao: formatarValor(vulnerabilidade.periodoGestacional),
     lactante: vulnerabilidade.lactante ? "Sim" : "Não",
     tempoLactante: formatarValor(vulnerabilidade.periodoAmamentacao),
-    observacoes: formatarValor(familia.avaliacaoRisco?.observacoes),
+    observacoes: juntarObservacoes(familia.avaliacaoRisco?.observacoes, familia.avaliacao_risco?.observacoes),
+    historicoOcorrencias: juntarObservacoes(
+      familia.avaliacaoRisco?.historicoOcorrencias,
+      familia.avaliacaoRisco?.historico_ocorrencias,
+      familia.avaliacao_risco?.historicoOcorrencias,
+      familia.avaliacao_risco?.historico_ocorrencias
+    ),
+    observacoesSaude: juntarObservacoes(
+      vulnerabilidade.observacao,
+      vulnerabilidade.observacoes,
+      vulnerabilidade.doencasCronicas
+    ),
     prioridades: [{ nome: formatarPrioridade(prioridade), tipo: tipoPrioridade(prioridade) }],
     fotos: (familia.fotos ?? []).map((foto: any) => ({
       url: foto.url,
@@ -255,6 +276,7 @@ function mapearFamiliaParaCadastro(familia: any): Cadastro {
     })),
     animais: (familia.animais ?? []).map((animal: any) => ({
       descricao: `${formatarValor(animal.especie, "Animal")} | Porte ${formatarValor(animal.porte)}`,
+      observacoes: formatarValor(animal.observacoes),
       fotos: fotosAnimal(animal),
     })),
   };
@@ -330,7 +352,7 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onArq
     try {
       setProcessandoAcao("exportar");
       setFeedbackAcao({ tipo: "info", texto: "Gerando relatório. Aguarde..." });
-      await baixarRelatorioCsv("relatorio-familias.csv");
+      await baixarRelatorioCsv(`relatorio-familia-${cadastroId}.csv`, { idMoradia: cadastroId, incluirInativos: "true" });
       setFeedbackAcao({ tipo: "sucesso", texto: "Relatório exportado com sucesso." });
     } catch (error) {
       console.error("Erro ao exportar relatório:", error);
@@ -428,7 +450,9 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onArq
             <InfoField label="Tempo de gestação" value={cadastro.tempoGestacao} />
             <InfoField label="Lactante" value={cadastro.lactante} />
             <InfoField label="Tempo de lactante" value={cadastro.tempoLactante} />
-            <InfoField label="Doenças crônicas / Observações" value={cadastro.observacoes} large />
+            <InfoField label="Observacoes da saude" value={cadastro.observacoesSaude} large />
+            <InfoField label="Observacoes da avaliacao de risco" value={cadastro.observacoes} large />
+            <InfoField label="Historico de ocorrencias" value={cadastro.historicoOcorrencias} large />
           </section>
 
           <section className="familia-section">
@@ -470,6 +494,7 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onArq
             {cadastro.animais.map((animal, index) => (
               <article className="animal-card" key={`${animal.descricao}-${index}`} tabIndex={0}>
                 <strong>{animal.descricao}</strong>
+                <span>{animal.observacoes}</span>
                 <GaleriaFotos
                   fotos={animal.fotos}
                   indice={Math.min(indicesFotosAnimais[index] ?? 0, Math.max(animal.fotos.length - 1, 0))}
