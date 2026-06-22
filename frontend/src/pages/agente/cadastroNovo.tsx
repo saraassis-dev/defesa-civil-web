@@ -1,5 +1,4 @@
-﻿import { useEffect, useState } from "react";
-import { getCurrentLocation } from "../../helpers/geolocation.helper";
+﻿import { useEffect } from "react";
 import { aplicarEstadoVisualCampos } from "../../helpers/camposVisuais.helper";
 import setaIcone from "../../assets/seta.svg";
 import "../../styles/cadastroNovo.css";
@@ -24,10 +23,6 @@ function LogoTopo() {
       />
     </div>
   );
-}
-
-function formatCoordinate(value: number) {
-  return value.toFixed(6);
 }
 
 function somenteDigitos(valor: string, limite: number) {
@@ -72,17 +67,9 @@ function formatarEstado(valor: string) {
 }
 
 export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onProximo, onIrFotos }: CadastroNovoProps) {
-  const [mensagemGps, setMensagemGps] = useState("Localização ainda não capturada.");
-  const [capturandoGps, setCapturandoGps] = useState(false);
-  const [modoManual, setModoManual] = useState(false);
-  const [coordenadasManuais, setCoordenadasManuais] = useState({
-    latitude: dados.endereco.coordenadas?.latitude ? String(dados.endereco.coordenadas.latitude) : "",
-    longitude: dados.endereco.coordenadas?.longitude ? String(dados.endereco.coordenadas.longitude) : ""
-  });
-
   useEffect(() => {
     return aplicarEstadoVisualCampos(".cadastro-novo-page");
-  }, [dados, modoManual, coordenadasManuais]);
+  }, [dados]);
 
   const mudarCampoSubObjeto = (subObjeto: "endereco" | "responsavel" | "construcao" | "moradia", campo: string, valor: any) => {
     onAtualizarDados({
@@ -109,80 +96,6 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
     onProximo?.();
   }
 
-  async function sincronizarLocalizacao() {
-    setCapturandoGps(true);
-    setMensagemGps("Solicitando permissão e capturando coordenadas do GPS do dispositivo...");
-
-    try {
-      const location = await getCurrentLocation({ allowCachedLocation: false });
-
-      onAtualizarDados({
-        endereco: {
-          ...dados.endereco,
-          coordenadas: {
-            latitude: location.latitude,
-            longitude: location.longitude,
-            accuracy: location.accuracy,
-            capturadoEm: location.capturadoEm,
-            origem: location.origem
-          },
-          localizacaoManual: false,
-          justificativaLocalizacaoManual: null
-        }
-      });
-
-      setCoordenadasManuais({
-        latitude: String(location.latitude),
-        longitude: String(location.longitude),
-      });
-      setMensagemGps("Coordenadas capturadas diretamente pelo GPS do dispositivo.");
-      setModoManual(false);
-    } catch (error) {
-      const mensagem = error instanceof Error ? error.message : "Não foi possível capturar a localização.";
-      setMensagemGps(`${mensagem} Se estiver sem sinal de GPS, insira as coordenadas manualmente.`);
-    } finally {
-      setCapturandoGps(false);
-    }
-  }
-
-  function atualizarLocalizacaoManual(campo: "latitude" | "longitude", valor: string) {
-    const proximasCoordenadas = {
-      ...coordenadasManuais,
-      [campo]: valor,
-    };
-
-    setCoordenadasManuais(proximasCoordenadas);
-
-    const latitude = Number(proximasCoordenadas.latitude);
-    const longitude = Number(proximasCoordenadas.longitude);
-
-    if (
-      proximasCoordenadas.latitude.trim() === "" ||
-      proximasCoordenadas.longitude.trim() === "" ||
-      !Number.isFinite(latitude) ||
-      !Number.isFinite(longitude)
-    ) {
-      setMensagemGps("Informe latitude e longitude para preparar as coordenadas manuais.");
-      return;
-    }
-
-    onAtualizarDados({
-      endereco: {
-        ...dados.endereco,
-        coordenadas: {
-          latitude,
-          longitude,
-          accuracy: null,
-          capturadoEm: new Date().toISOString(),
-          origem: "manual"
-        },
-        localizacaoManual: true,
-        justificativaLocalizacaoManual: "Coordenadas inseridas manualmente em atendimento offline."
-      }
-    });
-    setMensagemGps("Coordenadas manuais prontas para salvar no cadastro.");
-  }
-
   return (
     <main className="cadastro-novo-page">
       <header className="cadastro-topbar">
@@ -196,74 +109,6 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
           <img src={setaIcone} alt="" aria-hidden="true" />
         </button>
       </header>
-
-      {/* CARD DE CONFIGURAÇÃO DO GPS AUTOMÁTICO / MANUAL */}
-      <section className="cadastro-gps-card" aria-label="Status de sincronização do GPS">
-        <div>
-          <h2>Status de sincronização do GPS</h2>
-          {dados.endereco.coordenadas ? (
-            <div className="cadastro-gps-coordenadas">
-              <p>Latitude: {formatCoordinate(dados.endereco.coordenadas.latitude)}</p>
-              <p>Longitude: {formatCoordinate(dados.endereco.coordenadas.longitude)}</p>
-              <span>
-                Precisão:{" "}
-                {dados.endereco.coordenadas.accuracy !== null ? `${Math.round(dados.endereco.coordenadas.accuracy)}m` : "não informada"}
-              </span>
-              <span>
-                Origem:{" "}
-                {dados.endereco.coordenadas.origem === "manual"
-                  ? "inserção manual"
-                  : dados.endereco.coordenadas.origem === "cache"
-                    ? "última captura local"
-                    : "GPS do dispositivo"}
-              </span>
-              <span>Capturado em: {new Date(dados.endereco.coordenadas.capturadoEm).toLocaleString("pt-BR")}</span>
-            </div>
-          ) : (
-            <p>{mensagemGps}</p>
-          )}
-          {dados.endereco.coordenadas ? <small>{mensagemGps}</small> : null}
-        </div>
-
-        <div className="cadastro-gps-actions">
-          <button type="button" onClick={sincronizarLocalizacao} disabled={capturandoGps}>
-            {capturandoGps ? "Capturando..." : "Sincronizar"}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setModoManual((ativo) => !ativo);
-            }}
-          >
-            Inserir manualmente
-          </button>
-        </div>
-      </section>
-
-      {modoManual ? (
-        <section className="cadastro-gps-manual" aria-label="Inserção manual das coordenadas">
-          <label>
-            <span>Latitude</span>
-            <input
-              type="number"
-              step="any"
-              value={coordenadasManuais.latitude}
-              placeholder="-23.6638"
-              onChange={(event) => atualizarLocalizacaoManual("latitude", event.target.value)}
-            />
-          </label>
-          <label>
-            <span>Longitude</span>
-            <input
-              type="number"
-              step="any"
-              value={coordenadasManuais.longitude}
-              placeholder="-46.5383"
-              onChange={(event) => atualizarLocalizacaoManual("longitude", event.target.value)}
-            />
-          </label>
-        </section>
-      ) : null}
 
       <form className="cadastro-form" onSubmit={(e) => e.preventDefault()}>
 

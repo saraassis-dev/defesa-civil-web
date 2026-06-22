@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import pesquisarIcone from "../../assets/pesquisar.svg";
 import setaIcone from "../../assets/seta.svg";
 import api from "../../services/api";
@@ -27,7 +27,7 @@ type VisaoGeralAgenteProps = {
 
 const prioridadeLabel: Record<PrioridadeCadastro, string> = {
   alta: "Alta",
-  media: "Media",
+  media: "Média",
   baixa: "Baixa",
 };
 
@@ -92,10 +92,10 @@ function obterIdentificadorCadastro(item: any) {
 
 function mapearCadastroRecente(item: any, sincronizacao: SincronizacaoCadastro): CadastroRecente {
   return {
-    nome: item.responsavel?.nomeCompleto || item.responsavel?.nome_completo || "Nao informado",
+    nome: item.responsavel?.nomeCompleto || item.responsavel?.nome_completo || "Não informado",
     prioridade: obterPrioridadeCadastro(item),
     membros: obterTotalMoradores(item),
-    regiao: item.endereco?.bairro || item.endereco?.regiao || "Nao informado",
+    regiao: item.endereco?.bairro || item.endereco?.regiao || "Não informado",
     sincronizacao,
     criadoEm: item.criadoEm || item.data_criacao || item.dataGravacao || item.dataSincronizacao || new Date().toISOString(),
   };
@@ -123,8 +123,8 @@ export default function VisaoGeralAgente({ onVoltar, onNovoCadastro, onFilaOffli
         longitude: location.longitude,
       });
     } catch (error) {
-      console.error("Nao foi possivel obter a localizacao nesta tela:", error);
-      alert("Erro ao capturar sinal do GPS. Verifique as permissoes do dispositivo.");
+      console.error("Não foi possível obter a localizacao nesta tela:", error);
+      alert("Erro ao capturar sinal do GPS. Verifique as permissões do dispositivo.");
     } finally {
       setSincronizandoGps(false);
     }
@@ -167,7 +167,7 @@ export default function VisaoGeralAgente({ onVoltar, onNovoCadastro, onFilaOffli
           return data?.registros || data || [];
         });
       } catch (error) {
-        console.warn("Nao foi possivel carregar cadastros sincronizados. Exibindo fila local.", error);
+        console.warn("Não foi possível carregar cadastros sincronizados. Exibindo fila local.", error);
       }
 
       const idsNoBanco = new Set(cadastrosBancoHoje.map(obterIdentificadorCadastro).filter(Boolean));
@@ -231,9 +231,9 @@ export default function VisaoGeralAgente({ onVoltar, onNovoCadastro, onFilaOffli
         </button>
       </header>
 
-      <section className="gps-card" aria-label="Status de sincronizacao do GPS">
+      <section className="gps-card" aria-label="Status de sincronização do GPS">
         <div>
-          <h2>Status de sincronizacao do GPS</h2>
+          <h2>Status de sincronização do GPS</h2>
           {sincronizandoGps ? (
             <p className="gps-card-mensagem">Capturando coordenadas pelo GPS...</p>
           ) : coordenadas ? (
@@ -242,7 +242,7 @@ export default function VisaoGeralAgente({ onVoltar, onNovoCadastro, onFilaOffli
               <p>Longitude: {coordenadas.longitude.toFixed(6)}</p>
             </div>
           ) : (
-            <p className="gps-card-mensagem">Localizacao ainda nao capturada.</p>
+            <p className="gps-card-mensagem">Localização ainda não capturada.</p>
           )}
         </div>
 
@@ -253,7 +253,7 @@ export default function VisaoGeralAgente({ onVoltar, onNovoCadastro, onFilaOffli
 
       <button className="novo-cadastro-button" type="button" onClick={onNovoCadastro}>
         <span aria-hidden="true">+</span>
-        Novo Cadastro de Familia
+        Novo Cadastro de Família
       </button>
 
       <button className="fila-offline-atalho-button" type="button" onClick={onFilaOffline}>
@@ -261,9 +261,9 @@ export default function VisaoGeralAgente({ onVoltar, onNovoCadastro, onFilaOffli
       </button>
 
       <section className="busca-familia-section">
-        <h1>Buscar familia</h1>
+        <h1>Buscar família</h1>
         <label className="busca-familia-input">
-          <span className="sr-only">Buscar familia por regiao</span>
+          <span className="sr-only">Buscar família por região</span>
           <input
             type="search"
             value={pesquisaRegiao}
@@ -273,8 +273,8 @@ export default function VisaoGeralAgente({ onVoltar, onNovoCadastro, onFilaOffli
                 pesquisarCadastrosRecentes();
               }
             }}
-            placeholder="Digite o nome do bairro ou regiao..."
-            aria-label="Buscar familia por regiao"
+            placeholder="Digite o nome do bairro ou região..."
+            aria-label="Buscar família por região"
           />
           <img src={pesquisarIcone} alt="" aria-hidden="true" />
         </label>
@@ -289,11 +289,11 @@ export default function VisaoGeralAgente({ onVoltar, onNovoCadastro, onFilaOffli
 
         <div className="cadastros-recentes-card">
           <div className="cadastros-grid cadastros-header">
-            <span>Nome do chefe de familia</span>
+            <span>Nome do chefe de família</span>
             <span>Prioridade</span>
             <span>Membros</span>
-            <span>Regiao</span>
-            <span>Sincronizacao</span>
+            <span>Região</span>
+            <span>Sincronização</span>
           </div>
 
           <div className="cadastros-lista">
