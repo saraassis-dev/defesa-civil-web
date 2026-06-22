@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import setaIcone from "../../assets/seta.svg";
 import api from "../../services/api";
 import "../../styles/identificacaoAgente.css";
@@ -31,7 +31,7 @@ export default function IdentificacaoAgente({ onVoltar }: IdentificacaoAgentePro
       window.location.href = "/agente";
     } catch (error) {
       console.error("Erro na identificacao do operador:", error);
-      setFeedback({ tipo: "erro", texto: "Nao foi possivel registrar a identificacao local." });
+      setFeedback({ tipo: "erro", texto: "Não foi possível registrar a identificação local." });
     } finally {
       setCarregando(false);
     }

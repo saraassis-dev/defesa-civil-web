@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+﻿import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { aplicarEstadoVisualCampos } from "../../helpers/camposVisuais.helper";
 import api from "../../services/api";
 import { OfflineService } from "../../services/offline.service";
@@ -93,7 +93,7 @@ function normalizarFotosIniciais(fotosRecebidas: any[] = []): FotoLocal[] {
 }
 
 function obterMensagemErroCadastro(erro: any) {
-  // Ajuste atual: erro 400 e validacao do backend, nao instabilidade de rede.
+  // Ajuste atual: erro 400 e validacao do backend, não instabilidade de rede.
   const detalhes = erro?.response?.data?.detalhes;
   if (Array.isArray(detalhes) && detalhes.length > 0) {
     return detalhes.join("\n");
@@ -256,7 +256,7 @@ export default function Fotos({
     const erros = OfflineService.salvarNaFila(payloadFinal);
 
     if (erros.length > 0) {
-      const mensagemErro = `Nao foi possivel salvar o cadastro offline:\n${erros.join(
+      const mensagemErro = `Não foi possível salvar o cadastro offline:\n${erros.join(
         "\n"
       )}`;
 
@@ -519,7 +519,10 @@ export default function Fotos({
       </header>
 
       <section className="fotos-section">
-        <h1>Fotos da Residência e Entorno</h1>
+        <div className="fotos-section-heading">
+          <h1>Fotos da Residência e Entorno <strong className="fotos-required">*</strong></h1>
+          <span className="fotos-required-text">Foto obrigatória para concluir</span>
+        </div>
 
         <label className="tipo-foto-field">
           Tipo da foto

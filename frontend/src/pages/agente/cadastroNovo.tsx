@@ -1,6 +1,7 @@
-﻿import { useEffect, useState } from "react";
-import { getCurrentLocation } from "../../helpers/geolocation.helper";
+﻿import { useEffect } from "react";
 import { aplicarEstadoVisualCampos } from "../../helpers/camposVisuais.helper";
+import { useState } from "react";
+import { getCurrentLocation } from "../../helpers/geolocation.helper";
 import "../../styles/cadastroNovo.css";
 import logoSecundaria from "../../../../assets/logosecundaria.svg";
 

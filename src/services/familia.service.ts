@@ -417,10 +417,11 @@ export async function updateResponsible(familyId: string, dto: UpdateFamilyDto, 
   if (chefe.id_pessoa) await familyRepository.updatePessoa(String(chefe.id_pessoa), responsavel);
   await familyRepository.updateChefe(String(chefe.id), responsavel);
   if (chefe.id_pessoa && responsavel.vulnerabilidade) await familyRepository.upsertVulnerability(chefe.id_pessoa, responsavel.vulnerabilidade);
+  await touchFamilyMetadata(familyId, dto, actor);
 
   const after = await getFamilyDetails(familyId);
   const history = await saveHistory(before, after, actor, dto.motivoAlteracao || 'Atualizacao do responsavel');
-  return { familia: await touchAndReloadFamily(familyId, dto), historicoAlteracao: history };
+  return { familia: after, historicoAlteracao: history };
 }
 
 export async function atualizarMembro(familiaId: string, membroId: string, dto: Partial<MemberDto & { vulnerabilidade: Partial<VulnerabilityDto> }>, ator: Actor) {
@@ -451,10 +452,11 @@ export async function updateResidence(familyId: string, dto: UpdateFamilyDto, ac
   if (dto.endereco) await familyRepository.updateEndereco(familyId, dto.endereco);
   if (dto.construcao) await familyRepository.updateConstrucao(familyId, dto.construcao);
   if (dto.avaliacaoRisco) await familyRepository.updateAvaliacaoRisco(familyId, dto.avaliacaoRisco);
+  await touchFamilyMetadata(familyId, dto, actor);
 
   const after = await getFamilyDetails(familyId);
   const history = await saveHistory(before, after, actor, dto.motivoAlteracao || 'Atualizacao da residencia');
-  return { familia: await touchAndReloadFamily(familyId, dto), historicoAlteracao: history };
+  return { familia: after, historicoAlteracao: history };
 }
 
 export async function registerRiskSigns(moradiaId: string, dto: UpdateFamilyDto & { foto?: PhotoDto }, actor?: Actor) {
@@ -472,10 +474,16 @@ export async function updateFamilyAggregate(familyId: string, dto: UpdateFamilyD
   await assertFamilyCanBeEdited(familyId);
 
   const before = await getFamilyDetails(familyId);
-  const updated = await familyRepository.updateFamilyAggregate(familyId, dto);
+  const auditoria = getAuditActor(actor, dto);
+  const dtoComAuditoria = {
+    ...dto,
+    operadorNome: auditoria.operadorNome,
+    operadorCpf: auditoria.operadorCpf
+  };
+  const updated = await familyRepository.updateFamilyAggregate(familyId, dtoComAuditoria);
   const history = await saveHistory(before, updated, actor, dto.motivoAlteracao || 'Atualizacao de cadastro');
 
-  return { familia: await touchAndReloadFamily(familyId, dto, !dto.moradia), historicoAlteracao: history };
+  return { familia: await touchAndReloadFamily(familyId, dtoComAuditoria, !dto.moradia), historicoAlteracao: history };
 }
 
 export async function addAnimals(familyId: string, animais: AnimalDto[], actor?: Actor, metadata: UpdateFamilyDto | false = {}) {
@@ -580,6 +588,11 @@ async function touchAndReloadFamily(familyId: string, dto: UpdateFamilyDto = {},
     });
   }
   return getFamilyDetails(familyId);
+}
+
+async function touchFamilyMetadata(familyId: string, dto: UpdateFamilyDto, actor?: Actor) {
+  const auditoria = getAuditActor(actor, dto);
+  await familyRepository.touchMoradiaSyncMetadata(familyId, dto.clientMutationId, auditoria);
 }
 
 async function assertFamilyExists(familyId: string) {
