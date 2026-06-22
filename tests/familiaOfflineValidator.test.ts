@@ -17,7 +17,7 @@ test('[frontend offline][validacao] falta endereco.rua retorna erro claro', () =
 
 test('[frontend offline][validacao] grauRisco invalido retorna lista de valores aceitos', () => {
   assert.deepEqual(validarCadastroParaOffline(validFamily({ construcao: { grauRisco: 'R5' } })), [
-    'Grau de risco deve ser R1, R2, R3 ou R4'
+    'Grau de risco deve ser R1, R3 ou R4'
   ]);
 });
 

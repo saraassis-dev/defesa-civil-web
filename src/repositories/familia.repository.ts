@@ -194,9 +194,8 @@ export async function insertPhoto(idEndereco: string | number, dto: PhotoDto): P
     tipo: dto.tipo,
     url: dto.url,
     nome_arquivo: dto.nomeArquivo ?? null,
-    sinais_risco: dto.sinaisRisco ?? [],
     anexada_em: dto.anexadaEm ?? new Date().toISOString()
-  }, 'criar foto', ['nome_arquivo', 'sinais_risco', 'anexada_em']);
+  }, 'criar foto', ['nome_arquivo', 'anexada_em']);
 
   return normalizePhotoRow(row);
 }
@@ -1246,7 +1245,6 @@ function normalizePhotoRow(row: Row): PhotoDto & { id: string } {
     tipo: row.tipo,
     url: row.url,
     nomeArquivo: row.nome_arquivo ?? null,
-    sinaisRisco: Array.isArray(row.sinais_risco) ? row.sinais_risco : [],
     anexadaEm: row.anexada_em ?? null
   };
 }

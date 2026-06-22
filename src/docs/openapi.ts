@@ -1,5 +1,5 @@
-const userProfiles = ['agente_campo', 'analista', 'gestor'];
-const riskLevels = ['R1', 'R2', 'R3', 'R4'];
+﻿const userProfiles = ['agente_campo', 'analista', 'gestor'];
+const riskLevels = ['R1', 'R3', 'R4'];
 const priorities = ['baixa', 'media', 'alta', 'maxima'];
 const mobilityTypes = ['normal', 'reduzida', 'mobilidade_reduzida', 'acamado'];
 const photoTypes = ['fachada', 'entorno', 'interior', 'sinal_risco', 'outro'];
@@ -7,25 +7,25 @@ const animalSpecies = ['cao', 'gato', 'ave', 'roedor', 'reptil', 'outro'];
 const animalSizes = ['pequeno', 'medio', 'grande', 'nao_aplicavel'];
 
 
-// Parâmetros compartilhados por listagem, busca, mapa e relatórios de famílias.
+// ParÃ¢metros compartilhados por listagem, busca, mapa e relatÃ³rios de famÃ­lias.
 
 const familyFilterParameters = [
-  query('pagina', 'integer', 'Número da página. Valor mínimo: 1.', undefined, 1),
-  query('limite', 'integer', 'Quantidade de itens por página. Valor mínimo: 1; o service limita o máximo a 100.', undefined, 1),
-  query('incluir_inativos', 'boolean', 'Quando true, inclui famílias inativas.'),
+  query('pagina', 'integer', 'NÃºmero da pÃ¡gina. Valor mÃ­nimo: 1.', undefined, 1),
+  query('limite', 'integer', 'Quantidade de itens por pÃ¡gina. Valor mÃ­nimo: 1; o service limita o mÃ¡ximo a 100.', undefined, 1),
+  query('incluir_inativos', 'boolean', 'Quando true, inclui famÃ­lias inativas.'),
   query('incluirInativos', 'boolean', 'Alias camelCase de incluir_inativos.'),
-  query('nome', 'string', 'Trecho do nome do responsável ou morador.'),
-  query('bairro', 'string', 'Bairro da família.'),
-  query('area_risco', 'string', 'Área ou setor de risco. Também aceito como areaRisco.'),
+  query('nome', 'string', 'Trecho do nome do responsÃ¡vel ou morador.'),
+  query('bairro', 'string', 'Bairro da famÃ­lia.'),
+  query('area_risco', 'string', 'Ãrea ou setor de risco. TambÃ©m aceito como areaRisco.'),
   query('areaRisco', 'string', 'Alias camelCase de area_risco.'),
-  query('setor_risco', 'string', 'Setor de risco. Também aceito como setorRisco.'),
+  query('setor_risco', 'string', 'Setor de risco. TambÃ©m aceito como setorRisco.'),
   query('setorRisco', 'string', 'Alias camelCase de setor_risco.'),
-  query('grau_risco', 'string', 'Grau de risco da construção. Também aceito como grauRisco.', riskLevels),
+  query('grau_risco', 'string', 'Grau de risco da construÃ§Ã£o. TambÃ©m aceito como grauRisco.', riskLevels),
   query('grauRisco', 'string', 'Alias camelCase de grau_risco.', riskLevels),
   query('vulnerabilidade', 'string', 'Filtro textual por vulnerabilidade.'),
-  query('tipo_mobilidade', 'string', 'Tipo de mobilidade. Também aceito como tipoMobilidade.', mobilityTypes),
+  query('tipo_mobilidade', 'string', 'Tipo de mobilidade. TambÃ©m aceito como tipoMobilidade.', mobilityTypes),
   query('tipoMobilidade', 'string', 'Alias camelCase de tipo_mobilidade.', mobilityTypes),
-  query('tipo_deficiencia', 'string', 'Tipo de deficiência. Também aceito como tipoDeficiencia.'),
+  query('tipo_deficiencia', 'string', 'Tipo de deficiÃªncia. TambÃ©m aceito como tipoDeficiencia.'),
   query('tipoDeficiencia', 'string', 'Alias camelCase de tipo_deficiencia.'),
   query('gestante', 'boolean', 'Filtra pessoas gestantes quando true ou false.'),
   query('lactante', 'boolean', 'Filtra pessoas lactantes quando true ou false.'),
@@ -36,7 +36,7 @@ const familyFilterParameters = [
   query('data_alteracao', 'string', 'Data da alteracao do cadastro no formato YYYY-MM-DD. Tambem aceito como dataAlteracao.', undefined, undefined, 'date'),
   query('dataAlteracao', 'string', 'Alias camelCase de data_alteracao.', undefined, undefined, 'date'),
   query('status', 'string', 'Status do cadastro. Sem este filtro, exporta ativos e inativos.', ['ativo', 'inativo']),
-  query('prioridade', 'string', 'Prioridade de evacuação.', priorities)
+  query('prioridade', 'string', 'Prioridade de evacuaÃ§Ã£o.', priorities)
 ];
 
 // Relatorios aceitam apenas o recorte de filtros gerenciais definido para a exportacao CSV.
@@ -68,7 +68,7 @@ export const openApiDocument = {
   info: {
     title: 'GeoRisco WebAPI',
     version: '1.0.0',
-    description: 'Documentação Swagger/OpenAPI das rotas do backend GeoRisco Santo André.'
+    description: 'DocumentaÃ§Ã£o Swagger/OpenAPI das rotas do backend GeoRisco Santo AndrÃ©.'
   },
   servers: [
     {
@@ -77,15 +77,15 @@ export const openApiDocument = {
     }
   ],
   tags: [
-    { name: 'Infraestrutura', description: 'Rotas de saúde, telas técnicas e documentação.' },
-    { name: 'Famílias', description: 'Cadastro, consulta, edição e sincronização de famílias em áreas de risco.' },
-    { name: 'Saúde', description: 'Registro de vulnerabilidades de moradores.' },
-    { name: 'Fotos', description: 'Anexos fotográficos do cadastro familiar.' },
-    { name: 'Animais', description: 'Animais domésticos considerados no planejamento de resgate.' },
-    { name: 'Imóveis', description: 'Sinais observados em imóveis/moradias.' },
-    { name: 'Relatórios', description: 'Exportações gerenciais.' },
-    { name: 'Territórios', description: 'Leituras agregadas por território ou área de risco.' },
-    { name: 'Usuários', description: 'Permissões por perfil no protótipo.' }
+    { name: 'Infraestrutura', description: 'Rotas de saÃºde, telas tÃ©cnicas e documentaÃ§Ã£o.' },
+    { name: 'FamÃ­lias', description: 'Cadastro, consulta, ediÃ§Ã£o e sincronizaÃ§Ã£o de famÃ­lias em Ã¡reas de risco.' },
+    { name: 'SaÃºde', description: 'Registro de vulnerabilidades de moradores.' },
+    { name: 'Fotos', description: 'Anexos fotogrÃ¡ficos do cadastro familiar.' },
+    { name: 'Animais', description: 'Animais domÃ©sticos considerados no planejamento de resgate.' },
+    { name: 'ImÃ³veis', description: 'Sinais observados em imÃ³veis/moradias.' },
+    { name: 'RelatÃ³rios', description: 'ExportaÃ§Ãµes gerenciais.' },
+    { name: 'TerritÃ³rios', description: 'Leituras agregadas por territÃ³rio ou Ã¡rea de risco.' },
+    { name: 'UsuÃ¡rios', description: 'PermissÃµes por perfil no protÃ³tipo.' }
   ],
   components: {
     securitySchemes: {
@@ -93,19 +93,19 @@ export const openApiDocument = {
         type: 'apiKey',
         in: 'header',
         name: 'x-user-profile',
-        description: 'Perfil usado pelo protótipo: agente_campo, analista ou gestor.'
+        description: 'Perfil usado pelo protÃ³tipo: agente_campo, analista ou gestor.'
       },
       ProfessionalId: {
         type: 'apiKey',
         in: 'header',
         name: 'x-profissional-id',
-        description: 'Identificador do profissional usado em operações com auditoria.'
+        description: 'Identificador do profissional usado em operaÃ§Ãµes com auditoria.'
       }
     },
     parameters: {
-      FamilyId: positiveIntegerPath('id', 'Identificador numérico positivo da moradia/família.'),
-      PhotoId: positiveIntegerPath('fotoId', 'Identificador numérico positivo da foto.'),
-      TerritoryId: path('id', 'Identificador, nome ou setor do território.')
+      FamilyId: positiveIntegerPath('id', 'Identificador numÃ©rico positivo da moradia/famÃ­lia.'),
+      PhotoId: positiveIntegerPath('fotoId', 'Identificador numÃ©rico positivo da foto.'),
+      TerritoryId: path('id', 'Identificador, nome ou setor do territÃ³rio.')
     },
     schemas: {
       ErrorResponse: object({
@@ -118,7 +118,7 @@ export const openApiDocument = {
         }
       }),
       NotFoundResponse: object({
-        erro: { type: 'string', example: 'Rota não encontrada' },
+        erro: { type: 'string', example: 'Rota nÃ£o encontrada' },
         metodo: { type: 'string', example: 'GET' },
         rota: { type: 'string', example: '/rota-inexistente' }
       }),
@@ -134,7 +134,7 @@ export const openApiDocument = {
         observacao: { type: 'string', nullable: true, example: 'Necessita apoio para deslocamento' },
         necessitaMedicacao: { type: 'boolean', example: true },
         necessita_medicacao: { type: 'boolean', example: true, description: 'Alias snake_case de necessitaMedicacao.' },
-        medicacao: { type: 'string', nullable: true, example: 'Uso contínuo' },
+        medicacao: { type: 'string', nullable: true, example: 'Uso contÃ­nuo' },
         gestante: { type: 'boolean', example: false },
         periodoGestacional: { type: 'string', nullable: true, example: '24 semanas' },
         periodo_gestacional: { type: 'string', nullable: true, example: '24 semanas', description: 'Alias snake_case de periodoGestacional.' },
@@ -166,7 +166,7 @@ export const openApiDocument = {
         cor_raca: { type: 'string', nullable: true, example: 'parda', description: 'Alias snake_case de corRaca.' },
         estadoCivil: { type: 'string', nullable: true, example: 'solteira' },
         estado_civil: { type: 'string', nullable: true, example: 'solteira', description: 'Alias snake_case de estadoCivil.' },
-        nomePai: { type: 'string', nullable: true, example: 'José Silva' },
+        nomePai: { type: 'string', nullable: true, example: 'JosÃ© Silva' },
         nome_pai: { type: 'string', nullable: true, example: 'Jose Silva', description: 'Alias snake_case de nomePai.' },
         nomeMae: { type: 'string', nullable: true, example: 'Ana Silva' },
         nome_mae: { type: 'string', nullable: true, example: 'Ana Silva', description: 'Alias snake_case de nomeMae.' },
@@ -205,15 +205,15 @@ export const openApiDocument = {
         numero: { type: 'string', example: '100' },
         bairro: { type: 'string', example: 'Vila Teste' },
         complemento: { type: 'string', nullable: true, example: 'Casa 2' },
-        cidade: { type: 'string', example: 'Santo André' },
+        cidade: { type: 'string', example: 'Santo AndrÃ©' },
         cep: { type: 'string', nullable: true, example: '09000000' },
-        referencia: { type: 'string', nullable: true, example: 'Próximo à escola' },
+        referencia: { type: 'string', nullable: true, example: 'PrÃ³ximo Ã  escola' },
         estado: { type: 'string', example: 'SP' },
         coordenadas: { $ref: '#/components/schemas/Coordinates' },
         localizacaoManual: { type: 'boolean', example: false },
         localizacao_manual: { type: 'boolean', example: false, description: 'Alias snake_case de localizacaoManual.' },
-        justificativaLocalizacaoManual: { type: 'string', nullable: true, example: 'GPS indisponível em campo' },
-        justificativa_localizacao_manual: { type: 'string', nullable: true, example: 'GPS indisponível em campo', description: 'Alias snake_case de justificativaLocalizacaoManual.' }
+        justificativaLocalizacaoManual: { type: 'string', nullable: true, example: 'GPS indisponÃ­vel em campo' },
+        justificativa_localizacao_manual: { type: 'string', nullable: true, example: 'GPS indisponÃ­vel em campo', description: 'Alias snake_case de justificativaLocalizacaoManual.' }
       // Ajuste atual: somente bairro e coordenadas sao obrigatorios no endereco de cadastro.
       }, ['bairro', 'coordenadas']),
       Construction: object({
@@ -234,14 +234,16 @@ export const openApiDocument = {
       RiskAssessment: object({
         areaRisco: { type: 'string', example: 'Setor 1' },
         area_risco: { type: 'string', example: 'Setor 1', description: 'Alias snake_case de areaRisco.' },
-        observacoes: { type: 'string', nullable: true, example: 'Talude próximo' },
+        observacoes: { type: 'string', nullable: true, example: 'Talude prÃ³ximo' },
+        sinaisRisco: { type: 'string', nullable: true, example: 'Deslizamento, Inundacao' },
+        sinais_risco: { type: 'string', nullable: true, example: 'Deslizamento, Inundacao', description: 'Alias para sinaisRisco, persistido em historico_ocorrencias.' },
         historicoOcorrencias: { type: 'string', nullable: true, example: 'Deslizamento em 2024' },
         historico_ocorrencias: { type: 'string', nullable: true, example: 'Deslizamento em 2024', description: 'Alias snake_case de historicoOcorrencias.' }
       }),
       Photo: object({
         id: { type: 'string', example: '99', readOnly: true },
         tipo: { type: 'string', enum: photoTypes, example: 'fachada' },
-        url: { type: 'string', format: 'uri', example: 'https://exemplo.local/foto.jpg' }
+        url: { type: 'string', format: 'uri', example: 'https://exemplo.local/foto.jpg' },
       }, ['tipo', 'url']),
       Animal: object({
         id: { type: 'string', example: '4', readOnly: true },
@@ -264,15 +266,15 @@ export const openApiDocument = {
         numero: { type: 'string', example: '100' },
         bairro: { type: 'string', example: 'Vila Teste' },
         complemento: { type: 'string', nullable: true, example: 'Casa 2' },
-        cidade: { type: 'string', example: 'Santo André' },
+        cidade: { type: 'string', example: 'Santo AndrÃ©' },
         cep: { type: 'string', nullable: true, example: '09000000' },
-        referencia: { type: 'string', nullable: true, example: 'Próximo à escola' },
+        referencia: { type: 'string', nullable: true, example: 'PrÃ³ximo Ã  escola' },
         estado: { type: 'string', example: 'SP' },
         coordenadas: { $ref: '#/components/schemas/Coordinates' },
         localizacaoManual: { type: 'boolean', example: false },
         localizacao_manual: { type: 'boolean', example: false, description: 'Alias snake_case de localizacaoManual.' },
-        justificativaLocalizacaoManual: { type: 'string', nullable: true, example: 'GPS indisponível em campo' },
-        justificativa_localizacao_manual: { type: 'string', nullable: true, example: 'GPS indisponível em campo', description: 'Alias snake_case de justificativaLocalizacaoManual.' }
+        justificativaLocalizacaoManual: { type: 'string', nullable: true, example: 'GPS indisponÃ­vel em campo' },
+        justificativa_localizacao_manual: { type: 'string', nullable: true, example: 'GPS indisponÃ­vel em campo', description: 'Alias snake_case de justificativaLocalizacaoManual.' }
       }),
       ConstructionPatch: object({
         numeroPavimentos: { type: 'string', example: '1' },
@@ -291,7 +293,9 @@ export const openApiDocument = {
       RiskAssessmentPatch: object({
         areaRisco: { type: 'string', example: 'Setor 1' },
         area_risco: { type: 'string', example: 'Setor 1', description: 'Alias snake_case de areaRisco.' },
-        observacoes: { type: 'string', nullable: true, example: 'Talude próximo' },
+        observacoes: { type: 'string', nullable: true, example: 'Talude prÃ³ximo' },
+        sinaisRisco: { type: 'string', nullable: true, example: 'Deslizamento, Inundacao' },
+        sinais_risco: { type: 'string', nullable: true, example: 'Deslizamento, Inundacao', description: 'Alias para sinaisRisco, persistido em historico_ocorrencias.' },
         historicoOcorrencias: { type: 'string', nullable: true, example: 'Deslizamento em 2024' },
         historico_ocorrencias: { type: 'string', nullable: true, example: 'Deslizamento em 2024', description: 'Alias snake_case de historicoOcorrencias.' }
       }),
@@ -320,8 +324,8 @@ export const openApiDocument = {
       }),
       MemberPatch: object({
         id: { type: 'string', example: '10' },
-        nomeCompleto: { type: 'string', example: 'João Silva' },
-        nome_completo: { type: 'string', example: 'João Silva', description: 'Alias snake_case de nomeCompleto.' },
+        nomeCompleto: { type: 'string', example: 'JoÃ£o Silva' },
+        nome_completo: { type: 'string', example: 'JoÃ£o Silva', description: 'Alias snake_case de nomeCompleto.' },
         dataNascimento: { type: 'string', format: 'date', example: '2015-08-20' },
         data_nascimento: { type: 'string', format: 'date', example: '2015-08-20', description: 'Alias snake_case de dataNascimento.' },
         sexo: { type: 'string', enum: ['masculino', 'feminino', 'nao_informado'], example: 'masculino' },
@@ -352,7 +356,7 @@ export const openApiDocument = {
         campoAlterado: { type: 'string', example: 'status' },
         valorAnterior: { nullable: true, example: 'ativo' },
         valorNovo: { nullable: true, example: 'inativo' },
-        motivoAlteracao: { type: 'string', example: 'Atualização em campo' },
+        motivoAlteracao: { type: 'string', example: 'AtualizaÃ§Ã£o em campo' },
         dataAlteracao: { type: 'string', format: 'date-time', example: '2026-05-29T12:00:00.000Z' },
         statusVinculo: { type: 'string', nullable: true, example: 'historico' },
         dataInicio: { type: 'string', nullable: true, example: null },
@@ -401,8 +405,8 @@ export const openApiDocument = {
       UpdateFamilyRequest: object({
         idProfissional: { type: 'integer', minimum: 1, example: 1 },
         id_profissional: { type: 'integer', minimum: 1, example: 1, description: 'Alias snake_case de idProfissional.' },
-        motivoAlteracao: { type: 'string', example: 'Atualização em campo' },
-        motivo_alteracao: { type: 'string', example: 'Atualização em campo', description: 'Alias snake_case de motivoAlteracao.' },
+        motivoAlteracao: { type: 'string', example: 'AtualizaÃ§Ã£o em campo' },
+        motivo_alteracao: { type: 'string', example: 'AtualizaÃ§Ã£o em campo', description: 'Alias snake_case de motivoAlteracao.' },
         baseVersion: { type: 'integer', minimum: 1, example: 3 },
         base_version: { type: 'integer', minimum: 1, example: 3, description: 'Alias snake_case de baseVersion.' },
         clientMutationId: { type: 'string', example: 'mutacao-local-001' },
@@ -447,7 +451,7 @@ export const openApiDocument = {
             type: 'array',
             items: object({
               idMoradia: { type: 'string', example: '2' },
-              responsavel: { type: 'string', example: 'João Silva' }
+              responsavel: { type: 'string', example: 'JoÃ£o Silva' }
             })
           }
         })
@@ -469,7 +473,7 @@ export const openApiDocument = {
         cadastros: { type: 'array', items: { $ref: '#/components/schemas/CreateFamilyRequest' }, minItems: 1 }
       }, ['cadastros']),
       SyncResponse: object({
-        mensagem: { type: 'string', example: 'Sincronização finalizada' },
+        mensagem: { type: 'string', example: 'SincronizaÃ§Ã£o finalizada' },
         resultado: object({
           totalRecebidos: { type: 'integer', example: 2 },
           totalSucesso: { type: 'integer', example: 1 },
@@ -557,8 +561,8 @@ export const openApiDocument = {
         id_chefe_destino: { type: 'string', example: '20', description: 'Alias snake_case de idChefeDestino.' },
         idProfissional: { type: 'integer', example: 1 },
         id_profissional: { type: 'integer', example: 1, description: 'Alias snake_case de idProfissional.' },
-        motivoAlteracao: { type: 'string', example: 'Mudança de endereço' },
-        motivo_alteracao: { type: 'string', example: 'Mudança de endereço', description: 'Alias snake_case de motivoAlteracao.' }
+        motivoAlteracao: { type: 'string', example: 'MudanÃ§a de endereÃ§o' },
+        motivo_alteracao: { type: 'string', example: 'MudanÃ§a de endereÃ§o', description: 'Alias snake_case de motivoAlteracao.' }
       }),
       TerritorySummary: object({
         territorio: { type: 'string', example: 'Setor 1' },
@@ -580,11 +584,11 @@ export const openApiDocument = {
       })
     },
     responses: {
-      BadRequest: error(400, 'Requisição inválida ou violação de regra de negócio.'),
-      Forbidden: error(403, 'Perfil sem permissão ou cadastro inativo.'),
-      NotFound: error(404, 'Recurso não encontrado.'),
+      BadRequest: error(400, 'RequisiÃ§Ã£o invÃ¡lida ou violaÃ§Ã£o de regra de negÃ³cio.'),
+      Forbidden: error(403, 'Perfil sem permissÃ£o ou cadastro inativo.'),
+      NotFound: error(404, 'Recurso nÃ£o encontrado.'),
       Conflict: error(409, 'Conflito de estado do recurso.'),
-      InternalError: error(500, 'Erro interno ou falha de persistência.')
+      InternalError: error(500, 'Erro interno ou falha de persistÃªncia.')
     }
   },
   paths: {
@@ -594,13 +598,13 @@ export const openApiDocument = {
       })
     },
     '/docs/swagger.json': {
-      get: op('Infraestrutura', 'Obter especificação OpenAPI', 'Retorna o contrato OpenAPI 3.0 usado pelo Swagger UI.', {}, {
+      get: op('Infraestrutura', 'Obter especificaÃ§Ã£o OpenAPI', 'Retorna o contrato OpenAPI 3.0 usado pelo Swagger UI.', {}, {
         200: json('Documento OpenAPI retornado.', { type: 'object' })
       })
     },
     '/health': {
-      get: op('Infraestrutura', 'Verificar saúde da API', 'Confirma que a WebAPI subiu e informa a configuração de banco detectada.', {}, {
-        200: json('API disponível.', object({
+      get: op('Infraestrutura', 'Verificar saÃºde da API', 'Confirma que a WebAPI subiu e informa a configuraÃ§Ã£o de banco detectada.', {}, {
+        200: json('API disponÃ­vel.', object({
           status: { type: 'string', example: 'ok' },
           service: { type: 'string', example: 'GeoRisco WebAPI' },
           timestamp: { type: 'string', format: 'date-time' },
@@ -609,39 +613,39 @@ export const openApiDocument = {
       })
     },
     '/familias': {
-      get: op('Famílias', 'Listar cadastros de famílias', 'Lista famílias com paginação e filtros por território, risco, vulnerabilidade e prioridade.', { parameters: familyFilterParameters }, {
+      get: op('FamÃ­lias', 'Listar cadastros de famÃ­lias', 'Lista famÃ­lias com paginaÃ§Ã£o e filtros por territÃ³rio, risco, vulnerabilidade e prioridade.', { parameters: familyFilterParameters }, {
         200: json('Listagem retornada.', { $ref: '#/components/schemas/ListFamiliesResponse' }),
         400: refResponse('BadRequest'),
         500: refResponse('InternalError')
       }),
-      post: op('Famílias', 'Cadastrar família em área de risco', 'Cria o agregado de moradia, endereço, construção, avaliação de risco, responsável, membros, fotos e animais.', {
+      post: op('FamÃ­lias', 'Cadastrar famÃ­lia em Ã¡rea de risco', 'Cria o agregado de moradia, endereÃ§o, construÃ§Ã£o, avaliaÃ§Ã£o de risco, responsÃ¡vel, membros, fotos e animais.', {
         requestBody: body('#/components/schemas/CreateFamilyRequest')
       }, {
-        201: json('Família cadastrada.', messageWith('familia', '#/components/schemas/FamilyAggregate', 'Família cadastrada com sucesso')),
+        201: json('FamÃ­lia cadastrada.', messageWith('familia', '#/components/schemas/FamilyAggregate', 'FamÃ­lia cadastrada com sucesso')),
         400: refResponse('BadRequest'),
         500: refResponse('InternalError')
       })
     },
     '/familias/sincronizar': {
-      post: op('Famílias', 'Sincronizar cadastros offline', 'Recebe lote de cadastros offline com resultado individual por item, permitindo falhas parciais.', {
+      post: op('FamÃ­lias', 'Sincronizar cadastros offline', 'Recebe lote de cadastros offline com resultado individual por item, permitindo falhas parciais.', {
         requestBody: body('#/components/schemas/SyncRequest')
       }, {
-        200: json('Sincronização concluída.', { $ref: '#/components/schemas/SyncResponse' }),
+        200: json('SincronizaÃ§Ã£o concluÃ­da.', { $ref: '#/components/schemas/SyncResponse' }),
         400: refResponse('BadRequest'),
         500: refResponse('InternalError')
       })
     },
     '/familias/sincronizar-operacoes': {
-      post: op('Famílias', 'Sincronizar fila de operacoes offline', 'Recebe fila de operacoes feitas offline, processa cada item individualmente e sinaliza conflitos por versao sem derrubar o lote.', {
+      post: op('FamÃ­lias', 'Sincronizar fila de operacoes offline', 'Recebe fila de operacoes feitas offline, processa cada item individualmente e sinaliza conflitos por versao sem derrubar o lote.', {
         requestBody: body('#/components/schemas/SyncOperationsRequest')
       }, {
-        200: json('Sincronização de operações concluída.', { $ref: '#/components/schemas/SyncOperationsResponse' }),
+        200: json('SincronizaÃ§Ã£o de operaÃ§Ãµes concluÃ­da.', { $ref: '#/components/schemas/SyncOperationsResponse' }),
         400: refResponse('BadRequest'),
         500: refResponse('InternalError')
       })
     },
     '/familias/prioridade': {
-      post: op('Famílias', 'Calcular prioridade de evacuação', 'Calcula prioridade e pontuação sem persistir cadastro.', {
+      post: op('FamÃ­lias', 'Calcular prioridade de evacuaÃ§Ã£o', 'Calcula prioridade e pontuaÃ§Ã£o sem persistir cadastro.', {
         requestBody: body('#/components/schemas/PriorityRequest')
       }, {
         200: json('Prioridade calculada.', { $ref: '#/components/schemas/PriorityResponse' }),
@@ -649,21 +653,21 @@ export const openApiDocument = {
       })
     },
     '/familias/mapa': {
-      get: op('Famílias', 'Listar pontos georreferenciados para mapa', 'Retorna famílias com coordenadas e alerta cadastros sem localização.', { parameters: familyFilterParameters }, {
+      get: op('FamÃ­lias', 'Listar pontos georreferenciados para mapa', 'Retorna famÃ­lias com coordenadas e alerta cadastros sem localizaÃ§Ã£o.', { parameters: familyFilterParameters }, {
         200: json('Pontos retornados.', { $ref: '#/components/schemas/MapResponse' }),
         400: refResponse('BadRequest'),
         500: refResponse('InternalError')
       })
     },
     '/familias/busca': {
-      get: op('Famílias', 'Buscar famílias por filtros operacionais', 'Busca famílias e ordena os resultados por prioridade e pontuação.', { parameters: familyFilterParameters }, {
+      get: op('FamÃ­lias', 'Buscar famÃ­lias por filtros operacionais', 'Busca famÃ­lias e ordena os resultados por prioridade e pontuaÃ§Ã£o.', { parameters: familyFilterParameters }, {
         200: json('Busca retornada.', { $ref: '#/components/schemas/SearchFamiliesResponse' }),
         400: refResponse('BadRequest'),
         500: refResponse('InternalError')
       })
     },
     '/familias/desatualizadas': {
-      get: op('Famílias', 'Listar cadastros desatualizados', 'Retorna cadastros sem atualização há mais de 12 meses a partir da data de referência.', {
+      get: op('FamÃ­lias', 'Listar cadastros desatualizados', 'Retorna cadastros sem atualizaÃ§Ã£o hÃ¡ mais de 12 meses a partir da data de referÃªncia.', {
         parameters: [query('data_referencia', 'string', 'Data base em formato YYYY-MM-DD. Quando ausente, usa a data atual do servidor.', undefined, undefined, 'date')]
       }, {
         200: json('Cadastros desatualizados retornados.', object({
@@ -676,10 +680,10 @@ export const openApiDocument = {
       })
     },
     '/familias/{id}/historico': {
-      get: op('Famílias', 'Consultar histórico de alterações', 'Retorna histórico operacional de alterações vinculadas a uma família.', {
+      get: op('FamÃ­lias', 'Consultar histÃ³rico de alteraÃ§Ãµes', 'Retorna histÃ³rico operacional de alteraÃ§Ãµes vinculadas a uma famÃ­lia.', {
         parameters: [{ $ref: '#/components/parameters/FamilyId' }]
       }, {
-        200: json('Histórico retornado.', object({
+        200: json('HistÃ³rico retornado.', object({
           total: { type: 'integer', example: 1 },
           historicoAlteracao: { type: 'array', items: { $ref: '#/components/schemas/HistoryEntry' } }
         })),
@@ -690,15 +694,15 @@ export const openApiDocument = {
       })
     },
     '/familias/{id}': {
-      get: op('Famílias', 'Consultar família por ID', 'Retorna o agregado completo da família/moradia informada.', {
+      get: op('FamÃ­lias', 'Consultar famÃ­lia por ID', 'Retorna o agregado completo da famÃ­lia/moradia informada.', {
         parameters: [{ $ref: '#/components/parameters/FamilyId' }]
       }, {
-        200: json('Família encontrada.', object({ familia: { $ref: '#/components/schemas/FamilyAggregate' } })),
+        200: json('FamÃ­lia encontrada.', object({ familia: { $ref: '#/components/schemas/FamilyAggregate' } })),
         400: refResponse('BadRequest'),
         404: refResponse('NotFound'),
         500: refResponse('InternalError')
       }),
-      put: op('Famílias', 'Atualizar cadastro completo', 'Atualiza partes do agregado de família e registra histórico por diferença antes/depois.', {
+      put: op('FamÃ­lias', 'Atualizar cadastro completo', 'Atualiza partes do agregado de famÃ­lia e registra histÃ³rico por diferenÃ§a antes/depois.', {
         parameters: [{ $ref: '#/components/parameters/FamilyId' }],
         requestBody: body('#/components/schemas/UpdateFamilyRequest')
       }, {
@@ -711,7 +715,7 @@ export const openApiDocument = {
       })
     },
     '/familias/{id}/saude': {
-      post: op('Saúde', 'Registrar saúde e vulnerabilidades', 'Registra vulnerabilidade de um morador e retorna a família com prioridade atualizada.', {
+      post: op('SaÃºde', 'Registrar saÃºde e vulnerabilidades', 'Registra vulnerabilidade de um morador e retorna a famÃ­lia com prioridade atualizada.', {
         parameters: [{ $ref: '#/components/parameters/FamilyId' }],
         requestBody: body('#/components/schemas/HealthRequest')
       }, {
@@ -738,7 +742,7 @@ export const openApiDocument = {
       })
     },
     '/familias/{id}/fotos/{fotoId}': {
-      delete: op('Fotos', 'Remover foto do cadastro', 'Remove uma foto vinculada à família, respeitando permissão de edição.', {
+      delete: op('Fotos', 'Remover foto do cadastro', 'Remove uma foto vinculada Ã  famÃ­lia, respeitando permissÃ£o de ediÃ§Ã£o.', {
         parameters: [{ $ref: '#/components/parameters/FamilyId' }, { $ref: '#/components/parameters/PhotoId' }]
       }, {
         200: json('Foto removida.', object({
@@ -753,7 +757,7 @@ export const openApiDocument = {
       })
     },
     '/familias/{id}/animais': {
-      post: op('Animais', 'Registrar animais domésticos', 'Registra animais da família para planejamento de logística de resgate.', {
+      post: op('Animais', 'Registrar animais domÃ©sticos', 'Registra animais da famÃ­lia para planejamento de logÃ­stica de resgate.', {
         parameters: [{ $ref: '#/components/parameters/FamilyId' }],
         requestBody: {
           required: true,
@@ -780,11 +784,11 @@ export const openApiDocument = {
       })
     },
     '/familias/{id}/responsavel': {
-      put: op('Famílias', 'Atualizar responsável familiar', 'Atualiza dados do chefe de família/responsável e registra histórico da alteração.', {
+      put: op('FamÃ­lias', 'Atualizar responsÃ¡vel familiar', 'Atualiza dados do chefe de famÃ­lia/responsÃ¡vel e registra histÃ³rico da alteraÃ§Ã£o.', {
         parameters: [{ $ref: '#/components/parameters/FamilyId' }],
         requestBody: body('#/components/schemas/ResponsiblePatch')
       }, {
-        200: json('Responsável atualizado.', messageWithHistory('Responsável atualizado com sucesso')),
+        200: json('ResponsÃ¡vel atualizado.', messageWithHistory('ResponsÃ¡vel atualizado com sucesso')),
         400: refResponse('BadRequest'),
         403: refResponse('Forbidden'),
         404: refResponse('NotFound'),
@@ -793,11 +797,11 @@ export const openApiDocument = {
       })
     },
     '/familias/{id}/residencia': {
-      put: op('Famílias', 'Atualizar residência', 'Atualiza endereço, construção e avaliação de risco de uma moradia.', {
+      put: op('FamÃ­lias', 'Atualizar residÃªncia', 'Atualiza endereÃ§o, construÃ§Ã£o e avaliaÃ§Ã£o de risco de uma moradia.', {
         parameters: [{ $ref: '#/components/parameters/FamilyId' }],
         requestBody: body('#/components/schemas/UpdateFamilyRequest')
       }, {
-        200: json('Residência atualizada.', messageWithHistory('Residência atualizada com sucesso')),
+        200: json('ResidÃªncia atualizada.', messageWithHistory('ResidÃªncia atualizada com sucesso')),
         400: refResponse('BadRequest'),
         403: refResponse('Forbidden'),
         404: refResponse('NotFound'),
@@ -806,7 +810,7 @@ export const openApiDocument = {
       })
     },
     '/familias/{id}/transferir-moradores': {
-      post: op('Famílias', 'Transferir moradores', 'Transfere moradores de uma moradia para outra, mantendo histórico de alteração.', {
+      post: op('FamÃ­lias', 'Transferir moradores', 'Transfere moradores de uma moradia para outra, mantendo histÃ³rico de alteraÃ§Ã£o.', {
         parameters: [{ $ref: '#/components/parameters/FamilyId' }],
         requestBody: body('#/components/schemas/TransferResidentsRequest')
       }, {
@@ -822,7 +826,7 @@ export const openApiDocument = {
       })
     },
     '/familias/{id}/inativar': {
-      put: op('Famílias', 'Inativar cadastro', 'Inativa a moradia sem excluir permanentemente os dados.', {
+      put: op('FamÃ­lias', 'Inativar cadastro', 'Inativa a moradia sem excluir permanentemente os dados.', {
         parameters: [{ $ref: '#/components/parameters/FamilyId' }],
         requestBody: {
           required: true,
@@ -830,7 +834,7 @@ export const openApiDocument = {
             'application/json': {
               schema: object({
                 idProfissional: { type: 'integer', example: 1 },
-                motivoAlteracao: { type: 'string', example: 'Família removida da área de risco' }
+                motivoAlteracao: { type: 'string', example: 'FamÃ­lia removida da Ã¡rea de risco' }
               }, ['idProfissional'])
             }
           }
@@ -845,7 +849,7 @@ export const openApiDocument = {
       })
     },
     '/imoveis/{id}/sinais-risco': {
-      post: op('Imóveis', 'Registrar sinais de risco do imóvel', 'Registra sinais observados no local e, opcionalmente, uma foto do tipo sinal_risco.', {
+      post: op('ImÃ³veis', 'Registrar sinais de risco do imÃ³vel', 'Registra sinais observados no local e, opcionalmente, uma foto do tipo sinal_risco.', {
         parameters: [{ $ref: '#/components/parameters/FamilyId' }],
         requestBody: {
           required: true,
@@ -876,12 +880,12 @@ export const openApiDocument = {
       })
     },
     '/relatorios/exportar': {
-      get: op('Relatórios', 'Exportar relatório CSV', 'Gera arquivo CSV com famílias filtradas. Disponível para analista e gestor.', { parameters: reportFilterParameters }, {
+      get: op('RelatÃ³rios', 'Exportar relatÃ³rio CSV', 'Gera arquivo CSV com famÃ­lias filtradas. DisponÃ­vel para analista e gestor.', { parameters: reportFilterParameters }, {
         200: {
           description: 'CSV gerado.',
           content: {
             'text/csv': {
-              schema: { type: 'string', example: '"ID";"Responsável";"Bairro";"Área de Risco";"Grau de Risco";"Prioridade";"Total de Moradores";"Status"' }
+              schema: { type: 'string', example: '"ID";"ResponsÃ¡vel";"Bairro";"Ãrea de Risco";"Grau de Risco";"Prioridade";"Total de Moradores";"Status"' }
             }
           },
           headers: {
@@ -897,7 +901,7 @@ export const openApiDocument = {
       })
     },
     '/territorios/{id}/resumo': {
-      get: op('Territórios', 'Resumo de território monitorado', 'Retorna quantidade de pessoas, famílias e perfis prioritários de um território/setor.', {
+      get: op('TerritÃ³rios', 'Resumo de territÃ³rio monitorado', 'Retorna quantidade de pessoas, famÃ­lias e perfis prioritÃ¡rios de um territÃ³rio/setor.', {
         parameters: [{ $ref: '#/components/parameters/TerritoryId' }]
       }, {
         200: json('Resumo retornado.', object({ resumo: { $ref: '#/components/schemas/TerritorySummary' } })),
@@ -905,10 +909,10 @@ export const openApiDocument = {
       })
     },
     '/usuarios/permissoes': {
-      get: op('Usuários', 'Consultar permissões do perfil', 'Retorna o perfil reconhecido pela API e sua lista de permissões no protótipo. Quando query e header são enviados juntos, a query `perfil` tem precedência nessa rota.', {
-        parameters: [query('perfil', 'string', 'Perfil consultado. Também pode ser enviado no header x-user-profile; a query tem precedência.', userProfiles)]
+      get: op('UsuÃ¡rios', 'Consultar permissÃµes do perfil', 'Retorna o perfil reconhecido pela API e sua lista de permissÃµes no protÃ³tipo. Quando query e header sÃ£o enviados juntos, a query `perfil` tem precedÃªncia nessa rota.', {
+        parameters: [query('perfil', 'string', 'Perfil consultado. TambÃ©m pode ser enviado no header x-user-profile; a query tem precedÃªncia.', userProfiles)]
       }, {
-        200: json('Permissões retornadas.', object({
+        200: json('PermissÃµes retornadas.', object({
           perfil: { type: 'string', enum: userProfiles, example: 'analista' },
           permissoes: { type: 'array', items: { type: 'string' }, example: ['familias:consultar', 'relatorios:exportar'] }
         }))
@@ -919,7 +923,7 @@ export const openApiDocument = {
 
 function op(tag: string, summary: string, description: string, extra: Record<string, unknown>, responses: Record<number, unknown>) {
 
-  // Helper para manter tags, resumo, descrição e respostas com o mesmo formato em todas as rotas.
+  // Helper para manter tags, resumo, descriÃ§Ã£o e respostas com o mesmo formato em todas as rotas.
 
  
   return {
@@ -961,7 +965,7 @@ function path(name: string, description: string) {
 
 function positiveIntegerPath(name: string, description: string) {
 
-  // Variante para IDs numéricos positivos usados nas rotas principais.
+  // Variante para IDs numÃ©ricos positivos usados nas rotas principais.
 
   return {
     name,
@@ -974,7 +978,7 @@ function positiveIntegerPath(name: string, description: string) {
 
 function query(name: string, type: string, description: string, values?: string[], minimum?: number, format?: string) {
 
-  // Define parâmetros de query com suporte opcional a enum, mínimo e formato.
+  // Define parÃ¢metros de query com suporte opcional a enum, mÃ­nimo e formato.
 
   return {
     name,
@@ -1055,7 +1059,7 @@ function messageWith(name: string, ref: string, message: string) {
 
 function messageWithHistory(message: string) {
 
-  // Schema comum para updates que devolvem família e histórico de alteração.
+  // Schema comum para updates que devolvem famÃ­lia e histÃ³rico de alteraÃ§Ã£o.
 
   return object({
     mensagem: { type: 'string', example: message },

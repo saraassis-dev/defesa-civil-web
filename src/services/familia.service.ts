@@ -458,7 +458,7 @@ export async function updateResidence(familyId: string, dto: UpdateFamilyDto, ac
 }
 
 export async function registerRiskSigns(moradiaId: string, dto: UpdateFamilyDto & { foto?: PhotoDto }, actor?: Actor) {
-  // Sinais de risco podem atualizar a avaliacao e anexar uma foto classificada como sinal_risco.
+  // Sinais de risco atualizam a avaliacao; foto opcional fica apenas como anexo visual.
   await assertNoVersionConflict(moradiaId, dto);
   await familyRepository.upsertRiskAssessment(moradiaId, dto.avaliacaoRisco || {});
   if (dto.foto) await addPhoto(moradiaId, { ...dto.foto, tipo: 'sinal_risco' }, actor, false);
