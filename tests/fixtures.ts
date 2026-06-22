@@ -15,7 +15,7 @@ export function familyDto(overrides: Partial<CreateFamilyDto> = {}): CreateFamil
       tipoConstrucao: 'alvenaria',
       usoImovel: 'residencial',
       condicaoOcupacao: 'proprio',
-      grauRisco: 'R2'
+      grauRisco: 'R1'
     },
     avaliacaoRisco: { areaRisco: 'Setor 1' },
     responsavel: {
@@ -41,7 +41,7 @@ export function familyAggregate(overrides: Partial<FamilyAggregate> = {}): Famil
       destinoEvacuacao: null,
       meioRecebimentoAlerta: null,
       possuiVeiculo: null,
-      grauRisco: 'R2',
+      grauRisco: 'R1',
       areaRisco: 'Setor 1',
       bairro: 'Centro'
     },
@@ -59,7 +59,7 @@ export function familyAggregate(overrides: Partial<FamilyAggregate> = {}): Famil
     animais: [],
     historicoAlteracao: [],
     prioridadeEvacuacao: 'baixa',
-    pontuacaoPrioridade: 20,
+    pontuacaoPrioridade: 10,
     totalMoradores: 1,
     criadoEm: '2026-06-01T10:00:00.000Z',
     versao: 1,

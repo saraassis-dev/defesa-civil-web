@@ -116,7 +116,7 @@ test('[POST /familias][RN14] rejeita localizacao manual sem justificativa', asyn
   await server.close();
 });
 
-test('[POST /familias][RF005/RN07] rejeita grau de risco fora de R1-R4', async () => {
+test('[POST /familias][RF005/RN07] rejeita grau de risco fora das opções válidas', async () => {
   // Arrange
   const createFamilyMock = mockCreateFamilyRepository();
   const server = await startTestServer();
@@ -130,7 +130,7 @@ test('[POST /familias][RF005/RN07] rejeita grau de risco fora de R1-R4', async (
 
   // Assert
   assert.equal(response.status, 400);
-  assert.ok(body.detalhes.includes('construcao.grauRisco deve ser R1, R2, R3 ou R4 (RN07)'));
+  assert.ok(body.detalhes.includes('construcao.grauRisco deve ser R1, R3 ou R4 (RN07)'));
   assert.equal(createFamilyMock.mock.callCount(), 0);
   await server.close();
 });

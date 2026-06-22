@@ -430,7 +430,7 @@ test('[GET /familias][RF010] retorna 400 para filtros invalidos', async () => {
   assert.equal(response.status, 400);
   assert.equal(body.erro, 'Filtros invalidos');
   assert.ok(body.detalhes.includes('pagina deve ser um numero inteiro positivo'));
-  assert.ok(body.detalhes.includes('grau_risco deve ser R1, R2, R3 ou R4'));
+  assert.ok(body.detalhes.includes('grau_risco deve ser R1, R3 ou R4'));
   assert.ok(body.detalhes.includes('gestante deve ser true ou false'));
   await server.close();
 });
@@ -454,7 +454,7 @@ test('[PUT /familias/:id][RF017] retorna 400 para payload de atualizacao invalid
 
   assert.equal(response.status, 400);
   assert.equal(body.erro, 'Dados invalidos para atualizacao do cadastro');
-  assert.ok(body.detalhes.includes('construcao.grauRisco deve ser R1, R2, R3 ou R4 (RN07)'));
+  assert.ok(body.detalhes.includes('construcao.grauRisco deve ser R1, R3 ou R4 (RN07)'));
   assert.ok(body.detalhes.includes('responsavel.sexo deve ser masculino, feminino ou nao_informado'));
   await server.close();
 });

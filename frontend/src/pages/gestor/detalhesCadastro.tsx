@@ -36,6 +36,7 @@ type Cadastro = {
   pontoReferencia: string;
   email: string;
   possuiVeiculo: string;
+  grauRisco: string;
   nomeMae: string;
   nomePai: string;
   sexo: string;
@@ -161,6 +162,17 @@ function tipoPrioridade(value: unknown): Prioridade["tipo"] {
   return prioridade === "maxima" ? "maxima" : prioridade === "media" ? "media" : prioridade === "alta" ? "alta" : "baixa";
 }
 
+function formatarGrauRisco(value: unknown) {
+  const grau = String(value ?? "R1").trim().toUpperCase();
+  const labels: Record<string, string> = {
+    R1: "Sem risco",
+    R3: "Alto-R3",
+    R4: "Muito alto-R4",
+  };
+
+  return labels[grau] ?? "Nao informado";
+}
+
 function primeiraFotoAnimal(animal: any) {
   // Ajuste atual: aceita fotos vindas tanto do cadastro offline quanto do formato salvo no banco.
   if (typeof animal.fotoUrl === "string" && animal.fotoUrl) return animal.fotoUrl;
@@ -214,6 +226,7 @@ function mapearFamiliaParaCadastro(familia: any): Cadastro {
   const responsavel = familia.responsavel ?? {};
   const vulnerabilidade = responsavel.vulnerabilidade ?? {};
   const prioridade = familia.prioridadeEvacuacao ?? "baixa";
+  const fotos = Array.isArray(familia.fotos) ? familia.fotos : [];
 
   return {
     nomeCompleto: formatarValor(responsavel.nomeCompleto),
@@ -229,6 +242,7 @@ function mapearFamiliaParaCadastro(familia: any): Cadastro {
     possuiVeiculo: familia.moradia?.possuiVeiculo === null || familia.moradia?.possuiVeiculo === undefined
       ? "Não informado"
       : familia.moradia.possuiVeiculo ? "Sim" : "Não",
+    grauRisco: formatarGrauRisco(familia.construcao?.grauRisco ?? familia.construcao?.grau_risco ?? familia.moradia?.grauRisco),
     nomeMae: formatarValor(responsavel.nomeMae),
     nomePai: formatarValor(responsavel.nomePai),
     sexo: formatarValor(responsavel.sexo),
@@ -246,6 +260,10 @@ function mapearFamiliaParaCadastro(familia: any): Cadastro {
     tempoLactante: formatarValor(vulnerabilidade.periodoAmamentacao),
     observacoes: juntarObservacoes(familia.avaliacaoRisco?.observacoes, familia.avaliacao_risco?.observacoes),
     historicoOcorrencias: juntarObservacoes(
+      familia.avaliacaoRisco?.sinaisRisco,
+      familia.avaliacaoRisco?.sinais_risco,
+      familia.avaliacao_risco?.sinaisRisco,
+      familia.avaliacao_risco?.sinais_risco,
       familia.avaliacaoRisco?.historicoOcorrencias,
       familia.avaliacaoRisco?.historico_ocorrencias,
       familia.avaliacao_risco?.historicoOcorrencias,
@@ -257,7 +275,7 @@ function mapearFamiliaParaCadastro(familia: any): Cadastro {
       vulnerabilidade.doencasCronicas
     ),
     prioridades: [{ nome: formatarPrioridade(prioridade), tipo: tipoPrioridade(prioridade) }],
-    fotos: (familia.fotos ?? []).map((foto: any) => ({
+    fotos: fotos.map((foto: any) => ({
       url: foto.url,
       tipo: formatarValor(foto.tipo, "Foto"),
     })).filter((foto: { url: string }) => Boolean(foto.url)),
@@ -402,6 +420,8 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onArq
               <InfoField label="Coordenadas" value={cadastro.coordenadas} />
               <InfoField label="Ponto de referência" value={cadastro.pontoReferencia} />
               <InfoField label="E-mail" value={cadastro.email} />
+              <InfoField label="Grau de risco da casa" value={cadastro.grauRisco} />
+              <InfoField label="Sinais de risco" value={cadastro.historicoOcorrencias} large />
               <InfoField label="Possui veículo?" value={cadastro.possuiVeiculo} />
             </div>
 
@@ -452,7 +472,6 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onArq
             <InfoField label="Tempo de lactante" value={cadastro.tempoLactante} />
             <InfoField label="Observacoes da saude" value={cadastro.observacoesSaude} large />
             <InfoField label="Observacoes da avaliacao de risco" value={cadastro.observacoes} large />
-            <InfoField label="Historico de ocorrencias" value={cadastro.historicoOcorrencias} large />
           </section>
 
           <section className="familia-section">

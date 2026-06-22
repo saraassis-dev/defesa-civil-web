@@ -22,7 +22,7 @@ import {
 import { normalizeDisability, normalizeMobility, normalizeVulnerability } from '../utils/prioridade.util';
 
 // Listas de dominio aceitas pela API. Elas evitam valores livres chegando ao service.
-const VALID_RISK_LEVELS: RiskLevel[] = ['R1', 'R2', 'R3', 'R4'];
+const VALID_RISK_LEVELS: RiskLevel[] = ['R1', 'R3', 'R4'];
 const VALID_MOBILITY_TYPES: MobilityType[] = ['normal', 'reduzida', 'mobilidade_reduzida', 'acamado'];
 const VALID_SEXES: Sex[] = ['masculino', 'feminino', 'nao_informado'];
 const VALID_CONSTRUCTION_TYPES: ConstructionType[] = ['alvenaria', 'madeira', 'misto', 'metalica', 'outro'];
@@ -92,7 +92,7 @@ export function validateCreateFamilyDto(payload: unknown): string[] {
     if (!VALID_CONSTRUCTION_TYPES.includes(body.construcao.tipoConstrucao)) errors.push('construcao.tipoConstrucao invalido');
     if (body.construcao.usoImovel && !VALID_PROPERTY_USES.includes(body.construcao.usoImovel)) errors.push('construcao.usoImovel invalido');
     if (body.construcao.condicaoOcupacao && !VALID_OCCUPANCY_CONDITIONS.includes(body.construcao.condicaoOcupacao)) errors.push('construcao.condicaoOcupacao invalida');
-    if (body.construcao.grauRisco && !VALID_RISK_LEVELS.includes(body.construcao.grauRisco)) errors.push('construcao.grauRisco deve ser R1, R2, R3 ou R4 (RN07)');
+    if (body.construcao.grauRisco && !VALID_RISK_LEVELS.includes(body.construcao.grauRisco)) errors.push('construcao.grauRisco deve ser R1, R3 ou R4 (RN07)');
   }
 
   validatePerson(body.responsavel, 'responsavel', errors);
@@ -178,7 +178,7 @@ export function toCreateFamilyDto(payload: Record<string, any>): CreateFamilyDto
       // Ajuste atual: areaRisco deixa de ser obrigatoria e usa o bairro como area inicial.
       areaRisco: payload.avaliacaoRisco?.areaRisco ?? payload.avaliacaoRisco?.area_risco ?? payload.moradia?.setorRisco ?? payload.endereco.bairro,
       observacoes: payload.avaliacaoRisco?.observacoes ?? null,
-      historicoOcorrencias: payload.avaliacaoRisco?.historicoOcorrencias ?? payload.avaliacaoRisco?.historico_ocorrencias ?? null
+      historicoOcorrencias: payload.avaliacaoRisco?.sinaisRisco ?? payload.avaliacaoRisco?.sinais_risco ?? payload.avaliacaoRisco?.historicoOcorrencias ?? payload.avaliacaoRisco?.historico_ocorrencias ?? null
     },
     responsavel: {
       ...normalizePerson(payload.responsavel),
@@ -312,7 +312,7 @@ export function validateFamilyFilters(query: Record<string, any>): string[] {
   validateBooleanQuery(query.idoso, 'idoso', errors);
 
   const grauRisco = query.grau_risco ?? query.grauRisco;
-  if (grauRisco && !VALID_RISK_LEVELS.includes(grauRisco)) errors.push('grau_risco deve ser R1, R2, R3 ou R4');
+  if (grauRisco && !VALID_RISK_LEVELS.includes(grauRisco)) errors.push('grau_risco deve ser R1, R3 ou R4');
 
   const tipoConstrucao = query.tipo_construcao ?? query.tipoConstrucao;
   if (tipoConstrucao && !VALID_CONSTRUCTION_TYPES.includes(tipoConstrucao)) errors.push('tipo_construcao invalido');
@@ -381,9 +381,6 @@ export function toPhotoDto(payload: Record<string, any>): PhotoDto {
     tipo: payload.tipo,
     url: payload.url,
     nomeArquivo: payload.nomeArquivo ?? payload.nome_arquivo ?? null,
-    sinaisRisco: Array.isArray(payload.sinaisRisco ?? payload.sinais_risco)
-      ? (payload.sinaisRisco ?? payload.sinais_risco)
-      : [],
     anexadaEm: payload.anexadaEm ?? payload.anexada_em ?? null
   };
 }
@@ -441,7 +438,7 @@ export function toUpdateFamilyDto(payload: Record<string, any>): UpdateFamilyDto
     moradia: payload.moradia,
     endereco: payload.endereco,
     construcao: payload.construcao,
-    avaliacaoRisco: payload.avaliacaoRisco ?? payload.avaliacao_risco,
+    avaliacaoRisco: normalizeRiskAssessmentPatch(payload.avaliacaoRisco ?? payload.avaliacao_risco),
     responsavel: payload.responsavel ? normalizePersonPatch(payload.responsavel) : undefined,
     membros: Array.isArray(payload.membros ?? payload.moradores)
       ? (payload.membros ?? payload.moradores).map(normalizePersonPatch)
@@ -552,7 +549,7 @@ function validateConstructionPatch(value: unknown, path: string, errors: string[
   if (condicaoOcupacao && !VALID_OCCUPANCY_CONDITIONS.includes(condicaoOcupacao)) errors.push(`${path}.condicaoOcupacao invalida`);
 
   const grauRisco = construction.grauRisco ?? construction.grau_risco;
-  if (grauRisco && !VALID_RISK_LEVELS.includes(grauRisco)) errors.push(`${path}.grauRisco deve ser R1, R2, R3 ou R4 (RN07)`);
+  if (grauRisco && !VALID_RISK_LEVELS.includes(grauRisco)) errors.push(`${path}.grauRisco deve ser R1, R3 ou R4 (RN07)`);
 }
 
 // Valida a avaliacao de risco parcial usada em updates e sinais de risco.
@@ -671,6 +668,14 @@ function normalizePersonPatch(person: Record<string, any>) {
     telefoneEmergencia: person.telefoneEmergencia ?? person.telefone_emergencia,
     situacaoOperacional: person.situacaoOperacional ?? person.situacao_operacional,
     vulnerabilidade: person.vulnerabilidade ? normalizeIncomingVulnerability(person.vulnerabilidade) : undefined
+  };
+}
+
+function normalizeRiskAssessmentPatch(value?: Record<string, any>) {
+  if (!value || typeof value !== 'object') return undefined;
+  return {
+    ...value,
+    historicoOcorrencias: value.sinaisRisco ?? value.sinais_risco ?? value.historicoOcorrencias ?? value.historico_ocorrencias
   };
 }
 
