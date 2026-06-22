@@ -4401,27 +4401,70 @@ O mapeamento foi revisado contra a Matriz RF → RN → Endpoint da seção 3.1.
 
 ## 5.2. Testes de usabilidade (sprint 5)
 
-Nesta subseção, são apresentados os testes de usabilidade realizados na aplicação web GeoRisco, desenvolvida para apoiar as atividades da Defesa Civil no cadastro, consulta e gerenciamento de informações sobre famílias e residências localizadas em áreas de risco.
+Nesta subseção são apresentados os testes de usabilidade realizados na aplicação web GeoRisco, com foco nas funcionalidades essenciais para o uso em campo e para a gestão dos cadastros: cadastro de residência, cadastro do responsável familiar, consulta e edição de cadastro existente e exportação de relatório. A documentação abaixo cruza o modelo de relatório esperado para testes de guerrilha com os registros preenchidos na planilha de execução dos testes.
 
-Os testes de usabilidade constituem uma etapa importante da validação da aplicação, pois permitem avaliar se a interface atende às necessidades dos usuários de forma clara, acessível e eficiente. Enquanto os testes técnicos verificam o funcionamento das funcionalidades, os testes de usabilidade investigam a experiência real de uso do sistema, identificando dificuldades de navegação, problemas de compreensão e possíveis barreiras durante a realização das tarefas.
+Os testes tiveram como objetivo avaliar se os usuários conseguiam concluir tarefas reais do sistema com clareza, autonomia e segurança. Diferentemente dos testes automatizados, que validam regras de negócio e respostas técnicas, os testes de usabilidade observam a experiência prática: dúvidas, hesitações, erros de interpretação, dificuldade de localizar controles, ausência de feedback e pontos em que a interface pode induzir ações incorretas.
 
-Os testes tiveram como objetivo avaliar aspectos como facilidade de uso, navegação, estética visual, acessibilidade e clareza das informações apresentadas. Dessa forma, buscou-se identificar possíveis dificuldades nas principais funcionalidades da plataforma e levantar oportunidades de melhoria para tornar a aplicação mais intuitiva e eficiente.
+Foi adotada a metodologia de teste de guerrilha, com sessões rápidas e observação direta. Os participantes receberam enunciados de tarefa sem instruções excessivamente guiadas, para que fosse possível identificar se o próprio sistema comunicava bem os caminhos esperados. Durante a execução, foram registradas ocorrências por etapa, resultado geral da tarefa e oportunidades de melhoria.
 
-Para a realização da avaliação, foi adotada a metodologia de testes de guerrilha. Essa abordagem consiste em sessões rápidas e práticas, nas quais participantes realizam tarefas reais no sistema enquanto suas ações, dúvidas, dificuldades e percepções são observadas. A metodologia foi escolhida por possibilitar a obtenção de feedbacks diretos em um ambiente acessível, contribuindo para a identificação de problemas de usabilidade de forma ágil.
+### 5.2.1. Relatório dos testes de guerrilha
 
-Os testes foram realizados presencialmente no campus do Instituto de Tecnologia e Liderança (Inteli), em dois períodos distintos. A primeira rodada contou com cinco participantes e teve como objetivo identificar dificuldades, sugestões e pontos de melhoria relacionados ao uso da plataforma. Após a análise dos resultados e a implementação de ajustes prioritários, foi realizada uma segunda rodada com quatro participantes, buscando validar se as melhorias contribuíram para uma experiência mais clara, acessível e fluida.
+#### 5.2.1.1. Contexto de aplicação
 
-Os resultados estão organizados nas subseções a seguir. A seção 5.2.1 apresenta os resultados da primeira rodada de testes de guerrilha, enquanto a seção 5.2.2 apresenta a segunda rodada, realizada após os ajustes identificados inicialmente.
+Os testes foram realizados com cinco participantes, em ambiente acadêmico, utilizando a versão funcional do GeoRisco disponível para a sprint. A amostra representa usuários com familiaridade geral com tecnologia, mas que não participaram da construção direta da interface testada. Isso permitiu observar problemas de compreensão em um público que aprende o fluxo pela própria tela, cenário próximo ao treinamento inicial de agentes e gestores.
 
-### 5.2.1. Relatório de testes de guerrilha
+| Item | Descrição |
+| --- | --- |
+| Método | Teste de guerrilha com observação direta |
+| Quantidade de participantes | 5 participantes |
+| Perfil geral | Estudantes entre 18 e 21 anos, com familiaridade média ou alta com tecnologia |
+| Funcionalidades avaliadas | Cadastro de residência, cadastro de responsável familiar, consulta/edição e exportação de relatório |
+| Critério geral de análise | Sucesso, sucesso com dificuldade, sucesso parcial ou falha, considerando as ocorrências registradas por etapa |
 
-*Posicione aqui as tabelas com enunciados de tarefas, etapas e resultados de testes de usabilidade. Ou utilize um link para seu relatório de testes (mantenha o link sempre público para visualização).*
+#### 5.2.1.2. Relação entre tarefas, histórias e funcionalidades
 
-### 5.2.2. Relatório de testes SUS (System Usability Scale)
+| Tarefa | Enunciado aplicado | História de usuário relacionada | Funcionalidade avaliada |
+| --- | --- | --- | --- |
+| Tarefa 1 | Suponha que você é um agente da Defesa Civil cadastrando uma residência. Use o sistema para cadastrar essa residência. | US01 - Cadastro de famílias em áreas de risco com geolocalização | Cadastro de residência, localização, caracterização do imóvel e foto |
+| Tarefa 2 | Suponha que você é um agente da Defesa Civil cadastrando um responsável familiar. Use o sistema para cadastrar esse responsável. | US01 - Cadastro familiar; US02 - Registro de perfis vulneráveis | Dados do responsável familiar |
+| Tarefa 3 | Suponha que você está revisitando uma família já cadastrada e percebeu que uma informação mudou. Use o sistema para encontrar esse cadastro, consultar os dados e editar uma informação. | US04 - Consulta de registros; US08 - Atualização de cadastro | Consulta, visualização, edição e salvamento |
+| Tarefa 4 | Suponha que você é uma gestora da Defesa Civil e precisa enviar os dados cadastrados para outra pessoa. Use o sistema para exportar um relatório com essas informações. | US10 - Geração e exportação de relatórios | Exportação de dados para relatório |
 
-*Posicione aqui o relatório dos testes SUS realizados.*
+#### 5.2.1.3. Participantes
 
-# <a name="c6"></a>6. Estudo de Mercado e Plano de Marketing (sprint 4)
+Para preservar a privacidade dos participantes na documentação final, os registros foram anonimizados como P1 a P5.
+
+| Participante | Idade | Perfil declarado | Familiaridade observada |
+| --- | ---: | --- | --- |
+| Laura Faria Damasceno | 18 | Estudante | Familiaridade geral com tecnologia |
+| Candido Luiz | 18 | Estudante | Familiaridade com tecnologia |
+| Vinicius Correia Bonani | 19 | Estudante | Familiaridade geral com tecnologia |
+| Mariana Azevedo | 18 | Estudante | Familiaridade geral com tecnologia |
+| Kawã Bazante | 21 | Estudante de Engenharia da Computação | Familiaridade alta com tecnologia |
+
+#### 5.2.1.4. Tarefa 1 - Cadastrar campos obrigatórios de uma residência
+
+**Critério de sucesso:** a tarefa seria considerada concluída quando o participante conseguisse acessar o perfil de agente, iniciar um novo cadastro, capturar a localização, preencher bairro e tipo de construção, anexar foto da residência e avançar com o cadastro sem pendências obrigatórias.
+
+| Etapa | Resultado esperado |
+| --- | --- |
+| 1 | Entrar no perfil de agente |
+| 2 | Iniciar novo cadastro |
+| 3 | Capturar a localização da residência |
+| 4 | Preencher o campo `Bairro` |
+| 5 | Preencher o campo `Tipo de Construção` |
+| 6 | Preencher/anexar `Foto da residência` |
+
+| Participante | Resultado geral | Principais observações |
+| --- | --- | --- |
+| Laura Faria Damasceno | Conseguiu com dificuldade | Teve dúvida no acesso, tentou criar senha e só entrou após testar valores simples. Não percebeu a captura de localização no momento correto e só identificou a obrigatoriedade ao final. |
+| Candido Luiz | Conseguiu com dificuldade | Teve dificuldade com CPF/código de acesso e não capturou a localização até receber aviso. |
+| Vinicius Correia Bonani | Sucesso | Conseguiu completar a tarefa, mas apontou dificuldade coletiva no botão de adicionar animal/foto, ausência de notificação de sucesso e falta de clareza sobre “composição familiar”. |
+| Mariana Azevedo | Conseguiu com dificuldade | Entrou sem problemas, mas não percebeu a geolocalização até ser sinalizada e procurou o erro ao não perceber que a foto era obrigatória. |
+| Kawã Bazante | Conseguiu com dificuldade | Entrou usando registro existente, não percebeu sozinho a obrigatoriedade da localização e selecionou a foto sem perceber claramente que era obrigatória. |
+
+**Síntese da tarefa:** a funcionalidade é executável, mas a interface ainda não comunica com clareza três pontos críticos do cadastro: forma de acesso, captura de localização e obrigatoriedade de foto. Esses pontos afetam diretamente o cadastro em campo e devem ser priorizados.
+
 
 ## 6.1 Resumo Executivo
 
