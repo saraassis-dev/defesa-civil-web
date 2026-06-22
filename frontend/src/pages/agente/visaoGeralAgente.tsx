@@ -203,13 +203,13 @@ export default function VisaoGeralAgente({ onVoltar, onNovoCadastro, onFilaOffli
   return (
     <main className="visao-agente-page">
       <header className="visao-agente-topbar">
-        <div className="visao-agente-logo-container">
-          <img className="visao-agente-logo-nova" src={logoSecundaria} alt="GeoRisco" />
-        </div>
-
         <button className="visao-agente-voltar" type="button" onClick={onVoltar} aria-label="Voltar">
           <img src={setaIcone} alt="" aria-hidden="true" />
         </button>
+
+        <div className="visao-agente-logo-container">
+          <img className="visao-agente-logo-nova" src={logoSecundaria} alt="GeoRisco" />
+        </div>
       </header>
 
       <div className="visao-agente-atalhos">

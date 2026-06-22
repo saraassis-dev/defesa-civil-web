@@ -47,8 +47,8 @@
 }
 
 .fila-offline-voltar {
-  width: 56px;
-  height: 52px;
+  width: 61px;
+  height: 57px;
   display: grid;
   place-items: center;
   padding: 0;
@@ -59,8 +59,8 @@
 }
 
 .fila-offline-voltar img {
-  width: 56px;
-  height: 52px;
+  width: 61px;
+  height: 57px;
   display: block;
 }
 

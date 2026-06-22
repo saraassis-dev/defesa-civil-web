@@ -311,15 +311,15 @@ export default function HistoricoAlteracoes({ cadastroId, onVoltar }: HistoricoA
   return (
     <div className="historico-page">
       <header className="historico-topbar">
+        <button className="historico-voltar" type="button" onClick={onVoltar} aria-label="Voltar">
+          <img src={setaIcone} alt="" aria-hidden="true" />
+        </button>
+
         <div className="historico-logo" aria-label="GeoRisco">
           <span>GEO</span>
           <img src={iconeLogo} alt="" aria-hidden="true" />
           <span>RISC</span>
         </div>
-
-        <button className="historico-voltar" type="button" onClick={onVoltar} aria-label="Voltar">
-          <img src={setaIcone} alt="" aria-hidden="true" />
-        </button>
       </header>
 
       <main className="historico-container">

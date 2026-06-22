@@ -8,7 +8,7 @@
   height: 90px;
   background: #00336a;
   display: grid;
-  grid-template-columns: 150px 61px minmax(220px, 926px) 61px;
+  grid-template-columns: 61px minmax(220px, 926px) 61px 150px;
   gap: 20px;
   align-items: center;
   padding: 0 22px;
@@ -324,9 +324,9 @@
 .usuarios-footer button {
   width: 216px;
   height: 50px;
-  background: #00336a;
+  background: #dc762f;
   color: #ffffff;
-  border: 1px solid #ffffff;
+  border: 1px solid #f1a36c;
   border-radius: 8px;
   font-size: 20px;
   font-weight: 600;
@@ -375,6 +375,10 @@
   font-weight: 700;
   cursor: pointer;
   transition: background-color 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+}
+
+.usuarios-footer button:not(:disabled):hover {
+  background: #c96727;
 }
 
 .filtro-limpar-button:hover {
@@ -537,6 +541,19 @@
 
   .usuarios-logo {
     grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .usuarios-voltar {
+    grid-row: 1;
+    grid-column: 1;
+    z-index: 1;
+  }
+
+  .usuarios-filtrar {
+    grid-row: 1;
+    grid-column: 2;
   }
 
   .usuarios-busca {

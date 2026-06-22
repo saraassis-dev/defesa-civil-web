@@ -17,7 +17,8 @@
   background: var(--historico-azul);
   display: flex;
   align-items: center;
-  gap: 96px;
+  justify-content: space-between;
+  gap: 24px;
   padding: 0 22px;
 }
 
