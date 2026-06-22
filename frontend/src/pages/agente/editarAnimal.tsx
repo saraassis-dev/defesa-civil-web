@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+﻿import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import iconeLogo from "../../assets/iconeLogoBranco.svg";
 import { aplicarEstadoVisualCampos } from "../../helpers/camposVisuais.helper";
 import "../../styles/editarAnimal.css";
@@ -120,7 +120,7 @@ function normalizarPorteInicial(valor?: string) {
     return "pequeno";
   }
 
-  if (valorNormalizado === "medio" || valorNormalizado === "médio") {
+  if (valorNormalizado === "medio" || valorNormalizado === "medio") {
     return "medio";
   }
 

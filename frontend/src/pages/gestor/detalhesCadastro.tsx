@@ -120,6 +120,7 @@ type DetalhesCadastroProps = {
   cadastroId?: string | null;
   onVoltar?: () => void;
   onEditar?: (id: string) => void;
+  onHistorico?: () => void;
   onArquivado?: () => void;
 };
 
@@ -300,7 +301,7 @@ function mapearFamiliaParaCadastro(familia: any): Cadastro {
   };
 }
 
-export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onArquivado }: DetalhesCadastroProps) {
+export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onHistorico, onArquivado }: DetalhesCadastroProps) {
   const [cadastro, setCadastro] = useState<Cadastro | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
@@ -542,6 +543,10 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onArq
 
         <button type="button" onClick={editarCadastro} disabled={Boolean(processandoAcao) || !cadastroId}>
           Editar
+        </button>
+
+        <button type="button" onClick={onHistorico} disabled={Boolean(processandoAcao) || !cadastroId}>
+          {"Hist\u00f3rico"}
         </button>
 
         <button type="button" onClick={arquivarCadastro} disabled={Boolean(processandoAcao) || !cadastroId}>

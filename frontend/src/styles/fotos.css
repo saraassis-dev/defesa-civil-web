@@ -81,6 +81,28 @@
   margin: 0 0 18px;
 }
 
+.fotos-section-heading {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 18px;
+}
+
+.fotos-section-heading h1,
+.fotos-section-heading h2 {
+  margin-bottom: 0;
+}
+
+.fotos-required {
+  color: #e11111;
+  font-weight: 700;
+}
+
+.fotos-required-text {
+  color: #e11111;
+  font-size: 14px;
+  font-weight: 700;
+}
+
 .camera-icon {
   width: 52px;
   height: 39px;
