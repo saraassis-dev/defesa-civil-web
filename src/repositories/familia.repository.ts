@@ -232,16 +232,16 @@ export async function touchMoradiaSyncMetadata(
   audit: { operadorNome?: string | null; operadorCpf?: string | null } = {}
 ): Promise<void> {
   const client: any = getSupabaseClient();
+  const auditPatch = auditUpdateRow(audit);
   await updateRowsWithOptionalColumns(
     client,
     TABLES.moradia,
     { id: moradiaId },
-    {
+    cleanRow({
       data_ultima_confirmacao: new Date().toISOString(),
       ultima_mutacao_cliente: clientMutationId,
-      operador_atualizacao_nome: audit.operadorNome ?? null,
-      operador_atualizacao_cpf: audit.operadorCpf ?? null
-    },
+      ...auditPatch
+    }),
     'atualizar metadados de sincronizacao da moradia',
     ['ultima_mutacao_cliente', 'operador_atualizacao_nome', 'operador_atualizacao_cpf']
   );
@@ -353,6 +353,7 @@ export async function upsertRiskAssessment(moradiaId: string, dto: Partial<Creat
 // Atualiza o agregado de familia distribuindo cada bloco para sua tabela correspondente.
 export async function updateFamilyAggregate(moradiaId: string, dto: UpdateFamilyDto): Promise<FamilyAggregate> {
   const client: any = getSupabaseClient();
+  const auditPatch = auditUpdateRow(dto);
 
   if (dto.moradia) {
     await updateRowsWithOptionalColumns(client, TABLES.moradia, { id: moradiaId }, cleanRow({
@@ -360,9 +361,13 @@ export async function updateFamilyAggregate(moradiaId: string, dto: UpdateFamily
       meio_recebimento_alerta: dto.moradia.meioRecebimentoAlerta,
       possui_veiculo: dto.moradia.possuiVeiculo,
       ultima_mutacao_cliente: dto.clientMutationId,
-      operador_atualizacao_nome: dto.operadorNome ?? null,
-      operador_atualizacao_cpf: dto.operadorCpf ?? null
+      ...auditPatch
     }), 'atualizar moradia', ['possui_veiculo', 'ultima_mutacao_cliente', 'versao', 'operador_atualizacao_nome', 'operador_atualizacao_cpf']);
+  } else if (dto.clientMutationId || Object.keys(auditPatch).length) {
+    await updateRowsWithOptionalColumns(client, TABLES.moradia, { id: moradiaId }, cleanRow({
+      ultima_mutacao_cliente: dto.clientMutationId,
+      ...auditPatch
+    }), 'atualizar metadados da moradia', ['ultima_mutacao_cliente', 'operador_atualizacao_nome', 'operador_atualizacao_cpf']);
   }
 
   if (dto.endereco) await updateEndereco(moradiaId, dto.endereco);
@@ -663,9 +668,22 @@ async function insertMoradiaWithOptionalOfflineId(dto: CreateFamilyDto): Promise
 
 function auditFromDto(dto: Pick<CreateFamilyDto | UpdateFamilyDto | TransferResidentsDto, 'operadorNome' | 'operadorCpf'>) {
   return {
-    operadorNome: dto.operadorNome ?? null,
-    operadorCpf: dto.operadorCpf ?? null
+    operadorNome: normalizeAuditValue(dto.operadorNome) ?? null,
+    operadorCpf: normalizeAuditValue(dto.operadorCpf) ?? null
   };
+}
+
+function auditUpdateRow(audit: { operadorNome?: string | null; operadorCpf?: string | null }): Row {
+  return cleanRow({
+    operador_atualizacao_nome: normalizeAuditValue(audit.operadorNome),
+    operador_atualizacao_cpf: normalizeAuditValue(audit.operadorCpf)
+  });
+}
+
+function normalizeAuditValue(value?: string | null): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  return trimmed || undefined;
 }
 
 async function hydrateFamily(moradia: Row): Promise<FamilyAggregate> {
