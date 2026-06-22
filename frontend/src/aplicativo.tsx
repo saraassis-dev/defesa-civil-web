@@ -417,6 +417,7 @@ export default function App() {
             setCadastroDados((prev) => ({ ...prev, ...novosDados }))
           }
           onVoltar={() => setTelaAgente("cadastroNovo")}
+          onCancelar={() => setTelaAgente("visaoGeral")}
           onProximo={() => setTelaAgente("fotos")}
           onAdicionarMembro={() => {
             setIndiceMembroEditando(null);
@@ -495,6 +496,7 @@ export default function App() {
             setCadastroDados((prev) => ({ ...prev, ...novosDados }))
           }
           onVoltar={() => setTelaAgente("composicaoFamiliar")}
+          onCancelar={() => setTelaAgente("visaoGeral")}
           onIrResidencia={() => setTelaAgente("cadastroNovo")}
           onConcluir={() => {
             setIndiceAnimalEditando(null);
@@ -569,6 +571,7 @@ export default function App() {
             setCadastroDados((prev) => ({ ...prev, ...novosDados }))
           }
           onVoltar={() => setTela("editarCadastro")}
+          onCancelar={() => setTela("detalhes")}
           onProximo={() => setTela("editarFotos")}
           onAdicionarMembro={() => {
             setIndiceMembroEditando(null);
@@ -649,6 +652,7 @@ export default function App() {
             setCadastroDados((prev) => ({ ...prev, ...novosDados }))
           }
           onVoltar={() => setTela("editarFamilia")}
+          onCancelar={() => setTela("detalhes")}
           onIrResidencia={() => setTela("editarCadastro")}
           onConcluir={() => setTela("detalhes")}
         />
