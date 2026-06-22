@@ -109,7 +109,7 @@
 .fila-offline-conexao span {
   width: 11px;
   height: 11px;
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
 }
 
 .fila-offline-conexao.online {

@@ -134,6 +134,11 @@ textarea {
     width: min(560px, calc(100% - 48px));
   }
 
+  .visao-agente-atalhos {
+    margin-left: 32px;
+    margin-right: 32px;
+  }
+
   .cadastro-novo-page,
   .composicao-page,
   .fotos-page,
@@ -169,9 +174,7 @@ textarea {
     padding-right: 32px;
   }
 
-  .gps-card,
-  .cadastro-gps-card,
-  .cadastro-gps-manual {
+  .gps-card {
     margin-left: 32px;
     margin-right: 32px;
   }
@@ -236,6 +239,11 @@ textarea {
     width: min(620px, 48vw);
   }
 
+  .visao-agente-atalhos {
+    margin-left: clamp(32px, 5vw, 72px);
+    margin-right: clamp(32px, 5vw, 72px);
+  }
+
   .cadastro-topbar,
   .composicao-topbar,
   .fotos-topbar,
@@ -273,7 +281,7 @@ textarea {
 
   .novo-cadastro-button,
   .fila-offline-atalho-button {
-    width: min(420px, calc(100% - 80px));
+    width: min(330px, 100%);
   }
 
   .busca-familia-input {
@@ -294,9 +302,7 @@ textarea {
     padding-right: 16px;
   }
 
-  .gps-card,
-  .cadastro-gps-card,
-  .cadastro-gps-manual {
+  .gps-card {
     margin-left: clamp(32px, 5vw, 72px);
     margin-right: clamp(32px, 5vw, 72px);
   }
@@ -362,8 +368,7 @@ textarea {
     padding-right: clamp(0px, 3vw, 48px);
   }
 
-  .editar-animal-captura > button:first-of-type,
-  .tirar-foto-button {
+  .editar-animal-captura > button:first-of-type {
     width: min(420px, 100%);
   }
 
@@ -434,7 +439,11 @@ textarea {
     padding-right: 16px;
   }
 
-  .cadastro-gps-card,
+  .visao-agente-atalhos {
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+
   .gps-card {
     margin-left: 16px;
     margin-right: 16px;
@@ -553,7 +562,6 @@ textarea {
   }
 
   .gps-card,
-  .cadastro-gps-card,
   .fila-offline-title-row {
     flex-direction: column;
     align-items: stretch;
@@ -618,8 +626,7 @@ textarea {
   }
 
   .editar-animal-captura > button:first-of-type,
-  .tirar-foto-button,
-  .composicao-section-header button {
+  .composicao-adicionar-button {
     min-width: 0;
     width: 100%;
   }
@@ -636,9 +643,16 @@ textarea {
   }
 
   .filtro-header {
-    grid-template-columns: 28px 1fr 36px;
+    grid-template-columns: 68px 1fr 36px;
     gap: 8px;
     margin-bottom: 22px;
+  }
+
+  .filtro-limpar-button {
+    min-width: 68px;
+    height: 34px;
+    padding: 0 10px;
+    font-size: 12px;
   }
 
   .filtro-header h2 {
@@ -655,7 +669,7 @@ textarea {
   .agente-login-card,
   .agente-identificacao-card {
     width: 100%;
-    border-radius: 16px;
+    border-radius: var(--raio-caixa);
   }
 
   .tela-inicial,

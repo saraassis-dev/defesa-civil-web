@@ -75,7 +75,7 @@
 .editar-animal-field input {
   width: 100%;
   height: 50px;
-  background: #c2cfdc;
+  background: var(--campo-preenchido);
   border: 0;
   border-radius: 8px;
   color: #000000;
@@ -153,7 +153,7 @@
   width: 52px;
   height: 39px;
   background: #00336a;
-  border-radius: 4px;
+  border-radius: var(--raio-caixa);
 }
 
 .editar-animal-camera span {
@@ -161,7 +161,7 @@
   width: 20px;
   height: 20px;
   border: 4px solid #c2cfdc;
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
 }
 
 .editar-animal-captura button,
@@ -187,7 +187,7 @@
   background: #f7f7f6;
   color: #004fa3;
   border: 1px solid #004fa3;
-  border-radius: 10px;
+  border-radius: var(--raio-caixa);
   font-size: 12px;
   font-weight: 500;
 }
@@ -209,7 +209,7 @@
   background: #f7f7f6;
   color: #004fa3;
   border: 1px solid #004fa3;
-  border-radius: 10px;
+  border-radius: var(--raio-caixa);
   font-size: 10px;
   font-weight: 500;
   cursor: pointer;
@@ -281,7 +281,7 @@
 .editar-animal-field textarea {
   width: 100%;
   height: 50px;
-  background: #c2cfdc;
+  background: var(--campo-preenchido);
   border: 0;
   border-radius: 8px;
   color: #000000;
@@ -344,7 +344,7 @@
   bottom: 8px;
   background: rgba(247, 247, 246, 0.9);
   color: #00336a;
-  border-radius: 6px;
+  border-radius: var(--raio-caixa);
   padding: 4px;
   font-size: 10px;
   font-weight: 700;

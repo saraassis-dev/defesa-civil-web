@@ -111,7 +111,7 @@
 
 .cadastro-card {
   background: var(--azul-principal);
-  border-radius: 10px;
+  border-radius: var(--raio-caixa);
   padding: 28px;
 }
 
@@ -176,7 +176,7 @@
   background: rgba(173, 12, 12, 0.88);
   color: var(--branco);
   border: 1px solid rgba(255, 0, 0, 0.5);
-  border-radius: 10px;
+  border-radius: var(--raio-caixa);
   padding: 8px 24px;
   font-size: 14px;
   font-weight: 600;
@@ -195,7 +195,7 @@
   min-width: min(210px, 100%);
   min-height: 65px;
   background: #fafafa;
-  border-radius: 10px;
+  border-radius: var(--raio-caixa);
   box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
   padding: 18px;
   font-weight: 600;
@@ -236,7 +236,7 @@
 .foto-placeholder,
 .animal-placeholder {
   background: #dddddd;
-  border-radius: 6px;
+  border-radius: var(--raio-caixa);
   min-height: 220px;
   display: flex;
   align-items: center;
@@ -317,7 +317,7 @@ img.animal-placeholder {
   background: rgba(102, 61, 152, 0.2);
   color: #663d98;
   border: 1px solid rgba(102, 61, 152, 0.5);
-  border-radius: 10px;
+  border-radius: var(--raio-pilula);
   padding: 10px 24px;
   font-size: 12px;
   font-weight: 500;
@@ -361,9 +361,9 @@ img.animal-placeholder {
 .footer-actions button {
   width: 216px;
   height: 50px;
-  background: var(--azul-principal);
+  background: #dc762f;
   color: var(--branco);
-  border: 1px solid var(--branco);
+  border: 1px solid #f1a36c;
   border-radius: 8px;
   font-size: 20px;
   font-weight: 600;
@@ -371,7 +371,12 @@ img.animal-placeholder {
 }
 
 .footer-actions button:hover {
-  background: #004fa3;
+  background: #c96727;
+}
+
+.footer-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
 }
 
 @media (max-width: 1100px) {

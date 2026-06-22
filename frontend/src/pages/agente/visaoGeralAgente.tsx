@@ -212,37 +212,39 @@ export default function VisaoGeralAgente({ onVoltar, onNovoCadastro, onFilaOffli
         </button>
       </header>
 
-      <button className="novo-cadastro-button" type="button" onClick={onNovoCadastro}>
-        <span aria-hidden="true">+</span>
-        Novo Cadastro de Familia
-      </button>
+      <div className="visao-agente-atalhos">
+        <button className="novo-cadastro-button" type="button" onClick={onNovoCadastro}>
+          <span aria-hidden="true">+</span>
+          Novo Cadastro de Familia
+        </button>
 
-      <button className="fila-offline-atalho-button" type="button" onClick={onFilaOffline}>
-        Fila Offline
-      </button>
+        <button className="fila-offline-atalho-button" type="button" onClick={onFilaOffline}>
+          Fila Offline
+        </button>
+      </div>
 
       <section className="busca-familia-section">
         <h1>Buscar familia</h1>
-        <label className="busca-familia-input">
-          <span className="sr-only">Buscar familia por regiao</span>
-          <input
-            type="search"
-            value={pesquisaRegiao}
-            onChange={(e) => setPesquisaRegiao(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                pesquisarCadastrosRecentes();
-              }
-            }}
-            placeholder="Digite o nome do bairro ou regiao..."
-            aria-label="Buscar familia por regiao"
-          />
-          <img src={pesquisarIcone} alt="" aria-hidden="true" />
-        </label>
-        <button className="buscar-familia-button" type="button" onClick={pesquisarCadastrosRecentes}>
-          <img src={pesquisarIcone} alt="" aria-hidden="true" />
-          Buscar
-        </button>
+        <div className="busca-familia-controles">
+          <label className="busca-familia-input">
+            <span className="sr-only">Buscar familia por regiao</span>
+            <input
+              type="search"
+              value={pesquisaRegiao}
+              onChange={(e) => setPesquisaRegiao(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") pesquisarCadastrosRecentes();
+              }}
+              placeholder="Digite o nome do bairro ou regiao..."
+              aria-label="Buscar familia por regiao"
+            />
+            <img src={pesquisarIcone} alt="" aria-hidden="true" />
+          </label>
+          <button className="buscar-familia-button" type="button" onClick={pesquisarCadastrosRecentes}>
+            <img src={pesquisarIcone} alt="" aria-hidden="true" />
+            Buscar
+          </button>
+        </div>
       </section>
 
       <section className="cadastros-recentes-section" aria-labelledby="cadastros-recentes-titulo">
