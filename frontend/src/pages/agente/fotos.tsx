@@ -22,7 +22,6 @@ type FotoLocal = {
   tipo: TipoFoto;
   nomeArquivo: string;
   url: string;
-  sinaisRisco: string[];
   anexadaEm: string;
 };
 
@@ -42,11 +41,12 @@ const tiposFoto: { label: string; value: TipoFoto }[] = [
 const formatosPermitidos = ["image/jpeg", "image/png"];
 
 const sinaisRisco = [
-  "Rachaduras",
-  "Encosta instável",
-  "Erosão",
-  "Alagamento Recorrente",
-  "Vegetação solta",
+  "Deslizamento",
+  "Inundação",
+  "Alagamento",
+  "Enxurrada",
+  "Incêndio",
+  "Tecnológico",
 ];
 
 // ALTERADO APENAS AQUI: Ajuste estrutural focado na logo unificada
@@ -87,7 +87,6 @@ function normalizarFotosIniciais(fotosRecebidas: any[] = []): FotoLocal[] {
     tipo: foto.tipo ?? "outro",
     nomeArquivo: foto.nomeArquivo ?? "foto-anexada.png",
     url: foto.url,
-    sinaisRisco: foto.sinaisRisco ?? [],
     anexadaEm: foto.anexadaEm ?? new Date().toISOString(),
   }));
 }
@@ -227,25 +226,27 @@ export default function Fotos({
     return aplicarEstadoVisualCampos(".fotos-page");
   }, [tipoFotoSelecionado, observacoes]);
 
-  function prepararFotosParaPayload(
-    listaFotos: FotoLocal[],
-    sinais = sinaisSelecionados
-  ) {
+  function prepararFotosParaPayload(listaFotos: FotoLocal[]) {
     return listaFotos.map((foto) => ({
       tipo: foto.tipo,
       url: foto.url,
       nomeArquivo: foto.nomeArquivo,
-      sinaisRisco: sinais,
       anexadaEm: foto.anexadaEm,
     }));
   }
 
-  function salvarFotosNoCadastro(
-    listaFotos: FotoLocal[],
-    sinais = sinaisSelecionados
-  ) {
+  function salvarFotosNoCadastro(listaFotos: FotoLocal[]) {
     onAtualizarDados?.({
-      fotos: prepararFotosParaPayload(listaFotos, sinais),
+      fotos: prepararFotosParaPayload(listaFotos),
+    });
+  }
+
+  function salvarSinaisNoCadastro(sinais: string[]) {
+    onAtualizarDados?.({
+      avaliacaoRisco: {
+        ...(dados.avaliacaoRisco ?? {}),
+        sinaisRisco: sinais.join(", "),
+      },
     });
   }
 
@@ -271,7 +272,16 @@ export default function Fotos({
       : [...sinaisSelecionados, sinal];
 
     setSinaisSelecionados(proximosSinais);
-    salvarFotosNoCadastro(fotos, proximosSinais);
+    salvarSinaisNoCadastro(proximosSinais);
+  };
+
+  const lidarComGrauRisco = (grauRisco: string) => {
+    onAtualizarDados?.({
+      construcao: {
+        ...(dados.construcao ?? {}),
+        grauRisco,
+      },
+    });
   };
 
   async function lidarComSelecaoDeArquivos(
@@ -301,7 +311,6 @@ export default function Fotos({
           tipo: tipoFotoSelecionado,
           nomeArquivo: arquivo.name,
           url: await arquivoParaDataUrl(arquivo),
-          sinaisRisco: sinaisSelecionados,
           anexadaEm: new Date().toISOString(),
         }))
       );
@@ -371,7 +380,7 @@ export default function Fotos({
       },
       avaliacaoRisco: {
         observacoes: observacoes,
-        historicoOcorrencias: sinaisSelecionados.join(", "),
+        sinaisRisco: sinaisSelecionados.join(", "),
         areaRisco: dadosNormalizados.endereco?.bairro || "Zona de Risco Geral",
       },
       fotos: prepararFotosParaPayload(fotos),
@@ -610,6 +619,19 @@ export default function Fotos({
               {sinal}
             </label>
           ))}
+        </div>
+
+        <div className="grau-risco-fotos-field">
+          <h2>Grau de risco da casa</h2>
+          <select
+            value={dados.construcao?.grauRisco ?? "R1"}
+            onChange={(e) => lidarComGrauRisco(e.target.value)}
+            aria-label="Grau de risco da casa"
+          >
+            <option value="R1">Sem risco</option>
+            <option value="R3">Alto-R3</option>
+            <option value="R4">Muito alto-R4</option>
+          </select>
         </div>
       </section>
 

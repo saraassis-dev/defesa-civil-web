@@ -31,8 +31,10 @@ const prioridadeLabel: Record<Prioridade, string> = {
 const filtrosEstrutura = [
   { nome: "Idosos", color: "#109d47", tamanho: "grande", chave: "idosos" },
   { nome: "Tipo de construção", color: "#743814", chave: "construcao" },
+  { nome: "Grau de risco", color: "#a92f2f", chave: "grauRisco" },
   { nome: "Crianças", color: "#7628ae", tamanho: "grande", chave: "criancas" },
-  { nome: "Desativados", color: "#000000", chave: "desativados" },
+  { nome: "Cadastro ativo", color: "#176b36", chave: "ativos" },
+  { nome: "Inativos/arquivados", color: "#000000", chave: "inativos" },
   { nome: "PCD", color: "#cb733f", tamanho: "grande", chave: "pcd" },
   { nome: "Período de Cadastro", color: "#858283", tamanho: "grande", chave: "periodo" },
   { nome: "Mobilidade reduzida", color: "#7a1c1c", chave: "mobilidade" },
@@ -78,6 +80,8 @@ function FiltroPopup({
   setDataFim,
   tipoConstrucao,
   setTipoConstrucao,
+  grauRisco,
+  setGrauRisco,
 }: {
   onClose: () => void;
   onFiltrar: () => void;
@@ -90,6 +94,8 @@ function FiltroPopup({
   setDataFim: (data: string) => void;
   tipoConstrucao: string;
   setTipoConstrucao: (tipo: string) => void;
+  grauRisco: string;
+  setGrauRisco: (grau: string) => void;
 }) {
   return (
     <div className="filtro-overlay" role="dialog" aria-modal="true" aria-labelledby="filtro-titulo">
@@ -109,6 +115,7 @@ function FiltroPopup({
             const isActive = filtrosAtivos[filtro.chave] || false;
             const isPeriodo = filtro.chave === "periodo";
             const isConstrucao = filtro.chave === "construcao";
+            const isGrauRisco = filtro.chave === "grauRisco";
 
             return (
               <div
@@ -179,6 +186,19 @@ function FiltroPopup({
                     <option value="outro">Outro</option>
                   </select>
                 )}
+
+                {isGrauRisco && isActive && (
+                  <select
+                    value={grauRisco}
+                    onChange={(e) => setGrauRisco(e.target.value)}
+                    style={{ height: "34px", border: `1px solid ${filtro.color}`, borderRadius: "6px", padding: "4px 8px" }}
+                  >
+                    <option value="">Selecione</option>
+                    <option value="R1">Sem risco</option>
+                    <option value="R3">Alto-R3</option>
+                    <option value="R4">Muito alto-R4</option>
+                  </select>
+                )}
               </div>
             );
           })}
@@ -225,6 +245,15 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
       }
       if (chave === "construcao" && prev.construcao === true) {
         setTipoConstrucao("");
+      }
+      if (chave === "grauRisco" && prev.grauRisco === true) {
+        setGrauRisco("");
+      }
+      if (chave === "ativos") {
+        novoEstado.inativos = false;
+      }
+      if (chave === "inativos") {
+        novoEstado.ativos = false;
       }
       return novoEstado;
     });
@@ -513,6 +542,8 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
           setDataFim={setDataFim}
           tipoConstrucao={tipoConstrucao}
           setTipoConstrucao={setTipoConstrucao}
+          grauRisco={grauRisco}
+          setGrauRisco={setGrauRisco}
         />
       ) : null}
     </div>

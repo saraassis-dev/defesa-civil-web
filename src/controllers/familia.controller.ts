@@ -99,8 +99,8 @@ export async function calculatePriority(req: Request, res: Response): Promise<Re
     ?? payload.construcao?.grauRisco ?? payload.construcao?.grau_risco;
   const membros = payload.membros ?? payload.moradores;
 
-  if (grauRisco !== undefined && !['R1', 'R2', 'R3', 'R4'].includes(String(grauRisco).toUpperCase())) {
-    throw createHttpError(400, 'grauRisco deve ser R1, R2, R3 ou R4');
+  if (grauRisco !== undefined && !['R1', 'R3', 'R4'].includes(String(grauRisco).toUpperCase())) {
+    throw createHttpError(400, 'grauRisco deve ser R1, R3 ou R4');
   }
   if (membros !== undefined && !Array.isArray(membros)) {
     throw createHttpError(400, 'membros ou moradores deve ser um array');

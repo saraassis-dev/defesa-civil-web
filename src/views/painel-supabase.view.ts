@@ -220,10 +220,9 @@ export function renderPainelSupabase(): string {
         <div>
           <label for="grauRisco">Grau de risco</label>
           <select id="grauRisco">
-            <option value="R4">R4</option>
-            <option value="R3">R3</option>
-            <option value="R2">R2</option>
-            <option value="R1">R1</option>
+            <option value="R1">Sem risco</option>
+            <option value="R3">Alto-R3</option>
+            <option value="R4">Muito alto-R4</option>
           </select>
         </div>
       </div>
@@ -246,10 +245,9 @@ export function renderPainelSupabase(): string {
         <div>
           <label for="editGrauRisco">Grau de risco</label>
           <select id="editGrauRisco">
-            <option value="R4">R4</option>
-            <option value="R3">R3</option>
-            <option value="R2">R2</option>
-            <option value="R1">R1</option>
+            <option value="R1">Sem risco</option>
+            <option value="R3">Alto-R3</option>
+            <option value="R4">Muito alto-R4</option>
           </select>
         </div>
       </div>

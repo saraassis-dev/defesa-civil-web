@@ -53,7 +53,7 @@ export function calculatePriorityFromInputs(vulnerabilities: PriorityPersonInput
 }
 
 export function calculatePriorityScoreFromInputs(vulnerabilities: PriorityPersonInput[], grauRisco?: RiskLevel | string): number {
-  const riskScore = { R4: 70, R3: 40, R2: 20, R1: 10 }[String(grauRisco)] ?? 10;
+  const riskScore = { R4: 70, R3: 40, R1: 10 }[String(grauRisco)] ?? 10;
   const childCount = vulnerabilities.filter((item) => isChild(item.dataNascimento)).length;
   const youngChildCount = vulnerabilities.filter((item) => isYoungChild(item.dataNascimento)).length;
   const childRescueBonus = youngChildCount >= 3 ? 45 : childCount >= 4 ? 35 : 0;
