@@ -6,6 +6,7 @@ type ComposicaoFamiliarProps = {
   dados: any;
   onAtualizarDados: (novosDados: any) => void;
   onVoltar?: () => void;
+  onCancelar?: () => void;
   onProximo?: () => void;
   onAdicionarMembro?: () => void;
   onEditarMembro?: (indice?: number) => void;
@@ -56,6 +57,7 @@ export default function ComposicaoFamiliar({
   dados,
   onAtualizarDados,
   onVoltar,
+  onCancelar,
   onProximo,
   onAdicionarMembro,
   onEditarMembro,
@@ -201,7 +203,7 @@ export default function ComposicaoFamiliar({
 
   return (
     <main className="composicao-page">
-      <header className="composicao-topbar">
+      <header className="composicao-topbar cadastro-fluxo-topbar">
         <LogoTopo />
 
         <nav className="cadastro-etapas" aria-label="Etapas do cadastro">
@@ -217,6 +219,12 @@ export default function ComposicaoFamiliar({
             Fotos
           </button>
         </nav>
+
+        <div className="cadastro-topbar-actions">
+          <button className="cancelar" type="button" onClick={onCancelar}>Cancelar</button>
+          <button type="button" onClick={onVoltar}>Voltar</button>
+          <button type="button" onClick={onProximo}>Avançar</button>
+        </div>
       </header>
 
       <section className="composicao-section">
@@ -397,15 +405,6 @@ export default function ComposicaoFamiliar({
         </div>
       </section>
 
-      <footer className="composicao-actions">
-        <button type="button" onClick={onVoltar}>
-          Voltar
-        </button>
-
-        <button type="button" onClick={onProximo}>
-          Próximo
-        </button>
-      </footer>
     </main>
   );
 }

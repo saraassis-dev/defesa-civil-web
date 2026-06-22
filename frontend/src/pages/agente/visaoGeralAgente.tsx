@@ -3,7 +3,6 @@ import pesquisarIcone from "../../assets/pesquisar.svg";
 import setaIcone from "../../assets/seta.svg";
 import api from "../../services/api";
 import { OfflineService } from "../../services/offline.service";
-import { getCurrentLocation } from "../../helpers/geolocation.helper";
 import "../../styles/visaoGeralAgente.css";
 import logoSecundaria from "../../../../assets/logosecundaria.svg";
 
@@ -110,25 +109,7 @@ function obterClasseSincronizacao(status: SincronizacaoCadastro) {
 export default function VisaoGeralAgente({ onVoltar, onNovoCadastro, onFilaOffline }: VisaoGeralAgenteProps) {
   const [listaRecentes, setListaRecentes] = useState<CadastroRecente[]>([]);
   const [carregando, setCarregando] = useState(false);
-  const [coordenadas, setCoordenadas] = useState<{ latitude: number; longitude: number } | null>(null);
-  const [sincronizandoGps, setSincronizandoGps] = useState(false);
   const [pesquisaRegiao, setPesquisaRegiao] = useState("");
-
-  async function sincronizarGpsAtual() {
-    setSincronizandoGps(true);
-    try {
-      const location = await getCurrentLocation();
-      setCoordenadas({
-        latitude: location.latitude,
-        longitude: location.longitude,
-      });
-    } catch (error) {
-      console.error("Nao foi possivel obter a localizacao nesta tela:", error);
-      alert("Erro ao capturar sinal do GPS. Verifique as permissoes do dispositivo.");
-    } finally {
-      setSincronizandoGps(false);
-    }
-  }
 
   const carregarCadastrosDoDia = async (termoBusca = "") => {
     setCarregando(true);
@@ -230,26 +211,6 @@ export default function VisaoGeralAgente({ onVoltar, onNovoCadastro, onFilaOffli
           <img src={setaIcone} alt="" aria-hidden="true" />
         </button>
       </header>
-
-      <section className="gps-card" aria-label="Status de sincronizacao do GPS">
-        <div>
-          <h2>Status de sincronizacao do GPS</h2>
-          {sincronizandoGps ? (
-            <p className="gps-card-mensagem">Capturando coordenadas pelo GPS...</p>
-          ) : coordenadas ? (
-            <div className="gps-card-coordenadas">
-              <p>Latitude: {coordenadas.latitude.toFixed(6)}</p>
-              <p>Longitude: {coordenadas.longitude.toFixed(6)}</p>
-            </div>
-          ) : (
-            <p className="gps-card-mensagem">Localizacao ainda nao capturada.</p>
-          )}
-        </div>
-
-        <button type="button" onClick={sincronizarGpsAtual} disabled={sincronizandoGps}>
-          {sincronizandoGps ? "Capturando..." : "Sincronizar"}
-        </button>
-      </section>
 
       <button className="novo-cadastro-button" type="button" onClick={onNovoCadastro}>
         <span aria-hidden="true">+</span>

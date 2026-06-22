@@ -11,6 +11,7 @@ type FotosProps = {
   cadastroId?: string | null;
   onAtualizarDados?: (novosDados: any) => void;
   onVoltar?: () => void;
+  onCancelar?: () => void;
   onIrResidencia?: () => void;
   onConcluir?: () => void;
 };
@@ -206,6 +207,7 @@ export default function Fotos({
   cadastroId,
   onAtualizarDados,
   onVoltar,
+  onCancelar,
   onIrResidencia,
   onConcluir,
 }: FotosProps) {
@@ -490,7 +492,7 @@ export default function Fotos({
 
   return (
     <main className="fotos-page">
-      <header className="fotos-topbar">
+      <header className="fotos-topbar cadastro-fluxo-topbar">
         <LogoTopo />
 
         <nav className="cadastro-etapas" aria-label="Etapas do cadastro">
@@ -506,6 +508,14 @@ export default function Fotos({
             Fotos
           </button>
         </nav>
+
+        <div className="cadastro-topbar-actions">
+          <button className="cancelar" type="button" onClick={onCancelar} disabled={enviando}>Cancelar</button>
+          <button type="button" onClick={onVoltar} disabled={enviando}>Voltar</button>
+          <button type="button" onClick={lidarComConclusao} disabled={enviando}>
+            Avançar
+          </button>
+        </div>
       </header>
 
       <section className="fotos-section">
@@ -646,24 +656,6 @@ export default function Fotos({
         </label>
       </section>
 
-      <footer className="fotos-actions">
-        <button type="button" onClick={onVoltar} disabled={enviando}>
-          Voltar
-        </button>
-
-        <button
-          type="button"
-          onClick={lidarComConclusao}
-          disabled={enviando}
-          style={{
-            backgroundColor: enviando ? "#bdc3c7" : "#00336a",
-            color: "white",
-            fontWeight: "bold",
-          }}
-        >
-          {enviando ? "Enviando..." : modo === "editar" ? "Salvar alterações" : "Concluir"}
-        </button>
-      </footer>
     </main>
   );
 }
