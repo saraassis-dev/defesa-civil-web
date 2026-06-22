@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import { aplicarEstadoVisualCampos } from "../../helpers/camposVisuais.helper";
 import "../../styles/editarMembro.css";
 import logoSecundaria from "../../../../assets/logosecundaria.svg";
@@ -24,15 +24,15 @@ const gruposOpcoes: GrupoOpcoes[] = [
 ];
 
 const opcoesParentesco = [
-  { valor: "conjuge", rotulo: "Conjuge" },
+  { valor: "conjuge", rotulo: "Cônjuge" },
   { valor: "filho", rotulo: "Filho" },
   { valor: "filha", rotulo: "Filha" },
   { valor: "pai", rotulo: "Pai" },
-  { valor: "mae", rotulo: "Mae" },
-  { valor: "irmao", rotulo: "Irmao" },
-  { valor: "irma", rotulo: "Irma" },
-  { valor: "avo", rotulo: "Avo" },
-  { valor: "avoa", rotulo: "Avoa" },
+  { valor: "mae", rotulo: "Mãe" },
+  { valor: "irmao", rotulo: "Irmão" },
+  { valor: "irma", rotulo: "Irmã" },
+  { valor: "avo", rotulo: "Avô" },
+  { valor: "avoa", rotulo: "Avó" },
   { valor: "neto", rotulo: "Neto" },
   { valor: "neta", rotulo: "Neta" },
   { valor: "tio", rotulo: "Tio" },
@@ -40,19 +40,19 @@ const opcoesParentesco = [
   { valor: "sobrinho", rotulo: "Sobrinho" },
   { valor: "sobrinha", rotulo: "Sobrinha" },
   { valor: "outro_parente", rotulo: "Outro parente" },
-  { valor: "nao_parente", rotulo: "Nao parente" },
+  { valor: "nao_parente", rotulo: "Não parente" },
 ];
 
 const opcoesEscolaridade = [
-  { valor: "nao_informado", rotulo: "Nao informado" },
-  { valor: "nao_alfabetizado", rotulo: "Nao alfabetizado" },
+  { valor: "nao_informado", rotulo: "Não informado" },
+  { valor: "nao_alfabetizado", rotulo: "Não alfabetizado" },
   { valor: "fundamental_incompleto", rotulo: "Ensino fundamental incompleto" },
   { valor: "fundamental_completo", rotulo: "Ensino fundamental completo" },
-  { valor: "medio_incompleto", rotulo: "Ensino medio incompleto" },
-  { valor: "medio_completo", rotulo: "Ensino medio completo" },
+  { valor: "medio_incompleto", rotulo: "Ensino médio incompleto" },
+  { valor: "medio_completo", rotulo: "Ensino médio completo" },
   { valor: "superior_incompleto", rotulo: "Ensino superior incompleto" },
   { valor: "superior_completo", rotulo: "Ensino superior completo" },
-  { valor: "pos_graduacao", rotulo: "Pos-graduacao" },
+  { valor: "pos_graduacao", rotulo: "Pós-graduação" },
 ];
 
 function normalizarParentesco(valor: unknown) {

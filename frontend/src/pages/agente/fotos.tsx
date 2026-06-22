@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+﻿import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { aplicarEstadoVisualCampos } from "../../helpers/camposVisuais.helper";
+import { getCurrentLocation } from "../../helpers/geolocation.helper";
 import api from "../../services/api";
 import { OfflineService } from "../../services/offline.service";
 import "../../styles/fotos.css";
@@ -81,6 +82,10 @@ function gerarIdFoto() {
   return `${Date.now()}-${Math.random()}`;
 }
 
+function formatCoordinate(value: number) {
+  return value.toFixed(6);
+}
+
 function normalizarFotosIniciais(fotosRecebidas: any[] = []): FotoLocal[] {
   return fotosRecebidas.map((foto) => ({
     id: foto.id ?? gerarIdFoto(),
@@ -92,7 +97,7 @@ function normalizarFotosIniciais(fotosRecebidas: any[] = []): FotoLocal[] {
 }
 
 function obterMensagemErroCadastro(erro: any) {
-  // Ajuste atual: erro 400 e validacao do backend, nao instabilidade de rede.
+  // Ajuste atual: erro 400 e validacao do backend, não instabilidade de rede.
   const detalhes = erro?.response?.data?.detalhes;
   if (Array.isArray(detalhes) && detalhes.length > 0) {
     return detalhes.join("\n");
@@ -221,10 +226,17 @@ export default function Fotos({
     normalizarFotosIniciais(dados.fotos ?? [])
   );
   const [feedbackFotos, setFeedbackFotos] = useState<FeedbackFotos | null>(null);
+  const [mensagemGps, setMensagemGps] = useState("Localização ainda não capturada.");
+  const [capturandoGps, setCapturandoGps] = useState(false);
+  const [modoManual, setModoManual] = useState(false);
+  const [coordenadasManuais, setCoordenadasManuais] = useState({
+    latitude: dados.endereco?.coordenadas?.latitude ? String(dados.endereco.coordenadas.latitude) : "",
+    longitude: dados.endereco?.coordenadas?.longitude ? String(dados.endereco.coordenadas.longitude) : ""
+  });
 
   useEffect(() => {
     return aplicarEstadoVisualCampos(".fotos-page");
-  }, [tipoFotoSelecionado, observacoes]);
+  }, [tipoFotoSelecionado, observacoes, modoManual, coordenadasManuais]);
 
   function prepararFotosParaPayload(listaFotos: FotoLocal[]) {
     return listaFotos.map((foto) => ({
@@ -254,7 +266,7 @@ export default function Fotos({
     const erros = OfflineService.salvarNaFila(payloadFinal);
 
     if (erros.length > 0) {
-      const mensagemErro = `Nao foi possivel salvar o cadastro offline:\n${erros.join(
+      const mensagemErro = `Não foi possível salvar o cadastro offline:\n${erros.join(
         "\n"
       )}`;
 
@@ -283,6 +295,80 @@ export default function Fotos({
       },
     });
   };
+
+  async function sincronizarLocalizacao() {
+    setCapturandoGps(true);
+    setMensagemGps("Solicitando permissão e capturando coordenadas do GPS do dispositivo...");
+
+    try {
+      const location = await getCurrentLocation({ allowCachedLocation: false });
+
+      onAtualizarDados?.({
+        endereco: {
+          ...(dados.endereco ?? {}),
+          coordenadas: {
+            latitude: location.latitude,
+            longitude: location.longitude,
+            accuracy: location.accuracy,
+            capturadoEm: location.capturadoEm,
+            origem: location.origem
+          },
+          localizacaoManual: false,
+          justificativaLocalizacaoManual: null
+        }
+      });
+
+      setCoordenadasManuais({
+        latitude: String(location.latitude),
+        longitude: String(location.longitude),
+      });
+      setMensagemGps("Coordenadas capturadas diretamente pelo GPS do dispositivo.");
+      setModoManual(false);
+    } catch (error) {
+      const mensagem = error instanceof Error ? error.message : "Não foi possível capturar a localização.";
+      setMensagemGps(`${mensagem} Se estiver sem sinal de GPS, insira as coordenadas manualmente.`);
+    } finally {
+      setCapturandoGps(false);
+    }
+  }
+
+  function atualizarLocalizacaoManual(campo: "latitude" | "longitude", valor: string) {
+    const proximasCoordenadas = {
+      ...coordenadasManuais,
+      [campo]: valor,
+    };
+
+    setCoordenadasManuais(proximasCoordenadas);
+
+    const latitude = Number(proximasCoordenadas.latitude);
+    const longitude = Number(proximasCoordenadas.longitude);
+
+    if (
+      proximasCoordenadas.latitude.trim() === "" ||
+      proximasCoordenadas.longitude.trim() === "" ||
+      !Number.isFinite(latitude) ||
+      !Number.isFinite(longitude)
+    ) {
+      setMensagemGps("Informe latitude e longitude para preparar as coordenadas manuais.");
+      return;
+    }
+
+    onAtualizarDados?.({
+      endereco: {
+        ...(dados.endereco ?? {}),
+        coordenadas: {
+          latitude,
+          longitude,
+          accuracy: null,
+          capturadoEm: new Date().toISOString(),
+          origem: "manual"
+        },
+        localizacaoManual: true,
+        justificativaLocalizacaoManual: "Coordenadas inseridas manualmente em atendimento offline."
+      }
+    });
+    setMensagemGps("Coordenadas manuais prontas para salvar no cadastro.");
+  }
 
   async function lidarComSelecaoDeArquivos(
     event: ChangeEvent<HTMLInputElement>
@@ -509,7 +595,10 @@ export default function Fotos({
       </header>
 
       <section className="fotos-section">
-        <h1>Fotos da Residência e Entorno</h1>
+        <div className="fotos-section-heading">
+          <h1>Fotos da Residência e Entorno <strong className="fotos-required">*</strong></h1>
+          <span className="fotos-required-text">Foto obrigatória para concluir</span>
+        </div>
 
         <div className="camera-card" aria-label="Captura de foto">
           <div className="camera-icon" aria-hidden="true" />
@@ -646,6 +735,75 @@ export default function Fotos({
         </label>
       </section>
 
+
+      <section className="fotos-section fotos-gps-section" aria-label="Geolocalização obrigatória">
+        <div className="fotos-gps-card">
+          <div>
+            <div className="fotos-section-heading">
+              <h2>Geolocalização <strong className="fotos-required">*</strong></h2>
+              <span className="fotos-required-text">Localização obrigatória para concluir</span>
+            </div>
+
+            {dados.endereco?.coordenadas ? (
+              <div className="fotos-gps-coordenadas">
+                <p>Latitude: {formatCoordinate(dados.endereco.coordenadas.latitude)}</p>
+                <p>Longitude: {formatCoordinate(dados.endereco.coordenadas.longitude)}</p>
+                <span>
+                  Precisão:{" "}
+                  {dados.endereco.coordenadas.accuracy !== null ? `${Math.round(dados.endereco.coordenadas.accuracy)}m` : "não informada"}
+                </span>
+                <span>
+                  Origem:{" "}
+                  {dados.endereco.coordenadas.origem === "manual"
+                    ? "inserção manual"
+                    : dados.endereco.coordenadas.origem === "cache"
+                      ? "última captura local"
+                      : "GPS do dispositivo"}
+                </span>
+                <span>Capturado em: {new Date(dados.endereco.coordenadas.capturadoEm).toLocaleString("pt-BR")}</span>
+              </div>
+            ) : (
+              <p>{mensagemGps}</p>
+            )}
+
+            {dados.endereco?.coordenadas ? <small>{mensagemGps}</small> : null}
+          </div>
+
+          <div className="fotos-gps-actions">
+            <button type="button" onClick={sincronizarLocalizacao} disabled={capturandoGps}>
+              {capturandoGps ? "Capturando..." : "Sincronizar"}
+            </button>
+            <button type="button" onClick={() => setModoManual((ativo) => !ativo)}>
+              Inserir manualmente
+            </button>
+          </div>
+        </div>
+
+        {modoManual ? (
+          <div className="fotos-gps-manual" aria-label="Inserção manual das coordenadas">
+            <label>
+              <span>Latitude</span>
+              <input
+                type="number"
+                step="any"
+                value={coordenadasManuais.latitude}
+                placeholder="-23.6638"
+                onChange={(event) => atualizarLocalizacaoManual("latitude", event.target.value)}
+              />
+            </label>
+            <label>
+              <span>Longitude</span>
+              <input
+                type="number"
+                step="any"
+                value={coordenadasManuais.longitude}
+                placeholder="-46.5383"
+                onChange={(event) => atualizarLocalizacaoManual("longitude", event.target.value)}
+              />
+            </label>
+          </div>
+        ) : null}
+      </section>
       <footer className="fotos-actions">
         <button type="button" onClick={onVoltar} disabled={enviando}>
           Voltar
