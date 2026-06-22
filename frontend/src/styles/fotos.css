@@ -81,21 +81,13 @@
   margin: 0 0 18px;
 }
 
-.camera-card {
-  width: 130px;
-  height: 130px;
-  margin: 0 auto 19px;
-  background: #c2cfdc;
-  border-radius: 8px;
-  display: grid;
-  place-items: center;
-}
-
 .camera-icon {
   width: 52px;
   height: 39px;
+  display: block;
+  flex: 0 0 auto;
   background: #00336a;
-  border-radius: 4px;
+  border-radius: var(--raio-caixa);
   position: relative;
 }
 
@@ -113,31 +105,37 @@
 .fotos-upload-actions {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: 4px;
   margin-bottom: 14px;
 }
 
 .tirar-foto-button {
-  width: 330px;
+  width: 150px;
   max-width: 100%;
-  height: 50px;
-  background: #00336a;
+  aspect-ratio: 1;
+  min-height: 150px;
+  background: #dc762f;
   color: #ffffff;
-  border: 1px solid #ffffff;
+  border: 1px solid #f1a36c;
   border-radius: 8px;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
 }
 
 .galeria-button {
   width: 180px;
   height: 40px;
-  background: #f7f7f6;
-  color: #004fa3;
+  background: #00336a;
+  color: #ffffff;
   border: 1px solid #004fa3;
-  border-radius: 10px;
+  border-radius: var(--raio-caixa);
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
@@ -167,7 +165,7 @@
   background: #f7f7f6;
   color: #004fa3;
   border: 1px solid #004fa3;
-  border-radius: 10px;
+  border-radius: var(--raio-caixa);
   font-size: 10px;
   font-weight: 500;
   cursor: pointer;
@@ -175,7 +173,7 @@
 
 .foto-preview {
   aspect-ratio: 1;
-  background: #c2cfdc;
+  background: var(--campo-preenchido);
   border-radius: 8px;
 }
 
@@ -221,7 +219,7 @@
 
 .grau-risco-fotos-field select {
   min-height: 44px;
-  background: #eaf4f6;
+  background: var(--campo-preenchido);
   border: 1px solid rgba(0, 0, 0, 0.2);
   border-radius: 8px;
   color: #00336a;
@@ -235,7 +233,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  background: #c2cfdc;
+  background: var(--campo-preenchido);
   border-radius: 8px;
   padding: 10px 12px;
   color: #00336a;
@@ -246,7 +244,7 @@
 .observacoes-fotos-field textarea {
   flex: 1;
   min-height: 150px;
-  background: #eaf4f6;
+  background: var(--campo-preenchido);
   border: 1px solid rgba(0, 0, 0, 0.2);
   border-radius: 8px;
   resize: vertical;
@@ -277,8 +275,8 @@
 
 .tipo-foto-field {
   width: 330px;
-  max-width: calc(100% - 40px);
-  margin: 0 auto 14px;
+  max-width: 100%;
+  margin: 0 auto 14px 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -291,7 +289,7 @@
   height: 42px;
   border: 1px solid #004fa3;
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--campo-preenchido);
   color: #00336a;
   padding: 0 44px 0 10px;
   font-size: 14px;
@@ -339,7 +337,7 @@
   width: 100%;
   aspect-ratio: 1;
   object-fit: cover;
-  background: #c2cfdc;
+  background: var(--campo-preenchido);
   border-radius: 8px;
   display: block;
 }

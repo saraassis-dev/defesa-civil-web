@@ -521,10 +521,6 @@ export default function Fotos({
       <section className="fotos-section">
         <h1>Fotos da Residência e Entorno</h1>
 
-        <div className="camera-card" aria-label="Captura de foto">
-          <div className="camera-icon" aria-hidden="true" />
-        </div>
-
         <label className="tipo-foto-field">
           Tipo da foto
           <select
@@ -566,6 +562,7 @@ export default function Fotos({
             type="button"
             onClick={() => inputCameraRef.current?.click()}
           >
+            <span className="camera-icon" aria-hidden="true" />
             Tirar Foto
           </button>
 
