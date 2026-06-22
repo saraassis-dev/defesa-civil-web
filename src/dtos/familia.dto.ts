@@ -314,6 +314,10 @@ export function validateFamilyFilters(query: Record<string, any>): string[] {
   const grauRisco = query.grau_risco ?? query.grauRisco;
   if (grauRisco && !VALID_RISK_LEVELS.includes(grauRisco)) errors.push('grau_risco deve ser R1, R3 ou R4');
 
+  if (query.status && !['ativo', 'inativo'].includes(query.status)) {
+    errors.push('status deve ser ativo ou inativo');
+  }
+
   const tipoConstrucao = query.tipo_construcao ?? query.tipoConstrucao;
   if (tipoConstrucao && !VALID_CONSTRUCTION_TYPES.includes(tipoConstrucao)) errors.push('tipo_construcao invalido');
 
@@ -422,6 +426,7 @@ export function toFamilyFilters(query: Record<string, any>): FamilyFilters {
     dataInicio: query.data_inicio ?? query.dataInicio,
     dataFim: query.data_fim ?? query.dataFim,
     idProfissional: query.idProfissional || query.id_profissional ? Number(query.idProfissional ?? query.id_profissional) : undefined,
+    status: query.status,
     prioridade: query.prioridade
   };
 }
