@@ -384,15 +384,15 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onHis
   return (
     <div className="detalhes-page">
       <header className="topbar">
+        <button className="detalhes-voltar" type="button" onClick={onVoltar} aria-label="Voltar">
+          <img src={setaIcone} alt="" aria-hidden="true" />
+        </button>
+
         <div className="logo" aria-label="GeoRisc">
           <span className="logo-geo">GEO</span>
           <img className="logo-icon" src={iconeLogo} alt="" aria-hidden="true" />
           <span className="logo-risc">RISC</span>
         </div>
-
-        <button className="detalhes-voltar" type="button" onClick={onVoltar} aria-label="Voltar">
-          <img src={setaIcone} alt="" aria-hidden="true" />
-        </button>
       </header>
 
       <main className="detalhes-container">

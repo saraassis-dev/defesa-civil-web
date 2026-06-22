@@ -21,6 +21,23 @@ body {
   margin: 0;
 }
 
+/* Cabeçalhos de contexto permanecem acessíveis durante formulários e listas longas. */
+.cadastro-topbar,
+.composicao-topbar,
+.fotos-topbar,
+.editar-membro-topbar,
+.editar-animal-topbar,
+.visao-agente-topbar,
+.fila-offline-topbar,
+.usuarios-topbar,
+.topbar,
+.historico-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  box-shadow: 0 2px 8px rgba(0, 23, 48, 0.2);
+}
+
 button,
 input,
 select,

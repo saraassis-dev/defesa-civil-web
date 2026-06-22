@@ -52,8 +52,8 @@
 }
 
 .composicao-etapas button {
-  width: 125px;
-  height: 40px;
+  width: 130px;
+  height: 44px;
   background: #00336a;
   color: #ffffff;
   border: 1px solid #ffffff;
@@ -107,6 +107,18 @@
   cursor: pointer;
   margin-bottom: 7px;
   transition: background-color 160ms ease, filter 160ms ease;
+}
+
+.cadastro-fluxo-topbar.composicao-topbar .cadastro-etapas button {
+  width: 100px;
+  height: 44px;
+}
+
+.cadastro-fluxo-topbar.composicao-topbar .cadastro-topbar-actions > button {
+  min-width: 70px;
+  height: 46px;
+  padding-inline: 10px;
+  font-size: 13px;
 }
 
 .composicao-adicionar-button:hover {

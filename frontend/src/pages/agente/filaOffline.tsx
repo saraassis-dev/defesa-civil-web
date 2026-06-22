@@ -116,11 +116,11 @@ export default function FilaOffline({ onVoltar }: FilaOfflineProps) {
   return (
     <main className="fila-offline-page">
       <header className="fila-offline-topbar">
-        <LogoTopo />
-
         <button className="fila-offline-voltar" type="button" onClick={onVoltar} aria-label="Voltar">
           <img src={setaIcone} alt="" aria-hidden="true" />
         </button>
+
+        <LogoTopo />
       </header>
 
       <section className="fila-offline-header" aria-labelledby="fila-offline-titulo">

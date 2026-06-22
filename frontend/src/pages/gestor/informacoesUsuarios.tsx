@@ -475,17 +475,11 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
   return (
     <div className="usuarios-page">
       <header className="usuarios-topbar">
-        {/* RETORNADO EXATAMENTE COMO ESTAVA ORIGINALMENTE PARA USAR O iconeLogo COMPILADO */}
-        <div className="usuarios-logo" aria-label="GeoRisc">
-          <span className="usuarios-logo-geo">GEO</span>
-          <img className="usuarios-logo-icon" src={iconeLogo} alt="" aria-hidden="true" />
-          <span className="usuarios-logo-risc">RISC</span>
-        </div>
-
         <button className="usuarios-voltar" type="button" onClick={onVoltar} aria-label="Voltar">
           <img src={setaIcone} alt="" aria-hidden="true" />
         </button>
 
+        {/* RETORNADO EXATAMENTE COMO ESTAVA ORIGINALMENTE PARA USAR O iconeLogo COMPILADO */}
         <label className="usuarios-busca">
           <span className="sr-only">Buscar usuário</span>
           <input
@@ -506,6 +500,12 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
         >
           <img src={filtroIcone} alt="" aria-hidden="true" />
         </button>
+
+        <div className="usuarios-logo" aria-label="GeoRisc">
+          <span className="usuarios-logo-geo">GEO</span>
+          <img className="usuarios-logo-icon" src={iconeLogo} alt="" aria-hidden="true" />
+          <span className="usuarios-logo-risc">RISC</span>
+        </div>
       </header>
 
       <main className="usuarios-main">
