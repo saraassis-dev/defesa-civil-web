@@ -82,7 +82,6 @@ function mapearFamiliaParaFormulario(familia: any, base: any) {
       tipo: foto.tipo ?? "outro",
       nomeArquivo: foto.nomeArquivo ?? "foto-anexada.png",
       url: foto.url,
-      sinaisRisco: foto.sinaisRisco ?? [],
       anexadaEm: foto.anexadaEm ?? new Date().toISOString(),
     })).filter((foto: any) => Boolean(foto.url)),
   };
