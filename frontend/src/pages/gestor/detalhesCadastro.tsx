@@ -6,14 +6,21 @@ import api from "../../services/api";
 import "../../styles/detalhesCadastro.css";
 
 type Prioridade = {
+  titulo: string;
   nome: string;
+  idade: string;
+  vulnerabilidades: string[];
+  detalhe: string;
   tipo: "maxima" | "alta" | "media" | "baixa";
 };
 
 type MembroFamilia = {
   nome: string;
+  nomeSocial: string;
+  apelido: string;
   parentesco: string;
   nascimento: string;
+  idade: string;
   documento: string;
   sexo: string;
   escolaridade: string;
@@ -21,22 +28,54 @@ type MembroFamilia = {
   statusVida: string;
   mobilidade: string;
   deficiencia: string;
+  gestante: string;
+  tempoGestacao: string;
+  lactante: string;
+  tempoLactante: string;
+  necessitaMedicacao: string;
+  medicacao: string;
+  observacoesSaude: string;
+  grauRisco: string;
+  vulnerabilidades: string[];
   statusCadastro: string;
 };
 
 type Cadastro = {
   nomeCompleto: string;
   nomeSocial: string;
+  apelido: string;
   cpf: string;
   dataNascimento: string;
   telefone: string;
+  telefoneEmergencia: string;
   composicaoFamiliar: string;
-  endereco: string;
+  logradouro: string;
+  numero: string;
+  bairro: string;
+  complemento: string;
+  cidade: string;
+  estado: string;
+  pais: string;
+  cep: string;
+  localizacaoResumo: string;
   coordenadas: string;
+  precisaoGps: string;
+  origemGps: string;
   pontoReferencia: string;
   email: string;
   possuiVeiculo: string;
+  condicaoOcupacao: string;
+  tempoResidencia: string;
+  tipoConstrucao: string;
+  numeroPavimentos: string;
+  usoImovel: string;
   grauRisco: string;
+  areaRisco: string;
+  sinaisRisco: string;
+  historicoOcorrencias: string;
+  destinoEvacuacao: string;
+  meioRecebimentoAlerta: string;
+  statusMoradia: string;
   nomeMae: string;
   nomePai: string;
   sexo: string;
@@ -53,12 +92,15 @@ type Cadastro = {
   lactante: string;
   tempoLactante: string;
   observacoes: string;
-  historicoOcorrencias: string;
   observacoesSaude: string;
+  necessitaMedicacao: string;
+  medicacao: string;
   prioridades: Prioridade[];
+  prioridadeGeral: Prioridade;
+  riscoMoradia: Prioridade;
   fotos: Array<{ url: string; tipo: string }>;
   membrosFamilia: MembroFamilia[];
-  animais: Array<{ descricao: string; observacoes: string; fotos: Array<{ url: string }> }>;
+  animais: Array<{ especie: string; porte: string; quantidade: string; observacoes: string; fotos: Array<{ url: string }> }>;
 };
 
 function InfoField({
@@ -146,6 +188,178 @@ function formatarCoordenadas(familia: any) {
   return `${coordenadas.latitude}, ${coordenadas.longitude}`;
 }
 
+function montarLocalizacaoResumo(familia: any) {
+  const endereco = familia.endereco ?? {};
+  const localizacaoPorEndereco = [
+    endereco.rua,
+    endereco.numero ? `nº ${endereco.numero}` : "",
+    endereco.bairro,
+    endereco.cidade,
+    endereco.estado,
+  ].filter((valor) => valor !== null && valor !== undefined && String(valor).trim()).join(" - ");
+
+  if (localizacaoPorEndereco) return localizacaoPorEndereco;
+
+  const coordenadas = formatarCoordenadas(familia);
+  return coordenadas === "Não informado" ? "Localização não informada" : `Coordenadas: ${coordenadas}`;
+}
+
+function CartaoPrioridade({ prioridade }: { prioridade: Prioridade }) {
+  return (
+    <article className={`prioridade-card ${prioridade.tipo}`}>
+      <strong>{prioridade.titulo}</strong>
+      <div className="prioridade-pessoa-linha">
+        <span>{prioridade.nome}</span>
+        <span>{prioridade.idade}</span>
+      </div>
+      <ul>
+        {prioridade.vulnerabilidades.map((item) => <li key={item}>{item}</li>)}
+      </ul>
+      <p>{prioridade.detalhe}</p>
+    </article>
+  );
+}
+
+function CartaoRiscoMoradia({ cadastro }: { cadastro: Cadastro }) {
+  return (
+    <article className={`risco-resumo-card ${cadastro.riscoMoradia.tipo}`}>
+      <strong>Risco da moradia</strong>
+      <div className="risco-resumo-destaque">{cadastro.grauRisco}</div>
+      <dl>
+        <div>
+          <dt>Localização</dt>
+          <dd>{cadastro.localizacaoResumo}</dd>
+        </div>
+        <div>
+          <dt>Área/setor</dt>
+          <dd>{cadastro.areaRisco}</dd>
+        </div>
+        <div>
+          <dt>Risco identificado</dt>
+          <dd>{cadastro.sinaisRisco}</dd>
+        </div>
+      </dl>
+    </article>
+  );
+}
+
+function CartaoVulnerabilidadePessoas({ pessoas }: { pessoas: Prioridade[] }) {
+  const lista = pessoas.length ? pessoas : [{
+    titulo: "Baixa · Pessoas da família",
+    nome: "Família",
+    idade: "Idade não informada",
+    vulnerabilidades: ["Nenhuma vulnerabilidade específica informada"],
+    detalhe: "Sem observações adicionais",
+    tipo: "baixa" as const,
+  }];
+
+  return (
+    <article className="risco-resumo-card pessoas">
+      <strong>Vulnerabilidade das pessoas</strong>
+      <div className="risco-pessoas-lista">
+        {lista.map((pessoa, indice) => (
+          <div className={`risco-pessoa-item ${pessoa.tipo}`} key={`${pessoa.nome}-${indice}`}>
+            <div className="risco-pessoa-cabecalho">
+              <span>{pessoa.nome}</span>
+              <span>{pessoa.idade}</span>
+            </div>
+            <span className="risco-grau">Grau de risco: {formatarPrioridade(pessoa.tipo)}</span>
+            <p>{pessoa.vulnerabilidades.join(", ")}</p>
+          </div>
+        ))}
+      </div>
+    </article>
+  );
+}
+
+function formatarEnum(value: unknown) {
+  if (value === null || value === undefined || String(value).trim() === "") return "Não informado";
+
+  const rotulos: Record<string, string> = {
+    proprio: "Próprio",
+    alugado: "Alugado",
+    cedido: "Cedido",
+    irregular: "Irregular",
+    invasao: "Invasão",
+    alvenaria: "Alvenaria",
+    madeira: "Madeira",
+    misto: "Misto",
+    metalica: "Metálica",
+    residencial: "Residencial",
+    comercial: "Comercial",
+    ativo: "Ativo",
+    inativo: "Inativo",
+    masculino: "Masculino",
+    feminino: "Feminino",
+    nao_informado: "Não informado",
+    uniao_estavel: "União estável",
+    mobilidade_reduzida: "Mobilidade reduzida",
+    reduzida: "Mobilidade reduzida",
+    normal: "Sem restrição",
+    acamado: "Acamado",
+    nenhuma: "Nenhuma",
+    cao: "Cachorro",
+    medio: "Médio",
+    nao_aplicavel: "Não se aplica",
+  };
+  const chave = String(value).trim().toLowerCase();
+  if (rotulos[chave]) return rotulos[chave];
+  return chave.replace(/_/g, " ").replace(/(^|\s)\S/g, (letra) => letra.toUpperCase());
+}
+
+function calcularIdade(dataNascimento: unknown) {
+  if (!dataNascimento) return "Não informada";
+  const nascimento = new Date(String(dataNascimento));
+  if (Number.isNaN(nascimento.getTime())) return "Não informada";
+  const hoje = new Date();
+  let idade = hoje.getFullYear() - nascimento.getFullYear();
+  const aniversarioAindaNaoOcorreu = hoje.getMonth() < nascimento.getMonth()
+    || (hoje.getMonth() === nascimento.getMonth() && hoje.getDate() < nascimento.getDate());
+  if (aniversarioAindaNaoOcorreu) idade -= 1;
+  return `${Math.max(idade, 0)} anos`;
+}
+
+function listarVulnerabilidades(pessoa: any) {
+  const vulnerabilidade = pessoa?.vulnerabilidade ?? {};
+  const itens: string[] = [];
+  const idade = Number.parseInt(calcularIdade(pessoa?.dataNascimento), 10);
+  const mobilidade = String(vulnerabilidade.tipoMobilidade ?? "normal");
+  const deficiencia = String(vulnerabilidade.tipoDeficiencia ?? "nenhuma");
+
+  if (Number.isFinite(idade) && idade <= 17) itens.push(idade <= 5 ? "Criança de primeira infância" : "Criança/adolescente");
+  if (Number.isFinite(idade) && idade >= 60) itens.push("Pessoa idosa");
+  if (mobilidade !== "normal" && mobilidade !== "sem_restricao") itens.push(formatarEnum(mobilidade));
+  if (deficiencia && deficiencia !== "nenhuma") itens.push(`PCD: ${formatarEnum(deficiencia)}`);
+  if (vulnerabilidade.gestante) itens.push(`Gestante${vulnerabilidade.periodoGestacional ? ` (${vulnerabilidade.periodoGestacional})` : ""}`);
+  if (vulnerabilidade.lactante) itens.push(`Lactante${vulnerabilidade.periodoAmamentacao ? ` (${vulnerabilidade.periodoAmamentacao})` : ""}`);
+  if (vulnerabilidade.necessitaMedicacao) itens.push(`Necessita medicação${vulnerabilidade.medicacao ? `: ${vulnerabilidade.medicacao}` : ""}`);
+  if (vulnerabilidade.observacao) itens.push(String(vulnerabilidade.observacao));
+  return itens;
+}
+
+function nivelVulnerabilidade(pessoa: any): Prioridade["tipo"] {
+  const vulnerabilidade = pessoa?.vulnerabilidade ?? {};
+  const idade = Number.parseInt(calcularIdade(pessoa?.dataNascimento), 10);
+  if (vulnerabilidade.tipoMobilidade === "acamado") return "maxima";
+  if (vulnerabilidade.tipoMobilidade === "reduzida" || vulnerabilidade.tipoMobilidade === "mobilidade_reduzida") return "alta";
+  if ((vulnerabilidade.tipoDeficiencia && vulnerabilidade.tipoDeficiencia !== "nenhuma") || vulnerabilidade.gestante) return "alta";
+  if ((Number.isFinite(idade) && (idade <= 17 || idade >= 60)) || vulnerabilidade.lactante || vulnerabilidade.necessitaMedicacao) return "media";
+  return "baixa";
+}
+
+function criarPrioridadePessoa(pessoa: any, identificacao: string): Prioridade {
+  const vulnerabilidades = listarVulnerabilidades(pessoa);
+  const tipo = nivelVulnerabilidade(pessoa);
+  return {
+    titulo: `${formatarPrioridade(tipo)} · ${identificacao}`,
+    nome: formatarValor(pessoa?.nomeCompleto),
+    idade: calcularIdade(pessoa?.dataNascimento),
+    vulnerabilidades: vulnerabilidades.length ? vulnerabilidades : ["Nenhuma vulnerabilidade específica informada"],
+    detalhe: formatarValor(pessoa?.vulnerabilidade?.observacao, "Sem observações adicionais"),
+    tipo,
+  };
+}
+
 function formatarPrioridade(value: unknown) {
   const prioridade = String(value ?? "baixa");
   const labels: Record<string, string> = {
@@ -223,78 +437,128 @@ function juntarObservacoes(...valores: unknown[]) {
 }
 
 function mapearFamiliaParaCadastro(familia: any): Cadastro {
-  // Ajuste atual: converte GET /familias/:id para o formato que a tela de detalhes ja renderiza.
   const responsavel = familia.responsavel ?? {};
   const vulnerabilidade = responsavel.vulnerabilidade ?? {};
   const prioridade = familia.prioridadeEvacuacao ?? "baixa";
   const fotos = Array.isArray(familia.fotos) ? familia.fotos : [];
+  const endereco = familia.endereco ?? {};
+  const moradia = familia.moradia ?? {};
+  const construcao = familia.construcao ?? {};
+  const avaliacaoRisco = familia.avaliacaoRisco ?? familia.avaliacao_risco ?? {};
+  const grauRiscoOriginal = construcao.grauRisco ?? construcao.grau_risco ?? moradia.grauRisco ?? "R1";
+  const pessoas = [responsavel, ...(familia.membros ?? [])];
+  const prioridades = pessoas.map((pessoa: any, indice: number) =>
+    criarPrioridadePessoa(pessoa, indice === 0 ? "Responsável familiar" : "Membro da família")
+  );
 
   return {
     nomeCompleto: formatarValor(responsavel.nomeCompleto),
-    nomeSocial: formatarNomeSocialApelido(responsavel),
+    nomeSocial: formatarValor(responsavel.nomeSocial ?? responsavel.nome_social),
+    apelido: formatarValor(responsavel.apelido),
     cpf: formatarValor(responsavel.cpf),
     dataNascimento: formatarValor(responsavel.dataNascimento),
     telefone: formatarValor(responsavel.telefone),
-    composicaoFamiliar: `${familia.totalMoradores ?? familia.moradores?.length ?? 0} pessoas`,
-    endereco: formatarEndereco(familia),
+    telefoneEmergencia: formatarValor(responsavel.telefoneEmergencia),
+    composicaoFamiliar: `${familia.totalMoradores ?? familia.moradores?.length ?? pessoas.length} pessoas`,
+    logradouro: formatarValor(endereco.rua),
+    numero: formatarValor(endereco.numero),
+    bairro: formatarValor(endereco.bairro),
+    complemento: formatarValor(endereco.complemento),
+    cidade: formatarValor(endereco.cidade),
+    estado: formatarValor(endereco.estado),
+    pais: formatarValor(endereco.pais),
+    cep: formatarValor(endereco.cep),
+    localizacaoResumo: montarLocalizacaoResumo(familia),
     coordenadas: formatarCoordenadas(familia),
-    pontoReferencia: formatarValor(familia.endereco?.referencia),
+    precisaoGps: endereco.coordenadas?.accuracy === null || endereco.coordenadas?.accuracy === undefined
+      ? "Não informada"
+      : `${Math.round(Number(endereco.coordenadas.accuracy))} m`,
+    origemGps: formatarEnum(endereco.coordenadas?.origem),
+    pontoReferencia: formatarValor(endereco.referencia),
     email: formatarValor(responsavel.email),
-    possuiVeiculo: familia.moradia?.possuiVeiculo === null || familia.moradia?.possuiVeiculo === undefined
-      ? "Não informado"
-      : familia.moradia.possuiVeiculo ? "Sim" : "Não",
-    grauRisco: formatarGrauRisco(familia.construcao?.grauRisco ?? familia.construcao?.grau_risco ?? familia.moradia?.grauRisco),
+    possuiVeiculo: moradia.possuiVeiculo === null || moradia.possuiVeiculo === undefined ? "Não informado" : moradia.possuiVeiculo ? "Sim" : "Não",
+    condicaoOcupacao: formatarEnum(construcao.condicaoOcupacao),
+    tempoResidencia: formatarValor(construcao.tempoResidencia),
+    tipoConstrucao: formatarEnum(construcao.tipoConstrucao),
+    numeroPavimentos: formatarValor(construcao.numeroPavimentos),
+    usoImovel: formatarEnum(construcao.usoImovel),
+    grauRisco: formatarGrauRisco(grauRiscoOriginal),
+    areaRisco: formatarValor(avaliacaoRisco.areaRisco),
+    sinaisRisco: formatarValor(avaliacaoRisco.sinaisRisco),
+    historicoOcorrencias: formatarValor(avaliacaoRisco.historicoOcorrencias),
+    destinoEvacuacao: formatarValor(moradia.destinoEvacuacao),
+    meioRecebimentoAlerta: formatarValor(moradia.meioRecebimentoAlerta),
+    statusMoradia: formatarEnum(moradia.status),
     nomeMae: formatarValor(responsavel.nomeMae),
     nomePai: formatarValor(responsavel.nomePai),
-    sexo: formatarValor(responsavel.sexo),
+    sexo: formatarEnum(responsavel.sexo),
     renda: formatarValor(responsavel.renda),
-    escolaridade: formatarValor(responsavel.escolaridade),
+    escolaridade: formatarEnum(responsavel.escolaridade),
     nis: formatarValor(responsavel.nis),
-    statusVida: formatarValor(responsavel.statusVida),
-    estadoCivil: formatarValor(responsavel.estadoCivil),
-    raca: formatarValor(responsavel.corRaca),
-    mobilidade: formatarValor(vulnerabilidade.tipoMobilidade),
-    deficiencia: formatarValor(vulnerabilidade.tipoDeficiencia),
+    statusVida: formatarEnum(responsavel.statusVida),
+    estadoCivil: formatarEnum(responsavel.estadoCivil),
+    raca: formatarEnum(responsavel.corRaca),
+    mobilidade: formatarEnum(vulnerabilidade.tipoMobilidade),
+    deficiencia: formatarEnum(vulnerabilidade.tipoDeficiencia),
     gestante: vulnerabilidade.gestante ? "Sim" : "Não",
     tempoGestacao: formatarValor(vulnerabilidade.periodoGestacional),
     lactante: vulnerabilidade.lactante ? "Sim" : "Não",
     tempoLactante: formatarValor(vulnerabilidade.periodoAmamentacao),
-    observacoes: juntarObservacoes(familia.avaliacaoRisco?.observacoes, familia.avaliacao_risco?.observacoes),
-    historicoOcorrencias: juntarObservacoes(
-      familia.avaliacaoRisco?.sinaisRisco,
-      familia.avaliacaoRisco?.sinais_risco,
-      familia.avaliacao_risco?.sinaisRisco,
-      familia.avaliacao_risco?.sinais_risco,
-      familia.avaliacaoRisco?.historicoOcorrencias,
-      familia.avaliacaoRisco?.historico_ocorrencias,
-      familia.avaliacao_risco?.historicoOcorrencias,
-      familia.avaliacao_risco?.historico_ocorrencias
-    ),
-    observacoesSaude: juntarObservacoes(
-      vulnerabilidade.observacao,
-      vulnerabilidade.observacoes,
-      vulnerabilidade.doencasCronicas
-    ),
-    prioridades: [{ nome: formatarPrioridade(prioridade), tipo: tipoPrioridade(prioridade) }],
-    fotos: fotos.map((foto: any) => ({
-      url: foto.url,
-      tipo: formatarValor(foto.tipo, "Foto"),
-    })).filter((foto: { url: string }) => Boolean(foto.url)),
+    necessitaMedicacao: vulnerabilidade.necessitaMedicacao ? "Sim" : "Não",
+    medicacao: formatarValor(vulnerabilidade.medicacao),
+    observacoes: formatarValor(avaliacaoRisco.observacoes),
+    observacoesSaude: juntarObservacoes(vulnerabilidade.observacao, vulnerabilidade.observacoes, vulnerabilidade.doencasCronicas),
+    prioridades,
+    prioridadeGeral: {
+      titulo: `${formatarPrioridade(prioridade)} · Prioridade geral da família`,
+      nome: `${familia.totalMoradores ?? familia.moradores?.length ?? pessoas.length} morador(es)`,
+      idade: `Pontuação: ${formatarValor(familia.pontuacaoPrioridade, "não informada")}`,
+      vulnerabilidades: prioridades.flatMap((item) => item.vulnerabilidades).filter((item, indice, lista) => lista.indexOf(item) === indice),
+      detalhe: "Classificação conjunta das vulnerabilidades das pessoas e do risco da moradia.",
+      tipo: tipoPrioridade(prioridade),
+    },
+    riscoMoradia: {
+      titulo: `${formatarGrauRisco(grauRiscoOriginal)} · Risco da moradia`,
+      nome: `Construção: ${formatarEnum(construcao.tipoConstrucao)}`,
+      idade: `Área/setor: ${formatarValor(avaliacaoRisco.areaRisco)}`,
+      vulnerabilidades: [
+        `Grau técnico: ${String(grauRiscoOriginal).toUpperCase()}`,
+        `Sinais observados: ${formatarValor(avaliacaoRisco.sinaisRisco)}`,
+        `Histórico: ${formatarValor(avaliacaoRisco.historicoOcorrencias)}`,
+      ],
+      detalhe: formatarValor(avaliacaoRisco.observacoes, "Sem observações adicionais sobre o risco"),
+      tipo: tipoPrioridade(String(grauRiscoOriginal).toUpperCase() === "R4" ? "maxima" : String(grauRiscoOriginal).toUpperCase() === "R3" ? "alta" : "baixa"),
+    },
+    fotos: fotos.map((foto: any) => ({ url: foto.url, tipo: formatarEnum(foto.tipo) })).filter((foto: { url: string }) => Boolean(foto.url)),
     membrosFamilia: (familia.membros ?? []).map((membro: any) => ({
       nome: formatarValor(membro.nomeCompleto),
-      parentesco: formatarValor(membro.parentesco),
+      nomeSocial: formatarValor(membro.nomeSocial),
+      apelido: formatarValor(membro.apelido),
+      parentesco: formatarEnum(membro.parentesco),
       nascimento: formatarValor(membro.dataNascimento),
+      idade: calcularIdade(membro.dataNascimento),
       documento: formatarValor(membro.cpf),
-      sexo: formatarValor(membro.sexo),
-      escolaridade: formatarValor(membro.escolaridade),
+      sexo: formatarEnum(membro.sexo),
+      escolaridade: formatarEnum(membro.escolaridade),
       renda: formatarValor(membro.renda),
-      statusVida: formatarValor(membro.statusVida),
-      mobilidade: formatarValor(membro.vulnerabilidade?.tipoMobilidade),
-      deficiencia: formatarValor(membro.vulnerabilidade?.tipoDeficiencia),
-      statusCadastro: familia.moradia?.status === "inativo" ? "Desativado" : "Ativo",
+      statusVida: formatarEnum(membro.statusVida),
+      mobilidade: formatarEnum(membro.vulnerabilidade?.tipoMobilidade),
+      deficiencia: formatarEnum(membro.vulnerabilidade?.tipoDeficiencia),
+      gestante: membro.vulnerabilidade?.gestante ? "Sim" : "Não",
+      tempoGestacao: formatarValor(membro.vulnerabilidade?.periodoGestacional),
+      lactante: membro.vulnerabilidade?.lactante ? "Sim" : "Não",
+      tempoLactante: formatarValor(membro.vulnerabilidade?.periodoAmamentacao),
+      necessitaMedicacao: membro.vulnerabilidade?.necessitaMedicacao ? "Sim" : "Não",
+      medicacao: formatarValor(membro.vulnerabilidade?.medicacao),
+      observacoesSaude: juntarObservacoes(membro.vulnerabilidade?.observacao, membro.vulnerabilidade?.observacoes, membro.vulnerabilidade?.doencasCronicas),
+      grauRisco: formatarPrioridade(nivelVulnerabilidade(membro)),
+      vulnerabilidades: listarVulnerabilidades(membro),
+      statusCadastro: moradia.status === "inativo" ? "Desativado" : "Ativo",
     })),
     animais: (familia.animais ?? []).map((animal: any) => ({
-      descricao: `${formatarValor(animal.especie, "Animal")} | Porte ${formatarValor(animal.porte)}`,
+      especie: formatarEnum(animal.especie),
+      porte: formatarEnum(animal.porte),
+      quantidade: formatarValor(animal.quantidade, "1"),
       observacoes: formatarValor(animal.observacoes),
       fotos: fotosAnimal(animal),
     })),
@@ -409,112 +673,175 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onHis
         {!cadastro && !carregando && !erro ? <p>Nenhum cadastro encontrado.</p> : null}
 
         {cadastro ? <section className="cadastro-card">
-          <div className="main-grid">
-            <div className="dados-grid">
-              <InfoField label="Nome completo" value={cadastro.nomeCompleto} large />
-              <InfoField label="Nome social / Apelido" value={cadastro.nomeSocial} large />
-              <InfoField label="CPF" value={cadastro.cpf} />
-              <InfoField label="Data de nascimento" value={cadastro.dataNascimento} />
-              <InfoField label="Telefone" value={cadastro.telefone} />
-              <InfoField label="Composição familiar" value={cadastro.composicaoFamiliar} />
-              <InfoField label="Endereço" value={cadastro.endereco} large />
-              <InfoField label="Coordenadas" value={cadastro.coordenadas} />
-              <InfoField label="Ponto de referência" value={cadastro.pontoReferencia} />
-              <InfoField label="E-mail" value={cadastro.email} />
-              <InfoField label="Grau de risco da casa" value={cadastro.grauRisco} />
-              <InfoField label="Sinais de risco" value={cadastro.historicoOcorrencias} large />
-              <InfoField label="Possui veículo?" value={cadastro.possuiVeiculo} />
+          <section className="detalhes-bloco prioridades-box prioridades-topo">
+            <h2>Prioridades e vulnerabilidades</h2>
+            <div className="riscos-resumo-grid">
+              <CartaoRiscoMoradia cadastro={cadastro} />
+              <CartaoVulnerabilidadePessoas pessoas={cadastro.prioridades} />
             </div>
-
-            <aside className="prioridades-box">
-              <h2>Prioridades</h2>
-
-              <div className="prioridades-lista">
-                {cadastro.prioridades.map((prioridade) => (
-                  <div key={prioridade.nome} className={`prioridade-card ${prioridade.tipo}`}>
-                    {prioridade.nome}
-                  </div>
-                ))}
-              </div>
-
-              <div className="fotos-box">
-                <p>Fotos</p>
-                <GaleriaFotos
-                  fotos={cadastro.fotos}
-                  indice={Math.min(indiceFotoResidencia, Math.max(cadastro.fotos.length - 1, 0))}
-                  onAnterior={() => setIndiceFotoResidencia((indice) => (indice - 1 + cadastro.fotos.length) % cadastro.fotos.length)}
-                  onProxima={() => setIndiceFotoResidencia((indice) => (indice + 1) % cadastro.fotos.length)}
-                  className="foto-placeholder"
-                  vazio="Imagem"
-                  alt="Foto do cadastro"
-                />
-              </div>
-            </aside>
-          </div>
-
-          <section className="dados-complementares">
-            <InfoField label="Nome da mãe" value={cadastro.nomeMae} large />
-            <InfoField label="Nome do pai" value={cadastro.nomePai} large />
-
-            <InfoField label="Sexo" value={cadastro.sexo} />
-            <InfoField label="Renda" value={cadastro.renda} />
-            <InfoField label="Escolaridade" value={cadastro.escolaridade} />
-
-            <InfoField label="NIS" value={cadastro.nis} />
-            <InfoField label="Status de vida" value={cadastro.statusVida} />
-            <InfoField label="Estado civil" value={cadastro.estadoCivil} />
-            <InfoField label="Raça" value={cadastro.raca} />
-
-            <InfoField label="Mobilidade" value={cadastro.mobilidade} />
-            <InfoField label="Deficiência" value={cadastro.deficiencia} />
-            <InfoField label="Gestante" value={cadastro.gestante} />
-            <InfoField label="Tempo de gestação" value={cadastro.tempoGestacao} />
-            <InfoField label="Lactante" value={cadastro.lactante} />
-            <InfoField label="Tempo de lactante" value={cadastro.tempoLactante} />
-            <InfoField label="Observacoes da saude" value={cadastro.observacoesSaude} large />
-            <InfoField label="Observacoes da avaliacao de risco" value={cadastro.observacoes} large />
           </section>
 
-          <section className="familia-section">
+          <section className="detalhes-bloco">
+            <h2>Responsável familiar</h2>
+            <div className="dados-grid detalhes-grid-quatro">
+              <InfoField label="Nome completo" value={cadastro.nomeCompleto} large />
+              <InfoField label="Nome social" value={cadastro.nomeSocial} />
+              <InfoField label="Apelido" value={cadastro.apelido} />
+              <InfoField label="CPF" value={cadastro.cpf} />
+              <InfoField label="Data de nascimento" value={cadastro.dataNascimento} />
+              <InfoField label="Sexo" value={cadastro.sexo} />
+              <InfoField label="Estado civil" value={cadastro.estadoCivil} />
+              <InfoField label="Telefone / Contato" value={cadastro.telefone} />
+              <InfoField label="Telefone de emergência" value={cadastro.telefoneEmergencia} />
+              <InfoField label="E-mail" value={cadastro.email} />
+              <InfoField label="NIS" value={cadastro.nis} />
+              <InfoField label="Escolaridade" value={cadastro.escolaridade} />
+              <InfoField label="Renda bruta mensal" value={cadastro.renda} />
+              <InfoField label="Raça" value={cadastro.raca} />
+              <InfoField label="Status de vida" value={cadastro.statusVida} />
+              <InfoField label="Nome da mãe" value={cadastro.nomeMae} large />
+              <InfoField label="Nome do pai" value={cadastro.nomePai} large />
+            </div>
+          </section>
+
+          <section className="detalhes-bloco familia-section">
             <h2>Composição familiar</h2>
 
+            {cadastro.membrosFamilia.length === 0 ? (
+              <p className="detalhes-estado-vazio">Nenhum membro adicional cadastrado.</p>
+            ) : null}
+
             {cadastro.membrosFamilia.map((membro) => (
-              <div className="familia-card" key={membro.nome}>
-                <div>
-                  <strong>{membro.nome}</strong>
-                  <span>{membro.parentesco}</span>
-                  <span>{membro.nascimento}</span>
+              <article className="familia-card" key={membro.nome}>
+                <div className="familia-card-header">
+                  <div>
+                    <strong>{membro.nome}</strong>
+                    <span>{membro.parentesco}</span>
+                    <span>Nascimento: {membro.nascimento} ({membro.idade})</span>
+                  </div>
+                  <span className="status-badge">{membro.statusCadastro}</span>
                 </div>
 
                 <div>
-                  <strong>{membro.nome}</strong>
-                  <span>{membro.documento}</span>
-                  <span>{membro.sexo}</span>
+                  <strong>Identificação</strong>
+                  <span>Nome social: {membro.nomeSocial}</span>
+                  <span>Apelido: {membro.apelido}</span>
+                  <span>CPF: {membro.documento}</span>
+                  <span>Sexo: {membro.sexo}</span>
                 </div>
 
                 <div>
-                  <strong>{membro.escolaridade}</strong>
-                  <span>{membro.renda}</span>
+                  <strong>Dados sociais</strong>
+                  <span>Escolaridade: {membro.escolaridade}</span>
+                  <span>Renda: {membro.renda}</span>
+                  <span>Status de vida: {membro.statusVida}</span>
                 </div>
 
                 <div>
-                  <span>{membro.statusVida}</span>
-                  <span>{membro.mobilidade}</span>
-                  <span>{membro.deficiencia}</span>
+                  <strong>Saúde e vulnerabilidades</strong>
+                  <span>Grau de risco: {membro.grauRisco}</span>
+                  <span>Mobilidade: {membro.mobilidade}</span>
+                  <span>Deficiência: {membro.deficiencia}</span>
+                  <span>Gestante: {membro.gestante} · Tempo: {membro.tempoGestacao}</span>
+                  <span>Lactante: {membro.lactante} · Tempo: {membro.tempoLactante}</span>
+                  <span>Necessita medicação: {membro.necessitaMedicacao}</span>
+                  <span>Medicação: {membro.medicacao}</span>
+                  <span>Observações: {membro.observacoesSaude}</span>
                 </div>
 
-                <span className="status-badge">{membro.statusCadastro}</span>
-              </div>
+                <div className="familia-vulnerabilidades">
+                  <strong>Vulnerabilidades identificadas</strong>
+                  <ul>
+                    {(membro.vulnerabilidades.length ? membro.vulnerabilidades : ["Nenhuma vulnerabilidade específica informada"]).map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              </article>
             ))}
+          </section>
+
+          <section className="detalhes-bloco">
+            <h2>Residência e localização</h2>
+            <div className="dados-grid detalhes-grid-quatro">
+              <InfoField label="Logradouro (Rua)" value={cadastro.logradouro} large />
+              <InfoField label="Número" value={cadastro.numero} />
+              <InfoField label="Complemento" value={cadastro.complemento} />
+              <InfoField label="Bairro / Região" value={cadastro.bairro} />
+              <InfoField label="Cidade" value={cadastro.cidade} />
+              <InfoField label="Estado" value={cadastro.estado} />
+              <InfoField label="País" value={cadastro.pais} />
+              <InfoField label="CEP" value={cadastro.cep} />
+              <InfoField label="Ponto de referência" value={cadastro.pontoReferencia} large />
+              <InfoField label="Coordenadas" value={cadastro.coordenadas} large />
+              <InfoField label="Precisão do GPS" value={cadastro.precisaoGps} />
+              <InfoField label="Origem da localização" value={cadastro.origemGps} />
+              <InfoField label="Condição de ocupação" value={cadastro.condicaoOcupacao} />
+              <InfoField label="Tempo de residência" value={cadastro.tempoResidencia} />
+              <InfoField label="Tipo de construção" value={cadastro.tipoConstrucao} />
+              <InfoField label="Número de pavimentos" value={cadastro.numeroPavimentos} />
+              <InfoField label="Uso do imóvel" value={cadastro.usoImovel} />
+              <InfoField label="Possui veículo?" value={cadastro.possuiVeiculo} />
+              <InfoField label="Status da moradia" value={cadastro.statusMoradia} />
+              <InfoField label="Composição familiar" value={cadastro.composicaoFamiliar} />
+              <InfoField label="Destino de evacuação" value={cadastro.destinoEvacuacao} large />
+              <InfoField label="Meio de recebimento de alerta" value={cadastro.meioRecebimentoAlerta} large />
+            </div>
+          </section>
+
+          <section className="detalhes-bloco">
+            <h2>Avaliação de risco da moradia</h2>
+            <div className="dados-grid detalhes-grid-quatro">
+              <InfoField label="Grau de risco da casa" value={cadastro.grauRisco} />
+              <InfoField label="Área / Setor de risco" value={cadastro.areaRisco} />
+              <InfoField label="Sinais de risco observados" value={cadastro.sinaisRisco} large />
+              <InfoField label="Histórico de ocorrências" value={cadastro.historicoOcorrencias} large />
+              <InfoField label="Observações da avaliação de risco" value={cadastro.observacoes} large />
+            </div>
+          </section>
+
+          <section className="detalhes-bloco">
+            <h2>Saúde, deficiência e mobilidade do responsável</h2>
+            <div className="dados-grid detalhes-grid-quatro">
+              <InfoField label="Mobilidade" value={cadastro.mobilidade} />
+              <InfoField label="Deficiência" value={cadastro.deficiencia} />
+              <InfoField label="Gestante" value={cadastro.gestante} />
+              <InfoField label="Tempo de gestação" value={cadastro.tempoGestacao} />
+              <InfoField label="Lactante" value={cadastro.lactante} />
+              <InfoField label="Tempo de lactante" value={cadastro.tempoLactante} />
+              <InfoField label="Necessita medicação" value={cadastro.necessitaMedicacao} />
+              <InfoField label="Medicação" value={cadastro.medicacao} />
+              <InfoField label="Doenças crônicas / Observações" value={cadastro.observacoesSaude} large />
+            </div>
+          </section>
+
+          <section className="detalhes-bloco fotos-box">
+            <h2>Fotos da residência e entorno</h2>
+            <GaleriaFotos
+              fotos={cadastro.fotos}
+              indice={Math.min(indiceFotoResidencia, Math.max(cadastro.fotos.length - 1, 0))}
+              onAnterior={() => setIndiceFotoResidencia((indice) => (indice - 1 + cadastro.fotos.length) % cadastro.fotos.length)}
+              onProxima={() => setIndiceFotoResidencia((indice) => (indice + 1) % cadastro.fotos.length)}
+              className="foto-placeholder"
+              vazio="Nenhuma foto cadastrada"
+              alt="Foto do cadastro"
+            />
+            {cadastro.fotos.length ? <p>Tipo: {cadastro.fotos[Math.min(indiceFotoResidencia, cadastro.fotos.length - 1)].tipo}</p> : null}
           </section>
 
           <section className="animais-section">
             <h2>Animais</h2>
 
+            {cadastro.animais.length === 0 ? (
+              <p className="detalhes-estado-vazio">Nenhum animal cadastrado.</p>
+            ) : null}
+
             {cadastro.animais.map((animal, index) => (
-              <article className="animal-card" key={`${animal.descricao}-${index}`} tabIndex={0}>
-                <strong>{animal.descricao}</strong>
-                <span>{animal.observacoes}</span>
+              <article className="animal-card" key={`${animal.especie}-${index}`} tabIndex={0}>
+                <strong>{animal.especie}</strong>
+                <span>Porte: {animal.porte}</span>
+                <span>Quantidade: {animal.quantidade}</span>
+                <span>Observações: {animal.observacoes}</span>
                 <GaleriaFotos
                   fotos={animal.fotos}
                   indice={Math.min(indicesFotosAnimais[index] ?? 0, Math.max(animal.fotos.length - 1, 0))}
@@ -528,7 +855,7 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onHis
                   }))}
                   className="animal-placeholder"
                   vazio="Foto do animal"
-                  alt={`Foto do animal: ${animal.descricao}`}
+                  alt={`Foto do animal: ${animal.especie}`}
                 />
               </article>
             ))}

@@ -21,6 +21,20 @@
   padding: 14px 20px;
 }
 
+.cadastro-fluxo-topbar .cadastro-topbar-actions {
+  order: 1;
+}
+
+.cadastro-fluxo-topbar .cadastro-etapas {
+  order: 2;
+}
+
+.cadastro-fluxo-topbar .visao-agente-logo-container {
+  order: 3;
+  justify-content: flex-end;
+  margin-left: auto;
+}
+
 .cadastro-fluxo-topbar .visao-agente-logo-nova {
   height: 52px;
 }
@@ -94,7 +108,7 @@
 .cadastro-topbar-actions {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 6px;
   flex: 0 0 auto;
 }
@@ -436,18 +450,26 @@
   }
 
   .cadastro-topbar-actions {
+    order: 1;
     gap: 4px;
   }
 
   .cadastro-fluxo-topbar .visao-agente-logo-container {
-    display: none;
+    order: 2;
+    display: flex;
+    flex: 0 0 auto;
   }
 
   .cadastro-fluxo-topbar .cadastro-etapas {
+    order: 3;
     width: auto;
-    flex: 1 1 auto;
+    flex: 1 1 90px;
     display: flex;
     gap: 4px;
+  }
+
+  .cadastro-fluxo-topbar .visao-agente-logo-nova {
+    height: 34px;
   }
 
   .cadastro-fluxo-topbar .cadastro-etapas button {

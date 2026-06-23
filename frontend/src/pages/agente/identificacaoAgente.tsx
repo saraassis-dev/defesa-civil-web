@@ -1,5 +1,4 @@
 ﻿import { useState } from "react";
-import setaIcone from "../../assets/seta.svg";
 import api from "../../services/api";
 import "../../styles/identificacaoAgente.css";
 
@@ -39,8 +38,8 @@ export default function IdentificacaoAgente({ onVoltar }: IdentificacaoAgentePro
 
   return (
     <main className="agente-identificacao-page">
-      <button className="agente-identificacao-voltar" type="button" onClick={onVoltar} aria-label="Voltar">
-        <img src={setaIcone} alt="" aria-hidden="true" />
+      <button className="agente-identificacao-voltar" type="button" onClick={onVoltar}>
+        Voltar
       </button>
 
       <section className="agente-identificacao-card" aria-labelledby="identificacao-titulo">
