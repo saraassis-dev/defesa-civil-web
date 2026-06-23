@@ -1,4 +1,4 @@
-<img src="./assets/logointeli.png">
+<img src="../assets/logointeli.png">
 
 
 # WAD - Web Application Document - Módulo 2 - Inteli
@@ -8,14 +8,14 @@
 
 #### Integrantes
 
-- Ana Célia Augusta Santos do Amaral
-- Beatriz da Silva Queiroz
-- Isabella Cristhini Ferreira de Assis
-- Laís Victoria Lopes de Araújo
-- Ligia Mendes Correa
-- Mell Carneiro Aguiar
-- Sara Nunes de Assis
-- Yasmin Mineiro de Pinho
+- <a href="https://www.linkedin.com/in/ana-c%C3%A9lia-amaral/">Ana Célia Augusta Santos do Amaral</a>
+- <a href="https://www.linkedin.com/in/beatrizqueiroz2909/">Beatriz da Silva Queiroz</a>
+- <a href="https://www.linkedin.com/in/isabellaaassis/">Isabella Cristhini Ferreira de Assis</a>
+- <a href="https://www.linkedin.com/in/la%C3%ADs-victoria-9744a4238/">Laís Victoria Lopes de Araújo</a>
+- <a href="https://www.linkedin.com/in/ligia-mendes-correa/">Ligia Mendes Correa</a>
+- <a href="https://www.linkedin.com/in/mell-aguiar/">Mell Carneiro Aguiar</a>
+- <a href="https://www.linkedin.com/in/saranunesdeassis/">Sara Nunes de Assis</a>
+- <a href="https://www.linkedin.com/in/yasmin-pinho-1112413a9/">Yasmin Mineiro de Pinho</a>
 
 
 ## Sumário
@@ -2791,159 +2791,12 @@ Na prototipação, ele elimina retrabalho e ambiguidade. O designer parte de dec
 
 Em projetos que evoluem ao longo de sprints ou envolvem múltiplos designers, o guia também garante que pessoas diferentes produzam telas coerentes entre si, mesmo trabalhando de forma paralela. O resultado é um produto mais consistente, entregas mais ágeis e menos ciclos de revisão entre design e desenvolvimento.
 
-
-### 3.4.1 Cores
-
-A paleta do GeoRisco é dividida em quatro grupos: cores primárias, filtros de prioridade, filtros de grupos vulneráveis e cores de interface.
-As cores primárias definem a identidade visual institucional. O azul #004FA3 é usado em botões, links e estados de foco. O azul marinho #00336A aparece em hovers e estados ativos. O cinza escuro #2C3E50 é a cor principal de texto.
-Os filtros de prioridade comunicam o grau de risco de cada família. O vermelho #A92F2F sinaliza prioridade crítica (P1), o laranja #CB733F indica prioridade alta (P2) e o verde #109D47 marca prioridade baixa (P3). Essas cores aparecem como badges e tags com raio de canto de 20px.
-Os filtros de grupos vulneráveis identificam características específicas dos moradores. O rosa #CF3765 representa mobilidade reduzida, o roxo #663D98 identifica idosos e crianças, o rosa #C13C8C sinaliza gestantes e lactantes, o amarelo #D2B43C marca pessoas com deficiência (PCD) e o cinza #858283 é reservado para filtros de período e data.
-As cores de interface estruturam os elementos visuais da aplicação. O azul escuro #00336A é usado como fundo de popups, barras superiores e inferiores, cabeçalho de tabelas e fundo de botões com texto branco #FFFFFF sobre ele. O azul claro #EAF4F6 preenche inputs, selects e as linhas ímpares da tabela de resultado. O #C2CFDC aparece nas linhas pares da mesma tabela. O #F7F7F6 é o background geral da tela. O preto #000000 é usado no contorno do campo de busca.
-
-<p align="center"><em>Figura 13 - Paleta de cores</em></p>
-
-<p align="center">
-  <img src="assets/Paletacores.png" alt="Paleta de Cores guia de estilos">
-</p>
-
-<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
-
-### 3.4.2 Tipografia
-
-A tipografia padroniza a hierarquia visual dos textos da aplicação, definindo qual fonte, peso e tamanho usar em cada contexto. No GeoRisco, a fonte Inter é utilizada em todos os elementos, variando em peso e tamanho conforme a função do texto. Títulos principais usam Inter Bold em 32px, títulos de campos usam Inter Medium em 24px, textos de botões usam Inter SemiBold entre 20 e 24px e textos de corpo seguem Inter Regular em 14px. Essa hierarquia garante que o usuário identifique rapidamente o que é título, o que é campo e o que é ação, sem depender apenas da posição dos elementos na tela.
-
-<p align="center"><em>Figura 14 - Tipografia</em></p>
-
-<p align="center">
-  <img src="assets/Tipografia.png" alt="Paleta de Cores guia de estilos">
-</p>
-
-<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
-
-### 3.4.3 Iconografia
-
-Os ícones complementam os textos e ajudam o usuário a identificar ações e categorias de forma rápida, especialmente em contextos de uso em campo ou mobile. No GeoRisco, os ícones seguem o estilo outline com traço de 2px e tamanho de 18px, sempre na cor institucional #00336A. A consistência de estilo entre os ícones é essencial para que o sistema visual seja percebido como coeso e profissional, evitando que diferentes estilos de ícone criem ruído visual na interface.
-
-O calendário representa a seleção e filtragem por data ou período, usado nos filtros de busca para delimitar o intervalo de tempo das consultas realizadas pela gestora.
-
-Os filtros indicam o ajuste dos critérios de busca, acionados para exibir ou recolher as opções de filtragem por setor de risco, vulnerabilidade e prioridade.
-
-A seta para a esquerda representa a ação de voltar à tela anterior, permitindo que o agente ou gestor retorne sem perder os dados em edição.
-
-A lupa aciona a consulta de registros na barra de pesquisa, localizando famílias por nome, setor de risco ou nível de prioridade.
-
-A câmera representa o registro fotográfico da residência e do entorno, acionada no formulário de cadastro para abrir a câmera do dispositivo ou selecionar imagens da galeria, conforme RF013.
-
-O ícone de mais (`+`) representa ações de adição ou criação de novos itens no sistema. Ele é usado em botões e recursos relacionados a inserir informações, como adicionar um novo cadastro, incluir moradores, registrar fotos, animais ou outros dados complementares.
-
-<p align="center"><em>Figura 15 - Iconografia </em></p>
-
-<p align="center">
-  <img src="assets/Iconografia.png" alt="Iconografia guia de estilos">
-</p>
-
-<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
-
-### 3.4.4 Espaçamento:
-
-O espaçamento define as distâncias entre os elementos da tela, organizando a leitura e o fluxo de interação. No GeoRisco, esses valores foram medidos diretamente nas telas da aplicação, garantindo que o layout construído no Figma se comporte da mesma forma que o produto implementado.
-
-A barra superior guarda 7px até o nome, mantendo o texto próximo ao topo sem comprimir a leitura. Entre o label de um campo e o input correspondente a distância é de 4px, associando visualmente a etiqueta ao seu campo sem afastamento desnecessário. Entre blocos de campos distintos o espaço aumenta para 15px, criando uma separação clara entre seções sem romper a continuidade do formulário. O último bloco de campos guarda 26px até o fim da tela, assim como a tabela de resultados em relação ao botão de exportar, garantindo respiro visual antes da borda inferior. O padding lateral é de 18px em ambos os lados, delimitando a área de conteúdo e evitando que os elementos toquem as bordas da tela. Entre botões o espaço é de 20px, diferenciando as ações sem dispersá-las. O campo superior guarda 46px até o último botão, assim como o último botão até o fim da tela, criando uma zona de conforto consistente nas extremidades do fluxo de ação. Entre cards a distância é de apenas 5px, mantendo os itens da lista agrupados e facilitando a leitura sequencial.
-
-<p align="center"><em>Figura 16 - Espaçamento </em></p>
-
-<p align="center">
-  <img src="assets/Espaçamento.png" alt="Espaçamento guia de estilos">
-</p>
-
-<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
-
-### 3.4.5 Botões e recursos:
-
-Os botões são os principais elementos de ação da interface e seguem regras visuais definidas para garantir consistência e clareza. No GeoRisco, todos os botões utilizam a fonte Inter SemiBold entre 20 e 24px, raio de canto de 8px e altura de 44px. O botão primário tem fundo em #00336A com texto branco e borda branca de 0.7px, sendo usado para ações principais como salvar e cadastrar. O botão secundário tem fundo transparente com borda e texto em #00336A, indicando ações de apoio como filtrar. O botão destrutivo segue o mesmo padrão do primário, mas com fundo em #A92F2F, sinalizando ações irreversíveis como excluir. O botão ghost tem borda e texto em cinza, para ações neutras como cancelar. O botão desativado aparece em #EAF4F6 com opacidade reduzida a 60%, indicando que a ação não está disponível naquele momento.
-
-
-O **primário** tem fundo azul petróleo (`#00336A`), texto branco, raio de canto de 8px e altura de 40px. É usado para a ação principal da tela, como "Novo Cadastro".
-
-O **secundário** tem fundo transparente com borda e texto em azul petróleo. Indica ações de apoio que não são a principal, como "Filtrar resultados".
-
-O **destrutivo** tem fundo vermelho escuro (`#A92F2F`) e texto branco. É reservado para ações irreversíveis que exigem atenção do usuário, como "Excluir cadastro".
-
-O **ghost** tem fundo azul bem claro com borda cinza. É usado para ações neutras ou de saída, como "Cancelar", sem competir visualmente com os demais.
-
-O **desativado** tem fundo e texto em cinza com opacidade de 40%, sinalizando que aquela ação não está disponível no momento. Não responde a cliques.
-
-O **ativo** representa uma ação que está selecionada, aplicada ou em execução na interface. Esse estado indica ao usuário qual recurso está ativo naquele momento, como um filtro aplicado, uma etapa selecionada do cadastro ou uma opção marcada em um conjunto de ações.
-
-<p align="center"><em>Figura 17 - Botões e Recursos</em></p>
-
-<p align="center">
-  <img src="assets/Botões.png" alt="Botões guia de estilo">
-</p>
-
-<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
-
-### 3.4.6 Badges e prioridades:
-
-Os badges comunicam de forma imediata o grau de prioridade e as características dos moradores cadastrados. As tags de prioridade são definidas a partir das informações registradas sobre os usuários, como condição de mobilidade, presença de idosos, crianças, gestantes, lactantes, pessoas com deficiência e grau de risco da moradia. A prioridade alta indica cadastros que exigem atenção imediata da Defesa Civil, por reunirem maior vulnerabilidade ou risco operacional. A prioridade média representa situações que demandam acompanhamento, mas sem o mesmo nível de urgência da prioridade alta. A prioridade baixa identifica cadastros com menor criticidade, ainda relevantes para monitoramento e planejamento preventivo. Visualmente, os badges seguem uma escala semântica de cores: vermelho #A92F2F para prioridade alta, laranja #CB733F para prioridade média e verde #109D47 para prioridade baixa. Os badges de grupos vulneráveis identificam características específicas dos moradores: rosa #CF3765 para mobilidade reduzida, roxo #663D98 para idosos e crianças, rosa #C13C8C para gestantes e lactantes e amarelo #D2B43C para pessoas com deficiência. Todos os badges utilizam texto branco, fonte Inter SemiBold e raio de canto de 20px, garantindo legibilidade mesmo em telas de menor resolução ou uso em campo.
-
-<p align="center"><em>Figura 18 - Badges e prioridade</em></p>
-
-<p align="center">
-  <img src="assets/Badges.png" alt="Badges e prioridade guia de estilo">
-</p>
-
-<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
-
-
-### 3.4.7 Border Radius:
-
-O raio de canto define o nível de suavidade das bordas dos elementos e contribui para a identidade visual da aplicação. No GeoRisco, cards utilizam 8px de raio, conferindo um aspecto moderno sem perder a seriedade exigida por um sistema de órgão público. Os botões, tags de filtro e badges de grupo vulnerável utilizam 20px, tornando-os visualmente distintos dos botões e facilitando a identificação rápida na interface.
-
-
-<p align="center"><em>Figura 19 - Border Radius</em></p>
-
-<p align="center">
-  <img src="assets/BorderRadius.png" alt="Border Radius guia de estilo">
-</p>
-
-<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
-
-### 3.4.8 Logo:
-
-A logo do GeoRisco é composta por três elementos integrados: o contorno do município de Santo André, o nome da aplicação e um ícone de localização.
-
-O contorno do município é traçado em laranja e azul petróleo, delimitando geograficamente a área de atuação do sistema e reforçando o caráter territorial da aplicação. Esse elemento ancora visualmente a marca ao contexto da Defesa Civil de Santo André.
-
-O nome "GeoRisco" é dividido em duas linhas, "GEO" e "RISCO", em tipografia bold azul petróleo (`#00336A`). A última letra "O" de "RISCO" é substituída pelo ícone de pin de localização em laranja com um triângulo de alerta ao centro, unindo em um único símbolo os conceitos de georreferenciamento e risco.
-
-A logo existe em duas versões. A versão colorida, com o contorno do município e as cores completas, é destinada a fundos claros e contextos de maior destaque. A versão simplificada, em cinza claro, mantém apenas o texto e o ícone de localização, sendo usada em contextos de menor destaque ou espaços reduzidos.
-
-Em ambas as versões, o ícone de pin com o triângulo de alerta funciona como símbolo autônomo da aplicação, reconhecível mesmo sem o texto ao lado.
-
-As restrições de uso são: não redimensionar de forma desproporcional, não aplicar sobre fundos que comprometam a legibilidade, não separar os elementos entre si e não alterar as cores institucionais.
-
-<p align="center"><em>Figura 20 - Logo </em></p>
-
-<p align="center">
-  <img src="assets/Logo.png" alt="Logo guia de estilo">
-</p>
-
-<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
-
-### 3.4.9 Conclusão
-
-Este guia reúne as decisões visuais que orientam o desenvolvimento do GeoRisco: paleta de cores, tipografia, espaçamentos, componentes, iconografia e logo. Cada escolha responde a um contexto real de uso em campo, onde agentes da Defesa Civil operam sob pressão e com conectividade instável.
-Portanto, guia decisões importantes que facilitaram o acesso dos agentes de campo.
-
-<p align="center"><em>Figura 21 - Guia de Esilos</em></p>
-
-<p align="center">
-  <img src="assets/GuiaDeEstilos.jpg" alt="Guia de Estilos">
-</p>
-
-<p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
-
+<div align="center">
+<sub>Figura 21 - Guia De Estilos GeoRisco</sub>
+
+![Tela Gestor](./assets/guiaDeEstilo.png)
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
 
 ## <a name="c3-5"></a>3.5 Protótipo de alta fidelidade 
 &ensp;Nessa seção são apresentadas algumas imagens demonstrativas do protótipo de alta fidelidade desenvolvido, utilizando o Figma para representar visualmente a interface final do sistema. O protótipo contempla telas com identidade visual definida, componentes interativos, navegação entre páginas e organização das funcionalidades principais da plataforma.
@@ -3138,7 +2991,7 @@ Esta seção apresenta o modelo relacional completo do sistema GeoRisco Santo An
  
 O modelo é composto por 11 tabelas organizadas em torno da entidade central MORADIA. Cada tabela tem responsabilidade única e as relações entre elas são explicitadas a seguir.
  
-##### <a name="c3-6-1-1"></a>3.6.3.1.1 Diagrama de Relações######
+##### <a name="c3-6-1-1"></a>3.6.3.1.1 Diagrama de Relações
  
 | Tabela Origem | Tabela Destino | Cardinalidade | Constraint / Regra |
 | ----- | ----- | :---: | ----- |
@@ -3158,7 +3011,7 @@ O modelo é composto por 11 tabelas organizadas em torno da entidade central MOR
  
 <br>
 
-###### <a name="c3-6-3"></a>3.6.3.1.2 Esquema Detalhado por Tabela#####
+###### <a name="c3-6-3"></a>3.6.3.1.2 Esquema Detalhado por Tabela
  
 <div align="center">
 <sub>Figura 29 - Modelo Relacional - Defesa Civil</sub>
@@ -3166,7 +3019,8 @@ O modelo é composto por 11 tabelas organizadas em torno da entidade central MOR
 <sup>Fonte: Equipe 5 
 Faculdade Inteli 2026</sup>
 </div>
-**Tabela: profissional - Migration 01**
+
+###### Tabela: profissional - Migration 01**
  
 De modo geral, a tabela profissional armazena os dados dos usuários operadores do sistema da Defesa Civil, categorizando-os pelos cargos de agente de campo, analista ou gestor. Além do cargo, menciona-se o id (chave primária), cpf e nome_completo, que são essenciais para a identificação da equipe. Esta tabela se relaciona diretamente com as tabelas moradia e vinculo_moradia_pessoa. Dessa forma, esses relacionamentos garantem a rastreabilidade, permitindo auditar qual profissional foi responsável por criar ou editar os dados de uma família em área de risco.
  
@@ -3179,7 +3033,8 @@ De modo geral, a tabela profissional armazena os dados dos usuários operadores 
 | criado\_em | TIMESTAMP | NOT NULL, DEFAULT NOW() | Data/hora de criação do registro. |
  
 <br>
-**Tabela: moradia - Migration 02**
+
+###### Tabela: moradia - Migration 02
  
 A tabela moradia atua como a entidade central do sistema, representando o núcleo familiar e seu respectivo imóvel cadastrado. Ela possui atributos como o id, destino_evacuacao e o status (garantindo que registros não sejam apagados, apenas inativados). Inclui também campos de suporte à operação offline (offline_id e sincronizado_em), que permitem o cadastro em campo sem conectividade. Por ser o eixo principal, relaciona-se com quase todas as outras tabelas: profissional, endereco, informacoes_construcao, avaliacao_risco, pessoa, animal e vinculo_moradia_pessoa. O papel dessa tabela é centralizar todas as informações de um domicílio, servindo de base para cruzar vulnerabilidades e planejar as prioridades de evacuação no território.
  
@@ -3197,7 +3052,8 @@ A tabela moradia atua como a entidade central do sistema, representando o núcle
 | data\_atualizacao | TIMESTAMP | NOT NULL, DEFAULT NOW() | Data/hora da última atualização do registro. |
  
 <br>
-**Tabela: endereco - Migration 03**
+
+##### Tabela: endereco - Migration 03
  
 A tabela endereco armazena a localização geográfica precisa e os dados postais das moradias em áreas de risco. Destacam-se campos como rua, bairro e, fundamentalmente, as coordenadas geográficas (latitude e longitude). Relaciona-se de forma exclusiva com uma moradia (1:1) e serve de base para as fotos do local. Em nível de negócio, essa tabela é o que viabiliza o mapeamento georreferenciado e o funcionamento dos painéis de filtros da Defesa Civil, agilizando o resgate com base no mapa do município.
  
