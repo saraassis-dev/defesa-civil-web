@@ -15,7 +15,7 @@ import TelaInicial from "./pages/gestor/telaInicial";
 import api from "./services/api";
 import { OfflineService } from "./services/offline.service";
 
-type Tela = "login" | "identificacaoGestor" | "usuarios" | "detalhes" | "historico" | "editarCadastro" | "editarFamilia" | "editarMembro" | "editarAnimal" | "editarFotos";
+type Tela = "login" | "identificacaoGestor" | "usuarios" | "arquivados" | "detalhes" | "historico" | "editarCadastro" | "editarFamilia" | "editarMembro" | "editarAnimal" | "editarFotos";
 
 type TelaAgente =
   | "login"
@@ -225,6 +225,7 @@ export default function App() {
 
   const [codigoAcesso, setCodigoAcesso] = useState("");
   const [cadastroGestorSelecionadoId, setCadastroGestorSelecionadoId] = useState<string | null>(null);
+  const [origemDetalhesGestor, setOrigemDetalhesGestor] = useState<"usuarios" | "arquivados">("usuarios");
 
   const [indiceAnimalEditando, setIndiceAnimalEditando] = useState<number | null>(null);
   const [indiceMembroEditando, setIndiceMembroEditando] = useState<number | null>(null);
@@ -308,7 +309,7 @@ export default function App() {
       const perfilSalvo = localStorage.getItem("user-profile");
 
       if (caminhoAtual.includes("/gestor") && perfilSalvo === "agente_campo") {
-        alert("Acesso negado! Seu perfil de Agente de Campo nÃ£o possui permissÃµes administrativas para acessar o painel do Gestor.");
+        alert("Acesso negado! Seu perfil de Agente de Campo não possui permissões administrativas para acessar o painel do Gestor.");
         
         window.history.pushState({}, "", "/agente");
         setFluxoAtivo("agente");
@@ -342,7 +343,7 @@ export default function App() {
       return;
     }
 
-    alert("CÃ³digo nÃ£o reconhecido! Use '100' para Agente ou '001' para Gestor.");
+    alert("Código não reconhecido! Use '100' para Agente ou '001' para Gestor.");
   };
 
   const voltarParaCodigoAgente = () => {
@@ -361,8 +362,8 @@ export default function App() {
       setIndiceAnimalEditando(null);
       setTela("editarCadastro");
     } catch (error) {
-      console.error("Erro ao carregar cadastro para ediÃ§Ã£o:", error);
-      alert("NÃ£o foi possÃ­vel carregar o cadastro para ediÃ§Ã£o.");
+      console.error("Erro ao carregar cadastro para edição:", error);
+      alert("Não foi possível carregar o cadastro para edição.");
     }
   }
 
@@ -562,6 +563,22 @@ export default function App() {
           onSelecionarUsuario={(id) => {
             // Ajuste atual: guarda o id real da familia para buscar GET /familias/:id no detalhe.
             setCadastroGestorSelecionadoId(id);
+            setOrigemDetalhesGestor("usuarios");
+            setTela("detalhes");
+          }}
+          onArquivados={() => setTela("arquivados")}
+        />
+      );
+    }
+
+    if (tela === "arquivados") {
+      return (
+        <InformacoesUsuarios
+          apenasArquivados
+          onVoltar={() => setTela("usuarios")}
+          onSelecionarUsuario={(id) => {
+            setCadastroGestorSelecionadoId(id);
+            setOrigemDetalhesGestor("arquivados");
             setTela("detalhes");
           }}
         />
@@ -572,10 +589,11 @@ export default function App() {
       return (
         <DetalhesCadastro
           cadastroId={cadastroGestorSelecionadoId}
-          onVoltar={() => setTela("usuarios")}
+          onVoltar={() => setTela(origemDetalhesGestor)}
           onEditar={(id) => iniciarEdicaoGestor(id)}
           onHistorico={() => setTela("historico")}
           onArquivado={() => setTela("usuarios")}
+          onDesarquivado={() => setTela("usuarios")}
         />
       );
     }

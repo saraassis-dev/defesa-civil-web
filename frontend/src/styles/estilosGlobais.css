@@ -32,9 +32,9 @@ body {
 .usuarios-topbar,
 .topbar,
 .historico-topbar {
-  position: sticky;
+  position: sticky !important;
   top: 0;
-  z-index: 15;
+  z-index: 1000;
   box-shadow: 0 2px 8px rgba(0, 23, 48, 0.2);
 }
 
@@ -126,6 +126,34 @@ select.campo-vazio option {
   font-weight: 400;
 }
 
+/* Padroniza o cinza das caixas de preenchimento em todo o fluxo de cadastro. */
+.cadastro-novo-page input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.cadastro-novo-page select,
+.cadastro-novo-page textarea,
+.composicao-page input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.composicao-page select,
+.composicao-page textarea,
+.fotos-page input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.fotos-page select,
+.fotos-page textarea,
+.editar-membro-page input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.editar-membro-page select,
+.editar-membro-page textarea,
+.editar-animal-page input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.editar-animal-page select,
+.editar-animal-page textarea,
+.saude-card label,
+.saude-card fieldset,
+.membro-card,
+.animal-composicao-card,
+.resumo-familia-card,
+.foto-preview,
+.observacoes-fotos-field,
+.editar-animal-camera,
+.editar-animal-preview {
+  background-color: var(--campo-preenchido) !important;
+}
+
 input[type="radio"] {
   border-radius: 50%;
 }
@@ -146,10 +174,12 @@ select.campo-preenchido:-webkit-autofill {
   display: flex;
   align-items: center;
   height: 100%;
+  flex: 0 0 auto;
+  margin-left: auto;
 }
 
 .visao-agente-logo-nova {
-  height: 61px; /* Tamanho ajustado e com presença */
+  height: 52px; /* Padrão visual da logo nos cabeçalhos */
   width: auto;
   object-fit: contain;
 }
@@ -166,5 +196,23 @@ select.campo-preenchido:-webkit-autofill {
 .cadastro-fluxo-topbar .visao-agente-logo-container {
   order: 3;
   justify-content: flex-end;
+  margin-left: auto;
+}
+
+.editar-membro-topbar .visao-agente-logo-container,
+.editar-animal-topbar .visao-agente-logo-container {
+  order: 3;
+}
+
+.editar-membro-etapas,
+.editar-animal-etapas {
+  order: 2;
+}
+
+.logo,
+.historico-logo,
+.usuarios-logo,
+.fila-offline-logo {
+  flex: 0 0 auto;
   margin-left: auto;
 }

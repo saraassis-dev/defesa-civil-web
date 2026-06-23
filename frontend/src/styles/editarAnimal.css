@@ -5,12 +5,15 @@
   margin: 0 auto;
   padding-bottom: 40px;
   background: #f7f7f6;
-  overflow-x: hidden;
+  overflow-x: clip;
   box-sizing: border-box;
 }
 
 .editar-animal-topbar {
   min-height: 90px;
+  position: sticky !important;
+  top: 0;
+  z-index: 1000;
   background: #00336a;
   display: flex;
   align-items: center;
@@ -20,6 +23,37 @@
 }
 
 /* NOVO: Reaproveita a estrutura flexível global para alinhar a logo unificada */
+.editar-animal-logo {
+  order: 3;
+  width: 120px;
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  margin-left: auto;
+  font-size: 32px;
+  font-style: italic;
+  font-weight: 900;
+  line-height: 0.8;
+}
+
+.editar-animal-logo-geo {
+  color: #c2cfdc;
+}
+
+.editar-animal-logo-risc {
+  color: #ffffff;
+}
+
+.editar-animal-logo-icon {
+  width: 26px;
+  height: 31px;
+  position: absolute;
+  left: 72px;
+  top: 30px;
+  pointer-events: none;
+}
+
 .visao-agente-logo-container {
   display: flex;
   align-items: center;
@@ -27,6 +61,7 @@
 }
 
 .editar-animal-etapas {
+  order: 2;
   display: flex;
   gap: 20px;
   flex-wrap: wrap;
@@ -45,9 +80,9 @@
 }
 
 .editar-animal-etapas button.ativa {
-  background: #ffffff;
-  color: #00336a;
-  border-color: #00336a;
+  background: #dc762f;
+  color: #ffffff;
+  border-color: #f1a36c;
 }
 
 .editar-animal-form {

@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import iconeLogo from "../../assets/iconeLogoBranco.svg";
-import setaIcone from "../../assets/seta.svg";
 import { baixarRelatorioCsv } from "../../helpers/relatorio.helper";
 import api from "../../services/api";
 import "../../styles/detalhesCadastro.css";
@@ -120,6 +119,50 @@ function InfoField({
   );
 }
 
+const VALORES_MEMBRO_VAZIOS = new Set([
+  "",
+  "nao",
+  "nao informado",
+  "nao informada",
+  "nenhuma",
+  "nenhuma vulnerabilidade especifica informada",
+  "nao se aplica",
+  "sem restricao",
+  "baixa",
+]);
+
+function valorMembroPreenchido(value: unknown) {
+  const texto = String(value ?? "").trim();
+  if (!texto) return false;
+
+  const normalizado = texto
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+
+  return !VALORES_MEMBRO_VAZIOS.has(normalizado);
+}
+
+function GrupoCamposMembro({
+  titulo,
+  campos,
+}: {
+  titulo: string;
+  campos: Array<{ label: string; value: string }>;
+}) {
+  const camposVisiveis = campos.filter((campo) => valorMembroPreenchido(campo.value));
+  if (!camposVisiveis.length) return null;
+
+  return (
+    <div>
+      <strong>{titulo}</strong>
+      {camposVisiveis.map((campo) => (
+        <span key={`${titulo}-${campo.label}`}>{campo.label}: {campo.value}</span>
+      ))}
+    </div>
+  );
+}
+
 function GaleriaFotos({
   fotos,
   indice,
@@ -164,6 +207,7 @@ type DetalhesCadastroProps = {
   onEditar?: (id: string) => void;
   onHistorico?: () => void;
   onArquivado?: () => void;
+  onDesarquivado?: () => void;
 };
 
 function formatarValor(value: unknown, fallback = "Não informado") {
@@ -385,7 +429,7 @@ function formatarGrauRisco(value: unknown) {
     R4: "Muito alto-R4",
   };
 
-  return labels[grau] ?? "Nao informado";
+  return labels[grau] ?? "Não informado";
 }
 
 function primeiraFotoAnimal(animal: any) {
@@ -565,7 +609,7 @@ function mapearFamiliaParaCadastro(familia: any): Cadastro {
   };
 }
 
-export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onHistorico, onArquivado }: DetalhesCadastroProps) {
+export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onHistorico, onArquivado, onDesarquivado }: DetalhesCadastroProps) {
   const [cadastro, setCadastro] = useState<Cadastro | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
@@ -629,6 +673,27 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onHis
     }
   }
 
+  async function desarquivarCadastro() {
+    if (!cadastroId || processandoAcao) return;
+    const confirmou = window.confirm("Desarquivar este cadastro? Ele voltará para a lista principal.");
+    if (!confirmou) return;
+
+    try {
+      setProcessandoAcao("desarquivar");
+      setFeedbackAcao({ tipo: "info", texto: "Desarquivando cadastro. Aguarde..." });
+      await api.put(`/familias/${cadastroId}/desarquivar`, {
+        motivoAlteracao: "Cadastro desarquivado pelo gestor",
+      });
+      setFeedbackAcao({ tipo: "sucesso", texto: "Cadastro desarquivado com sucesso." });
+      window.setTimeout(() => onDesarquivado?.(), 900);
+    } catch (error: any) {
+      console.error("Erro ao desarquivar cadastro:", error);
+      setFeedbackAcao({ tipo: "erro", texto: error?.response?.data?.erro || "Não foi possível desarquivar o cadastro." });
+    } finally {
+      setProcessandoAcao("");
+    }
+  }
+
   async function exportarCadastro() {
     if (processandoAcao) return;
 
@@ -648,8 +713,8 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onHis
   return (
     <div className="detalhes-page">
       <header className="topbar">
-        <button className="detalhes-voltar" type="button" onClick={onVoltar} aria-label="Voltar">
-          <img src={setaIcone} alt="" aria-hidden="true" />
+        <button className="detalhes-voltar" type="button" onClick={onVoltar}>
+          Voltar
         </button>
 
         <div className="logo" aria-label="GeoRisc">
@@ -689,7 +754,7 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onHis
               <InfoField label="Apelido" value={cadastro.apelido} />
               <InfoField label="CPF" value={cadastro.cpf} />
               <InfoField label="Data de nascimento" value={cadastro.dataNascimento} />
-              <InfoField label="Sexo" value={cadastro.sexo} />
+              <InfoField label="Gênero" value={cadastro.sexo} />
               <InfoField label="Estado civil" value={cadastro.estadoCivil} />
               <InfoField label="Telefone / Contato" value={cadastro.telefone} />
               <InfoField label="Telefone de emergência" value={cadastro.telefoneEmergencia} />
@@ -716,47 +781,59 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onHis
                 <div className="familia-card-header">
                   <div>
                     <strong>{membro.nome}</strong>
-                    <span>{membro.parentesco}</span>
-                    <span>Nascimento: {membro.nascimento} ({membro.idade})</span>
+                    {valorMembroPreenchido(membro.parentesco) ? <span>{membro.parentesco}</span> : null}
+                    {valorMembroPreenchido(membro.nascimento) ? (
+                      <span>Nascimento: {membro.nascimento} ({membro.idade})</span>
+                    ) : null}
                   </div>
                   <span className="status-badge">{membro.statusCadastro}</span>
                 </div>
 
-                <div>
-                  <strong>Identificação</strong>
-                  <span>Nome social: {membro.nomeSocial}</span>
-                  <span>Apelido: {membro.apelido}</span>
-                  <span>CPF: {membro.documento}</span>
-                  <span>Sexo: {membro.sexo}</span>
-                </div>
+                <GrupoCamposMembro
+                  titulo="Identificação"
+                  campos={[
+                    { label: "Nome social", value: membro.nomeSocial },
+                    { label: "Apelido", value: membro.apelido },
+                    { label: "CPF", value: membro.documento },
+                    { label: "Gênero", value: membro.sexo },
+                  ]}
+                />
 
-                <div>
-                  <strong>Dados sociais</strong>
-                  <span>Escolaridade: {membro.escolaridade}</span>
-                  <span>Renda: {membro.renda}</span>
-                  <span>Status de vida: {membro.statusVida}</span>
-                </div>
+                <GrupoCamposMembro
+                  titulo="Dados sociais"
+                  campos={[
+                    { label: "Escolaridade", value: membro.escolaridade },
+                    { label: "Renda", value: membro.renda },
+                    { label: "Status de vida", value: membro.statusVida },
+                  ]}
+                />
 
-                <div>
-                  <strong>Saúde e vulnerabilidades</strong>
-                  <span>Grau de risco: {membro.grauRisco}</span>
-                  <span>Mobilidade: {membro.mobilidade}</span>
-                  <span>Deficiência: {membro.deficiencia}</span>
-                  <span>Gestante: {membro.gestante} · Tempo: {membro.tempoGestacao}</span>
-                  <span>Lactante: {membro.lactante} · Tempo: {membro.tempoLactante}</span>
-                  <span>Necessita medicação: {membro.necessitaMedicacao}</span>
-                  <span>Medicação: {membro.medicacao}</span>
-                  <span>Observações: {membro.observacoesSaude}</span>
-                </div>
+                <GrupoCamposMembro
+                  titulo="Saúde e vulnerabilidades"
+                  campos={[
+                    { label: "Grau de risco", value: membro.grauRisco },
+                    { label: "Mobilidade", value: membro.mobilidade },
+                    { label: "Deficiência", value: membro.deficiencia },
+                    { label: "Gestante", value: membro.gestante },
+                    { label: "Tempo de gestação", value: membro.tempoGestacao },
+                    { label: "Lactante", value: membro.lactante },
+                    { label: "Tempo de lactante", value: membro.tempoLactante },
+                    { label: "Necessita medicação", value: membro.necessitaMedicacao },
+                    { label: "Medicação", value: membro.medicacao },
+                    { label: "Observações", value: membro.observacoesSaude },
+                  ]}
+                />
 
-                <div className="familia-vulnerabilidades">
-                  <strong>Vulnerabilidades identificadas</strong>
-                  <ul>
-                    {(membro.vulnerabilidades.length ? membro.vulnerabilidades : ["Nenhuma vulnerabilidade específica informada"]).map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
+                {membro.vulnerabilidades.some(valorMembroPreenchido) ? (
+                  <div className="familia-vulnerabilidades">
+                    <strong>Vulnerabilidades identificadas</strong>
+                    <ul>
+                      {membro.vulnerabilidades.filter(valorMembroPreenchido).map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
               </article>
             ))}
           </section>
@@ -865,10 +942,10 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onHis
 
       <footer className="footer-actions">
         <button type="button" onClick={exportarCadastro} disabled={Boolean(processandoAcao)}>
-          {processandoAcao === "exportar" ? "Exportando..." : "Exportar relatório"}
+          {processandoAcao === "exportar" ? "Exportando..." : "Exportar relatório individual"}
         </button>
 
-        <button type="button" onClick={editarCadastro} disabled={Boolean(processandoAcao) || !cadastroId}>
+        <button type="button" onClick={editarCadastro} disabled={Boolean(processandoAcao) || !cadastroId || cadastro?.statusMoradia === "Inativo"}>
           Editar
         </button>
 
@@ -876,9 +953,15 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onHis
           {"Hist\u00f3rico"}
         </button>
 
-        <button type="button" onClick={arquivarCadastro} disabled={Boolean(processandoAcao) || !cadastroId}>
-          {processandoAcao === "arquivar" ? "Arquivando..." : "Arquivar"}
-        </button>
+        {cadastro?.statusMoradia === "Inativo" ? (
+          <button type="button" onClick={desarquivarCadastro} disabled={Boolean(processandoAcao) || !cadastroId}>
+            {processandoAcao === "desarquivar" ? "Desarquivando..." : "Desarquivar"}
+          </button>
+        ) : (
+          <button type="button" onClick={arquivarCadastro} disabled={Boolean(processandoAcao) || !cadastroId}>
+            {processandoAcao === "arquivar" ? "Arquivando..." : "Arquivar"}
+          </button>
+        )}
       </footer>
     </div>
   );
