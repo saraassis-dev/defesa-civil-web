@@ -165,6 +165,16 @@
   cursor: pointer;
 }
 
+.editar-membro-erro {
+  color: #b00020;
+  background: #fbe7eb;
+  border: 1px solid #d94a64;
+  border-radius: var(--raio-caixa);
+  padding: 10px 12px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
 @media (max-width: 640px) {
   .editar-membro-topbar {
     align-items: flex-start;

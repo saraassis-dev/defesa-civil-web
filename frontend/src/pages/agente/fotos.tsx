@@ -1,6 +1,6 @@
 ﻿import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { aplicarEstadoVisualCampos } from "../../helpers/camposVisuais.helper";
-import { dataNascimentoParaISO, dataNascimentoValida, formatarCep, formatarTelefone, limparCpf } from "../../helpers/mascaras.helper";
+import { dataNascimentoParaISO, dataNascimentoValida, formatarCep, formatarTelefone, limparCpf, moedaRealValida, normalizarMoedaRealParaNumero } from "../../helpers/mascaras.helper";
 import api from "../../services/api";
 import { OfflineService } from "../../services/offline.service";
 import "../../styles/fotos.css";
@@ -14,6 +14,8 @@ type FotosProps = {
   onVoltar?: () => void;
   onCancelar?: () => void;
   onIrResidencia?: () => void;
+  salvarSolicitado?: number;
+  onSalvarSolicitadoProcessado?: () => void;
   onConcluir?: () => void;
 };
 
@@ -164,13 +166,13 @@ function validarFormatosCadastro(dados: any) {
     erros.push("Email deve seguir o formato nome@email.com.");
   }
 
-  if (preenchido(responsavel.renda) && !rendaEmFormatoValido(responsavel.renda)) {
-    erros.push("Renda Bruta Mensal deve usar apenas números e vírgula para centavos. Exemplo: 1200,00.");
+  if (preenchido(responsavel.renda) && !moedaRealValida(responsavel.renda)) {
+    erros.push("Renda bruta mensal deve seguir o formato de real. Exemplo: R$ 1.200,00.");
   }
 
   (dados.membros ?? []).forEach((membro: any, index: number) => {
-    if (preenchido(membro.renda) && !rendaEmFormatoValido(membro.renda)) {
-      erros.push(`Renda do membro ${index + 1} deve usar apenas números e vírgula para centavos. Exemplo: 1200,00.`);
+    if (preenchido(membro.renda) && !moedaRealValida(membro.renda)) {
+      erros.push(`Renda do membro ${index + 1} deve seguir o formato de real. Exemplo: R$ 1.200,00.`);
     }
 
     if (preenchido(membro.cpf) && limparCpf(String(membro.cpf)).length !== 11) {
@@ -189,15 +191,8 @@ function preenchido(valor: unknown) {
   return String(valor ?? "").trim().length > 0;
 }
 
-function rendaEmFormatoValido(valor: unknown) {
-  if (typeof valor === "number") return Number.isFinite(valor);
-  return /^\d+(,\d{1,2})?$/.test(String(valor ?? "").trim());
-}
-
 function normalizarRendaParaBanco(valor: unknown) {
-  if (!preenchido(valor)) return null;
-  if (typeof valor === "number") return valor;
-  return Number(String(valor).trim().replace(",", "."));
+  return normalizarMoedaRealParaNumero(valor);
 }
 
 function normalizarCadastroParaEnvio(dados: any) {
@@ -232,6 +227,8 @@ export default function Fotos({
   onVoltar,
   onCancelar,
   onIrResidencia,
+  salvarSolicitado = 0,
+  onSalvarSolicitadoProcessado,
   onConcluir,
 }: FotosProps) {
   const inputCameraRef = useRef<HTMLInputElement>(null);
@@ -362,29 +359,31 @@ export default function Fotos({
     });
   }
 
+  function montarMensagemValidacao(camposFaltando: string[], errosFormato: string[]) {
+    const partes = ["Não foi possível salvar o cadastro ainda."];
+
+    if (camposFaltando.length > 0) {
+      partes.push(`Campos obrigatórios faltando: ${camposFaltando.join("; ")}.`);
+    }
+
+    if (errosFormato.length > 0) {
+      partes.push(`Campos preenchidos de forma inválida: ${errosFormato.join(" ")}`);
+    }
+
+    return partes.join(" ");
+  }
+
   const lidarComConclusao = async () => {
     const camposFaltando = validarCamposObrigatoriosCadastro(dados);
-    if (camposFaltando.length > 0) {
-      setFeedbackFotos({
-        tipo: "erro",
-        texto: `Preencha os campos obrigatórios antes de concluir: ${camposFaltando.join(", ")}.`,
-      });
-      return;
-    }
-
-    const errosFormato = validarFormatosCadastro(dados);
-    if (errosFormato.length > 0) {
-      setFeedbackFotos({
-        tipo: "erro",
-        texto: `Corrija os campos fora do formato antes de concluir: ${errosFormato.join(" ")}`,
-      });
-      return;
-    }
-
     if (modo !== "editar" && fotos.length === 0) {
+      camposFaltando.push("ao menos uma foto da residência ou do entorno");
+    }
+    const errosFormato = validarFormatosCadastro(dados);
+
+    if (camposFaltando.length > 0 || errosFormato.length > 0) {
       setFeedbackFotos({
         tipo: "erro",
-        texto: "Anexe ao menos uma foto da residência ou do entorno antes de concluir.",
+        texto: montarMensagemValidacao(camposFaltando, errosFormato),
       });
       return;
     }
@@ -513,6 +512,12 @@ export default function Fotos({
     }
   };
 
+  useEffect(() => {
+    if (!salvarSolicitado) return;
+    onSalvarSolicitadoProcessado?.();
+    void lidarComConclusao();
+  }, [salvarSolicitado]);
+
   return (
     <main className="fotos-page">
       <header className="fotos-topbar cadastro-fluxo-topbar">
@@ -536,7 +541,7 @@ export default function Fotos({
           <button className="cancelar" type="button" onClick={onCancelar} disabled={enviando}>Cancelar</button>
           <button type="button" onClick={onVoltar} disabled={enviando}>Voltar</button>
           <button type="button" onClick={lidarComConclusao} disabled={enviando}>
-            Avançar
+            Salvar cadastro
           </button>
         </div>
       </header>
@@ -567,9 +572,8 @@ export default function Fotos({
           ref={inputCameraRef}
           className="fotos-input-arquivo"
           type="file"
-          accept="image/jpeg,image/png"
+          accept="image/*"
           capture="environment"
-          multiple
           onChange={lidarComSelecaoDeArquivos}
         />
 
