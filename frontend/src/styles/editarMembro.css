@@ -5,11 +5,14 @@
   margin: 0 auto;
   padding-bottom: 40px;
   background: #f7f7f6;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .editar-membro-topbar {
   min-height: 90px;
+  position: sticky !important;
+  top: 0;
+  z-index: 1000;
   background: #00336a;
   display: flex;
   align-items: center;
@@ -64,9 +67,9 @@
 }
 
 .editar-membro-etapas button.ativa {
-  background: #ffffff;
-  color: #00336a;
-  border-color: #00336a;
+  background: #dc762f;
+  color: #ffffff;
+  border-color: #f1a36c;
 }
 
 .editar-membro-form {

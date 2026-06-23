@@ -2,7 +2,6 @@
 import filtroIcone from "../../assets/filtro.svg";
 import iconeLogo from "../../assets/iconeLogoBranco.svg";
 import pesquisarIcone from "../../assets/pesquisar.svg";
-import setaIcone from "../../assets/seta.svg";
 import { baixarRelatorioCsv } from "../../helpers/relatorio.helper";
 import api from "../../services/api";
 import "../../styles/informacoesUsuarios.css";
@@ -216,9 +215,11 @@ function FiltroPopup({
 type InformacoesUsuariosProps = {
   onVoltar?: () => void;
   onSelecionarUsuario?: (id: string) => void;
+  onArquivados?: () => void;
+  apenasArquivados?: boolean;
 };
 
-export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: InformacoesUsuariosProps) {
+export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario, onArquivados, apenasArquivados = false }: InformacoesUsuariosProps) {
   const [filtroAberto, setFiltroAberto] = useState(false);
   const [listaUsuarios, setListaUsuarios] = useState<UsuarioResumo[]>([]);
   const [carregando, setCarregando] = useState(false);
@@ -310,6 +311,10 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
       params.status = "inativo";
       params.incluirInativos = "true";
     }
+    if (apenasArquivados) {
+      params.status = "inativo";
+      params.incluirInativos = "true";
+    }
     if (filtrosConsulta.periodo && inicioConsulta) params.dataInicio = inicioConsulta;
     if (filtrosConsulta.periodo && fimConsulta) params.dataFim = fimConsulta;
 
@@ -380,7 +385,7 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
 
   useEffect(() => {
     buscarUsuariosFiltrados();
-  }, [pesquisaNome]);
+  }, [pesquisaNome, apenasArquivados]);
 
   function abrirFiltros() {
     setFiltrosAtivos(filtrosAplicados);
@@ -475,8 +480,8 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
   return (
     <div className="usuarios-page">
       <header className="usuarios-topbar">
-        <button className="usuarios-voltar" type="button" onClick={onVoltar} aria-label="Voltar">
-          <img src={setaIcone} alt="" aria-hidden="true" />
+        <button className="usuarios-voltar" type="button" onClick={onVoltar}>
+          Voltar
         </button>
 
         {/* RETORNADO EXATAMENTE COMO ESTAVA ORIGINALMENTE PARA USAR O iconeLogo COMPILADO */}
@@ -501,6 +506,20 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
           <img src={filtroIcone} alt="" aria-hidden="true" />
         </button>
 
+        {!apenasArquivados ? (
+          <button
+            className="usuarios-arquivados"
+            type="button"
+            onClick={onArquivados}
+            aria-label="Ver cadastros arquivados"
+            title="Arquivados"
+          >
+            <span className="usuarios-arquivados-icone" aria-hidden="true" />
+          </button>
+        ) : (
+          <span aria-hidden="true" />
+        )}
+
         <div className="usuarios-logo" aria-label="GeoRisc">
           <span className="usuarios-logo-geo">GEO</span>
           <img className="usuarios-logo-icon" src={iconeLogo} alt="" aria-hidden="true" />
@@ -509,8 +528,12 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
       </header>
 
       <main className="usuarios-main">
-        <h1>Cadastros</h1>
-        <p className="usuarios-subtitulo">Selecione o cadastro para ver mais informações.</p>
+        <h1>{apenasArquivados ? "Cadastros arquivados" : "Cadastros"}</h1>
+        <p className="usuarios-subtitulo">
+          {apenasArquivados
+            ? "Selecione um cadastro arquivado para ver as informações ou desarquivar."
+            : "Selecione o cadastro para ver mais informações."}
+        </p>
 
         {filtrosAplicadosDetalhes.length > 0 ? (
           <div className="usuarios-filtros-aplicados" aria-label="Filtros aplicados">
@@ -570,8 +593,8 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
 
             {!carregando && !erro && listaUsuarios.length === 0 ? (
               <div className="usuarios-estado">
-                Nenhuma família encontrada para os filtros aplicados.<br />
-                <span>Tente ajustar os critérios de vulnerabilidade ou o termo digitado.</span>
+                {apenasArquivados ? "Nenhum cadastro arquivado encontrado." : "Nenhuma família encontrada para os filtros aplicados."}<br />
+                <span>{apenasArquivados ? "Cadastros desarquivados voltam para a lista principal." : "Tente ajustar os critérios de vulnerabilidade ou o termo digitado."}</span>
               </div>
             ) : null}
           </div>
@@ -580,7 +603,7 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
 
       <footer className="usuarios-footer">
         <button type="button" onClick={exportarUsuarios} disabled={exportando}>
-          {exportando ? "Exportando..." : "Exportar"}
+          {exportando ? "Exportando..." : "Exportar relatório"}
         </button>
       </footer>
 

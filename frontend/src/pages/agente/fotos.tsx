@@ -1,5 +1,6 @@
 ﻿import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { aplicarEstadoVisualCampos } from "../../helpers/camposVisuais.helper";
+import { dataNascimentoParaISO, dataNascimentoValida, formatarCep, formatarTelefone, limparCpf } from "../../helpers/mascaras.helper";
 import api from "../../services/api";
 import { OfflineService } from "../../services/offline.service";
 import "../../styles/fotos.css";
@@ -125,7 +126,7 @@ function validarCamposObrigatoriosCadastro(dados: any) {
   if (!dados.responsavel?.nomeCompleto?.trim()) camposFaltando.push("nome completo do chefe de família");
   if (!dados.responsavel?.dataNascimento) camposFaltando.push("data de nascimento");
   if (!dados.responsavel?.telefone?.trim()) camposFaltando.push("telefone do chefe de família");
-  if (!dados.responsavel?.sexo) camposFaltando.push("sexo");
+  if (!dados.responsavel?.sexo) camposFaltando.push("gênero");
 
   return camposFaltando;
 }
@@ -139,19 +140,23 @@ function validarFormatosCadastro(dados: any) {
     erros.push("Estado deve usar sigla com 2 letras maiúsculas. Exemplo: SP.");
   }
 
-  if (preenchido(endereco.cep) && !/^\d{5}-\d{3}$/.test(String(endereco.cep).trim())) {
+  if (preenchido(endereco.cep) && !/^\d{5}-\d{3}$/.test(formatarCep(String(endereco.cep)))) {
     erros.push("CEP deve seguir o formato 00000-000.");
   }
 
-  if (preenchido(responsavel.cpf) && !/^\d{3}\.\d{3}\.\d{3}-\d{2}$/.test(String(responsavel.cpf).trim())) {
+  if (preenchido(responsavel.cpf) && limparCpf(String(responsavel.cpf)).length !== 11) {
     erros.push("CPF deve seguir o formato 000.000.000-00.");
   }
 
-  if (preenchido(responsavel.telefone) && !/^\(\d{2}\) \d{5}-\d{4}$/.test(String(responsavel.telefone).trim())) {
+  if (preenchido(responsavel.dataNascimento) && !dataNascimentoValida(String(responsavel.dataNascimento))) {
+    erros.push("Data de nascimento deve seguir o formato dd/mm/aaaa.");
+  }
+
+  if (preenchido(responsavel.telefone) && !/^\(\d{2}\) \d{5}-\d{4}$/.test(formatarTelefone(String(responsavel.telefone)))) {
     erros.push("Telefone deve seguir o formato (00) 00000-0000.");
   }
 
-  if (preenchido(responsavel.telefoneEmergencia) && !/^\(\d{2}\) \d{5}-\d{4}$/.test(String(responsavel.telefoneEmergencia).trim())) {
+  if (preenchido(responsavel.telefoneEmergencia) && !/^\(\d{2}\) \d{5}-\d{4}$/.test(formatarTelefone(String(responsavel.telefoneEmergencia)))) {
     erros.push("Telefone de emergência deve seguir o formato (00) 00000-0000.");
   }
 
@@ -166,6 +171,14 @@ function validarFormatosCadastro(dados: any) {
   (dados.membros ?? []).forEach((membro: any, index: number) => {
     if (preenchido(membro.renda) && !rendaEmFormatoValido(membro.renda)) {
       erros.push(`Renda do membro ${index + 1} deve usar apenas números e vírgula para centavos. Exemplo: 1200,00.`);
+    }
+
+    if (preenchido(membro.cpf) && limparCpf(String(membro.cpf)).length !== 11) {
+      erros.push(`CPF do membro ${index + 1} deve seguir o formato 000.000.000-00.`);
+    }
+
+    if (preenchido(membro.dataNascimento) && !dataNascimentoValida(String(membro.dataNascimento))) {
+      erros.push(`Data de nascimento do membro ${index + 1} deve seguir o formato dd/mm/aaaa.`);
     }
   });
 
@@ -190,12 +203,22 @@ function normalizarRendaParaBanco(valor: unknown) {
 function normalizarCadastroParaEnvio(dados: any) {
   return {
     ...dados,
+    endereco: {
+      ...(dados.endereco ?? {}),
+      cep: formatarCep(String(dados.endereco?.cep ?? "")),
+    },
     responsavel: {
-      ...dados.responsavel,
+      ...(dados.responsavel ?? {}),
+      cpf: limparCpf(String(dados.responsavel?.cpf ?? "")) || null,
+      dataNascimento: dataNascimentoParaISO(String(dados.responsavel?.dataNascimento ?? "")),
+      telefone: formatarTelefone(String(dados.responsavel?.telefone ?? "")),
+      telefoneEmergencia: formatarTelefone(String(dados.responsavel?.telefoneEmergencia ?? "")),
       renda: normalizarRendaParaBanco(dados.responsavel?.renda),
     },
     membros: (dados.membros ?? []).map((membro: any) => ({
       ...membro,
+      cpf: limparCpf(String(membro.cpf ?? "")) || null,
+      dataNascimento: dataNascimentoParaISO(String(membro.dataNascimento ?? "")),
       renda: normalizarRendaParaBanco(membro.renda),
     })),
   };

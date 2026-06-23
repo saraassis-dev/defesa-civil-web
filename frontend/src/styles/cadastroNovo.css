@@ -5,19 +5,22 @@
   margin: 0 auto;
   padding-bottom: 40px;
   background: #f7f7f6;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .cadastro-fluxo-topbar.cadastro-topbar,
 .cadastro-fluxo-topbar.composicao-topbar,
 .cadastro-fluxo-topbar.fotos-topbar {
   min-height: 90px;
+  position: sticky !important;
+  top: 0;
+  z-index: 1000;
   background: #00336a;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: nowrap;
-  gap: 12px;
+  gap: 10px;
   padding: 14px 20px;
 }
 
@@ -69,7 +72,7 @@
 
 .cadastro-fluxo-topbar .cadastro-etapas {
   display: flex;
-  gap: 8px;
+  gap: 7px;
   flex-wrap: nowrap;
   justify-content: center;
   min-width: 0;
@@ -78,8 +81,8 @@
 }
 
 .cadastro-fluxo-topbar .cadastro-etapas button {
-  width: 96px;
-  height: 40px;
+  width: 104px;
+  height: 46px;
   background: #00336a;
   color: #ffffff;
   border: 1px solid #ffffff;
@@ -100,28 +103,28 @@
 }
 
 .cadastro-etapas button.ativa {
-  background: #ffffff;
-  color: #00336a;
-  border-color: #00336a;
+  background: #dc762f;
+  color: #ffffff;
+  border-color: #f1a36c;
 }
 
 .cadastro-topbar-actions {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 6px;
+  gap: 7px;
   flex: 0 0 auto;
 }
 
 .cadastro-topbar-actions > button {
-  min-width: 66px;
-  height: 42px;
-  padding: 0 9px;
+  min-width: 82px;
+  height: 46px;
+  padding: 0 12px;
   color: #00336a;
   background: #ffffff;
   border: 1px solid #ffffff;
   border-radius: 8px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -476,15 +479,16 @@
     width: auto;
     min-width: 0;
     flex: 1 1 0;
-    padding: 6px 3px;
-    font-size: 11px;
+    min-height: 44px;
+    padding: 8px 5px;
+    font-size: 13px;
   }
 
   .cadastro-topbar-actions > button {
-    min-width: 56px;
-    height: 38px;
-    padding: 0 5px;
-    font-size: 10px;
+    min-width: 70px;
+    height: 44px;
+    padding: 0 7px;
+    font-size: 13px;
   }
 
   .cadastro-gps-card,

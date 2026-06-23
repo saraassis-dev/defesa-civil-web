@@ -1,5 +1,6 @@
 ﻿import { useEffect } from "react";
 import { aplicarEstadoVisualCampos } from "../../helpers/camposVisuais.helper";
+import { formatarCep, formatarCpf, formatarDataNascimento, formatarTelefone, somenteDigitos } from "../../helpers/mascaras.helper";
 import { useState } from "react";
 import { getCurrentLocation } from "../../helpers/geolocation.helper";
 import "../../styles/cadastroNovo.css";
@@ -37,31 +38,6 @@ function possuiCoordenadasValidas(coordenadas: any) {
   const longitude = Number(coordenadas?.longitude);
   return Number.isFinite(latitude) && Number.isFinite(longitude) &&
     latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180;
-}
-
-function somenteDigitos(valor: string, limite: number) {
-  return valor.replace(/\D/g, "").slice(0, limite);
-}
-
-function formatarCpf(valor: string) {
-  const digitos = somenteDigitos(valor, 11);
-  return digitos
-    .replace(/^(\d{3})(\d)/, "$1.$2")
-    .replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3")
-    .replace(/^(\d{3})\.(\d{3})\.(\d{3})(\d)/, "$1.$2.$3-$4");
-}
-
-function formatarTelefone(valor: string) {
-  const digitos = somenteDigitos(valor, 11);
-  if (digitos.length <= 2) return digitos ? `(${digitos}` : "";
-  if (digitos.length <= 7) return `(${digitos.slice(0, 2)}) ${digitos.slice(2)}`;
-  return `(${digitos.slice(0, 2)}) ${digitos.slice(2, 7)}-${digitos.slice(7)}`;
-}
-
-function formatarCep(valor: string) {
-  const digitos = somenteDigitos(valor, 8);
-  if (digitos.length <= 5) return digitos;
-  return `${digitos.slice(0, 5)}-${digitos.slice(5)}`;
 }
 
 function formatarRenda(valor: string) {
@@ -311,7 +287,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               <span>CEP</span>
               <input
                 type="text"
-                value={dados.endereco.cep}
+                value={formatarCep(dados.endereco.cep)}
                 inputMode="numeric"
                 maxLength={9}
                 placeholder="00000-000"
@@ -416,7 +392,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               <span>CPF</span>
               <input
                 type="text"
-                value={dados.responsavel.cpf}
+                value={formatarCpf(dados.responsavel.cpf)}
                 inputMode="numeric"
                 maxLength={14}
                 placeholder="000.000.000-00"
@@ -426,16 +402,19 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
             <label className="cadastro-field">
               <span>Data de Nascimento <strong>*</strong><span className="cadastro-required-text">Campo obrigatório</span></span>
               <input
-                type="date"
-                value={dados.responsavel.dataNascimento}
-                onChange={(e) => mudarCampoSubObjeto("responsavel", "dataNascimento", e.target.value)}
+                type="text"
+                inputMode="numeric"
+                maxLength={10}
+                value={formatarDataNascimento(dados.responsavel.dataNascimento)}
+                placeholder="dd/mm/aaaa"
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "dataNascimento", formatarDataNascimento(e.target.value))}
               />
             </label>
             <label className="cadastro-field meio telefone-field">
               <span>Telefone / Contato <strong>*</strong><span className="cadastro-required-text">Campo obrigatório</span></span>
               <input
                 type="text"
-                value={dados.responsavel.telefone}
+                value={formatarTelefone(dados.responsavel.telefone)}
                 inputMode="numeric"
                 maxLength={15}
                 placeholder="(00) 00000-0000"
@@ -446,7 +425,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               <span>Telefone de emergência</span>
               <input
                 type="text"
-                value={dados.responsavel.telefoneEmergencia}
+                value={formatarTelefone(dados.responsavel.telefoneEmergencia)}
                 inputMode="numeric"
                 maxLength={15}
                 placeholder="(00) 00000-0000"
@@ -454,7 +433,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               />
             </label>
             <label className="cadastro-field">
-              <span>Email</span>
+              <span>E-mail</span>
               <input
                 type="email"
                 value={dados.responsavel.email}
@@ -510,8 +489,10 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               <input
                 type="text"
                 value={dados.responsavel.nis}
+                inputMode="numeric"
+                maxLength={11}
                 placeholder="00000000000"
-                onChange={(e) => mudarCampoSubObjeto("responsavel", "nis", e.target.value)}
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "nis", somenteDigitos(e.target.value, 11))}
               />
             </label>
             <label className="cadastro-field">
@@ -544,9 +525,9 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
             </label>
           </div>
 
-          {/* CHECKBOX SIMPLIFICADO PARA O SEXO */}
+          {/* Seleção simplificada de gênero */}
           <fieldset className="cadastro-opcoes">
-            <legend>Sexo <strong className="cadastro-required">*</strong><span className="cadastro-required-text">Campo obrigatório</span></legend>
+            <legend>Gênero <strong className="cadastro-required">*</strong><span className="cadastro-required-text">Campo obrigatório</span></legend>
             <div>
               {["masculino", "feminino", "nao_informado"].map((opcao) => (
                 <label key={opcao}>

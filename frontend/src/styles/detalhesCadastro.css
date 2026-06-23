@@ -16,6 +16,9 @@
 
 .topbar {
   height: 90px;
+  position: sticky !important;
+  top: 0;
+  z-index: 1000;
   background: var(--azul-principal);
   display: flex;
   align-items: center;
@@ -53,21 +56,22 @@
 }
 
 .detalhes-voltar {
-  width: 61px;
-  height: 57px;
+  min-width: 112px;
+  height: 44px;
   display: grid;
   place-items: center;
-  padding: 0;
-  background: var(--azul-principal);
+  padding: 0 18px;
+  background: var(--branco);
   border: 1px solid var(--branco);
   border-radius: 8px;
+  color: var(--azul-principal);
+  font-size: 18px;
+  font-weight: 700;
   cursor: pointer;
 }
 
-.detalhes-voltar img {
-  width: 61px;
-  height: 57px;
-  display: block;
+.detalhes-voltar:hover {
+  background: #dbe4ec;
 }
 
 .detalhes-container {
@@ -244,6 +248,10 @@
   border-left-color: #dc762f;
 }
 
+.risco-resumo-card.baixa {
+  border-left-color: #176b36;
+}
+
 .risco-resumo-card.media {
   border-left-color: var(--roxo);
 }
@@ -256,11 +264,19 @@
   width: fit-content;
   margin-bottom: 16px;
   border-radius: var(--raio-pilula);
-  background: #dc762f;
+  background: #176b36;
   color: var(--branco);
   padding: 8px 16px;
   font-size: 17px;
   font-weight: 800;
+}
+
+.risco-resumo-card.alta .risco-resumo-destaque {
+  background: #dc762f;
+}
+
+.risco-resumo-card.maxima .risco-resumo-destaque {
+  background: #a92f2f;
 }
 
 .risco-resumo-card dl {

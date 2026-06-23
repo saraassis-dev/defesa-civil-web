@@ -6,10 +6,13 @@
 
 .usuarios-topbar {
   height: 90px;
+  position: sticky !important;
+  top: 0;
+  z-index: 1000;
   background: #00336a;
   display: grid;
-  grid-template-columns: 61px minmax(220px, 926px) 61px 150px;
-  gap: 20px;
+  grid-template-columns: 112px minmax(220px, 926px) 61px 61px 150px;
+  gap: 14px;
   align-items: center;
   padding: 0 22px;
 }
@@ -42,8 +45,30 @@
   pointer-events: none;
 }
 
-.usuarios-voltar,
-.usuarios-filtrar {
+.usuarios-voltar {
+  min-width: 112px;
+  height: 44px;
+  background: #ffffff;
+  color: #00336a;
+  border: 1px solid #ffffff;
+  border-radius: 8px;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.usuarios-voltar {
+  display: grid;
+  place-items: center;
+  padding: 0 18px;
+}
+
+.usuarios-voltar:hover {
+  background: #dbe4ec;
+}
+
+.usuarios-filtrar,
+.usuarios-arquivados {
   width: 61px;
   height: 57px;
   background: #00336a;
@@ -53,17 +78,48 @@
   cursor: pointer;
 }
 
-.usuarios-voltar {
-  display: grid;
-  place-items: center;
-  padding: 0;
-}
-
-.usuarios-voltar img,
 .usuarios-filtrar img {
   width: 61px;
   height: 57px;
   display: block;
+}
+
+.usuarios-arquivados {
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+
+.usuarios-arquivados-icone {
+  width: 31px;
+  height: 25px;
+  position: relative;
+  display: block;
+  border: 3px solid #ffffff;
+  border-top-width: 8px;
+  border-radius: 4px;
+}
+
+.usuarios-arquivados-icone::before {
+  content: "";
+  width: 17px;
+  height: 4px;
+  position: absolute;
+  top: -13px;
+  left: 4px;
+  background: #ffffff;
+  border-radius: 3px 3px 0 0;
+}
+
+.usuarios-arquivados-icone::after {
+  content: "";
+  width: 15px;
+  height: 3px;
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  background: #ffffff;
+  border-radius: 999px;
 }
 
 .usuarios-busca {
@@ -535,12 +591,12 @@
 @media (max-width: 900px) {
   .usuarios-topbar {
     height: auto;
-    grid-template-columns: 1fr auto auto;
+    grid-template-columns: 112px minmax(0, 1fr) 56px 56px 110px;
     padding: 16px;
   }
 
   .usuarios-logo {
-    grid-column: 1 / -1;
+    grid-column: 5;
     grid-row: 1;
     justify-self: end;
   }
@@ -553,7 +609,12 @@
 
   .usuarios-filtrar {
     grid-row: 1;
-    grid-column: 2;
+    grid-column: 3;
+  }
+
+  .usuarios-arquivados {
+    grid-row: 1;
+    grid-column: 4;
   }
 
   .usuarios-busca {

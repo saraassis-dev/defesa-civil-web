@@ -5,11 +5,14 @@
   margin: 0 auto;
   padding-bottom: 32px;
   background: #f7f7f6;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .visao-agente-topbar {
   height: 90px;
+  position: sticky !important;
+  top: 0;
+  z-index: 1000;
   background: #00336a;
   display: flex;
   align-items: center;
@@ -26,7 +29,7 @@
 
 /* Garante a altura ideal para a logo interna sem deixar o layout torto */
 .visao-agente-logo-nova {
-  height: 60px; /* Altura ajustada com presença */
+  height: 52px; /* Altura padrão nos cabeçalhos */
   width: auto;  /* Mantém a proporção perfeita do vetor do Figma */
   object-fit: contain;
 }
@@ -37,17 +40,17 @@
   display: grid;
   place-items: center;
   padding: 0 18px;
-  background: #00336a;
+  background: #ffffff;
   border: 1px solid #ffffff;
   border-radius: 8px;
-  color: #ffffff;
+  color: #00336a;
   font-size: 18px;
   font-weight: 700;
   cursor: pointer;
 }
 
 .visao-agente-voltar:hover {
-  background: #004b91;
+  background: #dbe4ec;
 }
 
 .gps-card {

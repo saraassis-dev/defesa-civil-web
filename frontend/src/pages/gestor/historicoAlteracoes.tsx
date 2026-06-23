@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import iconeLogo from "../../assets/iconeLogoBranco.svg";
-import setaIcone from "../../assets/seta.svg";
 import api from "../../services/api";
 import "../../styles/historicoAlteracoes.css";
 
@@ -15,6 +14,8 @@ type HistoricoItem = {
   motivoAlteracao?: string | null;
   dataAlteracao?: string | null;
   statusVinculo?: string | null;
+  operadorNome?: string | null;
+  operadorCpf?: string | null;
 };
 
 type HistoricoAlteracoesProps = {
@@ -62,7 +63,7 @@ const CAMPOS_LABEL: Record<string, string> = {
   email: "E-mail",
   renda: "Renda",
   escolaridade: "Escolaridade",
-  sexo: "Sexo",
+  sexo: "Gênero",
   tipoConstrucao: "Tipo de constru\u00e7\u00e3o",
   tipo_construcao: "Tipo de constru\u00e7\u00e3o",
   numeroPavimentos: "N\u00famero de pavimentos",
@@ -218,6 +219,12 @@ function formatarDataGrupo(valor?: string | null) {
   return data.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
 }
 
+function formatarAlteradoPor(item: HistoricoItem) {
+  const nome = item.operadorNome?.trim() || NAO_INFORMADO;
+  const cpf = item.operadorCpf?.trim() || NAO_INFORMADO;
+  return `${nome} · CPF: ${cpf}`;
+}
+
 function dentroDoPeriodo(item: HistoricoItem, periodo: string) {
   if (periodo === "todos") return true;
   if (!item.dataAlteracao) return false;
@@ -288,6 +295,8 @@ export default function HistoricoAlteracoes({ cadastroId, onVoltar }: HistoricoA
         formatarCampo(item.campoAlterado),
         item.id,
         item.idMoradia,
+        item.operadorNome,
+        item.operadorCpf,
         item.motivoAlteracao,
         formatarValor(item.valorAnterior),
         formatarValor(item.valorNovo)
@@ -311,8 +320,8 @@ export default function HistoricoAlteracoes({ cadastroId, onVoltar }: HistoricoA
   return (
     <div className="historico-page">
       <header className="historico-topbar">
-        <button className="historico-voltar" type="button" onClick={onVoltar} aria-label="Voltar">
-          <img src={setaIcone} alt="" aria-hidden="true" />
+        <button className="historico-voltar" type="button" onClick={onVoltar}>
+          Voltar
         </button>
 
         <div className="historico-logo" aria-label="GeoRisco">
@@ -383,6 +392,10 @@ export default function HistoricoAlteracoes({ cadastroId, onVoltar }: HistoricoA
                       <div>
                         <label>REGISTRO ID</label>
                         <p>{item.idMoradia ?? item.id ?? NAO_INFORMADO}</p>
+                      </div>
+                      <div>
+                        <label>ALTERADO POR</label>
+                        <p>{formatarAlteradoPor(item)}</p>
                       </div>
                       <div>
                         <label>CAMPO</label>
