@@ -20,23 +20,102 @@
 
 ## Sumário
 
-[1. Introdução](#c1)
+<details>
+<summary><a href="#c1">1. Introdução</a></summary>
+</details>
 
-[2. Visão Geral da Aplicação Web](#c2)
+<details>
+<summary><a href="#c2">2. Visão Geral da Aplicação Web</a></summary>
 
-[3. Projeto Técnico da Aplicação Web](#c3)
+&nbsp;&nbsp;<a href="#c2-1">2.1. Escopo do Projeto</a><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c2-1-1">2.1.1. Modelo de 5 Forças de Porter</a><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c2-1-2">2.1.2. Análise SWOT da Instituição Parceira</a><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c2-1-3">2.1.3. Solução</a><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c2-1-4">2.1.4. Value Proposition Canvas</a><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c2-1-5">2.1.5. Matriz de Riscos do Projeto</a><br>
+&nbsp;&nbsp;<a href="#c2-2">2.2. Personas</a><br>
+&nbsp;&nbsp;<a href="#c2-3">2.3. User Stories</a>
 
-[4. Desenvolvimento da Aplicação Web](#c4)
+</details>
 
-[5. Testes da Aplicação Web](#c5)
+<details>
+<summary><a href="#c3">3. Projeto da Aplicação Web</a></summary>
 
-[6. Estudo de Mercado e Plano de Marketing](#c6)
+&nbsp;&nbsp;<a href="#c3-1">3.1. Requisitos do Sistema</a><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c3-1-1">3.1.1. Requisitos Funcionais</a><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c3-1-2">3.1.2. Regras de Negócio</a><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c3-1-3">3.1.3. Requisitos Não Funcionais</a><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c3-1-4">3.1.4. Matriz RF → RN → Endpoint</a><br>
+&nbsp;&nbsp;<a href="#c3-2">3.2. Arquitetura</a><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c3-2-1">3.2.1. Diagrama de Arquitetura</a><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c3-2-2">3.2.2. Diagrama de Casos de Uso</a><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c3-2-3">3.2.3. Diagrama de Classes do Domínio</a><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c3-2-4">3.2.4. Diagrama de Sequência UML</a><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c3-2-5">3.2.5. Padrões de Projeto Aplicados</a><br>
+&nbsp;&nbsp;<a href="#c3-3">3.3. Wireframes</a><br>
+&nbsp;&nbsp;<a href="#c3-4">3.4. Guia de Estilos</a><br>
+&nbsp;&nbsp;<a href="#c3-5">3.5. Protótipo de Alta Fidelidade</a><br>
+&nbsp;&nbsp;<a href="#c3-6">3.6. Modelagem do Banco de Dados</a><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c3-6-1">3.6.1. Modelo Entidade-Relacionamento (ER)</a><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c3-6-2">3.6.2. Diagrama Entidade-Relacionamento (DER)</a><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c3-6-3">3.6.3. Modelo Relacional e Modelo Físico</a><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c3-6-4">3.6.4. Consultas SQL e Lógica Proposicional</a><br>
+&nbsp;&nbsp;<a href="#c3-7">3.7. WebAPI e Endpoints</a><br>
+&nbsp;&nbsp;<a href="#c3-8">3.8. Autenticação, Autorização e Resiliência</a><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c3-8-1">3.8.1. Autenticação</a><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c3-8-2">3.8.2. Controle de Sessão</a><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c3-8-3">3.8.3. Autorização</a><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c3-8-4">3.8.4. Estratégias de Resiliência</a><br>
+&nbsp;&nbsp;<a href="#c3-9">3.9. Matriz de Rastreabilidade (RTM)</a>
 
-[7. Conclusões e trabalhos futuros](#c7)
+</details>
 
-[8. Referências](c#8)
+<details>
+<summary><a href="#c4">4. Desenvolvimento da Aplicação Web</a></summary>
 
-[Anexos](#c9)
+&nbsp;&nbsp;<a href="#c4-1">4.1. Primeira versão da aplicação web</a><br>
+&nbsp;&nbsp;<a href="#c4-2">4.2. Segunda versão da aplicação web</a><br>
+&nbsp;&nbsp;<a href="#c4-3">4.3. Versão final da aplicação web</a>
+
+</details>
+
+<details>
+<summary><a href="#c5">5. Testes</a></summary>
+
+&nbsp;&nbsp;<a href="#c5-1">5.1. Relatório de testes de integração de endpoints automatizados</a><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c5-1-1">5.1.1. Estratégia de Testes</a><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c5-1-2">5.1.2. Testes Unitários de Service</a><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c5-1-3">5.1.3. Testes de Integração de Endpoints</a><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c5-1-4">5.1.4. Evidências de Execução</a><br>
+&nbsp;&nbsp;<a href="#c5-2">5.2. Testes de usabilidade</a><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c5-2-1">5.2.1. Relatório de testes de guerrilha</a><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c5-2-2">5.2.2. Relatório de testes SUS</a>
+
+</details>
+
+<details>
+<summary><a href="#c6">6. Estudo de Mercado e Plano de Marketing</a></summary>
+
+&nbsp;&nbsp;<a href="#c6-1">6.1. Resumo Executivo</a><br>
+&nbsp;&nbsp;<a href="#c6-2">6.2. Análise de Mercado</a><br>
+&nbsp;&nbsp;<a href="#c6-3">6.3. Público-Alvo</a><br>
+&nbsp;&nbsp;<a href="#c6-4">6.4. Posicionamento</a><br>
+&nbsp;&nbsp;<a href="#c6-5">6.5. Business Model Canvas</a><br>
+&nbsp;&nbsp;<a href="#c6-6">6.6. Estratégia de Marketing</a>
+
+</details>
+
+<details>
+<summary><a href="#c7">7. Conclusões e trabalhos futuros</a></summary>
+</details>
+
+<details>
+<summary><a href="#c8">8. Referências</a></summary>
+</details>
+
+<details>
+<summary><a href="#c9">Anexos</a></summary>
+</details>
 
 <br>
 
@@ -49,9 +128,9 @@
 
 # <a name="c2"></a>2. Visão Geral da Aplicação Web 
 
-## 2.1. Escopo do Projeto (sprints 1 e 4)
+## <a name="c2-1"></a>2.1. Escopo do Projeto (sprints 1 e 4)
 
-### 2.1.1. Modelo de 5 Forças de Porter 
+### <a name="c2-1-1"></a>2.1.1. Modelo de 5 Forças de Porter 
 
 A aplicação do modelo das Cinco Forças de Porter, criado em 1979<sup>1</sup>, é uma ferramenta de análise estratégica originalmente empresarial, mas que pode ser adaptada a organizações públicas<sup>7</sup>. A Defesa Civil de Santo André é um órgão público sem fins lucrativos que coordena ações de proteção e defesa civil no município<sup>5</sup>. A análise a seguir adapta cada força ao contexto desse órgão.
 
@@ -74,7 +153,7 @@ A ameaça de novos entrantes é baixa a moderada. ONGs e empresas privadas podem
 Deste modo, a Defesa Civil de Santo André ocupa posição institucional sólida<sup>6</sup>. O maior desafio é manter relevância e recursos nos períodos sem desastres, quando a atenção política tende a se desviar, reforçando a importância de ferramentas como o GeoRisco para demonstrar resultados contínuos<sup>7</sup>.
 
 
-### 2.1.2. Análise SWOT da Instituição Parceira 
+### <a name="c2-1-2"></a>2.1.2. Análise SWOT da Instituição Parceira 
 
 &emsp; Realizou-se a análise SWOT do Departamento de Proteção e Defesa Civil de Santo André com o objetivo de mapear seu posicionamento institucional frente ao contexto de gestão de riscos e desastres urbanos no município.
 
@@ -109,7 +188,7 @@ Deste modo, a Defesa Civil de Santo André ocupa posição institucional sólida
 
 &emsp; Conclui-se que a instituição apresenta posicionamento sólido e diferenciado em âmbito nacional, com capacidade técnica reconhecida. Os principais desafios concentram-se na tecnlogias de monitoramento de eventos climáticos e na coleta e gestão dos dados dos cidadãos.
 
-### 2.1.3. Solução (sprints 1 a 5)
+### <a name="c2-1-3"></a>2.1.3. Solução (sprints 1 a 5)
 
 &emsp;A presente seção detalha a resposta tecnológica desenvolvida para mitigar as lacunas operacionais da Defesa Civil de Santo André. O projeto GeoRisco fundamenta-se na integração de dados e na agilidade de resposta, transformando processos manuais e fragmentados em um ecossistema digital georreferenciado voltado à preservação de vidas e à eficiência logística em cenários de crise.
 
@@ -131,7 +210,7 @@ Deste modo, a Defesa Civil de Santo André ocupa posição institucional sólida
 #### f) Critério de sucesso e como será avaliado
 &emsp;O sucesso será mensurado pela capacidade do sistema de registrar cadastros georreferenciados completos e gerar classificações de prioridade consistentes. A avaliação irá se realizar por meio de simulações operacionais, verificando se os filtros do painel retornam corretamente os perfis de vulnerabilidade cadastrados, sem uso de registros físicos.
 
-### 2.1.4. Value Proposition Canvas: 
+### <a name="c2-1-4"></a>2.1.4. Value Proposition Canvas: 
 
 &emsp;A estruturação da proposta de valor do GeoRisco Santo André foi realizada por meio do Value Proposition Canvas. O método organiza, em dois blocos complementares, o perfil do cliente e a proposta de valor da solução, permitindo identificar com precisão o alinhamento denominado Fit entre as necessidades reais do público-alvo e os elementos entregues pelo produto ou serviço. A ferramenta é considerada eficaz porque força uma conexão explícita entre problema e solução, evitando que o desenvolvimento de produto parta de premissas desconectadas da realidade do usuário. 
 
@@ -144,9 +223,9 @@ Deste modo, a Defesa Civil de Santo André ocupa posição institucional sólida
 </div>
 
 
-## 2.1.4.1 Perfil do Cliente: Defesa Civil Santo André
+## <a name="c2-1-4-1"></a>2.1.4.1 Perfil do Cliente: Defesa Civil Santo André
 
-## 2.1.4.1.1 Tarefas (Customer jobs):
+## <a name="2-1-4-1-1"></a>2.1.4.1.1 Tarefas (Customer jobs):
 
 - Responder a emergências climáticas e geológicas de forma ágil e coordenada.
 
@@ -156,7 +235,7 @@ Deste modo, a Defesa Civil de Santo André ocupa posição institucional sólida
 
 - Comunicar e acionar secretarias durante as crises.
 
-## 2.1.4.1.2 Dores (Pains):
+## <a name="c2-1-4-1-2"></a>2.1.4.1.2 Dores (Pains):
 
 - Lidar com informações descentralizadas, muitas vezes registradas em papel ou em sistemas não integrados, o que gera a impossibilidade de cruzar dados cruciais.
 
@@ -164,7 +243,7 @@ Deste modo, a Defesa Civil de Santo André ocupa posição institucional sólida
 
 - Falta de integração e comunicação efetiva entre as diferentes secretarias municipais.
 
-## 2.1.4.1.3  Ganhos Esperados (Gains):
+## <a name="c2-1-4-1-3"></a>2.1.4.1.3  Ganhos Esperados (Gains):
 
 - Garantir a integração real e efetiva entre todas as secretarias envolvidas na resposta à emergência.
 
@@ -174,9 +253,9 @@ Deste modo, a Defesa Civil de Santo André ocupa posição institucional sólida
 
 - Conseguir priorizar grupos vulneráveis (idosos, crianças, PCDs) durante as ações de evacuação.
 
-## 2.1.4.2 Proposta de Valor
+## <a name="c2-1-4-2"></a>2.1.4.2 Proposta de Valor
 
-### 2.1.4.2.1 Produtos e serviços
+### <a name="c2-1-4-2-1"></a>2.1.4.2.1 Produtos e serviços
 
 - Aplicação web GeoRisco Santo André — plataforma central de gestão.
 - Módulo de cadastro georreferenciado de famílias e imóveis.
@@ -184,7 +263,7 @@ Deste modo, a Defesa Civil de Santo André ocupa posição institucional sólida
 - Coleta de dados via celular/tablet em campo.
 - Relatórios e filtros para tomada de decisão.
 
-### 2.1.4.2.2 Aliviadores de dores
+### <a name="c2-1-4-2-2"></a>2.1.4.2.2 Aliviadores de dores
 
 - Centraliza todas as informações em um único sistema integrado.
 - Integra os dados antes separados em papel e sistemas isolados.
@@ -193,7 +272,7 @@ Deste modo, a Defesa Civil de Santo André ocupa posição institucional sólida
 - Visão real do monitoramento em tempo real de todas as ocorrências.
 - Comunica e melhora o fluxo entre Saúde, Habitação e Assistência Social.
 
-### 2.1.4.2.3 Criadores de ganho
+### <a name="c2-1-4-2-3"></a>2.1.4.2.3 Criadores de ganho
 
 - Identificação imediata de grupos vulneráveis (idosos, crianças, PCDs).
 - Priorização inteligente em evacuações e acolhimentos.
@@ -202,7 +281,7 @@ Deste modo, a Defesa Civil de Santo André ocupa posição institucional sólida
 - Fortalecimento da gestão pública e da resiliência urbana.
 - Aumento da segurança da população em situações de emergência.
  
-### 2.1.4.3 Fit alinhamento dor/ganho <-> solução 
+### <a name="c2-1-4-3"></a>2.1.4.3 Fit alinhamento dor/ganho <-> solução 
 
 | Necessidade do cliente | Elemento do GeoRisco que responde | 
 |----------|----------|
@@ -213,7 +292,7 @@ Deste modo, a Defesa Civil de Santo André ocupa posição institucional sólida
 | Necessidade de tomada de decisão rápida e baseada em dados | Relatórios estratégicos e filtros customizáveis entregam informação acionável para gestores em tempo real |
 | Planejamento preventivo e construção de resiliência urbana | Histórico de ocorrências + relatórios para Plano de Contingência fundamentam decisões preventivas de longo prazo |
 
-### 2.1.5. Matriz de Riscos do Projeto
+### <a name="c2-1-5"></a>2.1.5. Matriz de Riscos do Projeto
 
 A matriz de riscos é uma ferramenta visual e analítica essencial para a gestão de projetos, idealizada para identificar e avaliar tanto potenciais adversidades quanto oportunidades que podem impactar nossos objetivos. Nesse sentido, ela funciona a partir do cruzamento de dois eixos principais: a probabilidade de ocorrência de um evento e o impacto gerado por ele (Risco = Impacto x Probabilidade). Essa representação gráfica quantifica e classifica cada cenário em diferentes níveis de criticidade, tornando-os transparentes e tangíveis. Dessa forma, é possível priorizar esforços de maneira inteligente e elaborar um plano de ação estratégico para mitigar ameaças ou potencializar benefícios. A seguir, apresentamos a matriz de riscos aplicada ao nosso projeto, ilustrando as situações mapeadas pela equipe e suas respectivas ações de controle:
 
@@ -259,7 +338,7 @@ Profissionais habituados ao uso de papel podem rejeitar a digitalização em con
 
 A restrição do projeto de não integrar *WebAPIs* externas impede o consumo em tempo real de dados climáticos ou de outras secretarias. O impacto é Baixo (25% de probabilidade), pois é uma limitação de escopo previsível e controlável. Seguindo as estratégias do *PMBOK* para riscos menores onde o custo de mitigação não compensa, a abordagem será de Aceite passivo: a arquitetura do sistema será bem documentada e deixará pontos de extensão preparados para que integrações futuras possam ser feitas pós-entrega.
 
-### 2.1.5.2 Oportunidades 
+### <a name="c2-1-5-2"></a>2.1.5.2 Oportunidades 
 
 Foram identificadas cinco oportunidades estratégicas. A O4 (alinhamento ODS) apresenta a maior probabilidade de realização (80%), constituindo um diferencial institucional de baixo custo de exploração. A O5 (priorização por vulnerabilidade) combina alta probabilidade (70%) com impacto potencial muito alto, sendo a oportunidade de maior valor estratégico para o parceiro. As oportunidades O1 (escalabilidade) e O3 (interoperabilidade) têm probabilidade média (50–55%) e impacto alto, dependendo da qualidade da documentação técnica entregue. A O2 (dashboard) apresenta probabilidade média-alta (65%) e alto impacto, sendo tratada como entregável desejável prioritário após o MVP.
 
@@ -292,7 +371,7 @@ O sistema atende diretamente a metas globais de desenvolvimento sustentável e g
 
 Vincular dados georreferenciados a perfis sensíveis (idosos, PCDs, crianças, gestantes) permite que a Defesa Civil priorize o resgate dessas populações de forma imediata durante desastres. O impacto é Muito Alto (70% de probabilidade), pois tem o potencial real de agilizar respostas e salvar vidas, sendo classificado pela literatura de Carvalho e Rabechini Jr. (2015) e pelo PMI como uma oportunidade de extrema relevância. O plano determina a implementação e sinalização visual clara desses filtros logo no painel de busca do MVP, destacando essa funcionalidade como o principal diferencial operacional da entrega.
 
-## 2.2. Personas 
+## <a name="c2-2"></a>2.2. Personas 
 
 &ensp;A definição de proto-persona descreve uma representação inicial de um usuário, construída a partir de suposições, conhecimentos prévios e alinhamento da equipe, sem necessariamente se basear em pesquisas aprofundadas. Trata-se de uma ferramenta utilizada no design de experiência do usuário para orientar decisões de forma mais rápida em contextos iniciais, tornando explícitas as hipóteses sobre comportamento, necessidades e objetivos dos usuários. As proto-personas sintetizam percepções existentes dentro da equipe, permitindo que todos compartilhem uma visão comum sobre o público-alvo. Dessa forma, contribuem para dar ao desenvolvimento de soluções, reduzindo desalinhamentos internos, embora ainda precisem ser validadas por pesquisas futuras para garantir maior precisão.
 
@@ -310,7 +389,7 @@ Vincular dados georreferenciados a perfis sensíveis (idosos, PCDs, crianças, g
 
 &ensp;As personas desenvolvidas foram fundamentais para orientar o projeto, pois ajudaram a transformar problemas abstratos em necessidades concretas, permitindo uma compreensão mais profunda do contexto real de uso da solução. Além disso, contribuíram para alinhar as soluções propostas às demandas reais dos usuários, garantindo maior coerência entre o problema e a proposta desenvolvida. Dessa forma, as personas auxiliaram na construção de uma aplicação mais funcional, integrada e centrada no usuário, aumentando a qualidade e a relevância do projeto como um todo.
 
-## 2.3. User Stories (sprints 1 a 5)
+## <a name="c2-3"></a>2.3. User Stories 
 
 Uma história de usuário (ou User Stories) é curta , específica e orientada a objetivos . É uma declaração de uma frase que geralmente tem uma estrutura. As histórias de usuário são ferramentas de design colaborativo . Espera-se que todos os envolvidos no projeto participem da definição e classificação das histórias de usuário. Assim, elas direcionam o projeto para a perspectiva daqueles que o utilizarão.
 
@@ -456,16 +535,16 @@ Uma história de usuário (ou User Stories) é curta , específica e orientada a
 &nbsp;  
 &nbsp;  
 
-# <a name="c3"></a>3. Projeto da Aplicação Web (sprints 1 a 5)
+# <a name="c3"></a>3. Projeto da Aplicação Web 
 
-## 3.1. Requisitos do Sistema (sprints 1 a 5)
+## <a name="c3-1"></a> 3.1. Requisitos do Sistema 
 
 &ensp;Esse projeto é uma aplicação web da Defesa Civil de Santo André para centralizar informações sobre populações em áreas de risco. O sistema opera em dois contextos: o campo, onde agentes cadastram famílias em regiões vulneráveis via dispositivos móveis, e o centro de operações, onde analistas e gestores consultam e exportam dados para apoiar decisões em emergências.
 O sistema possui dois perfis de acesso. O cadastrador registra novas famílias, captura coordenadas GPS, anexa fotos e identifica vulnerabilidades, sem acesso a registros de outros agentes. O administrador tem controle total, podendo registrar, consultar, exportar e corrigir qualquer informação do sistema.
 Os fluxos centrais envolvem o cadastro georreferenciado com identificação de perfis prioritários de evacuação, consulta e filtragem por setor de risco e vulnerabilidade, visualização espacial em mapa e exportação de dados para planejamento de contingência. O sistema deve funcionar offline, armazenando dados localmente e sincronizando quando a conexão for restabelecida.
 As restrições do projeto incluem ausência de autenticação nesta versão, proibição de integração com APIs externas, obrigatoriedade de anonimização de dados pessoais conforme a LGPD e necessidade de funcionamento em dispositivos móveis com conectividade instável.
 
-### 3.1.1. Requisitos Funcionais (sprint 1, refinar até sprint 5)
+### <a name="c3-1-1"></a>3.1.1. Requisitos Funcionais 
 
 &ensp;Os Requisitos Funcionais (RF) definem as funcionalidades que o sistema deve executar, descrevendo de forma objetiva as ações disponíveis aos usuários. Nesse projeto, incluem o cadastro georreferenciado de famílias, o registro de vulnerabilidades e as funcionalidades de consulta, filtragem e visualização de dados. Esses requisitos orientam o desenvolvimento, garantindo que o sistema atenda às necessidades da Defesa Civil de forma clara, verificável e testável.
 
@@ -492,7 +571,7 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 | RF019 | O sistema deve permitir inativar registros mantendo histórico.                                                                              | Baixa     | Implementado |
 
 
-### 3.1.2. Regras de Negócio (sprint 1, refinar até sprint 5)
+### <a name="c3-1-2"></a>3.1.2. Regras de Negócio 
 
 &ensp;As Regras de Negócio (RN) estabelecem as diretrizes, restrições e condições lógicas que governam o funcionamento do sistema, garantindo que as operações estejam alinhadas às políticas da Defesa Civil. Elas definem critérios de validação, como a obrigatoriedade de vínculos residenciais e a priorização automática de atendimentos com base em vulnerabilidades específicas. Ao padronizar o comportamento do software diante das decisões operacionais, essas regras asseguram a integridade dos dados e a consistência técnica necessária para o gerenciamento de riscos e a proteção dos cidadãos.
 
@@ -513,7 +592,7 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 | RN13  |A inserção manual de localização é permitida apenas em caso de falha técnica ou baixa precisão do sinal de GPS. | RF001|
 | RN14 | O cadastro de animais domésticos deve especificar a espécie para fins de planejamento de logística de resgate. |RF017 |
 
-### 3.1.3. Requisitos Não Funcionais — 8 Eixos ISO/IEC 25010 (sprints 1 a 5)
+### <a name="c3-1-3"></a>3.1.3. Requisitos Não Funcionais — 8 Eixos ISO/IEC 25010 
 
 &emsp;Os Requisitos Não Funcionais (RNF) definem os critérios de qualidade e as restrições que orientam o funcionamento do sistema, estabelecendo como as funcionalidades devem ser executadas. Eles contemplam aspectos como usabilidade, desempenho, confiabilidade, segurança, capacidade, suportabilidade, restrições de design e organizacionais, garantindo que o sistema seja eficiente no uso em campo, seguro no controle de acessos, estável em operações offline e capaz de suportar grandes volumes de dados sem degradação, de forma que atenda às necessidades da Defesa Civil.
 
@@ -543,7 +622,7 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 | Manutenibilidade | O backend foi organizado em TypeScript e Express, separando responsabilidades entre controllers, services, repositories, DTOs, routes, middlewares, types e config. | `npm run build` compila com `tsc`; testes unitários cobrem DTOs, utilitários, permissões e regras de família. | Manter o padrão nas próximas entregas e reduzir divergências entre WAD, README e código. |
 | Portabilidade | A execução local foi padronizada com scripts `npm`, `.env.example`, configuração centralizada de Supabase e health check de infraestrutura. | `GET /health` informa provider/configuração; `npm install`, `npm run build` e `npm test` são comandos padronizados. | Validar execução em mais de uma máquina e documentar claramente variáveis obrigatórias do Supabase. |
 
-### 3.1.4. Matriz RF → RN → Endpoint (sprints 3 a 5)
+### <a name="c3-1-4"></a>3.1.4. Matriz RF → RN → Endpoint 
 
 &ensp;Essa seção consolida a rastreabilidade técnica do sistema, conectando cada requisito funcional às suas regras de negócio associadas e ao endpoint da API responsável por implementá-lo. Quando um requisito não possui regra de negócio vinculada, significa que aquela operação não apresenta restrição adicional além do próprio requisito, o que é esperado e não representa ausência de planejamento. Essa visão integrada garante que cada rota da aplicação tenha uma justificativa funcional clara e que nenhum requisito seja desenvolvido de forma isolada. No contexto desse projeto, onde decisões de sistema impactam diretamente a priorização de resgates e a integridade dos dados de famílias vulneráveis, esse rastreamento  é de grande responsibilidade do projeto.
 
@@ -572,9 +651,9 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 
 
 
-## 3.2. Arquitetura (sprints 1 a 5)
+## <a name="c3-2"></a>3.2. Arquitetura 
 
-### 3.2.1. Diagrama de Arquitetura (sprints 3 e 4)
+### <a name="c3-2-1"></a>3.2.1. Diagrama de Arquitetura 
 
 &ensp;A arquitetura do sistema foi desenvolvida seguindo o padrão de Arquitetura em Camadas (Layered Architecture), utilizando TypeScript no ambiente Node.js. Essa abordagem garante a separação de responsabilidades, facilitando a manutenção do código, a criação de testes automatizados e a escalabilidade do projeto.
 
@@ -598,7 +677,7 @@ Abaixo são descritas as responsabilidades de cada uma das camadas principais qu
 * **Persistência (Supabase / PostgreSQL):** Camada final de armazenamento físico, estruturada através de tabelas relacionais em caixa alta (como `MORADIA`, `PESSOA`, `VULNERABILIDADE`), garantindo a integridade referencial dos cadastros sociohabitacionais e georreferenciados coletados em campo.
 
 
-### 3.2.2. Diagrama de Casos de Uso 
+### <a name="c3-2-2"></a>3.2.2. Diagrama de Casos de Uso 
 
 O diagrama de casos de uso a seguir ilustra as principais interações entre os atores e o Módulo de Mapeamento Socioestrutural Georreferenciado (Campo) do sistema GeoRisco Santo André. Ele mapeia visualmente as funcionalidades de ponta a ponta, demonstrando como o Agente de Campo realiza a coleta de dados e registros em campo via dispositivo móvel, como o Sistema GPS interage automaticamente para fornecer a geolocalização, e como o Gestor da Defesa Civil acessa essas informações no painel para aplicar filtros operacionais, visualizar mapas e gerar relatórios, definindo assim o escopo estrutural desta sprint.
 
@@ -848,7 +927,7 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 | CSU09 — Visualizar em Mapa | CSU08 | Plotagem em mapa é opcional após obter lista filtrada |
  
 
-### 3.2.3. Diagrama de Classes do Domínio (sprint 2)
+### <a name="c3-2-3"></a>3.2.3. Diagrama de Classes do Domínio (sprint 2)
 
 &ensp;O diagrama UML de classes representa a estrutura estática do sistema, mostrando suas principais entidades, atributos, métodos e relacionamentos. Em outras palavras, ele funciona como um “desenho” do sistema antes da programação, ajudando a entender como tudo está organizado e como as partes se conectam.
 
@@ -1427,7 +1506,7 @@ Profissional "1" --> "0..*" VinculoMoradiaPessoa : realiza
 
 &emsp;As multiplicidades do diagrama refletem restrições reais do domínio: uma moradia tem exatamente um endereço, uma construção e uma avaliação de risco (1:1 com UNIQUE FK no banco), mas pode ter múltiplos moradores, fotos e animais. O campo offlineId em Moradia suporta a sincronização de cadastros feitos sem conexão, garantindo idempotência quando o mesmo registro chega mais de uma vez após a reconexão do agente de campo.
 
-### 3.2.3.1 Diagrama de Classes Arquitetural
+### <a name="c3-2-3-1"></a>3.2.3.1 Diagrama de Classes Arquitetural
 
 
 &emsp;O Diagrama de Arquitetura representa a estrutura do sistema GeoRisco Santo André em quatro camadas: **Controller**, **Service**, **Repository** e **Model**. Cada camada possui responsabilidades específicas e se comunica apenas com a camada adjacente, garantindo separação de responsabilidades e baixo acoplamento.
@@ -1773,12 +1852,12 @@ Profissional "1" --> "0..*" HistoricoAlteracao : realiza
 | `RelatorioController` | `RelatorioService` | `RelatorioRepository` | `Moradia`, `Vulnerabilidade` | CSU10 | RF019 | RN10 |
 
 
-### 3.2.4. Diagrama de Sequência UML (sprint 3)
+### <a name="c3-2-4"></a>3.2.4. Diagrama de Sequência UML (sprint 3)
 
 &emsp;O Diagrama de Sequência UML é um diagrama comportamental utilizado para representar a interação entre os componentes de um sistema durante a execução de um fluxo específico. Ele demonstra, de forma cronológica, a troca de mensagens entre atores e camadas da aplicação, permitindo visualizar como as informações percorrem a arquitetura do sistema.
 &emsp;No projeto, os diagramas foram utilizados para representar a comunicação entre as camadas Frontend, Controller, Service, Repository e Banco de Dados, evidenciando o funcionamento dos fluxos principais da aplicação e a aplicação das regras de negócio definidas no WAD.
 
-#### 3.2.4.1 Fluxo 1 - Cadastro de Família em Área de Risco
+#### <a name="c3-2-4-1"></a>3.2.4.1 Fluxo 1 - Cadastro de Família em Área de Risco
 &emsp;O primeiro fluxo modelado corresponde ao CSU01 - Cadastro de Família em Área de Risco, associado ao endpoint POST /familias. Esse fluxo foi priorizado por representar uma das funcionalidades centrais do sistema GeoRisco, sendo responsável pelo registro das famílias atendidas pela Defesa Civil em campo.
 &emsp;A modelagem desse fluxo permite representar o funcionamento principal da arquitetura da aplicação, incluindo o envio das informações pelo Frontend, o processamento das regras de negócio na camada Service, a persistência dos dados no Banco de Dados e o retorno da operação ao usuário.
 &emsp;Além do fluxo principal, também foram considerados cenários alternativos importantes para o contexto operacional do projeto, como funcionamento offline e indisponibilidade do GPS, garantindo aderência às necessidades da Defesa Civil em situações de campo.
@@ -1849,7 +1928,7 @@ sequenceDiagram
 <sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
 </div>
 
-#### 3.2.4.2 Fluxo 2 - Registrar Perfil de Vulnerabilidade dos Moradores 
+#### <a name="c3-2-4-2"></a>3.2.4.2 Fluxo 2 - Registrar Perfil de Vulnerabilidade dos Moradores 
 
 &emsp;O CSU02 - Registrar Perfil de Vulnerabilidade dos Moradores é o caso de uso responsável por coletar e validar as informações sociais e de saúde dos moradores vinculados a uma família em área de risco. Esse fluxo é incluído obrigatoriamente no CSU01, pois os dados de vulnerabilidade alimentam o cálculo automático de prioridade de evacuação e permitem identificar perfis como idosos, crianças, gestantes, pessoas com deficiência, acamados e moradores com doenças crônicas.
 
@@ -1918,7 +1997,7 @@ sequenceDiagram
 
 
 
-#### 3.2.4.3 Fluxo 3 - Anexar Registro Fotográfico da Residência
+#### <a name="c3-2-4-3"></a>3.2.4.3 Fluxo 3 - Anexar Registro Fotográfico da Residência
 
 &emsp;O CSU03 - Anexar Registro Fotográfico da Residência é o caso de uso responsável por registrar evidências visuais da fachada, do entorno e das condições aparentes da moradia durante o cadastro de uma família em área de risco. Esse fluxo é incluído obrigatoriamente no CSU01, pois as imagens complementam os dados socioestruturais, auxiliam a validação posterior pela Defesa Civil e fortalecem o histórico do imóvel para consultas, auditorias e priorização operacional.
 
@@ -1994,7 +2073,7 @@ sequenceDiagram
 
 
 
-#### 3.2.4.4 Fluxo 4 - Consultar Histórico de Família Cadastrada
+#### <a name="c3-2-4-4"></a>3.2.4.4 Fluxo 4 - Consultar Histórico de Família Cadastrada
 
 &emsp;O CSU04 - Consultar Histórico de Família Cadastrada é o caso de uso responsável por permitir que o Agente de Campo, Analista ou Gestor consulte um cadastro já registrado no sistema e visualize seus dados completos. Esse fluxo é importante para a operação da Defesa Civil porque concentra as informações da família, dos moradores, da residência, das fotos, da localização, das vulnerabilidades e do histórico de alterações realizadas ao longo do tempo.
 
@@ -2086,7 +2165,7 @@ sequenceDiagram
 </div>
 
 
-#### 3.2.4.5 Fluxo 5 - Registrar Dados de Animais Domésticos
+#### <a name="c3-2-4-5"></a>3.2.4.5 Fluxo 5 - Registrar Dados de Animais Domésticos
 
 &emsp;O CSU05 - Registrar Dados de Animais Domésticos é o caso de uso responsável por registrar os animais existentes na residência durante o cadastro da família. Esse fluxo estende o CSU01 de forma opcional, sendo acionado quando a família informa possuir animais domésticos. As informações coletadas apoiam o planejamento de resgate e acolhimento em situações de evacuação, permitindo que a Defesa Civil saiba previamente a espécie, a quantidade e observações relevantes sobre os animais vinculados à moradia.
 
@@ -2139,7 +2218,7 @@ sequenceDiagram
 <sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
 </div>
 
-#### 3.2.4.6 Fluxo 6 - Registrar Caracterização do Imóvel e Sinais de Risco
+#### <a name="c3-2-4-6"></a>3.2.4.6 Fluxo 6 - Registrar Caracterização do Imóvel e Sinais de Risco
 
 O CSU06 - Registrar Caracterização do Imóvel e Sinais de Risco permite que o Agente de Campo registre informações estruturais do imóvel e classifique o grau de risco entre R1 e R4. O caso de uso está incluído no CSU01 (Cadastrar Família) e possui como pré-condição a execução do cadastro familiar. Como pós-condição, o sistema registra o grau de risco e integra essas informações ao cálculo de priorização operacional, conforme a RN07.
 
@@ -2231,7 +2310,7 @@ O CSU06 demonstra a integração entre avaliação estrutural do imóvel e prior
 
 
 
-#### 3.2.4.7 Fluxo 7 - Editar Cadastro Existente
+#### <a name="c3-2-4-7"></a>3.2.4.7 Fluxo 7 - Editar Cadastro Existente
 
 &emsp;O CSU07 - Editar Cadastro Existente é o caso de uso responsável por permitir que o Gestor da Defesa Civil atualize os dados de um cadastro de família já registrado no sistema. Ele foi escolhido por ser essencial para manter a integridade e a atualidade das informações operacionais, garantindo que decisões de evacuação e priorização sejam tomadas com base em dados verídicos. O caso de uso estende o CSU04 (consulta de cadastros) e exige como pré-condições que o cadastro tenha sido previamente localizado e que o usuário possua permissão de edição (RN10). Como pós-condição, produz um registro do histórico de alterações para fins de auditoria, com data, hora e responsável (RF017).
 
@@ -2311,7 +2390,7 @@ sequenceDiagram
 </div>
 
 
-#### 3.2.4.8 Fluxo 8 - Filtrar Cadastros por Critérios Operacionais
+#### <a name="c3-2-4-8"></a>3.2.4.8 Fluxo 8 - Filtrar Cadastros por Critérios Operacionais
 
 &emsp;O CSU08 é o caso de uso responsável por permitir que o Gestor da Defesa Civil filtre os cadastros de famílias registrados no sistema com base em critérios operacionais: área geográfica, nível de risco, vulnerabilidade e prioridade. Ele foi escolhido por ser a base obrigatória para o CSU10 e ponto de extensão do CSU09, sendo central para a tomada de decisão operacional da Defesa Civil.
 &emsp;O fluxo se inicia quando o Gestor define os critérios no painel de filtros. O FrontEnd dispara `GET /familias/busca` ao `FamilyController`, que repassa ao `FamilyService` via `buscarFamilia(filtros)`. O Service delega ao `FamilyRepository` via `consultarFamilia(filtros)`, que executa o `SELECT` no banco e devolve a lista encontrada. De volta ao Service, é executada a auto-chamada `aplicarRN15()`, agrupando os registros por residência e calculando moradores e perfis prioritários por ponto. O resultado sobe pela cadeia, o FrontEnd recebe `HTTP 200 OK` e executa `renderizarMapa(resultado)` internamente. O Gestor visualiza o mapa agrupado com os resultados prioritários.
@@ -2392,7 +2471,7 @@ sequenceDiagram
 ```
 
 
-#### 3.2.4.9 Fluxo 9 - Gerar Relatório Consolidado
+#### <a name="c3-2-4-9"></a>3.2.4.9 Fluxo 9 - Gerar Relatório Consolidado
 
 &emsp;O CSU09 - Visualizar Dados Georreferenciados em Mapa permite que o Gestor visualize os cadastros filtrados em um mapa operacional. O endpoint implementado para esse fluxo é `GET /familias/mapa`, exposto pelo `FamilyController`. O Service consulta os pontos georreferenciados, agrupa os dados por residência conforme RN15 e devolve também uma lista de alertas para cadastros sem coordenadas.
 
@@ -2430,7 +2509,7 @@ sequenceDiagram
 ```
 
 
-#### 3.2.4.10 Fluxo 10 - Gerar Relatório Consolidado
+#### <a name="c3-2-4-10"></a>3.2.4.10 Fluxo 10 - Gerar Relatório Consolidado
 
 &emsp;O CSU10 - Gerar Relatório Consolidado permite que o Gestor ou Analista exporte dados quantitativos consolidados em CSV a partir dos filtros operacionais. O endpoint implementado é `GET /relatorios/exportar`, exposto pelo `RelatorioController`. O Service aplica a RN10 por meio da validação de perfil, consulta os dados filtrados no Repository e gera o conteúdo CSV de forma assíncrona antes de devolver o arquivo na resposta HTTP.
 
@@ -2469,7 +2548,7 @@ sequenceDiagram
 ```
 
 
-#### 3.2.4.11 Fluxo 11 - Inativar Cadastro
+#### <a name="c3-2-4-11"></a>3.2.4.11 Fluxo 11 - Inativar Cadastro
 
  O CSU11 - Inativar Cadastro permite que o Gestor da Defesa Civil altere o status de um cadastro para inativo, preservando todo o histórico da família no sistema. O caso de uso estende o CSU04 (Consultar Cadastro) e possui como pré-condição a localização de um cadastro ativo. Como pós-condição, o cadastro torna-se oculto nas buscas padrão, permanecendo armazenado no banco de dados conforme a RN09.
 
@@ -2556,16 +2635,7 @@ Fluxo alternativo cadastro já inativo (FE01)
  Caso o cadastro selecionado já esteja inativo, o FamilyService retorna cadastroInativo ao Controller durante a validação da operação. O Controller responde ao FrontEnd com HTTP 409 Conflict, e o sistema exibe uma mensagem informando que o cadastro já se encontra inativo.
  O CSU11 complementa o controle operacional do GeoRisco ao permitir a desativação lógica de cadastros sem perda de histórico, garantindo rastreabilidade e integridade das informações. O diagrama evidencia a arquitetura em camadas do sistema — Frontend → Controller → Service → Repository → Banco de Dados — com separação clara de responsabilidades e centralização das regras de negócio na camada de serviço.
 
-
-### 3.2.5. Diagrama de Atividades ou Estados (sprint 3)
-
-*Ao menos um fluxo relevante em UML ou BPMN. Use a notação da ferramenta escolhida de forma consistente (sem misturar convenções).*
-
-### 3.2.6. Diagrama de Implantação (sprints 4 e 5)
-
-*Diagrama UML de deployment mostrando nós físicos, artefatos e canais de comunicação. Representa a visão Engineering + Technology do RM-ODP.*
-
-### 3.2.7. Padrões de Projeto Aplicados (sprints 3 a 5)
+### <a name="c3-2-5"></a>3.2.5. Padrões de Projeto Aplicados 
 
 No desenvolvimento do backend do GeoRisco, foram adotados padrões de projeto com o objetivo de organizar a estrutura da aplicação, separar responsabilidades e facilitar a manutenção do código. A API foi construída em Node.js com TypeScript e Express, seguindo uma arquitetura em camadas composta por `routes`, `controllers`, `services`, `repositories`, `dtos`, `middlewares`, `config` e `database`.
 
@@ -2594,10 +2664,7 @@ Também há aplicação do **Open/Closed Principle**, já que a estrutura em cam
 Dessa forma, os padrões adotados contribuem para um backend mais organizado, coeso e preparado para evolução. Essa estrutura atende às necessidades reais do GeoRisco, especialmente por se tratar de um sistema com cadastros complexos, regras de prioridade, controle de perfis, auditoria, sincronização offline e integração com Supabase/PostgreSQL.
 
 
-## 3.3 Wireframes (sprint 2)
-
-
-## 3.3 Wireframes (sprint 2)
+## <a name="c3-3"></a>3.3 Wireframes
 
 
 Nesta subseção, são apresentados os wireframes elaborados para representar a concepção inicial da interface da aplicação. Esses wireframes consistem em representações visuais simplificadas da interface que auxiliam no planejamento da estrutura do sistema, na organização dos elementos em tela e na definição do fluxo de navegação entre as páginas, antes do início do desenvolvimento definitivo. Seu propósito é evidenciar as principais funcionalidades da solução e a forma como as informações estão organizadas visualmente.
@@ -2716,7 +2783,7 @@ Ao selecionar a opção de novo cadastro, o agente é conduzido a um formulário
 O conjunto dessas telas demonstra como o sistema atende simultaneamente às necessidades operacionais do agente em campo e às necessidades analíticas do gestor, garantindo coerência entre coleta, consulta e tomada de decisão.
 
 
-## 3.4. Guia de estilos (sprint 3)
+## <a name="c3-4"></a>3.4. Guia de estilos 
 
 Um guia de estilos é um documento que padroniza os elementos visuais de uma aplicação, como cores, tipografia, espaçamentos e componentes, funcionando como referência compartilhada entre designers, desenvolvedores e demais membros do time.
 
@@ -2878,7 +2945,7 @@ Portanto, guia decisões importantes que facilitaram o acesso dos agentes de cam
 <p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
 
 
-## 3.5 Protótipo de alta fidelidade 
+## <a name="c3-5"></a>3.5 Protótipo de alta fidelidade 
 &ensp;Nessa seção são apresentadas algumas imagens demonstrativas do protótipo de alta fidelidade desenvolvido, utilizando o Figma para representar visualmente a interface final do sistema. O protótipo contempla telas com identidade visual definida, componentes interativos, navegação entre páginas e organização das funcionalidades principais da plataforma.
 &ensp;A seguir, estão algumas imagens demonstrativas do protótipo desenvolvido:
 
@@ -2899,11 +2966,11 @@ Portanto, guia decisões importantes que facilitaram o acesso dos agentes de cam
 Link para acesso ao protótipo completo no Figma:
 [Protótipo no Figma](https://www.figma.com/design/0AfIjKfGizglP6NoqU8X6N/prot%C3%B3tipo?node-id=0-1&t=QLLYgwGQQwc7zupv-1)
 
-## 3.6. Modelagem do banco de dados 
+## <a name="c3-6"></a>3.6. Modelagem do banco de dados 
 
-### 3.6.1. Modelo Entidade-Relacionamento (ER) 
+### <a name="c3-6-1"></a>3.6.1. Modelo Entidade-Relacionamento (ER) 
 
-### 3.6.1.1. Introdução da Modelagem
+### <a name="c3-6-1-1"></a>3.6.1.1. Introdução da Modelagem
 O Modelo Entidade-Relacionamento (MER) estabelece a arquitetura de persistência da aplicação da Defesa Civil. Sua finalidade é mapear os Requisitos Funcionais (RF) e Regras de Negócio (RN) em um esquema relacional íntegro e escalável. O modelo suporta funcionalidades críticas como o georreferenciamento, a sincronização de dados offline e o processamento de algoritmos para priorização de evacuação.
 
 
@@ -2941,7 +3008,7 @@ O Modelo Entidade-Relacionamento (MER) estabelece a arquitetura de persistência
 &ensp;Para uma análise detalhada e em alta resolução deste fluxo, acesse o link: [Visualizar MER](https://drive.google.com/file/d/13JNqNTljgVF5_48cK5pVcwawP4rNzWYV/view?usp=sharing)
 
 
-### 3.6.1.2. Estrutura das Entidades
+### <a name="c3-6-1-2"></a>3.6.1.2. Estrutura das Entidades
 As entidades foram modeladas para garantir alta coesão e 
 isolamento de domínios:
 
@@ -2971,7 +3038,7 @@ controle de acesso e a auditoria de modificações lógicas
 (RN08 e RN09).
 
 
-### 3.6.1.3. Atributos das Entidades
+### <a name="c3-6-1-3"></a>3.6.1.3. Atributos das Entidades
 Os atributos focam na utilidade algorítmica e na 
 conformidade com a LGPD:
 
@@ -2993,14 +3060,14 @@ gatilhos lógicos (booleanos ou categóricos) para elevar o
 nível de prioridade (RN06).
 
 
-### 3.6.1.4. Chaves Primárias 
+### <a name="c3-6-1-4"></a>3.6.1.4. Chaves Primárias 
 Chaves Primárias (PK): O uso de identificadores artificiais 
 (atributo id) garante a unicidade em um sistema distribuído, 
 evitando colisões durante a sincronização de dados gerados 
 offline (RF002).
 
 
-### 3.6.1.5. Relacionamentos
+### <a name="c3-6-1-5"></a>3.6.1.5. Relacionamentos
 1:N (Um-para-Muitos): Moradia abriga múltiplas instâncias de 
 Pessoa, cumprindo a restrição de que um cidadão só tem uma 
 residência ativa (RN04). Um Profissional cadastra múltiplas 
@@ -3014,7 +3081,7 @@ cardinalidade garante a estrutura hierárquica e unívoca do
 imóvel.
 
 
-### 3.6.1.6. Normalização e Organização dos Dados
+### <a name="c3-6-1-6"></a>3.6.1.6. Normalização e Organização dos Dados
 O modelo alcança a Terceira Forma Normal (3FN). A segregação 
 de dados estruturais em Informações da Construção e Endereço 
 elimina dependências transitivas que inflariam a tabela 
@@ -3025,7 +3092,7 @@ registros sem degradação, conforme o requisito de Capacidade
 (CAP).
 
 
-### 3.6.1.7. Integração com o Sistema
+### <a name="c3-6-1-7"></a>3.6.1.7. Integração com o Sistema
 A estrutura mapeia de forma direta para a camada de 
 persistência orientada a objetos (via ORM). O isolamento de 
 sub-entidades facilita a construção de payloads JSON para 
@@ -3036,7 +3103,7 @@ Vulnerabilidade alimentarão a lógica de backend responsável
 por calcular o nível de alerta do RF005.
 
 
-### 3.6.1.8. Conclusão Técnica
+### <a name="c3-6-1-8"></a>3.6.1.8. Conclusão Técnica
 O MER apresenta um banco de dados altamente normalizado, 
 livre de anomalias de atualização ou exclusão. A modelagem 
 provê a base estrutural exata para suportar os desafios 
@@ -3046,7 +3113,7 @@ processamento offline.
 
 
 
-### 3.6.2. Diagrama Entidade-Relacionamento (DER) 
+### <a name="c3-6-2"></a>3.6.2. Diagrama Entidade-Relacionamento (DER) 
 
 &emsp;O DER (Diagrama Entidade-Relacionamento) é uma representação visual utilizada na modelagem de bancos de dados para organizar e estruturar informações de um sistema. Ele mostra quais são as entidades do projeto, seus atributos e como elas se relacionam entre si. O objetivo principal do DER é facilitar o planejamento do banco de dados antes da implementação, garantindo maior organização, consistência e integridade das informações.
 
@@ -3064,14 +3131,14 @@ processamento offline.
 
 &ensp; Para uma análise detalhada e em alta resolução deste fluxo, acesse o link: [Visualizar DER](https://drive.google.com/file/d/14Vj3XbaMZEEq74h5G6NmVU8xM7LLE12i/view?usp=sharing)
 
-### 3.6.3. Modelo Relacional e Modelo Físico 
+### <a name="c3-6-3"></a>3.6.3. Modelo Relacional e Modelo Físico 
 Esta seção apresenta o modelo relacional completo do sistema GeoRisco Santo André, seguido das migrations DDL numeradas e reproduzíveis prontas para execução no Supabase (PostgreSQL). As tabelas foram criadas em ordem de dependência (tabelas referenciadas antes das que as referenciam), com constraints NOT NULL, UNIQUE, FOREIGN KEY e CHECK refletindo as Regras de Negócio levantadas na seção 3.1.2.
 
-#### 3.6.3.1. Modelo Relacional - Esquema de Tabelas e Relações
+#### <a name="c3-6-3-1"></a>3.6.3.1. Modelo Relacional - Esquema de Tabelas e Relações
  
 O modelo é composto por 11 tabelas organizadas em torno da entidade central MORADIA. Cada tabela tem responsabilidade única e as relações entre elas são explicitadas a seguir.
  
-**3.6.3.1.1 Diagrama de Relações**
+##### <a name="c3-6-1-1"></a>3.6.3.1.1 Diagrama de Relações######
  
 | Tabela Origem | Tabela Destino | Cardinalidade | Constraint / Regra |
 | ----- | ----- | :---: | ----- |
@@ -3090,7 +3157,8 @@ O modelo é composto por 11 tabelas organizadas em torno da entidade central MOR
 | **endereco** | **foto** | 1 : N | Um endereço pode ter várias fotos (RF013). |
  
 <br>
-**3.6.3.1.2 Esquema Detalhado por Tabela**
+
+###### <a name="c3-6-3"></a>3.6.3.1.2 Esquema Detalhado por Tabela#####
  
 <div align="center">
 <sub>Figura 29 - Modelo Relacional - Defesa Civil</sub>
@@ -3286,7 +3354,7 @@ A tabela vinculo_moradia_pessoa substitui e unifica as antigas tabelas membro e 
  
 <br>
 
-### 3.6.3.2. Modelo Físico
+### <a name="c3-6-3-2"></a>3.6.3.2. Modelo Físico
  
 As migrations estão numeradas com prefixo sequencial (01 a 11) e devem ser executadas nesta ordem no Supabase SQL Editor ou via ferramenta de migração (ex: Flyway, Knex migrations). O arquivo completo migration.sql acompanha este documento.
  
@@ -3710,7 +3778,7 @@ CREATE INDEX IF NOT EXISTS idx_vinculo_status       ON "VINCULO_MORADIA_PESSOA" 
 CREATE INDEX IF NOT EXISTS idx_vinculo_data         ON "VINCULO_MORADIA_PESSOA" (data_alteracao DESC);
 ```
 
-### 3.6.4. Consultas SQL e lógica proposicional (sprint 2)
+### <a name="c3-6-4"></a>3.6.4. Consultas SQL e lógica proposicional (sprint 2)
 
 &nbsp; Os métodos de consulta em um banco de dados permitem buscar, filtrar, atualizar e remover informações de acordo com condições definidas. No contexto do GeoRisco Santo André, essas consultas são utilizadas para apoiar funcionalidades como busca de famílias em áreas de risco, identificação de perfis vulneráveis, atualização de prioridade de atendimento e limpeza de registros temporários do sistema.
 
@@ -3856,7 +3924,7 @@ AND NOT (possui_erro_critico = TRUE);
 <sup>Fonte: Material produzido pelos autores (2026).</sup>
 </div>
 
-## 3.7. WebAPI e endpoints (sprints 3 e 4)
+## <a name="c3-7"></a>3.7. WebAPI e endpoints (sprints 3 e 4)
 
 &emsp;A documentação navegável da WebAPI foi implementada no próprio backend e pode ser acessada localmente pela rota `GET /docs`. A página HTML é gerada por `src/views/documentacao-api.view.ts`, servida pelo controller `src/controllers/visualizacao.controller.ts` e registrada em `src/routes/visualizacao.routes.ts`.
 
@@ -3903,25 +3971,25 @@ Formato padrão de erro:
 
 &emsp;Os exemplos completos de body com tipos de dados inline, formatos de resposta de sucesso e exemplos de resposta de erro estão disponíveis diretamente na página `http://localhost:3000/docs` quando o backend está em execução.
 
-## 3.8. Autenticação, Autorização e Resiliência (sprint 5)
+## <a name="c3-8"></a>3.8. Autenticação, Autorização e Resiliência (sprint 5)
 
-### 3.8.1. Autenticação
+### <a name="c3-8-1"></a>3.8.1. Autenticação
 
 *Descreva o fluxo de autenticação implementado: persistência de senha com hash bcrypt/argon2 (parâmetros de custo explícitos e justificados), validação de credenciais e criação de sessão. Senhas em texto plano no banco não são aceitas.*
 
-### 3.8.2. Controle de sessão
+### <a name="c3-8-2"></a>3.8.2. Controle de sessão
 
 *Descreva o controle de sessão baseado em `session id` persistido em tabela própria, com expiração. Se optar por JWT, justifique a escolha explicando os trade-offs (stateless, não revogável, payload exposto).*
 
-### 3.8.3. Autorização
+### <a name="c3-8-3"></a>3.8.3. Autorização
 
 *Descreva as regras de autorização por rota e por operação, baseadas no perfil do usuário autenticado. A verificação deve ocorrer no backend — o frontend nunca é fonte de verdade para autorização.*
 
-### 3.8.4. Estratégias de Resiliência
+### <a name="c3-8-4"></a>3.8.4. Estratégias de Resiliência
 
 *Descreva as estratégias aplicadas no tratamento de falhas de rede: timeout, retry com backoff exponencial, circuit breaker e idempotência em operações críticas (`PUT`, `DELETE`, operações de pagamento etc.).*
 
-## 3.9. Matriz de Rastreabilidade (RTM) (sprints 3 a 5)
+## <a name="c3-9"></a>3.9. Matriz de Rastreabilidade (RTM) (sprints 3 a 5)
 
 &ensp;A Matriz de Rastreabilidade (RTM) consolida a conexão entre as necessidades dos usuários e os componentes técnicos desenvolvidos, garantindo a cobertura total do sistema em todas as suas etapas. Ela estabelece um fluxo lógico que vincula os requisitos funcionais e as regras de negócio aos seus respectivos endpoints, interfaces e planos de validação. Ao assegurar que cada funcionalidade possua uma comprovação técnica e evidência de teste correspondente, esta matriz atua como uma ferramenta de controle de qualidade que previne lacunas no desenvolvimento e garante que o software atenda rigorosamente aos critérios de segurança e eficiência exigidos na gestão de áreas de risco.
 
@@ -3950,7 +4018,7 @@ Formato padrão de erro:
 
 # <a name="c4"></a>4. Desenvolvimento da Aplicação Web
 
-## 4.1. Primeira versão da aplicação web (sprint 3)
+## <a name="c4-1"></a>4.1. Primeira versão da aplicação web (sprint 3)
 
 ### O que foi implementado
 
@@ -4005,7 +4073,7 @@ A partir do feedback coletado com a Defesa Civil de Santo André durante a revie
 **Meta de funcionalidade:** Ao final da próxima sprint, o sistema deverá estar em condições de ser testado em campo ou em ambiente de simulação pela Defesa Civil, com fluxos principais executáveis, filtros operacionais e lógica de vulnerabilidade funcionando de forma integrada, com testes documentados que garantam a integridade das operações críticas.
 
 
-## 4.2. Segunda versão da aplicação web (sprint 4)
+## <a name="c4-2"></a>4.2. Segunda versão da aplicação web (sprint 4)
 
 ### O que foi implementado
 
@@ -4078,15 +4146,15 @@ Foi consolidado junto à Defesa Civil de Santo André duas diretrizes mandatóri
 
 **Refinamentos de Interface:** Concluir pequenos ajustes de layout nas telas e aprimorar as mensagens de feedback visual exibidas aos usuários após o envio de lotes offline.
 
-## 4.3. Versão final da aplicação web (sprint 5)
+## <a name="c4-3"></a>4.3. Versão final da aplicação web 
 
 *Descreva e ilustre aqui o desenvolvimento da versão final do sistema web, com foco em refatorações, correções finais e na camada de autenticação/autorização entregue. Utilize prints de tela para ilustrar. Indique obrigatoriamente: (a) o que foi refinado ou adicionado desde a sprint 4, (b) pendências remanescentes, (c) dificuldades técnicas enfrentadas.*
 
 # <a name="c5"></a>5. Testes
 
-## 5.1. Relatório de testes de integração de endpoints automatizados (sprint 4)
+## <a name="c5-1"></a>5.1. Relatório de testes de integração de endpoints automatizados 
 
-### 5.1.1. Estratégia de Testes
+### <a name="c5-1-1"></a>5.1.1. Estratégia de Testes
 
 Durante a Sprint 4 foi criada uma suíte automatizada para verificar a qualidade dos principais endpoints REST do back-end do GeoRisco. A estratégia foi organizada em duas camadas complementares: testes unitários white-box dos Services e testes de integração black-box dos Controllers. Dessa forma, as regras de negócio são verificadas diretamente e, em seguida, os mesmos fluxos são exercitados pelo contrato HTTP da aplicação.
 
@@ -4166,7 +4234,7 @@ Cobertura de linhas em Service: 93,20%
 
 Os resultados superam os mínimos exigidos de 50% de cobertura global e 80% na camada Service. Os casos unitários, os testes de endpoints e as evidências completas são apresentados nas subseções 5.1.2, 5.1.3 e 5.1.4. O relatório complementar está disponível em `documentos/relatorio-testes-automatizados.md`.
 
-### 5.1.2. Testes Unitários de Service (white-box)
+### <a name="c5-1-2"></a>5.1.2. Testes Unitários de Service (white-box)
 
 | ID | Service/método | RN | RF | Cenário | Resultado esperado |
 | --- | --- | --- | --- | --- | --- |
@@ -4212,7 +4280,7 @@ Os resultados superam os mínimos exigidos de 50% de cobertura global e 80% na c
 
 Os CT01–CT29 são complementados por testes em português dos métodos compartilhados do Service, necessários para preservar cobertura da camada sem excluir código do relatório.
 
-### 5.1.3. Testes de Integração de Endpoints (black-box)
+### <a name="c5-1-3"></a>5.1.3. Testes de Integração de Endpoints (black-box)
 
 Foram cobertos os 14 endpoints definidos para os dois recortes funcionais. Os testes usam Supertest sobre `createApp()`, sem `listen()` e sem Supabase real.
 
@@ -4249,7 +4317,7 @@ Foram cobertos os 14 endpoints definidos para os dois recortes funcionais. Os te
 | CI29 | `GET /usuarios/permissoes` | Analista | 200 | RN10 |
 | CI30 | `GET /usuarios/permissoes` | Agente de campo | 200 | RN10 |
 
-### 5.1.4. Evidências de Execução
+### <a name="c5-1-4"></a>5.1.4. Evidências de Execução
 
 Execução realizada em 11 de junho de 2026, sem `RUN_SUPABASE_TESTS=true`.
 
@@ -4297,19 +4365,19 @@ O comando encerrou com código 0 e os thresholds configurados foram atendidos.
 
 O mapeamento foi revisado contra a Matriz RF → RN → Endpoint da seção 3.1.4 e contra a RTM da seção 3.9. A documentação completa dos casos está em `documentos/relatorio-testes-automatizados.md`.
 
-## 5.2. Testes de usabilidade (sprint 5)
+## <a name="c5-1"></a>5.2. Testes de usabilidade 
 
-### 5.2.1. Relatório de testes de guerrilha
+### <a name="c5-2-1"></a>5.2.1. Relatório de testes de guerrilha
 
 *Posicione aqui as tabelas com enunciados de tarefas, etapas e resultados de testes de usabilidade. Ou utilize um link para seu relatório de testes (mantenha o link sempre público para visualização).*
 
-### 5.2.2. Relatório de testes SUS (System Usability Scale)
+### <a name="c5-2-2"></a>5.2.2. Relatório de testes SUS (System Usability Scale)
 
 *Posicione aqui o relatório dos testes SUS realizados.*
 
-# <a name="c6"></a>6. Estudo de Mercado e Plano de Marketing (sprint 4)
+# <a name="c6"></a>6. Estudo de Mercado e Plano de Marketing 
 
-## 6.1 Resumo Executivo
+## <a name="c6-1"></a>6.1 Resumo Executivo
 
 Identificou-se que o projeto GeoRisco surgiu da necessidade de modernizar o processo de cadastramento e monitoramento das populações residentes em áreas de risco de Santo André. Constatou-se que, atualmente, a Defesa Civil depende de registros físicos e bases de dados fragmentadas, o que dificulta a identificação rápida de famílias vulneráveis e compromete a tomada de decisão em situações de emergência.
 A oportunidade identificada reside na digitalização e integração dessas informações em uma única plataforma, capaz de transformar dados dispersos em inteligência operacional. Foi observado que, com o aumento da frequência de eventos climáticos extremos e a crescente necessidade de respostas rápidas e coordenadas, existe uma demanda por ferramentas que apoiem a gestão preventiva e emergencial dos territórios vulneráveis.
@@ -4318,7 +4386,7 @@ Concluiu-se que, como resultado, será possível localizar e priorizar rapidamen
 
 
 
-## 6.2 Análise de Mercado
+## <a name="c6-2"></a>6.2 Análise de Mercado
 
 *a) Visão Geral do Setor*
 O setor de GovTech corresponde ao ecossistema de inovação dedicado ao desenvolvimento de soluções tecnológicas para a modernização, a transparência e a eficiência da administração pública. No âmbito do projeto GeoRisco Santo André, esse segmento direciona-se especificamente à gestão de riscos socioambientais e à proteção civil.
@@ -4345,7 +4413,7 @@ Por fim, observou-se uma exigência crescente por mecanismos rigorosos de govern
 
 
 
-## 6.3 Público-Alvo
+## <a name="c6-3"></a>6.3 Público-Alvo
 
 *a) Segmentação de Mercado*
 
@@ -4369,7 +4437,7 @@ No aspecto comportamental, constatou-se que a rotina operacional vigente é fort
 Quanto às necessidades específicas, os agentes de campo demandam uma interface simplificada, com captura automatizada de coordenadas GPS, registros fotográficos legíveis e suporte a redes de baixa conectividade. Os gestores, por sua vez, necessitam de painéis com filtros dinâmicos por faixa etária, morbidades e criticidade de risco. As principais dores identificadas compreendem o retrabalho gerado pela perda de fichas físicas e o atraso na identificação de grupos prioritários (idosos, crianças e PCDs) durante evacuações. As expectativas concentram-se na otimização do tempo de pronta-resposta e no aumento da eficiência preventiva institucional.
 
 
-## 6.4 Posicionamento
+## <a name="c6-4"></a>6.4 Posicionamento
 
 *a) Proposta de Valor Única*
 
@@ -4392,7 +4460,7 @@ No que diz respeito à análise competitiva, verificou-se que os concorrentes in
 
 
 
-## 6.5 Business Model Canvas
+## <a name="c6-5"></a>6.5 Business Model Canvas
 O Business Model Canvas foi estruturado e adaptado à natureza de uma solução voltada ao setor público (GovTech). Os conceitos de cliente, receita e valor foram interpretados sob a ótica da eficiência operacional, modernização administrativa e impacto social na gestão de desastres urbanos.
 
 <div align="center">
@@ -4403,7 +4471,7 @@ O Business Model Canvas foi estruturado e adaptado à natureza de uma solução 
 
 [clique aqui para acessar o modelo](https://canva.link/zie6pibg99y9jxb)
 
-## 6.6 Estratégia de Marketing 
+## <a name="c6-6"></a>6.6 Estratégia de Marketing 
 
 *a) Produto/Serviço*
 
