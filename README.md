@@ -142,31 +142,125 @@ g05/
 | `tests/controllers` | Integracao dos endpoints sem servidor externo |
 | `tests/services` | Testes unitarios das regras de negocio |
 
-## Configuracao inicial
+## Configuracao do ambiente
 
 ### Pre-requisitos
 
-- Node.js;
-- npm;
-- projeto configurado no Supabase.
+Antes de iniciar, instale ou obtenha:
 
-### Instalacao basica
+- [Git](https://git-scm.com/) para clonar e versionar o projeto;
+- [Node.js](https://nodejs.org/) 20 ou superior, preferencialmente a versao LTS;
+- npm, instalado juntamente com o Node.js;
+- acesso a um projeto Supabase;
+- acesso ao SQL Editor do Supabase ou a um cliente PostgreSQL, caso as migrations precisem ser aplicadas.
 
-Na raiz:
+Confirme as instalacoes:
 
 ```bash
-npm install
+git --version
+node --version
+npm --version
 ```
 
-No frontend:
+### Instalacao das dependencias
+
+Clone o repositorio e acesse a pasta:
 
 ```bash
+git clone https://git.inteli.edu.br/graduacao/2026-1b/t25/g05.git
+cd g05
+```
+
+Instale as dependencias do backend e do frontend:
+
+```bash
+npm ci
 cd frontend
-npm install
+npm ci
 cd ..
 ```
 
-Copie `.env.example` para `.env` e informe as credenciais do Supabase.
+Use `npm install` no lugar de `npm ci` somente quando for necessario atualizar o arquivo de lock.
+
+### Criacao do arquivo `.env`
+
+Na raiz do projeto, copie o modelo:
+
+PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Bash:
+
+```bash
+cp .env.example .env
+```
+
+Preencha o arquivo `.env` sem versionar credenciais reais:
+
+```env
+PORT=3000
+NODE_ENV=development
+
+SUPABASE_URL=https://seu-projeto.supabase.co
+SUPABASE_ANON_KEY=sua-chave-anon
+
+SESSION_SECRET=uma-chave-aleatoria-longa
+
+SUPABASE_POOLER_URL=
+DATABASE_URL=
+SUPABASE_POOLER_HOST=
+SUPABASE_POOLER_PORT=6543
+SUPABASE_POOLER_USER=
+SUPABASE_POOLER_PASSWORD=
+SUPABASE_POOLER_DATABASE=postgres
+SUPABASE_POOLER_MODE=transaction
+
+RUN_SUPABASE_TESTS=false
+```
+
+### Variaveis de ambiente
+
+| Variavel | Obrigatoria | Descricao |
+| --- | --- | --- |
+| `PORT` | Nao | Porta HTTP do backend. O valor padrao e `3000`. |
+| `NODE_ENV` | Nao | Ambiente de execucao, como `development`, `test` ou `production`. |
+| `SUPABASE_URL` | Sim | URL publica do projeto Supabase. |
+| `SUPABASE_ANON_KEY` | Sim | Chave anonima usada pelo cliente HTTP do Supabase. Nao use a `service_role` no frontend ou no repositorio. |
+| `SESSION_SECRET` | Preparacao | Chave reservada para a evolucao da autenticacao com sessao. A implementacao atual ainda nao cria cookie de sessao. |
+| `SUPABASE_POOLER_URL` | Nao | String de conexao completa do pooler PostgreSQL. |
+| `DATABASE_URL` | Nao | Alternativa a `SUPABASE_POOLER_URL`. |
+| `SUPABASE_POOLER_HOST` | Nao | Host do pooler quando a conexao for informada por campos separados. |
+| `SUPABASE_POOLER_PORT` | Nao | Porta do pooler. O padrao do modo transaction e `6543`. |
+| `SUPABASE_POOLER_USER` | Nao | Usuario PostgreSQL do pooler. |
+| `SUPABASE_POOLER_PASSWORD` | Nao | Senha PostgreSQL do pooler. |
+| `SUPABASE_POOLER_DATABASE` | Nao | Banco acessado pelo pooler, normalmente `postgres`. |
+| `SUPABASE_POOLER_MODE` | Nao | Modo do pooler: `transaction` ou `session`. |
+| `RUN_SUPABASE_TESTS` | Nao | Use `true` para habilitar testes opcionais que acessam o Supabase real. |
+
+As configuracoes do pooler sao necessarias apenas para acesso PostgreSQL direto. A WebAPI usa `SUPABASE_URL` e `SUPABASE_ANON_KEY`.
+
+### Geracao da `SESSION_SECRET`
+
+Gere uma chave com pelo menos 32 bytes aleatorios.
+
+Com Node.js:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Com OpenSSL:
+
+```bash
+openssl rand -hex 32
+```
+
+Copie o resultado para `SESSION_SECRET` e nunca envie o valor real ao Git.
+
+> **Estado atual da autenticacao:** a aplicacao identifica o profissional pelo CPF cadastrado no Supabase e envia `x-user-profile` e `x-profissional-id` nas requisicoes. `SESSION_SECRET` esta documentada para a evolucao prevista com sessao no servidor; ela ainda nao e consumida pelo codigo atual.
 
 ### Execucao basica
 
