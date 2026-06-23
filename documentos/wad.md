@@ -4401,6 +4401,10 @@ O mapeamento foi revisado contra a Matriz RF → RN → Endpoint da seção 3.1.
 
 ## 5.2. Testes de usabilidade (sprint 5)
 
+Nesta subseção, são apresentados os testes de usabilidade realizados na aplicação web GeoRisco, desenvolvida para apoiar as atividades da Defesa Civil no cadastro, consulta e gerenciamento de informações sobre famílias e residências localizadas em áreas de risco.
+Os testes de usabilidade constituem uma etapa importante da validação da aplicação, pois permitem avaliar se a interface atende às necessidades dos usuários de forma clara, acessível e eficiente. Enquanto os testes técnicos verificam o funcionamento das funcionalidades, os testes de usabilidade investigam a experiência real de uso do sistema, identificando dificuldades de navegação, problemas de compreensão e possíveis barreiras durante a realização das tarefas.
+Os testes tiveram como objetivo avaliar aspectos como facilidade de uso, navegação, estética visual, acessibilidade e clareza das informações apresentadas. Dessa forma, buscou-se identificar possíveis dificuldades nas principais funcionalidades da plataforma e levantar oportunidades de melhoria para tornar a aplicação mais intuitiva e eficiente.
+
 ### 5.2.1. Relatório de testes de guerrilha
 
 *Posicione aqui as tabelas com enunciados de tarefas, etapas e resultados de testes de usabilidade. Ou utilize um link para seu relatório de testes (mantenha o link sempre público para visualização).*
