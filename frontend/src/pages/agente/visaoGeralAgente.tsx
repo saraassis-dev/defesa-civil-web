@@ -1,20 +1,22 @@
-import { useState, useEffect } from "react";
-import iconeLogo from "../../assets/iconeLogoBranco.svg";
+﻿import { useEffect, useState } from "react";
 import pesquisarIcone from "../../assets/pesquisar.svg";
 import setaIcone from "../../assets/seta.svg";
 import api from "../../services/api";
+import { OfflineService } from "../../services/offline.service";
 import { getCurrentLocation } from "../../helpers/geolocation.helper";
 import "../../styles/visaoGeralAgente.css";
 import logoSecundaria from "../../../../assets/logosecundaria.svg";
 
 type PrioridadeCadastro = "alta" | "media" | "baixa";
+type SincronizacaoCadastro = "Sincronizado" | "Pendente" | "Erro";
 
 type CadastroRecente = {
   nome: string;
   prioridade: PrioridadeCadastro;
   membros: number;
   regiao: string;
-  status: "Ativo" | "Desativado";
+  sincronizacao: SincronizacaoCadastro;
+  criadoEm: string;
 };
 
 type VisaoGeralAgenteProps = {
@@ -25,9 +27,85 @@ type VisaoGeralAgenteProps = {
 
 const prioridadeLabel: Record<PrioridadeCadastro, string> = {
   alta: "Alta",
-  media: "Media",
+  media: "Média",
   baixa: "Baixa",
 };
+
+function obterDataLocalHoje() {
+  const hoje = new Date();
+  const ano = hoje.getFullYear();
+  const mes = String(hoje.getMonth() + 1).padStart(2, "0");
+  const dia = String(hoje.getDate()).padStart(2, "0");
+  return `${ano}-${mes}-${dia}`;
+}
+
+function dataLocalIso(valor: unknown) {
+  if (!valor) return "";
+  const data = new Date(String(valor));
+  if (Number.isNaN(data.getTime())) return "";
+
+  const ano = data.getFullYear();
+  const mes = String(data.getMonth() + 1).padStart(2, "0");
+  const dia = String(data.getDate()).padStart(2, "0");
+  return `${ano}-${mes}-${dia}`;
+}
+
+function obterPrioridadeCadastro(item: any): PrioridadeCadastro {
+  const riscoOriginal = String(item.construcao?.grauRisco || item.prioridadeEvacuacao || item.grauRisco || "")
+    .toLowerCase()
+    .trim();
+
+  if (riscoOriginal === "maxima" || riscoOriginal === "r4" || riscoOriginal === "alta" || riscoOriginal === "r3") {
+    return "alta";
+  }
+
+  if (riscoOriginal === "r1" || riscoOriginal === "baixa") {
+    return "baixa";
+  }
+
+  return "media";
+}
+
+function obterTotalMoradores(item: any) {
+  const totalInformado = Number(item.totalMoradores);
+  if (Number.isFinite(totalInformado) && totalInformado > 0) return totalInformado;
+
+  const membros = item.membros ?? item.moradores ?? [];
+  return membros.length + (item.responsavel?.nomeCompleto || item.responsavel?.nome_completo ? 1 : 1);
+}
+
+function obterIdentificadorCadastro(item: any) {
+  return String(
+    item.idMoradia ||
+      item.id_moradia ||
+      item.id ||
+      item.offlineId ||
+      item.offline_id ||
+      item.responsavel?.cpf ||
+      item.responsavel?.nomeCompleto ||
+      item.responsavel?.nome_completo ||
+      ""
+  )
+    .trim()
+    .toLowerCase();
+}
+
+function mapearCadastroRecente(item: any, sincronizacao: SincronizacaoCadastro): CadastroRecente {
+  return {
+    nome: item.responsavel?.nomeCompleto || item.responsavel?.nome_completo || "Não informado",
+    prioridade: obterPrioridadeCadastro(item),
+    membros: obterTotalMoradores(item),
+    regiao: item.endereco?.bairro || item.endereco?.regiao || "Não informado",
+    sincronizacao,
+    criadoEm: item.criadoEm || item.data_criacao || item.dataGravacao || item.dataSincronizacao || new Date().toISOString(),
+  };
+}
+
+function obterClasseSincronizacao(status: SincronizacaoCadastro) {
+  if (status === "Sincronizado") return "sincronizado";
+  if (status === "Erro") return "erro";
+  return "pendente";
+}
 
 export default function VisaoGeralAgente({ onVoltar, onNovoCadastro, onFilaOffline }: VisaoGeralAgenteProps) {
   const [listaRecentes, setListaRecentes] = useState<CadastroRecente[]>([]);
@@ -35,8 +113,6 @@ export default function VisaoGeralAgente({ onVoltar, onNovoCadastro, onFilaOffli
   const [coordenadas, setCoordenadas] = useState<{ latitude: number; longitude: number } | null>(null);
   const [sincronizandoGps, setSincronizandoGps] = useState(false);
   const [pesquisaRegiao, setPesquisaRegiao] = useState("");
-
-  const idProfissional = localStorage.getItem("profissional-id") || "1";
 
   async function sincronizarGpsAtual() {
     setSincronizandoGps(true);
@@ -47,83 +123,99 @@ export default function VisaoGeralAgente({ onVoltar, onNovoCadastro, onFilaOffli
         longitude: location.longitude,
       });
     } catch (error) {
-      console.error("Não foi possível obter a localização nesta tela:", error);
+      console.error("Não foi possível obter a localizacao nesta tela:", error);
       alert("Erro ao capturar sinal do GPS. Verifique as permissões do dispositivo.");
     } finally {
       setSincronizandoGps(false);
     }
   }
 
-  const carregarHistoricoOperador = async () => {
+  const carregarCadastrosDoDia = async (termoBusca = "") => {
     setCarregando(true);
     try {
-      const filaOfflineBruta = localStorage.getItem("offline-queue");
-      const vistoriasOffline = filaOfflineBruta ? JSON.parse(filaOfflineBruta) : [];
+      const hoje = obterDataLocalHoje();
+      const termoNormalizado = termoBusca.trim().toLowerCase();
 
-      let vistoriasBanco: any[] = [];
-      try {
-        const resposta = await api.get("/familias/busca", {
-          params: { idProfissional }
+      const cadastrosOfflineHoje = OfflineService.obterCadastrosOffline()
+        .filter((item: any) => dataLocalIso(item.dataGravacao || item.criadoEm || item.data_criacao) === hoje)
+        .filter((item: any) => {
+          if (!termoNormalizado) return true;
+          const bairro = String(item.endereco?.bairro || item.endereco?.regiao || "").toLowerCase();
+          const nome = String(item.responsavel?.nomeCompleto || item.responsavel?.nome_completo || "").toLowerCase();
+          return bairro.includes(termoNormalizado) || nome.includes(termoNormalizado);
         });
-        vistoriasBanco = resposta.data?.registros || resposta.data || [];
-      } catch (err) {
-        console.warn("Modo Offline ativo ou falha de rede. Renderizando fila local.");
+
+      let cadastrosBancoHoje: any[] = [];
+      try {
+        const paramsBase = {
+            dataInicio: hoje,
+            dataFim: hoje,
+            incluirInativos: "true",
+        };
+
+        const consultas = termoNormalizado
+          ? [
+              api.get("/familias/busca", { params: { ...paramsBase, bairro: termoBusca.trim() } }),
+              api.get("/familias/busca", { params: { ...paramsBase, nome: termoBusca.trim() } }),
+            ]
+          : [api.get("/familias/busca", { params: paramsBase })];
+
+        const respostas = await Promise.allSettled(consultas);
+        cadastrosBancoHoje = respostas.flatMap((resultado) => {
+          if (resultado.status !== "fulfilled") return [];
+          const data = resultado.value.data;
+          return data?.registros || data || [];
+        });
+      } catch (error) {
+        console.warn("Não foi possível carregar cadastros sincronizados. Exibindo fila local.", error);
       }
 
-      const cpfsNoBanco = new Set(
-        vistoriasBanco.map((item: any) => (item.responsavel?.cpf || item.responsavel?.nomeCompleto || "").trim().toLowerCase())
+      const idsNoBanco = new Set(cadastrosBancoHoje.map(obterIdentificadorCadastro).filter(Boolean));
+      const cadastrosOfflineSemDuplicar = cadastrosOfflineHoje.filter((item: any) => {
+        const identificador = obterIdentificadorCadastro(item);
+        return !identificador || !idsNoBanco.has(identificador);
+      });
+
+      const cadastrosBanco = cadastrosBancoHoje.map((item: any) => mapearCadastroRecente(item, "Sincronizado"));
+      const cadastrosOffline = cadastrosOfflineSemDuplicar.map((item: any) =>
+        mapearCadastroRecente(
+          item,
+          item.status === "sincronizado" ? "Sincronizado" : item.status === "erro" ? "Erro" : "Pendente"
+        )
       );
 
-      const offlineFiltrado = vistoriasOffline.filter((item: any) => {
-        const identificador = (item.responsavel?.cpf || item.responsavel?.nomeCompleto || "").trim().toLowerCase();
-        return !cpfsNoBanco.has(identificador);
-      });
+      const vistos = new Set<string>();
+      const cadastrosDoDia = [...cadastrosBanco, ...cadastrosOffline]
+        .sort((a, b) => new Date(b.criadoEm).getTime() - new Date(a.criadoEm).getTime())
+        .filter((item) => {
+          const chave = `${item.nome}-${item.regiao}-${dataLocalIso(item.criadoEm)}`.toLowerCase();
+          if (vistos.has(chave)) return false;
+          vistos.add(chave);
+          return true;
+        });
 
-      const unificacaoDados = [...offlineFiltrado, ...vistoriasBanco];
-
-      const nomesVistos = new Set();
-      const dadosSemDuplicados = unificacaoDados.filter((item: any) => {
-        const nome = (item.responsavel?.nomeCompleto || item.responsavel?.nome_completo || "").trim().toLowerCase();
-        if (nomesVistos.has(nome)) return false;
-        nomesVistos.add(nome);
-        return true;
-      });
-
-      const mapeados: CadastroRecente[] = dadosSemDuplicados.slice(0, 6).map((item: any) => {
-        let nivelPrioridade: PrioridadeCadastro = "media";
-        const riscoOriginal = String(item.construcao?.grauRisco || item.prioridadeEvacuacao || item.grauRisco || "").toLowerCase().trim();
-
-        if (riscoOriginal === "r4" || riscoOriginal === "alta" || riscoOriginal === "r3") {
-          nivelPrioridade = "alta";
-        } else if (riscoOriginal === "r1" || riscoOriginal === "baixa") {
-          nivelPrioridade = "baixa";
-        }
-
-        const totalMoradores = (item.membros?.length || 0) + (item.responsavel?.nomeCompleto ? 1 : 1);
-
-        return {
-          nome: item.responsavel?.nomeCompleto || item.responsavel?.nome_completo || "Não informado",
-          prioridade: nivelPrioridade,
-          membros: totalMoradores,
-          regiao: item.endereco?.bairro || item.endereco?.regiao || "Não informado",
-          status: item.moradia?.status === "inativo" || item.status === "inativo" ? "Desativado" : "Ativo"
-        };
-      });
-
-      setListaRecentes(mapeados);
+      setListaRecentes(cadastrosDoDia);
     } catch (error) {
-      console.error("Falha ao processar histórico:", error);
+      console.error("Falha ao processar cadastros do dia:", error);
     } finally {
       setCarregando(false);
     }
   };
 
-  useEffect(() => {
-    carregarHistoricoOperador();
+  const pesquisarCadastrosRecentes = () => {
+    carregarCadastrosDoDia(pesquisaRegiao);
+  };
 
-    window.addEventListener("focus", carregarHistoricoOperador);
+  useEffect(() => {
+    const recarregarHistorico = () => carregarCadastrosDoDia();
+
+    carregarCadastrosDoDia();
+
+    window.addEventListener("focus", recarregarHistorico);
+    window.addEventListener("georisco:fila-offline-atualizada", recarregarHistorico);
     return () => {
-      window.removeEventListener("focus", carregarHistoricoOperador);
+      window.removeEventListener("focus", recarregarHistorico);
+      window.removeEventListener("georisco:fila-offline-atualizada", recarregarHistorico);
     };
   }, []);
 
@@ -176,19 +268,24 @@ export default function VisaoGeralAgente({ onVoltar, onNovoCadastro, onFilaOffli
             type="search"
             value={pesquisaRegiao}
             onChange={(e) => setPesquisaRegiao(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                pesquisarCadastrosRecentes();
+              }
+            }}
             placeholder="Digite o nome do bairro ou região..."
             aria-label="Buscar família por região"
           />
           <img src={pesquisarIcone} alt="" aria-hidden="true" />
         </label>
-        <button className="buscar-familia-button" type="button">
+        <button className="buscar-familia-button" type="button" onClick={pesquisarCadastrosRecentes}>
           <img src={pesquisarIcone} alt="" aria-hidden="true" />
           Buscar
         </button>
       </section>
 
       <section className="cadastros-recentes-section" aria-labelledby="cadastros-recentes-titulo">
-        <h2 id="cadastros-recentes-titulo">Meus Cadastros Recentes</h2>
+        <h2 id="cadastros-recentes-titulo">Cadastros realizados hoje</h2>
 
         <div className="cadastros-recentes-card">
           <div className="cadastros-grid cadastros-header">
@@ -196,30 +293,28 @@ export default function VisaoGeralAgente({ onVoltar, onNovoCadastro, onFilaOffli
             <span>Prioridade</span>
             <span>Membros</span>
             <span>Região</span>
-            <span>Status</span>
+            <span>Sincronização</span>
           </div>
 
           <div className="cadastros-lista">
             {carregando ? (
-              <div style={{ textAlign: "center", padding: "20px", color: "#7f8c8d", fontStyle: "italic" }}>
-                Buscando cadastros recentes do operador...
-              </div>
+              <div className="cadastros-estado">Buscando cadastros realizados hoje...</div>
             ) : listaRecentes.length > 0 ? (
               listaRecentes.map((cadastro, i) => (
-                <article className="cadastros-grid cadastros-linha" key={`${cadastro.nome}-${i}`}>
+                <article className="cadastros-grid cadastros-linha" key={`${cadastro.nome}-${cadastro.criadoEm}-${i}`}>
                   <strong>{cadastro.nome}</strong>
                   <span className={`cadastro-prioridade ${cadastro.prioridade}`}>
                     {prioridadeLabel[cadastro.prioridade]}
                   </span>
                   <span>{cadastro.membros}</span>
                   <span>{cadastro.regiao}</span>
-                  <span className="cadastro-status">{cadastro.status}</span>
+                  <span className={`cadastro-sincronizacao ${obterClasseSincronizacao(cadastro.sincronizacao)}`}>
+                    {cadastro.sincronizacao}
+                  </span>
                 </article>
               ))
             ) : (
-              <div style={{ textAlign: "center", padding: "20px", color: "#7f8c8d", fontStyle: "italic" }}>
-                Nenhum cadastro recente realizado por este operador.
-              </div>
+              <div className="cadastros-estado">Nenhum cadastro realizado hoje.</div>
             )}
           </div>
         </div>

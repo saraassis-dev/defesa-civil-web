@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import iconeLogo from "../../assets/iconeLogoBranco.svg";
 import setaIcone from "../../assets/seta.svg";
 import logoSecundaria from "../../../../assets/logosecundaria.svg";
@@ -28,7 +28,7 @@ function formatarData(valor?: string) {
   if (!valor) return "Sem data";
 
   const data = new Date(valor);
-  if (Number.isNaN(data.getTime())) return "Data invalida";
+  if (Number.isNaN(data.getTime())) return "Data inválida";
 
   return new Intl.DateTimeFormat("pt-BR", {
     day: "2-digit",
@@ -40,11 +40,11 @@ function formatarData(valor?: string) {
 }
 
 function obterNome(cadastro: CadastroOffline) {
-  return cadastro.responsavel?.nomeCompleto || cadastro.responsavel?.nome_completo || "Responsavel sem nome";
+  return cadastro.responsavel?.nomeCompleto || cadastro.responsavel?.nome_completo || "Responsável sem nome";
 }
 
 function obterBairro(cadastro: CadastroOffline) {
-  return cadastro.endereco?.bairro || "Bairro nao informado";
+  return cadastro.endereco?.bairro || "Bairro não informado";
 }
 
 function FilaVazia({ texto }: { texto: string }) {
@@ -202,7 +202,7 @@ export default function FilaOffline({ onVoltar }: FilaOfflineProps) {
               <div className="fila-offline-card-info">
                 <strong>{obterNome(cadastro)}</strong>
                 <span>{obterBairro(cadastro)}</span>
-                <span>Sincronizado em {formatarData(cadastro.dataSincronizacao)}</span>
+                <span>Sincronizado em {formatarData(cadastro.dataSincronização)}</span>
                 <span>{cadastro.idMoradia ? `Moradia #${cadastro.idMoradia}` : "Moradia sincronizada"}</span>
                 <small>{cadastro.offlineId}</small>
               </div>

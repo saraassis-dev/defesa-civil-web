@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import "../../styles/composicaoFamiliar.css";
 import logoSecundaria from "../../../../assets/logosecundaria.svg";
 
@@ -14,6 +14,18 @@ type ComposicaoFamiliarProps = {
 
 const deficiencias = ["Motora", "Visual", "Auditiva", "Intelectual"];
 const mobilidades = ["Sem restrição", "Mobilidade reduzida", "Acamado"];
+const mapaDeficiencias: Record<string, string> = {
+  Motora: "motora",
+  Visual: "visual",
+  Auditiva: "auditiva",
+  Intelectual: "intelectual",
+};
+const mapaDeficienciasVisual: Record<string, string> = {
+  motora: "Motora",
+  visual: "Visual",
+  auditiva: "Auditiva",
+  intelectual: "Intelectual",
+};
 
 // ALTERADO APENAS AQUI: Ajuste estrutural focado na logo unificada global
 function LogoTopo() {
@@ -110,24 +122,19 @@ export default function ComposicaoFamiliar({
       const vul = moradorAtual.vulnerabilidade || {};
 
       // Traduz o formato do banco de volta para a exibição visual amigável do componente
-      const mobBanco = vul.tipoMobilidade || "sem_restricao";
-      if (mobBanco === "mobilidade_reduzida") setMobilidadeSelecionada("Mobilidade reduzida");
+      const mobBanco = vul.tipoMobilidade || "normal";
+      if (mobBanco === "mobilidade_reduzida" || mobBanco === "reduzida") setMobilidadeSelecionada("Mobilidade reduzida");
       else if (mobBanco === "acamado") setMobilidadeSelecionada("Acamado");
       else setMobilidadeSelecionada("Sem restrição");
 
-      setObservacoesSaude(vul.doencasCronicas || vul.observacoes || "");
+      setObservacoesSaude(vul.observacao || vul.doencasCronicas || vul.observacoes || "");
 
       // Traduz as deficiências vindas do banco de dados (ex: "motora,visual") para o estado do formulário
       if (vul.tipoDeficiencia) {
-        const arrayBanco = vul.tipoDeficiencia.split(",");
-        const arrayFormatado = arrayBanco.map((d: string) => {
-          const termo = d.trim().toLowerCase();
-          if (termo === "motora") return "Motora";
-          if (termo === "visual") return "Visual";
-          if (termo === "auditiva") return "Auditiva";
-          if (termo === "intelectual") return "Intelectual";
-          return d;
-        });
+        const arrayFormatado = String(vul.tipoDeficiencia)
+          .split(",")
+          .map((d: string) => mapaDeficienciasVisual[d.trim().toLowerCase()])
+          .filter(Boolean);
         setDeficienciasMarcadas(arrayFormatado);
       } else {
         setDeficienciasMarcadas([]);
@@ -139,17 +146,28 @@ export default function ComposicaoFamiliar({
   const atualizarSaudeMorador = (tipoMobilidadeVisual: string, tipoDeficienciaArray: string[], observacoes: string) => {
 
     // Converte o texto da tela para as chaves normalizadas aceitas pelo banco/API (Evita o erro de validação offline)
-    let mobilidadeMapeada = "sem_restricao";
+    let mobilidadeMapeada = "normal";
     if (tipoMobilidadeVisual === "Mobilidade reduzida") {
-      mobilidadeMapeada = "mobilidade_reduzida";
+      mobilidadeMapeada = "reduzida";
     } else if (tipoMobilidadeVisual === "Acamado") {
       mobilidadeMapeada = "acamado";
     }
 
+    const deficienciasNormalizadas = tipoDeficienciaArray
+      .map((deficiencia) => mapaDeficiencias[deficiencia] ?? deficiencia.toLowerCase())
+      .filter(Boolean);
+
+    const moradorAtual = moradorSelecionadoId === "responsavel"
+      ? dados.responsavel
+      : dados.membros[Number(moradorSelecionadoId)];
+
     const dadosVulnerabilidade = {
+      ...(moradorAtual?.vulnerabilidade ?? {}),
       tipoMobilidade: mobilidadeMapeada,
-      tipoDeficiencia: tipoDeficienciaArray.filter(Boolean).join(",").toLowerCase(),
-      doencasCronicas: observacoes
+      tipoDeficiencia: deficienciasNormalizadas.length > 0
+        ? deficienciasNormalizadas.join(",")
+        : "nenhuma",
+      observacao: observacoes
     };
 
     if (moradorSelecionadoId === "responsavel") {

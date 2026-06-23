@@ -31,8 +31,10 @@ const prioridadeLabel: Record<Prioridade, string> = {
 const filtrosEstrutura = [
   { nome: "Idosos", color: "#109d47", tamanho: "grande", chave: "idosos" },
   { nome: "Tipo de construção", color: "#743814", chave: "construcao" },
+  { nome: "Grau de risco", color: "#a92f2f", chave: "grauRisco" },
   { nome: "Crianças", color: "#7628ae", tamanho: "grande", chave: "criancas" },
-  { nome: "Desativados", color: "#000000", chave: "desativados" },
+  { nome: "Cadastro ativo", color: "#176b36", chave: "ativos" },
+  { nome: "Inativos/arquivados", color: "#000000", chave: "inativos" },
   { nome: "PCD", color: "#cb733f", tamanho: "grande", chave: "pcd" },
   { nome: "Período de Cadastro", color: "#858283", tamanho: "grande", chave: "periodo" },
   { nome: "Mobilidade reduzida", color: "#7a1c1c", chave: "mobilidade" },
@@ -76,6 +78,10 @@ function FiltroPopup({
   setDataInicio,
   dataFim,
   setDataFim,
+  tipoConstrucao,
+  setTipoConstrucao,
+  grauRisco,
+  setGrauRisco,
 }: {
   onClose: () => void;
   onFiltrar: () => void;
@@ -86,6 +92,10 @@ function FiltroPopup({
   setDataInicio: (data: string) => void;
   dataFim: string;
   setDataFim: (data: string) => void;
+  tipoConstrucao: string;
+  setTipoConstrucao: (tipo: string) => void;
+  grauRisco: string;
+  setGrauRisco: (grau: string) => void;
 }) {
   return (
     <div className="filtro-overlay" role="dialog" aria-modal="true" aria-labelledby="filtro-titulo">
@@ -104,6 +114,8 @@ function FiltroPopup({
           {filtrosEstrutura.map((filtro) => {
             const isActive = filtrosAtivos[filtro.chave] || false;
             const isPeriodo = filtro.chave === "periodo";
+            const isConstrucao = filtro.chave === "construcao";
+            const isGrauRisco = filtro.chave === "grauRisco";
 
             return (
               <div
@@ -159,6 +171,34 @@ function FiltroPopup({
                     </label>
                   </div>
                 )}
+
+                {isConstrucao && isActive && (
+                  <select
+                    value={tipoConstrucao}
+                    onChange={(e) => setTipoConstrucao(e.target.value)}
+                    style={{ height: "34px", border: `1px solid ${filtro.color}`, borderRadius: "6px", padding: "4px 8px" }}
+                  >
+                    <option value="">Selecione</option>
+                    <option value="alvenaria">Alvenaria</option>
+                    <option value="madeira">Madeira</option>
+                    <option value="misto">Misto</option>
+                    <option value="metalica">Metálica</option>
+                    <option value="outro">Outro</option>
+                  </select>
+                )}
+
+                {isGrauRisco && isActive && (
+                  <select
+                    value={grauRisco}
+                    onChange={(e) => setGrauRisco(e.target.value)}
+                    style={{ height: "34px", border: `1px solid ${filtro.color}`, borderRadius: "6px", padding: "4px 8px" }}
+                  >
+                    <option value="">Selecione</option>
+                    <option value="R1">Sem risco</option>
+                    <option value="R3">Alto-R3</option>
+                    <option value="R4">Muito alto-R4</option>
+                  </select>
+                )}
               </div>
             );
           })}
@@ -192,6 +232,10 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
   const [dataFim, setDataFim] = useState("");
   const [dataInicioAplicada, setDataInicioAplicada] = useState("");
   const [dataFimAplicada, setDataFimAplicada] = useState("");
+  const [tipoConstrucao, setTipoConstrucao] = useState("");
+  const [tipoConstrucaoAplicado, setTipoConstrucaoAplicado] = useState("");
+  const [grauRisco, setGrauRisco] = useState("");
+  const [grauRiscoAplicado, setGrauRiscoAplicado] = useState("");
 
   const [filtrosAtivos, setFiltrosAtivos] = useState<Record<string, boolean>>(criarFiltrosVazios);
   const [filtrosAplicados, setFiltrosAplicados] = useState<Record<string, boolean>>(criarFiltrosVazios);
@@ -202,6 +246,18 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
       if (chave === "periodo" && prev.periodo === true) {
         setDataInicio("");
         setDataFim("");
+      }
+      if (chave === "construcao" && prev.construcao === true) {
+        setTipoConstrucao("");
+      }
+      if (chave === "grauRisco" && prev.grauRisco === true) {
+        setGrauRisco("");
+      }
+      if (chave === "ativos") {
+        novoEstado.inativos = false;
+      }
+      if (chave === "inativos") {
+        novoEstado.ativos = false;
       }
       return novoEstado;
     });
@@ -219,6 +275,15 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
           label = `${label} (${inicio} até ${fim})`;
         }
 
+        if (chave === "construcao") {
+          label = tipoConstrucaoAplicado ? `${label} (${tipoConstrucaoAplicado})` : `${label} (tipo não informado)`;
+        }
+
+        if (chave === "grauRisco") {
+          const labelsGrau: Record<string, string> = { R1: "Sem risco", R3: "Alto-R3", R4: "Muito alto-R4" };
+          label = grauRiscoAplicado ? `${label} (${labelsGrau[grauRiscoAplicado] ?? grauRiscoAplicado})` : `${label} (grau não informado)`;
+        }
+
         return {
           chave,
           label,
@@ -227,29 +292,53 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
       });
   }
 
+  function montarParametrosConsulta(
+    filtrosConsulta = filtrosAplicados,
+    inicioConsulta = dataInicioAplicada,
+    fimConsulta = dataFimAplicada,
+    construcaoConsulta = tipoConstrucaoAplicado,
+    grauConsulta = grauRiscoAplicado
+  ) {
+    const params: any = {};
+
+    if (pesquisaNome.trim() !== "" && filtrosConsulta.chefe) {
+      params.chefeFamilia = pesquisaNome.trim();
+    } else if (pesquisaNome.trim() !== "") {
+      params.nome = pesquisaNome.trim();
+    }
+    if (filtrosConsulta.idosos) params.idoso = "true";
+    if (filtrosConsulta.criancas) params.crianca = "true";
+    if (filtrosConsulta.gestante) params.gestante = "true";
+    if (filtrosConsulta.pcd) params.vulnerabilidade = "pcd";
+    if (filtrosConsulta.mobilidade) params.tipoMobilidade = "reduzida";
+    if (filtrosConsulta.ativos) params.status = "ativo";
+    if (filtrosConsulta.inativos) {
+      params.status = "inativo";
+      params.incluirInativos = "true";
+    }
+    if (filtrosConsulta.construcao && construcaoConsulta) params.tipoConstrucao = construcaoConsulta;
+    if (filtrosConsulta.grauRisco && grauConsulta) params.grauRisco = grauConsulta;
+
+    if (filtrosConsulta.periodo && inicioConsulta) params.dataInicio = inicioConsulta;
+    if (filtrosConsulta.periodo && fimConsulta) params.dataFim = fimConsulta;
+
+    return params;
+  }
+
   const buscarUsuariosFiltrados = async (
     mostrarResumoFiltros = false,
     filtrosConsulta = filtrosAplicados,
     inicioConsulta = dataInicioAplicada,
-    fimConsulta = dataFimAplicada
+    fimConsulta = dataFimAplicada,
+    construcaoConsulta = tipoConstrucaoAplicado,
+    grauConsulta = grauRiscoAplicado
   ) => {
     setCarregando(true);
     setErro("");
     setFeedback({ tipo: "info", texto: "Consultando cadastros no banco de dados..." });
 
     try {
-      const params: any = {};
-
-      if (pesquisaNome.trim() !== "") params.nome = pesquisaNome.trim();
-      if (filtrosConsulta.idosos) params.idoso = "true";
-      if (filtrosConsulta.criancas) params.crianca = "true";
-      if (filtrosConsulta.gestante) params.gestante = "true";
-      if (filtrosConsulta.pcd) params.vulnerabilidade = "pcd";
-      if (filtrosConsulta.mobilidade) params.tipoMobilidade = "reduzida";
-      if (filtrosConsulta.desativados) params.incluirInativos = "true";
-
-      if (filtrosConsulta.periodo && inicioConsulta) params.dataInicio = inicioConsulta;
-      if (filtrosConsulta.periodo && fimConsulta) params.dataFim = fimConsulta;
+      const params = montarParametrosConsulta(filtrosConsulta, inicioConsulta, fimConsulta, construcaoConsulta, grauConsulta);
 
       const resposta = await api.get("/familias/busca", { params });
       const registrosBanco = resposta.data?.registros || [];
@@ -300,6 +389,8 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
     setFiltrosAtivos(filtrosAplicados);
     setDataInicio(dataInicioAplicada);
     setDataFim(dataFimAplicada);
+    setTipoConstrucao(tipoConstrucaoAplicado);
+    setGrauRisco(grauRiscoAplicado);
     setFiltroAberto(true);
   }
 
@@ -307,6 +398,8 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
     setFiltrosAtivos(filtrosAplicados);
     setDataInicio(dataInicioAplicada);
     setDataFim(dataFimAplicada);
+    setTipoConstrucao(tipoConstrucaoAplicado);
+    setGrauRisco(grauRiscoAplicado);
     setFiltroAberto(false);
   }
 
@@ -314,8 +407,10 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
     setFiltrosAplicados(filtrosAtivos);
     setDataInicioAplicada(dataInicio);
     setDataFimAplicada(dataFim);
+    setTipoConstrucaoAplicado(tipoConstrucao);
+    setGrauRiscoAplicado(grauRisco);
     setFiltroAberto(false);
-    buscarUsuariosFiltrados(true, filtrosAtivos, dataInicio, dataFim);
+    buscarUsuariosFiltrados(true, filtrosAtivos, dataInicio, dataFim, tipoConstrucao, grauRisco);
   }
 
   function limparFiltros() {
@@ -327,13 +422,19 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
     setDataFim("");
     setDataInicioAplicada("");
     setDataFimAplicada("");
-    buscarUsuariosFiltrados(false, filtrosVazios, "", "");
+    setTipoConstrucao("");
+    setTipoConstrucaoAplicado("");
+    setGrauRisco("");
+    setGrauRiscoAplicado("");
+    buscarUsuariosFiltrados(false, filtrosVazios, "", "", "", "");
   }
 
   function removerFiltroAplicado(chave: string) {
     const novosFiltros = { ...filtrosAplicados, [chave]: false };
     const novoInicio = chave === "periodo" ? "" : dataInicioAplicada;
     const novoFim = chave === "periodo" ? "" : dataFimAplicada;
+    const novaConstrucao = chave === "construcao" ? "" : tipoConstrucaoAplicado;
+    const novoGrauRisco = chave === "grauRisco" ? "" : grauRiscoAplicado;
 
     setFiltrosAplicados(novosFiltros);
     setFiltrosAtivos((prev) => ({ ...prev, [chave]: false }));
@@ -345,7 +446,17 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
       setDataFimAplicada("");
     }
 
-    buscarUsuariosFiltrados(true, novosFiltros, novoInicio, novoFim);
+    if (chave === "construcao") {
+      setTipoConstrucao("");
+      setTipoConstrucaoAplicado("");
+    }
+
+    if (chave === "grauRisco") {
+      setGrauRisco("");
+      setGrauRiscoAplicado("");
+    }
+
+    buscarUsuariosFiltrados(true, novosFiltros, novoInicio, novoFim, novaConstrucao, novoGrauRisco);
   }
 
   async function exportarUsuarios() {
@@ -353,7 +464,7 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
     setFeedback({ tipo: "info", texto: "Gerando relatório consolidado. Aguarde..." });
 
     try {
-      await baixarRelatorioCsv("relatorio-familias.csv");
+      await baixarRelatorioCsv("relatorio-familias.csv", montarParametrosConsulta());
       setFeedback({ tipo: "sucesso", texto: "Relatório exportado com sucesso." });
     } catch (error) {
       console.error("Erro ao exportar relatório:", error);
@@ -488,6 +599,10 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
           setDataInicio={setDataInicio}
           dataFim={dataFim}
           setDataFim={setDataFim}
+          tipoConstrucao={tipoConstrucao}
+          setTipoConstrucao={setTipoConstrucao}
+          grauRisco={grauRisco}
+          setGrauRisco={setGrauRisco}
         />
       ) : null}
     </div>

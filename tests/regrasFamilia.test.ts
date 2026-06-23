@@ -88,7 +88,7 @@ test('[POST /familias][RF015] valida condicao de ocupacao', () => {
   assert.ok(errors.includes('construcao.condicaoOcupacao invalida'));
 });
 
-test('[POST /familias][RF016/RN07] valida grau de risco R1-R4', () => {
+test('[POST /familias][RF016/RN07] valida grau de risco permitido', () => {
   const errors = validateCreateFamilyDto(validFamily({ construcao: { grauRisco: 'R5' } }));
   assert.ok(errors.some((error) => error.includes('RN07')));
 });
@@ -253,7 +253,7 @@ test('[GET /familias][filtros] valida paginacao, booleanos e enums', () => {
   assert.ok(errors.includes('pagina deve ser um numero inteiro positivo'));
   assert.ok(errors.includes('limite deve ser um numero inteiro positivo'));
   assert.ok(errors.includes('incluir_inativos deve ser true ou false'));
-  assert.ok(errors.includes('grau_risco deve ser R1, R2, R3 ou R4'));
+  assert.ok(errors.includes('grau_risco deve ser R1, R3 ou R4'));
   assert.ok(errors.includes('tipo_mobilidade invalido'));
   assert.ok(errors.includes('prioridade deve ser baixa, media, alta ou maxima'));
   assert.ok(errors.includes('gestante deve ser true ou false'));
@@ -266,7 +266,7 @@ test('[PUT /familias/:id][DTO] valida campos de atualizacao', () => {
     membros: [{ parentesco: 'vizinho', situacaoOperacional: 'mudou' }]
   });
 
-  assert.ok(errors.includes('construcao.grauRisco deve ser R1, R2, R3 ou R4 (RN07)'));
+  assert.ok(errors.includes('construcao.grauRisco deve ser R1, R3 ou R4 (RN07)'));
   assert.ok(errors.includes('construcao.tipoConstrucao invalido'));
   assert.ok(errors.includes('responsavel.sexo deve ser masculino, feminino ou nao_informado'));
   assert.ok(errors.includes('responsavel.vulnerabilidade.tipoMobilidade invalido'));
@@ -294,13 +294,13 @@ test('[POST /familias/prioridade][RF005] idoso com baixa locomocao gera priorida
 });
 
 test('[POST /familias/prioridade][RF005] doenca que dificulta resgate aumenta pontuacao', () => {
-  const semCondicao = calculatePriorityScoreFromInputs([{ tipoMobilidade: 'normal', tipoDeficiencia: 'nenhuma' }], 'R2');
+  const semCondicao = calculatePriorityScoreFromInputs([{ tipoMobilidade: 'normal', tipoDeficiencia: 'nenhuma' }], 'R1');
   const comCondicao = calculatePriorityScoreFromInputs([{
     tipoMobilidade: 'normal',
     tipoDeficiencia: 'nenhuma',
     necessitaMedicacao: true,
     observacao: 'Doenca respiratoria dificulta deslocamento em evacuacao'
-  }], 'R2');
+  }], 'R1');
 
   assert.ok(comCondicao > semCondicao);
   assert.equal(calculatePriorityFromInputs([{
@@ -308,7 +308,7 @@ test('[POST /familias/prioridade][RF005] doenca que dificulta resgate aumenta po
     tipoDeficiencia: 'nenhuma',
     necessitaMedicacao: true,
     observacao: 'Doenca respiratoria dificulta deslocamento em evacuacao'
-  }], 'R2'), 'media');
+  }], 'R1'), 'media');
 });
 
 test('[POST /familias/prioridade][RF005/RN07] R4 sem mobilidade gera alta', () => {
@@ -319,8 +319,8 @@ test('[POST /familias/prioridade][RF005/RN07] R3 sem mobilidade gera media', () 
   assert.equal(calculatePriorityFromInputs([{ tipoMobilidade: 'normal' }], 'R3'), 'media');
 });
 
-test('[POST /familias/prioridade][RF005/RN07] R1/R2 sem mobilidade gera baixa', () => {
-  assert.equal(calculatePriorityFromInputs([{ tipoMobilidade: 'normal' }], 'R2'), 'baixa');
+test('[POST /familias/prioridade][RF005/RN07] R1 sem mobilidade gera baixa', () => {
+  assert.equal(calculatePriorityFromInputs([{ tipoMobilidade: 'normal' }], 'R1'), 'baixa');
 });
 
 test('[POST /familias/prioridade][RF005] prioridade por payload considera responsavel', () => {

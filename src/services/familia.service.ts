@@ -46,7 +46,12 @@ export async function createFamilyAggregate(dto: CreateFamilyDto, actor?: Actor)
   assertAddressStartsRegistration(dto);
   assertManualLocationIsJustified(dto);
  await assertMembersHaveNoActiveResidence(dto);
-  return familyRepository.createFamilyAggregate(dto);
+  return familyRepository.createFamilyAggregate({
+    ...dto,
+    operadorNome: dto.operadorNome ?? actor?.operadorNome ?? null,
+    operadorCpf: dto.operadorCpf ?? actor?.operadorCpf ?? null,
+    idProfissional: dto.idProfissional ?? actor?.idProfissional
+  });
 }
 
 export async function syncOfflineFamilies(dto: { cadastros: CreateFamilyDto[] }, actor?: Actor): Promise<SyncFamiliesResult> {
@@ -364,18 +369,22 @@ export async function transferResidents(familyId: string, dto: TransferResidents
   await assertFamilyCanBeEdited(familyId);
 
   const idProfissional = dto.idProfissional ?? actor.idProfissional;
-  if (!idProfissional) throw createHttpError(400, 'idProfissional e obrigatorio para transferir moradores');
+  const auditoria = getAuditActor(actor, dto);
 
   try {
     const resultado = await familyRepository.transferResidentsByChief(familyId, {
       ...dto,
       idProfissional,
+      operadorNome: auditoria.operadorNome,
+      operadorCpf: auditoria.operadorCpf,
       motivoAlteracao: dto.motivoAlteracao || 'Transferencia de moradores entre moradias'
     });
 
     const history = await familyRepository.insertHistory({
       idMoradia: familyId,
-      idProfissional: String(idProfissional),
+      idProfissional: idProfissional ? String(idProfissional) : null,
+      operadorNome: auditoria.operadorNome,
+      operadorCpf: auditoria.operadorCpf,
       entidadeAlterada: 'VINCULO_MORADIA_PESSOA',
       campoAlterado: 'id_moradia',
       valorAnterior: familyId,
@@ -408,10 +417,11 @@ export async function updateResponsible(familyId: string, dto: UpdateFamilyDto, 
   if (chefe.id_pessoa) await familyRepository.updatePessoa(String(chefe.id_pessoa), responsavel);
   await familyRepository.updateChefe(String(chefe.id), responsavel);
   if (chefe.id_pessoa && responsavel.vulnerabilidade) await familyRepository.upsertVulnerability(chefe.id_pessoa, responsavel.vulnerabilidade);
+  await touchFamilyMetadata(familyId, dto, actor);
 
   const after = await getFamilyDetails(familyId);
   const history = await saveHistory(before, after, actor, dto.motivoAlteracao || 'Atualizacao do responsavel');
-  return { familia: await touchAndReloadFamily(familyId, dto), historicoAlteracao: history };
+  return { familia: after, historicoAlteracao: history };
 }
 
 export async function atualizarMembro(familiaId: string, membroId: string, dto: Partial<MemberDto & { vulnerabilidade: Partial<VulnerabilityDto> }>, ator: Actor) {
@@ -442,14 +452,15 @@ export async function updateResidence(familyId: string, dto: UpdateFamilyDto, ac
   if (dto.endereco) await familyRepository.updateEndereco(familyId, dto.endereco);
   if (dto.construcao) await familyRepository.updateConstrucao(familyId, dto.construcao);
   if (dto.avaliacaoRisco) await familyRepository.updateAvaliacaoRisco(familyId, dto.avaliacaoRisco);
+  await touchFamilyMetadata(familyId, dto, actor);
 
   const after = await getFamilyDetails(familyId);
   const history = await saveHistory(before, after, actor, dto.motivoAlteracao || 'Atualizacao da residencia');
-  return { familia: await touchAndReloadFamily(familyId, dto), historicoAlteracao: history };
+  return { familia: after, historicoAlteracao: history };
 }
 
 export async function registerRiskSigns(moradiaId: string, dto: UpdateFamilyDto & { foto?: PhotoDto }, actor?: Actor) {
-  // Sinais de risco podem atualizar a avaliacao e anexar uma foto classificada como sinal_risco.
+  // Sinais de risco atualizam a avaliacao; foto opcional fica apenas como anexo visual.
   await assertNoVersionConflict(moradiaId, dto);
   await familyRepository.upsertRiskAssessment(moradiaId, dto.avaliacaoRisco || {});
   if (dto.foto) await addPhoto(moradiaId, { ...dto.foto, tipo: 'sinal_risco' }, actor, false);
@@ -463,10 +474,16 @@ export async function updateFamilyAggregate(familyId: string, dto: UpdateFamilyD
   await assertFamilyCanBeEdited(familyId);
 
   const before = await getFamilyDetails(familyId);
-  const updated = await familyRepository.updateFamilyAggregate(familyId, dto);
+  const auditoria = getAuditActor(actor, dto);
+  const dtoComAuditoria = {
+    ...dto,
+    operadorNome: auditoria.operadorNome,
+    operadorCpf: auditoria.operadorCpf
+  };
+  const updated = await familyRepository.updateFamilyAggregate(familyId, dtoComAuditoria);
   const history = await saveHistory(before, updated, actor, dto.motivoAlteracao || 'Atualizacao de cadastro');
 
-  return { familia: await touchAndReloadFamily(familyId, dto, !dto.moradia), historicoAlteracao: history };
+  return { familia: await touchAndReloadFamily(familyId, dtoComAuditoria, !dto.moradia), historicoAlteracao: history };
 }
 
 export async function addAnimals(familyId: string, animais: AnimalDto[], actor?: Actor, metadata: UpdateFamilyDto | false = {}) {
@@ -507,12 +524,14 @@ export async function inactivateFamily(familyId: string, actor: Actor, motivo = 
   assertCanInactivate(actor.profile);
   const family = await getFamilyDetails(familyId);
   if (family.moradia.status === 'inativo') throw createHttpError(409, 'Familia ja esta inativa');
-  if (!actor.idProfissional) throw createHttpError(400, 'idProfissional e obrigatorio para registrar historico');
+  const auditoria = getAuditActor(actor);
 
   await familyRepository.updateMoradiaStatus(familyId, 'inativo');
   const history = await familyRepository.insertHistory({
     idMoradia: familyId,
-    idProfissional: String(actor.idProfissional),
+    idProfissional: actor.idProfissional ? String(actor.idProfissional) : null,
+    operadorNome: auditoria.operadorNome,
+    operadorCpf: auditoria.operadorCpf,
     entidadeAlterada: 'moradia',
     campoAlterado: 'status',
     valorAnterior: 'ativo',
@@ -562,8 +581,18 @@ function isUnsupportedOperation(tipo: unknown): boolean {
 }
 
 async function touchAndReloadFamily(familyId: string, dto: UpdateFamilyDto = {}, shouldTouch = true) {
-  if (shouldTouch) await familyRepository.touchMoradiaSyncMetadata(familyId, dto.clientMutationId);
+  if (shouldTouch) {
+    await familyRepository.touchMoradiaSyncMetadata(familyId, dto.clientMutationId, {
+      operadorNome: dto.operadorNome,
+      operadorCpf: dto.operadorCpf
+    });
+  }
   return getFamilyDetails(familyId);
+}
+
+async function touchFamilyMetadata(familyId: string, dto: UpdateFamilyDto, actor?: Actor) {
+  const auditoria = getAuditActor(actor, dto);
+  await familyRepository.touchMoradiaSyncMetadata(familyId, dto.clientMutationId, auditoria);
 }
 
 async function assertFamilyExists(familyId: string) {
@@ -607,16 +636,25 @@ function assertHealthPeriods(dto: HealthDto) {
 async function saveHistory(before: unknown, after: unknown, actor: Actor, motivoAlteracao: string): Promise<HistoryEntry[]> {
   const idMoradia = (after as { idMoradia?: string }).idMoradia;
   if (!idMoradia) return [];
-  if (!actor.idProfissional) throw createHttpError(400, 'idProfissional e obrigatorio para registrar historico');
+  const auditoria = getAuditActor(actor);
 
   // Auditoria e gerada por diferenca entre o agregado antes/depois.
   const entries = buildHistoryEntries(before, after, {
     idMoradia,
-    idProfissional: String(actor.idProfissional),
+    idProfissional: actor.idProfissional ? String(actor.idProfissional) : null,
+    operadorNome: auditoria.operadorNome,
+    operadorCpf: auditoria.operadorCpf,
     motivoAlteracao
   });
 
   return familyRepository.insertHistoryMany(entries);
+}
+
+function getAuditActor(actor?: Actor, dto?: UpdateFamilyDto | TransferResidentsDto): Pick<Actor, 'operadorNome' | 'operadorCpf'> {
+  return {
+    operadorNome: dto && 'operadorNome' in dto && dto.operadorNome !== undefined ? dto.operadorNome : actor?.operadorNome ?? null,
+    operadorCpf: dto && 'operadorCpf' in dto && dto.operadorCpf !== undefined ? dto.operadorCpf : actor?.operadorCpf ?? null
+  };
 }
 
 function priorityWeight(priority: string): number {

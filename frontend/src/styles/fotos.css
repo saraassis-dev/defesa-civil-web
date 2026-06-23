@@ -81,6 +81,28 @@
   margin: 0 0 18px;
 }
 
+.fotos-section-heading {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 18px;
+}
+
+.fotos-section-heading h1,
+.fotos-section-heading h2 {
+  margin-bottom: 0;
+}
+
+.fotos-required {
+  color: #e11111;
+  font-weight: 700;
+}
+
+.fotos-required-text {
+  color: #e11111;
+  font-size: 14px;
+  font-weight: 700;
+}
+
 .camera-card {
   width: 130px;
   height: 130px;
@@ -149,6 +171,125 @@
   gap: 20px;
 }
 
+.fotos-gps-section {
+  padding-bottom: 0;
+}
+
+.fotos-gps-card {
+  background: #ffffff;
+  border: 1px solid #c2cfdc;
+  border-radius: 8px;
+  box-shadow: 0 3px 10px rgba(0, 51, 106, 0.12);
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px;
+}
+
+.fotos-gps-card h2 {
+  margin-bottom: 0;
+}
+
+.fotos-gps-card p {
+  color: #000000;
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.fotos-gps-card small {
+  display: block;
+  color: #00336a;
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+.fotos-gps-coordenadas {
+  display: grid;
+  gap: 4px;
+}
+
+.fotos-gps-coordenadas p {
+  font-size: 16px;
+}
+
+.fotos-gps-coordenadas span {
+  color: #00336a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.fotos-gps-actions {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.fotos-gps-actions button {
+  min-width: 132px;
+  height: 40px;
+  background: #f7f7f6;
+  color: #004fa3;
+  border: 1px solid #004fa3;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.fotos-gps-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.fotos-gps-manual {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.fotos-gps-manual label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: #00336a;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.fotos-gps-manual input {
+  width: 100%;
+  height: 42px;
+  background: #c2cfdc;
+  border: 0;
+  border-radius: 8px;
+  color: #000000;
+  font-size: 16px;
+  font-weight: 500;
+  padding: 0 10px;
+}
+
+@media (max-width: 720px) {
+  .fotos-gps-card {
+    flex-direction: column;
+  }
+
+  .fotos-gps-actions {
+    width: 100%;
+  }
+
+  .fotos-gps-actions button {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .fotos-gps-manual {
+    grid-template-columns: 1fr;
+  }
+}
+
 .foto-card {
   display: grid;
   gap: 8px;
@@ -204,6 +345,30 @@
   width: 20px;
   height: 20px;
   accent-color: #00336a;
+}
+
+.grau-risco-fotos-field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 360px;
+  margin: 18px 0 0;
+  color: #00336a;
+}
+
+.grau-risco-fotos-field h2 {
+  margin: 0;
+}
+
+.grau-risco-fotos-field select {
+  min-height: 44px;
+  background: #eaf4f6;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+  color: #00336a;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 0 12px;
 }
 
 .observacoes-fotos-field {
@@ -352,6 +517,11 @@
 
   .sinais-risco-lista {
     padding-left: 0;
+  }
+
+  .grau-risco-fotos-field {
+    max-width: none;
+    margin-left: 0;
   }
 
   .fotos-actions {

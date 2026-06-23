@@ -36,6 +36,7 @@ type Cadastro = {
   pontoReferencia: string;
   email: string;
   possuiVeiculo: string;
+  grauRisco: string;
   nomeMae: string;
   nomePai: string;
   sexo: string;
@@ -52,10 +53,12 @@ type Cadastro = {
   lactante: string;
   tempoLactante: string;
   observacoes: string;
+  historicoOcorrencias: string;
+  observacoesSaude: string;
   prioridades: Prioridade[];
   fotos: Array<{ url: string; tipo: string }>;
   membrosFamilia: MembroFamilia[];
-  animais: Array<{ descricao: string; fotos: Array<{ url: string }> }>;
+  animais: Array<{ descricao: string; observacoes: string; fotos: Array<{ url: string }> }>;
 };
 
 function InfoField({
@@ -117,6 +120,7 @@ type DetalhesCadastroProps = {
   cadastroId?: string | null;
   onVoltar?: () => void;
   onEditar?: (id: string) => void;
+  onHistorico?: () => void;
   onArquivado?: () => void;
 };
 
@@ -159,6 +163,17 @@ function tipoPrioridade(value: unknown): Prioridade["tipo"] {
   return prioridade === "maxima" ? "maxima" : prioridade === "media" ? "media" : prioridade === "alta" ? "alta" : "baixa";
 }
 
+function formatarGrauRisco(value: unknown) {
+  const grau = String(value ?? "R1").trim().toUpperCase();
+  const labels: Record<string, string> = {
+    R1: "Sem risco",
+    R3: "Alto-R3",
+    R4: "Muito alto-R4",
+  };
+
+  return labels[grau] ?? "Nao informado";
+}
+
 function primeiraFotoAnimal(animal: any) {
   // Ajuste atual: aceita fotos vindas tanto do cadastro offline quanto do formato salvo no banco.
   if (typeof animal.fotoUrl === "string" && animal.fotoUrl) return animal.fotoUrl;
@@ -199,11 +214,20 @@ function formatarNomeSocialApelido(responsavel: any) {
   return partes.length ? partes.join(" / ") : "Não informado";
 }
 
+function juntarObservacoes(...valores: unknown[]) {
+  const partes = valores
+    .filter((valor) => valor !== null && valor !== undefined && String(valor).trim() !== "")
+    .map((valor) => String(valor).trim());
+
+  return partes.length ? partes.join("\n") : "Não informado";
+}
+
 function mapearFamiliaParaCadastro(familia: any): Cadastro {
   // Ajuste atual: converte GET /familias/:id para o formato que a tela de detalhes ja renderiza.
   const responsavel = familia.responsavel ?? {};
   const vulnerabilidade = responsavel.vulnerabilidade ?? {};
   const prioridade = familia.prioridadeEvacuacao ?? "baixa";
+  const fotos = Array.isArray(familia.fotos) ? familia.fotos : [];
 
   return {
     nomeCompleto: formatarValor(responsavel.nomeCompleto),
@@ -219,6 +243,7 @@ function mapearFamiliaParaCadastro(familia: any): Cadastro {
     possuiVeiculo: familia.moradia?.possuiVeiculo === null || familia.moradia?.possuiVeiculo === undefined
       ? "Não informado"
       : familia.moradia.possuiVeiculo ? "Sim" : "Não",
+    grauRisco: formatarGrauRisco(familia.construcao?.grauRisco ?? familia.construcao?.grau_risco ?? familia.moradia?.grauRisco),
     nomeMae: formatarValor(responsavel.nomeMae),
     nomePai: formatarValor(responsavel.nomePai),
     sexo: formatarValor(responsavel.sexo),
@@ -234,9 +259,24 @@ function mapearFamiliaParaCadastro(familia: any): Cadastro {
     tempoGestacao: formatarValor(vulnerabilidade.periodoGestacional),
     lactante: vulnerabilidade.lactante ? "Sim" : "Não",
     tempoLactante: formatarValor(vulnerabilidade.periodoAmamentacao),
-    observacoes: formatarValor(familia.avaliacaoRisco?.observacoes),
+    observacoes: juntarObservacoes(familia.avaliacaoRisco?.observacoes, familia.avaliacao_risco?.observacoes),
+    historicoOcorrencias: juntarObservacoes(
+      familia.avaliacaoRisco?.sinaisRisco,
+      familia.avaliacaoRisco?.sinais_risco,
+      familia.avaliacao_risco?.sinaisRisco,
+      familia.avaliacao_risco?.sinais_risco,
+      familia.avaliacaoRisco?.historicoOcorrencias,
+      familia.avaliacaoRisco?.historico_ocorrencias,
+      familia.avaliacao_risco?.historicoOcorrencias,
+      familia.avaliacao_risco?.historico_ocorrencias
+    ),
+    observacoesSaude: juntarObservacoes(
+      vulnerabilidade.observacao,
+      vulnerabilidade.observacoes,
+      vulnerabilidade.doencasCronicas
+    ),
     prioridades: [{ nome: formatarPrioridade(prioridade), tipo: tipoPrioridade(prioridade) }],
-    fotos: (familia.fotos ?? []).map((foto: any) => ({
+    fotos: fotos.map((foto: any) => ({
       url: foto.url,
       tipo: formatarValor(foto.tipo, "Foto"),
     })).filter((foto: { url: string }) => Boolean(foto.url)),
@@ -255,12 +295,13 @@ function mapearFamiliaParaCadastro(familia: any): Cadastro {
     })),
     animais: (familia.animais ?? []).map((animal: any) => ({
       descricao: `${formatarValor(animal.especie, "Animal")} | Porte ${formatarValor(animal.porte)}`,
+      observacoes: formatarValor(animal.observacoes),
       fotos: fotosAnimal(animal),
     })),
   };
 }
 
-export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onArquivado }: DetalhesCadastroProps) {
+export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onHistorico, onArquivado }: DetalhesCadastroProps) {
   const [cadastro, setCadastro] = useState<Cadastro | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
@@ -330,7 +371,7 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onArq
     try {
       setProcessandoAcao("exportar");
       setFeedbackAcao({ tipo: "info", texto: "Gerando relatório. Aguarde..." });
-      await baixarRelatorioCsv("relatorio-familias.csv");
+      await baixarRelatorioCsv(`relatorio-familia-${cadastroId}.csv`, { idMoradia: cadastroId, incluirInativos: "true" });
       setFeedbackAcao({ tipo: "sucesso", texto: "Relatório exportado com sucesso." });
     } catch (error) {
       console.error("Erro ao exportar relatório:", error);
@@ -380,6 +421,8 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onArq
               <InfoField label="Coordenadas" value={cadastro.coordenadas} />
               <InfoField label="Ponto de referência" value={cadastro.pontoReferencia} />
               <InfoField label="E-mail" value={cadastro.email} />
+              <InfoField label="Grau de risco da casa" value={cadastro.grauRisco} />
+              <InfoField label="Sinais de risco" value={cadastro.historicoOcorrencias} large />
               <InfoField label="Possui veículo?" value={cadastro.possuiVeiculo} />
             </div>
 
@@ -428,7 +471,8 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onArq
             <InfoField label="Tempo de gestação" value={cadastro.tempoGestacao} />
             <InfoField label="Lactante" value={cadastro.lactante} />
             <InfoField label="Tempo de lactante" value={cadastro.tempoLactante} />
-            <InfoField label="Doenças crônicas / Observações" value={cadastro.observacoes} large />
+            <InfoField label="Observacoes da saude" value={cadastro.observacoesSaude} large />
+            <InfoField label="Observacoes da avaliacao de risco" value={cadastro.observacoes} large />
           </section>
 
           <section className="familia-section">
@@ -470,6 +514,7 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onArq
             {cadastro.animais.map((animal, index) => (
               <article className="animal-card" key={`${animal.descricao}-${index}`} tabIndex={0}>
                 <strong>{animal.descricao}</strong>
+                <span>{animal.observacoes}</span>
                 <GaleriaFotos
                   fotos={animal.fotos}
                   indice={Math.min(indicesFotosAnimais[index] ?? 0, Math.max(animal.fotos.length - 1, 0))}
@@ -498,6 +543,10 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onArq
 
         <button type="button" onClick={editarCadastro} disabled={Boolean(processandoAcao) || !cadastroId}>
           Editar
+        </button>
+
+        <button type="button" onClick={onHistorico} disabled={Boolean(processandoAcao) || !cadastroId}>
+          {"Hist\u00f3rico"}
         </button>
 
         <button type="button" onClick={arquivarCadastro} disabled={Boolean(processandoAcao) || !cadastroId}>

@@ -1,7 +1,8 @@
 import api from "../services/api";
 
-export async function baixarRelatorioCsv(nomeArquivo = "relatorio-familias.csv") {
+export async function baixarRelatorioCsv(nomeArquivo = "relatorio-familias.csv", params: Record<string, any> = {}) {
   const resposta = await api.get("/relatorios/exportar", {
+    params,
     responseType: "blob",
   });
 
