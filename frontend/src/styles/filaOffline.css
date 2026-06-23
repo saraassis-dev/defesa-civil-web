@@ -47,21 +47,22 @@
 }
 
 .fila-offline-voltar {
-  width: 61px;
-  height: 57px;
+  min-width: 112px;
+  height: 44px;
   display: grid;
   place-items: center;
-  padding: 0;
+  padding: 0 18px;
   background: #00336a;
   border: 1px solid #ffffff;
   border-radius: 8px;
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 700;
   cursor: pointer;
 }
 
-.fila-offline-voltar img {
-  width: 61px;
-  height: 57px;
-  display: block;
+.fila-offline-voltar:hover {
+  background: #004b91;
 }
 
 .fila-offline-header {

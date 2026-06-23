@@ -153,3 +153,18 @@ select.campo-preenchido:-webkit-autofill {
   width: auto;
   object-fit: contain;
 }
+
+.cadastro-fluxo-topbar .cadastro-topbar-actions {
+  order: 1;
+  justify-content: flex-start;
+}
+
+.cadastro-fluxo-topbar .cadastro-etapas {
+  order: 2;
+}
+
+.cadastro-fluxo-topbar .visao-agente-logo-container {
+  order: 3;
+  justify-content: flex-end;
+  margin-left: auto;
+}

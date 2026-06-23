@@ -399,6 +399,19 @@ textarea {
     padding: 12px;
   }
 
+  .cadastro-fluxo-topbar .cadastro-topbar-actions {
+    order: 1;
+  }
+
+  .cadastro-fluxo-topbar .visao-agente-logo-container {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .cadastro-fluxo-topbar .cadastro-etapas {
+    order: 3;
+  }
+
   .cadastro-etapas,
   .composicao-etapas,
   .fotos-etapas,
@@ -485,28 +498,34 @@ textarea {
 
 @media (max-width: 640px) {
   .usuarios-topbar {
-    grid-template-columns: 1fr auto auto;
-    gap: 12px;
+    grid-template-columns: 50px minmax(0, 1fr) 50px 86px;
+    gap: 8px;
   }
 
   .usuarios-logo {
-    grid-column: 1 / -1;
+    grid-column: auto;
+    justify-self: end;
+    transform: scale(0.72);
+    transform-origin: right center;
   }
 
   .usuarios-voltar,
   .usuarios-filtrar,
-  .detalhes-voltar,
-  .visao-agente-voltar,
-  .fila-offline-voltar {
+  .detalhes-voltar {
     width: 50px;
     height: 48px;
   }
 
+  .visao-agente-voltar,
+  .fila-offline-voltar {
+    min-width: 96px;
+    height: 40px;
+    font-size: 16px;
+  }
+
   .usuarios-voltar img,
   .usuarios-filtrar img,
-  .detalhes-voltar img,
-  .visao-agente-voltar img,
-  .fila-offline-voltar img {
+  .detalhes-voltar img {
     width: 100%;
     height: 100%;
   }

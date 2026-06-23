@@ -1,6 +1,5 @@
 ﻿import { useEffect, useState } from "react";
 import pesquisarIcone from "../../assets/pesquisar.svg";
-import setaIcone from "../../assets/seta.svg";
 import api from "../../services/api";
 import { OfflineService } from "../../services/offline.service";
 import "../../styles/visaoGeralAgente.css";
@@ -203,8 +202,8 @@ export default function VisaoGeralAgente({ onVoltar, onNovoCadastro, onFilaOffli
   return (
     <main className="visao-agente-page">
       <header className="visao-agente-topbar">
-        <button className="visao-agente-voltar" type="button" onClick={onVoltar} aria-label="Voltar">
-          <img src={setaIcone} alt="" aria-hidden="true" />
+        <button className="visao-agente-voltar" type="button" onClick={onVoltar}>
+          Voltar
         </button>
 
         <div className="visao-agente-logo-container">
