@@ -4402,8 +4402,16 @@ O mapeamento foi revisado contra a Matriz RF → RN → Endpoint da seção 3.1.
 ## 5.2. Testes de usabilidade (sprint 5)
 
 Nesta subseção, são apresentados os testes de usabilidade realizados na aplicação web GeoRisco, desenvolvida para apoiar as atividades da Defesa Civil no cadastro, consulta e gerenciamento de informações sobre famílias e residências localizadas em áreas de risco.
+
 Os testes de usabilidade constituem uma etapa importante da validação da aplicação, pois permitem avaliar se a interface atende às necessidades dos usuários de forma clara, acessível e eficiente. Enquanto os testes técnicos verificam o funcionamento das funcionalidades, os testes de usabilidade investigam a experiência real de uso do sistema, identificando dificuldades de navegação, problemas de compreensão e possíveis barreiras durante a realização das tarefas.
+
 Os testes tiveram como objetivo avaliar aspectos como facilidade de uso, navegação, estética visual, acessibilidade e clareza das informações apresentadas. Dessa forma, buscou-se identificar possíveis dificuldades nas principais funcionalidades da plataforma e levantar oportunidades de melhoria para tornar a aplicação mais intuitiva e eficiente.
+
+Para a realização da avaliação, foi adotada a metodologia de testes de guerrilha. Essa abordagem consiste em sessões rápidas e práticas, nas quais participantes realizam tarefas reais no sistema enquanto suas ações, dúvidas, dificuldades e percepções são observadas. A metodologia foi escolhida por possibilitar a obtenção de feedbacks diretos em um ambiente acessível, contribuindo para a identificação de problemas de usabilidade de forma ágil.
+
+Os testes foram realizados presencialmente no campus do Instituto de Tecnologia e Liderança (Inteli), em dois períodos distintos. A primeira rodada contou com cinco participantes e teve como objetivo identificar dificuldades, sugestões e pontos de melhoria relacionados ao uso da plataforma. Após a análise dos resultados e a implementação de ajustes prioritários, foi realizada uma segunda rodada com quatro participantes, buscando validar se as melhorias contribuíram para uma experiência mais clara, acessível e fluida.
+
+Os resultados estão organizados nas subseções a seguir. A seção 5.2.1 apresenta os resultados da primeira rodada de testes de guerrilha, enquanto a seção 5.2.2 apresenta a segunda rodada, realizada após os ajustes identificados inicialmente.
 
 ### 5.2.1. Relatório de testes de guerrilha
 
