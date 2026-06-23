@@ -165,6 +165,10 @@ export default function EditarAnimal({
   const [erro, setErro] = useState("");
 
   useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, []);
+
+  useEffect(() => {
     return aplicarEstadoVisualCampos(".editar-animal-page");
   }, [especie, porte, quantidade, observacoes]);
 
@@ -276,7 +280,7 @@ export default function EditarAnimal({
         <h1>{animalEditando ? "Editar animal" : "Adicionar animal"}</h1>
 
         <label className="editar-animal-field">
-          <span>Espécie *</span>
+          <span>Espécie <strong className="editar-animal-required">*</strong><span className="editar-animal-required-text">Campo obrigatório</span></span>
 
           <select
             value={especie}
@@ -315,7 +319,7 @@ export default function EditarAnimal({
         </fieldset>
 
         <label className="editar-animal-field">
-          <span>Quantidade *</span>
+          <span>Quantidade <strong className="editar-animal-required">*</strong><span className="editar-animal-required-text">Campo obrigatório</span></span>
 
           <input
             type="number"
@@ -348,9 +352,8 @@ export default function EditarAnimal({
             ref={inputCameraRef}
             className="editar-animal-input-arquivo"
             type="file"
-            accept="image/jpeg,image/png"
+            accept="image/*"
             capture="environment"
-            multiple
             onChange={lidarComSelecaoDeFoto}
           />
 
@@ -365,14 +368,12 @@ export default function EditarAnimal({
 
           <div className="editar-animal-fotos-grid">
             <div className="editar-animal-captura">
-              <div className="editar-animal-camera" aria-hidden="true">
-                <span />
-              </div>
-
               <button
+                className="editar-animal-tirar-foto"
                 type="button"
                 onClick={() => inputCameraRef.current?.click()}
               >
+                <span className="camera-icon" aria-hidden="true" />
                 Tirar Foto
               </button>
 

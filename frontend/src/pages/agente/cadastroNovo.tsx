@@ -1,6 +1,6 @@
 ﻿import { useEffect } from "react";
 import { aplicarEstadoVisualCampos } from "../../helpers/camposVisuais.helper";
-import { formatarCep, formatarCpf, formatarDataNascimento, formatarTelefone, somenteDigitos } from "../../helpers/mascaras.helper";
+import { formatarCep, formatarCpf, formatarDataNascimento, formatarMoedaRealInput, formatarTelefone, somenteDigitos } from "../../helpers/mascaras.helper";
 import { useState } from "react";
 import { getCurrentLocation } from "../../helpers/geolocation.helper";
 import "../../styles/cadastroNovo.css";
@@ -12,6 +12,7 @@ type CadastroNovoProps = {
   onCancelar?: () => void;
   onProximo?: () => void;
   onIrFotos?: () => void;
+  onSalvarCadastro?: () => void;
 };
 
 // ALTERADO APENAS AQUI: Adaptação estrutural para a logo unificada global
@@ -40,13 +41,6 @@ function possuiCoordenadasValidas(coordenadas: any) {
     latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180;
 }
 
-function formatarRenda(valor: string) {
-  const limpo = valor.replace(/[^\d,]/g, "");
-  const [inteiro, decimal = ""] = limpo.split(",");
-  const temVirgula = limpo.includes(",");
-  return temVirgula ? `${inteiro},${decimal.slice(0, 2)}` : inteiro;
-}
-
 function formatarEstado(valor: string) {
   return valor
     .normalize("NFD")
@@ -56,7 +50,7 @@ function formatarEstado(valor: string) {
     .toUpperCase();
 }
 
-export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onProximo, onIrFotos }: CadastroNovoProps) {
+export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onProximo, onIrFotos, onSalvarCadastro }: CadastroNovoProps) {
   const [mensagemGps, setMensagemGps] = useState(
     possuiCoordenadasValidas(dados.endereco.coordenadas)
       ? "Localização sincronizada e pronta para o cadastro."
@@ -96,22 +90,10 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
   };
 
   function avancarParaFamilia() {
-    if (!possuiCoordenadasValidas(dados.endereco.coordenadas)) {
-      setErroGps(true);
-      setMensagemGps("A localização é obrigatória. Sincronize o GPS ou informe as coordenadas manualmente para continuar.");
-      document.querySelector(".cadastro-gps-card")?.scrollIntoView({ behavior: "smooth", block: "center" });
-      return;
-    }
     onProximo?.();
   }
 
   function irParaFotos() {
-    if (!possuiCoordenadasValidas(dados.endereco.coordenadas)) {
-      setErroGps(true);
-      setMensagemGps("A localização é obrigatória. Sincronize o GPS ou informe as coordenadas manualmente para continuar.");
-      document.querySelector(".cadastro-gps-card")?.scrollIntoView({ behavior: "smooth", block: "center" });
-      return;
-    }
     onIrFotos?.();
   }
 
@@ -210,6 +192,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
           <button className="cancelar" type="button" onClick={onCancelar}>Cancelar</button>
           <button type="button" onClick={onCancelar}>Voltar</button>
           <button type="button" onClick={avancarParaFamilia}>Avançar</button>
+          <button className="salvar-cadastro" type="button" onClick={onSalvarCadastro}>Salvar cadastro</button>
         </div>
       </header>
 
@@ -457,13 +440,13 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               </select>
             </label>
             <label className="cadastro-field">
-              <span>Renda Bruta Mensal (R$)</span>
+              <span>Renda Bruta Mensal</span>
               <input
                 type="text"
                 inputMode="decimal"
-                value={dados.responsavel.renda}
-                placeholder="2500,00"
-                onChange={(e) => mudarCampoSubObjeto("responsavel", "renda", formatarRenda(e.target.value))}
+                value={formatarMoedaRealInput(dados.responsavel.renda)}
+                placeholder="R$ 0,00"
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "renda", formatarMoedaRealInput(e.target.value))}
               />
             </label>
             <label className="cadastro-field">

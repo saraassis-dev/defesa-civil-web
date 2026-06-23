@@ -135,6 +135,13 @@
   border-color: #f1a36c;
 }
 
+.cadastro-topbar-actions > button.salvar-cadastro,
+.cadastro-topbar-actions > button:last-child {
+  color: #ffffff;
+  background: #dc762f;
+  border-color: #f1a36c;
+}
+
 .cadastro-topbar-actions > button:disabled {
   cursor: not-allowed;
   opacity: 0.65;

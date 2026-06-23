@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import iconeLogo from "../../assets/iconeLogoBranco.svg";
+import { formatarMoedaReal } from "../../helpers/mascaras.helper";
 import { baixarRelatorioCsv } from "../../helpers/relatorio.helper";
 import api from "../../services/api";
 import "../../styles/detalhesCadastro.css";
@@ -536,7 +537,7 @@ function mapearFamiliaParaCadastro(familia: any): Cadastro {
     nomeMae: formatarValor(responsavel.nomeMae),
     nomePai: formatarValor(responsavel.nomePai),
     sexo: formatarEnum(responsavel.sexo),
-    renda: formatarValor(responsavel.renda),
+    renda: formatarMoedaReal(responsavel.renda) || "Não informado",
     escolaridade: formatarEnum(responsavel.escolaridade),
     nis: formatarValor(responsavel.nis),
     statusVida: formatarEnum(responsavel.statusVida),
@@ -584,7 +585,7 @@ function mapearFamiliaParaCadastro(familia: any): Cadastro {
       documento: formatarValor(membro.cpf),
       sexo: formatarEnum(membro.sexo),
       escolaridade: formatarEnum(membro.escolaridade),
-      renda: formatarValor(membro.renda),
+      renda: formatarMoedaReal(membro.renda) || "Não informado",
       statusVida: formatarEnum(membro.statusVida),
       mobilidade: formatarEnum(membro.vulnerabilidade?.tipoMobilidade),
       deficiencia: formatarEnum(membro.vulnerabilidade?.tipoDeficiencia),

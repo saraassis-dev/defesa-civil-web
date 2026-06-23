@@ -1,6 +1,6 @@
 ﻿import { useState, useEffect } from "react";
 import { aplicarEstadoVisualCampos } from "../../helpers/camposVisuais.helper";
-import { dataNascimentoParaISO, dataNascimentoValida, formatarCpf, formatarDataNascimento, limparCpf } from "../../helpers/mascaras.helper";
+import { dataNascimentoParaISO, dataNascimentoValida, formatarCpf, formatarDataNascimento, formatarMoedaRealInput, limparCpf, normalizarMoedaRealParaNumero } from "../../helpers/mascaras.helper";
 import "../../styles/editarMembro.css";
 import logoSecundaria from "../../../../assets/logosecundaria.svg";
 
@@ -103,13 +103,6 @@ function LogoTopo() {
   );
 }
 
-function formatarRenda(valor: string) {
-  const limpo = valor.replace(/[^\d,]/g, "");
-  const [inteiro, decimal = ""] = limpo.split(",");
-  const temVirgula = limpo.includes(",");
-  return temVirgula ? `${inteiro},${decimal.slice(0, 2)}` : inteiro;
-}
-
 export default function EditarMembro({
   modo = "editar",
   dados,
@@ -129,6 +122,7 @@ export default function EditarMembro({
   const [dataNascimento, setDataNascimento] = useState("");
   const [parentesco, setParentesco] = useState("");
   const [escolaridade, setEscolaridade] = useState("");
+  const [erro, setErro] = useState("");
 
   // Estados para as opções de seleção única (Radio Buttons)
   const [sexo, setSexo] = useState("Feminino");
@@ -140,7 +134,7 @@ export default function EditarMembro({
       setNomeSocial(membroEditando.nomeSocial || membroEditando.nome_social || "");
       setApelido(membroEditando.apelido || "");
       setCpf(formatarCpf(membroEditando.cpf || ""));
-      setRenda(membroEditando.renda ? String(membroEditando.renda).replace(".", ",") : "");
+      setRenda(formatarMoedaRealInput(membroEditando.renda ?? ""));
       setDataNascimento(formatarDataNascimento(membroEditando.dataNascimento || membroEditando.data_nascimento || ""));
       setParentesco(normalizarParentesco(membroEditando.parentesco));
       setEscolaridade(membroEditando.escolaridade || "");
@@ -171,8 +165,22 @@ export default function EditarMembro({
   const lidarComSalvar = (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!nomeCompleto.trim() || !dataNascimentoValida(dataNascimento) || !parentesco.trim()) {
-      alert("Por favor, preencha todos os campos obrigatórios (*)");
+    const camposFaltando: string[] = [];
+    const camposInvalidos: string[] = [];
+
+    if (!nomeCompleto.trim()) camposFaltando.push("nome completo");
+    if (!dataNascimento.trim()) {
+      camposFaltando.push("data de nascimento");
+    } else if (!dataNascimentoValida(dataNascimento)) {
+      camposInvalidos.push("data de nascimento deve seguir o formato dd/mm/aaaa e ser uma data real");
+    }
+    if (!parentesco.trim()) camposFaltando.push("parentesco");
+
+    if (camposFaltando.length || camposInvalidos.length) {
+      setErro([
+        camposFaltando.length ? `Campos obrigatórios faltando: ${camposFaltando.join(", ")}.` : "",
+        camposInvalidos.length ? `Campos inválidos: ${camposInvalidos.join("; ")}.` : "",
+      ].filter(Boolean).join(" "));
       return;
     }
 
@@ -183,7 +191,7 @@ export default function EditarMembro({
       nomeSocial: nomeSocial.trim() || null,
       apelido: apelido.trim() || null,
       cpf: limparCpf(cpf) || null,
-      renda: Number(renda.replace(",", ".")) || 0,
+      renda: normalizarMoedaRealParaNumero(renda) ?? 0,
       dataNascimento: dataNascimentoParaISO(dataNascimento),
       parentesco: normalizarParentesco(parentesco),
       escolaridade: escolaridade.trim() || null,
@@ -205,6 +213,8 @@ export default function EditarMembro({
       listaMembrosAtualizada[indiceMembroEditando] = moradorTratado;
       onAtualizarDados({ membros: listaMembrosAtualizada });
     }
+
+    setErro("");
 
     // Retorna para a tela de Composição Familiar atualizada
     if (onSalvar) onSalvar();
@@ -275,7 +285,7 @@ export default function EditarMembro({
 
         <label className="editar-membro-field">
           <span>Renda</span>
-          <input type="text" inputMode="decimal" value={renda} onChange={(e) => setRenda(formatarRenda(e.target.value))} placeholder="2500,00" />
+          <input type="text" inputMode="decimal" value={formatarMoedaRealInput(renda)} onChange={(e) => setRenda(formatarMoedaRealInput(e.target.value))} placeholder="R$ 0,00" />
         </label>
 
         <label className="editar-membro-field">
@@ -314,6 +324,8 @@ export default function EditarMembro({
             ))}
           </select>
         </label>
+
+        {erro ? <p className="editar-membro-erro" role="alert">{erro}</p> : null}
 
         {/* Ações */}
         <footer className="editar-membro-actions">

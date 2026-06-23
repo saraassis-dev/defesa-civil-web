@@ -8,6 +8,7 @@ type ComposicaoFamiliarProps = {
   onVoltar?: () => void;
   onCancelar?: () => void;
   onProximo?: () => void;
+  onSalvarCadastro?: () => void;
   onAdicionarMembro?: () => void;
   onEditarMembro?: (indice?: number) => void;
   onEditarAnimal?: (indice?: number) => void;
@@ -59,6 +60,7 @@ export default function ComposicaoFamiliar({
   onVoltar,
   onCancelar,
   onProximo,
+  onSalvarCadastro,
   onAdicionarMembro,
   onEditarMembro,
   onEditarAnimal,
@@ -224,6 +226,7 @@ export default function ComposicaoFamiliar({
           <button className="cancelar" type="button" onClick={onCancelar}>Cancelar</button>
           <button type="button" onClick={onVoltar}>Voltar</button>
           <button type="button" onClick={onProximo}>Avançar</button>
+          <button className="salvar-cadastro" type="button" onClick={onSalvarCadastro}>Salvar cadastro</button>
         </div>
       </header>
 

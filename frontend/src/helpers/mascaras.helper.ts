@@ -28,6 +28,61 @@ export function formatarCep(valor: string) {
   return `${digitos.slice(0, 5)}-${digitos.slice(5)}`;
 }
 
+export function formatarMoedaReal(valor: unknown) {
+  const texto = String(valor ?? "").trim();
+  if (!texto) return "";
+
+  const numero = typeof valor === "number"
+    ? valor
+    : Number(
+      texto
+        .replace(/\s/g, "")
+        .replace("R$", "")
+        .replace(/\./g, "")
+        .replace(",", ".")
+    );
+
+  if (!Number.isFinite(numero)) return texto;
+
+  return new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+  }).format(numero);
+}
+
+export function formatarMoedaRealInput(valor: unknown) {
+  if (typeof valor === "number") return formatarMoedaReal(valor);
+
+  const digitos = somenteDigitos(String(valor ?? ""));
+  if (!digitos) return "";
+
+  const centavos = Number(digitos) / 100;
+  return formatarMoedaReal(centavos);
+}
+
+export function normalizarMoedaRealParaNumero(valor: unknown) {
+  if (valor === null || valor === undefined || valor === "") return null;
+  if (typeof valor === "number") return Number.isFinite(valor) ? valor : null;
+
+  const texto = String(valor).trim();
+  if (!texto) return null;
+
+  const numero = Number(
+    texto
+      .replace(/\s/g, "")
+      .replace("R$", "")
+      .replace(/\./g, "")
+      .replace(",", ".")
+  );
+
+  return Number.isFinite(numero) ? numero : null;
+}
+
+export function moedaRealValida(valor: unknown) {
+  if (valor === null || valor === undefined || valor === "") return true;
+  return normalizarMoedaRealParaNumero(valor) !== null;
+}
+
 export function formatarDataNascimento(valor: string) {
   const texto = String(valor ?? "").trim();
 
