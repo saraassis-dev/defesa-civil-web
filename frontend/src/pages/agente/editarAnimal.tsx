@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+﻿import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import iconeLogo from "../../assets/iconeLogoBranco.svg";
 import { aplicarEstadoVisualCampos } from "../../helpers/camposVisuais.helper";
 import "../../styles/editarAnimal.css";
@@ -43,7 +43,7 @@ const portes = [
   { label: "Pequeno", value: "pequeno" },
   { label: "Médio", value: "medio" },
   { label: "Grande", value: "grande" },
-  // Ajuste atual: usa o mesmo literal aceito pelo backend e pelo banco.
+  // Usa o mesmo literal aceito pelo backend e pelo banco.
   { label: "Não se aplica", value: "nao_aplicavel" },
 ];
 
@@ -120,7 +120,7 @@ function normalizarPorteInicial(valor?: string) {
     return "pequeno";
   }
 
-  if (valorNormalizado === "medio" || valorNormalizado === "médio") {
+  if (valorNormalizado === "medio" || valorNormalizado === "medio") {
     return "medio";
   }
 
@@ -139,8 +139,9 @@ export default function EditarAnimal({
   onCancelar,
   onSalvar,
 }: EditarAnimalProps) {
-  const inputCameraRef = useRef<HTMLInputElement>(null);
   const inputGaleriaRef = useRef<HTMLInputElement>(null);
+  const videoCameraRef = useRef<HTMLVideoElement>(null);
+  const streamCameraRef = useRef<MediaStream | null>(null);
 
   const [especie, setEspecie] = useState(
     normalizarEspecieInicial(animalEditando?.especie ?? animalEditando?.tipo)
@@ -163,10 +164,106 @@ export default function EditarAnimal({
   );
 
   const [erro, setErro] = useState("");
+  const [cameraAberta, setCameraAberta] = useState(false);
+  const [abrindoCamera, setAbrindoCamera] = useState(false);
+  const [erroCamera, setErroCamera] = useState("");
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, []);
 
   useEffect(() => {
     return aplicarEstadoVisualCampos(".editar-animal-page");
   }, [especie, porte, quantidade, observacoes]);
+
+  useEffect(() => {
+    return () => pararCamera();
+  }, []);
+
+  function pararCamera() {
+    streamCameraRef.current?.getTracks().forEach((track) => track.stop());
+    streamCameraRef.current = null;
+  }
+
+  async function abrirCamera() {
+    setErro("");
+    setErroCamera("");
+    setCameraAberta(true);
+    setAbrindoCamera(true);
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setErroCamera("Este navegador não permite abrir a câmera diretamente. Tente acessar por HTTPS ou pelo celular.");
+      setAbrindoCamera(false);
+      return;
+    }
+
+    try {
+      pararCamera();
+
+      let stream: MediaStream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: false,
+        });
+      } catch {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: false,
+        });
+      }
+
+      streamCameraRef.current = stream;
+
+      requestAnimationFrame(() => {
+        if (videoCameraRef.current) {
+          videoCameraRef.current.srcObject = stream;
+          void videoCameraRef.current.play();
+        }
+      });
+    } catch {
+      setErroCamera("Não foi possível abrir a câmera. Verifique a permissão do navegador e se existe uma câmera disponível.");
+    } finally {
+      setAbrindoCamera(false);
+    }
+  }
+
+  function fecharCamera() {
+    pararCamera();
+    setCameraAberta(false);
+    setErroCamera("");
+  }
+
+  function capturarFotoDaCamera() {
+    const video = videoCameraRef.current;
+    if (!video || video.videoWidth === 0 || video.videoHeight === 0) {
+      setErroCamera("A câmera ainda está carregando. Aguarde a imagem aparecer antes de capturar.");
+      return;
+    }
+
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    const contexto = canvas.getContext("2d");
+    if (!contexto) {
+      setErroCamera("Não foi possível capturar a imagem da câmera.");
+      return;
+    }
+
+    contexto.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    const novaFoto: FotoAnimal = {
+      id: gerarId(),
+      nomeArquivo: `foto-animal-camera-${new Date().toISOString().replace(/[:.]/g, "-")}.jpg`,
+      url: canvas.toDataURL("image/jpeg", 0.92),
+      anexadaEm: new Date().toISOString(),
+    };
+
+    setFotos((fotosAtuais) => [...fotosAtuais, novaFoto]);
+    setErro("");
+    fecharCamera();
+  }
 
   async function lidarComSelecaoDeFoto(event: ChangeEvent<HTMLInputElement>) {
     const arquivos = Array.from(event.target.files ?? []);
@@ -276,7 +373,7 @@ export default function EditarAnimal({
         <h1>{animalEditando ? "Editar animal" : "Adicionar animal"}</h1>
 
         <label className="editar-animal-field">
-          <span>Espécie *</span>
+          <span>Espécie <strong className="editar-animal-required">*</strong><span className="editar-animal-required-text">Campo obrigatório</span></span>
 
           <select
             value={especie}
@@ -315,7 +412,7 @@ export default function EditarAnimal({
         </fieldset>
 
         <label className="editar-animal-field">
-          <span>Quantidade *</span>
+          <span>Quantidade <strong className="editar-animal-required">*</strong><span className="editar-animal-required-text">Campo obrigatório</span></span>
 
           <input
             type="number"
@@ -345,16 +442,6 @@ export default function EditarAnimal({
           <h2 id="editar-animal-fotos-title">Fotos do animal</h2>
 
           <input
-            ref={inputCameraRef}
-            className="editar-animal-input-arquivo"
-            type="file"
-            accept="image/jpeg,image/png"
-            capture="environment"
-            multiple
-            onChange={lidarComSelecaoDeFoto}
-          />
-
-          <input
             ref={inputGaleriaRef}
             className="editar-animal-input-arquivo"
             type="file"
@@ -365,14 +452,12 @@ export default function EditarAnimal({
 
           <div className="editar-animal-fotos-grid">
             <div className="editar-animal-captura">
-              <div className="editar-animal-camera" aria-hidden="true">
-                <span />
-              </div>
-
               <button
+                className="editar-animal-tirar-foto"
                 type="button"
-                onClick={() => inputCameraRef.current?.click()}
+                onClick={abrirCamera}
               >
+                <span className="camera-icon" aria-hidden="true" />
                 Tirar Foto
               </button>
 
@@ -395,8 +480,8 @@ export default function EditarAnimal({
               ) : (
                 fotos.map((foto) => (
                   <div className="editar-animal-preview" key={foto.id}>
-                    <button type="button" onClick={() => excluirFoto(foto.id)}>
-                      Excluir
+                    <button className="editar-animal-excluir-foto" type="button" onClick={() => excluirFoto(foto.id)} aria-label="Excluir foto do animal">
+                      <span className="material-symbols-outlined" aria-hidden="true">delete</span>
                     </button>
 
                     <img
@@ -427,6 +512,28 @@ export default function EditarAnimal({
           </button>
         </footer>
       </form>
+
+      {cameraAberta ? (
+        <div className="editar-animal-camera-modal" role="dialog" aria-modal="true" aria-label="Câmera para foto do animal">
+          <div className="editar-animal-camera-conteudo">
+            <div className="editar-animal-camera-topo">
+              <h2>Tirar foto do animal</h2>
+              <button type="button" onClick={fecharCamera} aria-label="Fechar câmera">×</button>
+            </div>
+
+            <div className="editar-animal-camera-preview">
+              <video ref={videoCameraRef} autoPlay playsInline muted />
+              {abrindoCamera ? <span>Abrindo câmera...</span> : null}
+              {erroCamera ? <p>{erroCamera}</p> : null}
+            </div>
+
+            <div className="editar-animal-camera-acoes">
+              <button type="button" onClick={fecharCamera}>Cancelar</button>
+              <button type="button" onClick={capturarFotoDaCamera} disabled={abrindoCamera}>Capturar foto</button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </main>
   );
 }

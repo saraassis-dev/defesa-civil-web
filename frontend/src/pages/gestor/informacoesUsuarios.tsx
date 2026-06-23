@@ -1,9 +1,7 @@
 ﻿import { useState, useEffect } from "react";
 import filtroIcone from "../../assets/filtro.svg";
-import iconeLogo from "../../assets/iconeLogoBranco.svg";
 import pesquisarIcone from "../../assets/pesquisar.svg";
-import setaIcone from "../../assets/seta.svg";
-import vetorFiltro from "../../assets/vetorFiltro.svg";
+import logoSecundaria from "../../../../assets/logosecundaria.svg";
 import { baixarRelatorioCsv } from "../../helpers/relatorio.helper";
 import api from "../../services/api";
 import "../../styles/informacoesUsuarios.css";
@@ -28,6 +26,39 @@ const prioridadeLabel: Record<Prioridade, string> = {
   baixa: "Baixa",
 };
 
+const filtrosEstrutura = [
+  { nome: "Idosos", color: "#109d47", tamanho: "grande", chave: "idosos" },
+  { nome: "Tipo de construção", color: "#743814", chave: "construcao" },
+  { nome: "Grau de risco", color: "#a92f2f", chave: "grauRisco" },
+  { nome: "Crianças", color: "#7628ae", tamanho: "grande", chave: "criancas" },
+  { nome: "Cadastro ativo", color: "#176b36", chave: "ativos" },
+  { nome: "Inativos/arquivados", color: "#000000", chave: "inativos" },
+  { nome: "PCD", color: "#cb733f", tamanho: "grande", chave: "pcd" },
+  { nome: "Período de Cadastro", color: "#858283", tamanho: "grande", chave: "periodo" },
+  { nome: "Mobilidade reduzida", color: "#7a1c1c", chave: "mobilidade" },
+  { nome: "Gestante / Lactante", color: "#c13c8c", chave: "gestante" },
+  { nome: "Chefe de Família", color: "#c13c3e", chave: "chefe" },
+  { nome: "A-Z", color: "#00336a", tamanho: "grande", chave: "az" },
+];
+
+const filtroLabels = filtrosEstrutura.reduce<Record<string, string>>((acc, filtro) => {
+  acc[filtro.chave] = filtro.nome;
+  return acc;
+}, {});
+
+const filtroCores = filtrosEstrutura.reduce<Record<string, string>>((acc, filtro) => {
+  acc[filtro.chave] = filtro.color;
+  return acc;
+}, {});
+
+function criarFiltrosVazios(): Record<string, boolean> {
+  // Mantém o estado dos filtros alinhado com a lista visual declarada acima.
+  return filtrosEstrutura.reduce<Record<string, boolean>>((acc, filtro) => {
+    acc[filtro.chave] = false;
+    return acc;
+  }, {});
+}
+
 function formatarDataRegistro(valor: unknown): string {
   if (!valor) return "Não informado";
 
@@ -39,38 +70,40 @@ function formatarDataRegistro(valor: unknown): string {
 
 function FiltroPopup({
   onClose,
+  onFiltrar,
   filtrosAtivos,
   onAlternarFiltro,
+  onLimparFiltros,
   dataInicio,
   setDataInicio,
   dataFim,
   setDataFim,
+  tipoConstrucao,
+  setTipoConstrucao,
+  grauRisco,
+  setGrauRisco,
 }: {
   onClose: () => void;
+  onFiltrar: () => void;
   filtrosAtivos: Record<string, boolean>;
   onAlternarFiltro: (nome: string) => void;
+  onLimparFiltros: () => void;
   dataInicio: string;
   setDataInicio: (data: string) => void;
   dataFim: string;
   setDataFim: (data: string) => void;
+  tipoConstrucao: string;
+  setTipoConstrucao: (tipo: string) => void;
+  grauRisco: string;
+  setGrauRisco: (grau: string) => void;
 }) {
-  const filtrosEstrutura = [
-    { nome: "Idosos", color: "#109d47", tamanho: "grande", chave: "idosos" },
-    { nome: "Tipo de construção", color: "#743814", chave: "construcao" },
-    { nome: "Crianças", color: "#7628ae", tamanho: "grande", chave: "criancas" },
-    { nome: "Desativados", color: "#000000", chave: "desativados" },
-    { nome: "PCD", color: "#cb733f", tamanho: "grande", chave: "pcd" },
-    { nome: "Período de Cadastro", color: "#858283", tamanho: "grande", chave: "periodo" },
-    { nome: "Mobilidade reduzida", color: "#7a1c1c", chave: "mobilidade" },
-    { nome: "Gestante / Lactante", color: "#c13c8c", chave: "gestante" },
-    { nome: "Chefe de Família", color: "#c13c3e", chave: "chefe" },
-  ];
-
   return (
     <div className="filtro-overlay" role="dialog" aria-modal="true" aria-labelledby="filtro-titulo">
       <section className="filtro-popup">
         <div className="filtro-header">
-          <img className="filtro-header-icon" src={vetorFiltro} alt="" aria-hidden="true" />
+          <button className="filtro-limpar-button" type="button" onClick={onLimparFiltros} aria-label="Limpar filtros">
+            Limpar
+          </button>
           <h2 id="filtro-titulo">Filtrar por</h2>
           <button className="filtro-fechar" type="button" onClick={onClose} aria-label="Fechar filtros">
             x
@@ -81,6 +114,8 @@ function FiltroPopup({
           {filtrosEstrutura.map((filtro) => {
             const isActive = filtrosAtivos[filtro.chave] || false;
             const isPeriodo = filtro.chave === "periodo";
+            const isConstrucao = filtro.chave === "construcao";
+            const isGrauRisco = filtro.chave === "grauRisco";
 
             return (
               <div
@@ -111,7 +146,7 @@ function FiltroPopup({
                       gap: "8px",
                       padding: "8px",
                       background: "#f0f0f0",
-                      borderRadius: "8px",
+                      borderRadius: "var(--raio-caixa)",
                       border: `1px solid ${filtro.color}`
                     }}
                     onClick={(e) => e.stopPropagation()}
@@ -122,7 +157,7 @@ function FiltroPopup({
                         type="date"
                         value={dataInicio}
                         onChange={(e) => setDataInicio(e.target.value)}
-                        style={{ width: "100%", height: "30px", border: "1px solid #ccc", borderRadius: "4px", padding: "2px 4px", fontSize: "12px" }}
+                        style={{ width: "100%", height: "30px", border: "1px solid #ccc", borderRadius: "var(--raio-caixa)", padding: "2px 4px", fontSize: "12px" }}
                       />
                     </label>
                     <label style={{ display: "flex", flexDirection: "column", fontSize: "11px", color: "#333", fontWeight: "bold" }}>
@@ -131,14 +166,48 @@ function FiltroPopup({
                         type="date"
                         value={dataFim}
                         onChange={(e) => setDataFim(e.target.value)}
-                        style={{ width: "100%", height: "30px", border: "1px solid #ccc", borderRadius: "4px", padding: "2px 4px", fontSize: "12px" }}
+                        style={{ width: "100%", height: "30px", border: "1px solid #ccc", borderRadius: "var(--raio-caixa)", padding: "2px 4px", fontSize: "12px" }}
                       />
                     </label>
                   </div>
                 )}
+
+                {isConstrucao && isActive && (
+                  <select
+                    value={tipoConstrucao}
+                    onChange={(e) => setTipoConstrucao(e.target.value)}
+                    style={{ height: "34px", border: `1px solid ${filtro.color}`, borderRadius: "var(--raio-caixa)", padding: "4px 8px" }}
+                  >
+                    <option value="">Selecione</option>
+                    <option value="alvenaria">Alvenaria</option>
+                    <option value="madeira">Madeira</option>
+                    <option value="misto">Misto</option>
+                    <option value="metalica">Metálica</option>
+                    <option value="outro">Outro</option>
+                  </select>
+                )}
+
+                {isGrauRisco && isActive && (
+                  <select
+                    value={grauRisco}
+                    onChange={(e) => setGrauRisco(e.target.value)}
+                    style={{ height: "34px", border: `1px solid ${filtro.color}`, borderRadius: "var(--raio-caixa)", padding: "4px 8px" }}
+                  >
+                    <option value="">Selecione</option>
+                    <option value="R1">Sem risco</option>
+                    <option value="R3">Alto-R3</option>
+                    <option value="R4">Muito alto-R4</option>
+                  </select>
+                )}
               </div>
             );
           })}
+        </div>
+
+        <div className="filtro-actions">
+          <button className="filtro-aplicar" type="button" onClick={onFiltrar}>
+            Filtrar
+          </button>
         </div>
       </section>
     </div>
@@ -148,9 +217,11 @@ function FiltroPopup({
 type InformacoesUsuariosProps = {
   onVoltar?: () => void;
   onSelecionarUsuario?: (id: string) => void;
+  onArquivados?: () => void;
+  apenasArquivados?: boolean;
 };
 
-export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: InformacoesUsuariosProps) {
+export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario, onArquivados, apenasArquivados = false }: InformacoesUsuariosProps) {
   const [filtroAberto, setFiltroAberto] = useState(false);
   const [listaUsuarios, setListaUsuarios] = useState<UsuarioResumo[]>([]);
   const [carregando, setCarregando] = useState(false);
@@ -161,47 +232,120 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
 
   const [dataInicio, setDataInicio] = useState("");
   const [dataFim, setDataFim] = useState("");
+  const [dataInicioAplicada, setDataInicioAplicada] = useState("");
+  const [dataFimAplicada, setDataFimAplicada] = useState("");
+  const [tipoConstrucao, setTipoConstrucao] = useState("");
+  const [tipoConstrucaoAplicado, setTipoConstrucaoAplicado] = useState("");
+  const [grauRisco, setGrauRisco] = useState("");
+  const [grauRiscoAplicado, setGrauRiscoAplicado] = useState("");
 
-  const [filtrosAtivos, setFiltrosAtivos] = useState<Record<string, boolean>>({
-    idosos: false,
-    criancas: false,
-    pcd: false,
-    mobilidade: false,
-    gestante: false,
-    chefe: false,
-    desativados: false,
-    periodo: false,
-  });
+  const [filtrosAtivos, setFiltrosAtivos] = useState<Record<string, boolean>>(criarFiltrosVazios);
+  const [filtrosAplicados, setFiltrosAplicados] = useState<Record<string, boolean>>(criarFiltrosVazios);
 
   const alternarFiltro = (chave: string) => {
+    // Alguns filtros são mutuamente exclusivos para evitar consultas contraditórias.
     setFiltrosAtivos((prev) => {
       const novoEstado = { ...prev, [chave]: !prev[chave] };
       if (chave === "periodo" && prev.periodo === true) {
         setDataInicio("");
         setDataFim("");
       }
+      if (chave === "construcao" && prev.construcao === true) {
+        setTipoConstrucao("");
+      }
+      if (chave === "grauRisco" && prev.grauRisco === true) {
+        setGrauRisco("");
+      }
+      if (chave === "ativos") {
+        novoEstado.inativos = false;
+      }
+      if (chave === "inativos") {
+        novoEstado.ativos = false;
+      }
       return novoEstado;
     });
   };
 
-  const buscarUsuariosFiltrados = async () => {
+  function obterFiltrosAplicadosDetalhes() {
+    return Object.entries(filtrosAplicados)
+      .filter(([, ativo]) => ativo)
+      .map(([chave]) => {
+        let label = filtroLabels[chave] ?? chave;
+
+        if (chave === "periodo") {
+          const inicio = dataInicioAplicada ? formatarDataRegistro(dataInicioAplicada) : "início não informado";
+          const fim = dataFimAplicada ? formatarDataRegistro(dataFimAplicada) : "fim não informado";
+          label = `${label} (${inicio} até ${fim})`;
+        }
+        if (chave === "construcao" && tipoConstrucaoAplicado) label = `${label} (${tipoConstrucaoAplicado})`;
+        if (chave === "grauRisco" && grauRiscoAplicado) label = `${label} (${grauRiscoAplicado})`;
+
+        return {
+          chave,
+          label,
+          color: filtroCores[chave] ?? "#00336a",
+        };
+      });
+  }
+
+  function montarParametrosConsulta(
+    filtrosConsulta = filtrosAplicados,
+    inicioConsulta = dataInicioAplicada,
+    fimConsulta = dataFimAplicada,
+    construcaoConsulta = tipoConstrucaoAplicado,
+    riscoConsulta = grauRiscoAplicado
+  ) {
+    // Converte filtros visuais em query params entendidos pelo backend.
+    const params: Record<string, string> = {};
+    const nome = pesquisaNome.trim();
+
+    if (nome) {
+      if (filtrosConsulta.chefe) params.chefeFamilia = nome;
+      else params.nome = nome;
+    }
+    if (filtrosConsulta.idosos) params.idoso = "true";
+    if (filtrosConsulta.criancas) params.crianca = "true";
+    if (filtrosConsulta.gestante) params.gestante = "true";
+    if (filtrosConsulta.pcd) params.vulnerabilidade = "pcd";
+    if (filtrosConsulta.mobilidade) params.tipoMobilidade = "reduzida";
+    if (filtrosConsulta.construcao && construcaoConsulta) params.tipoConstrucao = construcaoConsulta;
+    if (filtrosConsulta.grauRisco && riscoConsulta) params.grauRisco = riscoConsulta;
+    if (filtrosConsulta.ativos) params.status = "ativo";
+    if (filtrosConsulta.inativos) {
+      params.status = "inativo";
+      params.incluirInativos = "true";
+    }
+    if (apenasArquivados) {
+      params.status = "inativo";
+      params.incluirInativos = "true";
+    }
+    if (filtrosConsulta.periodo && inicioConsulta) params.dataInicio = inicioConsulta;
+    if (filtrosConsulta.periodo && fimConsulta) params.dataFim = fimConsulta;
+
+    return params;
+  }
+
+  const buscarUsuariosFiltrados = async (
+    mostrarResumoFiltros = false,
+    filtrosConsulta = filtrosAplicados,
+    inicioConsulta = dataInicioAplicada,
+    fimConsulta = dataFimAplicada,
+    construcaoConsulta = tipoConstrucaoAplicado,
+    riscoConsulta = grauRiscoAplicado
+  ) => {
+    // A busca sempre consulta a API para refletir arquivamentos e alterações recentes.
     setCarregando(true);
     setErro("");
     setFeedback({ tipo: "info", texto: "Consultando cadastros no banco de dados..." });
 
     try {
-      const params: any = {};
-
-      if (pesquisaNome.trim() !== "") params.nome = pesquisaNome.trim();
-      if (filtrosAtivos.idosos) params.idoso = "true";
-      if (filtrosAtivos.criancas) params.crianca = "true";
-      if (filtrosAtivos.gestante) params.gestante = "true";
-      if (filtrosAtivos.pcd) params.vulnerabilidade = "pcd";
-      if (filtrosAtivos.mobilidade) params.tipoMobilidade = "reduzida";
-      if (filtrosAtivos.desativados) params.incluirInativos = "true";
-
-      if (filtrosAtivos.periodo && dataInicio) params.dataInicio = dataInicio;
-      if (filtrosAtivos.periodo && dataFim) params.dataFim = dataFim;
+      const params = montarParametrosConsulta(
+        filtrosConsulta,
+        inicioConsulta,
+        fimConsulta,
+        construcaoConsulta,
+        riscoConsulta
+      );
 
       const resposta = await api.get("/familias/busca", { params });
       const registrosBanco = resposta.data?.registros || [];
@@ -225,12 +369,19 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
         };
       }).filter((usuario: UsuarioResumo) => Boolean(usuario.idUnico));
 
-      setListaUsuarios(usuariosMapeados);
+      const usuariosOrdenados = filtrosConsulta.az
+        ? [...usuariosMapeados].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base" }))
+        : usuariosMapeados;
+
+      setListaUsuarios(usuariosOrdenados);
+
       setFeedback({
-        tipo: usuariosMapeados.length > 0 ? "sucesso" : "info",
-        texto: usuariosMapeados.length > 0
-          ? `${usuariosMapeados.length} cadastro(s) encontrado(s) para a consulta atual.`
-          : "Nenhum cadastro encontrado para os filtros aplicados.",
+        tipo: usuariosOrdenados.length > 0 ? "sucesso" : "info",
+        texto: mostrarResumoFiltros
+          ? `${usuariosOrdenados.length} cadastro(s) encontrado(s).`
+          : usuariosOrdenados.length > 0
+            ? `${usuariosOrdenados.length} cadastro(s) encontrado(s) para a consulta atual.`
+            : "Nenhum cadastro encontrado para os filtros aplicados.",
       });
     } catch (error) {
       console.error("Erro ao buscar famílias com filtros:", error);
@@ -243,14 +394,90 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
 
   useEffect(() => {
     buscarUsuariosFiltrados();
-  }, [pesquisaNome, filtrosAtivos, dataInicio, dataFim]);
+  }, [pesquisaNome, apenasArquivados]);
+
+  function abrirFiltros() {
+    setFiltrosAtivos(filtrosAplicados);
+    setDataInicio(dataInicioAplicada);
+    setDataFim(dataFimAplicada);
+    setTipoConstrucao(tipoConstrucaoAplicado);
+    setGrauRisco(grauRiscoAplicado);
+    setFiltroAberto(true);
+  }
+
+  function fecharFiltros() {
+    setFiltrosAtivos(filtrosAplicados);
+    setDataInicio(dataInicioAplicada);
+    setDataFim(dataFimAplicada);
+    setTipoConstrucao(tipoConstrucaoAplicado);
+    setGrauRisco(grauRiscoAplicado);
+    setFiltroAberto(false);
+  }
+
+  function aplicarFiltros() {
+    setFiltrosAplicados(filtrosAtivos);
+    setDataInicioAplicada(dataInicio);
+    setDataFimAplicada(dataFim);
+    setTipoConstrucaoAplicado(tipoConstrucao);
+    setGrauRiscoAplicado(grauRisco);
+    setFiltroAberto(false);
+    buscarUsuariosFiltrados(true, filtrosAtivos, dataInicio, dataFim, tipoConstrucao, grauRisco);
+  }
+
+  function limparFiltros() {
+    const filtrosVazios = criarFiltrosVazios();
+
+    setFiltrosAtivos(filtrosVazios);
+    setFiltrosAplicados(filtrosVazios);
+    setDataInicio("");
+    setDataFim("");
+    setDataInicioAplicada("");
+    setDataFimAplicada("");
+    setTipoConstrucao("");
+    setTipoConstrucaoAplicado("");
+    setGrauRisco("");
+    setGrauRiscoAplicado("");
+    buscarUsuariosFiltrados(false, filtrosVazios, "", "", "", "");
+  }
+
+  function removerFiltroAplicado(chave: string) {
+    const novosFiltros = { ...filtrosAplicados, [chave]: false };
+    const novoInicio = chave === "periodo" ? "" : dataInicioAplicada;
+    const novoFim = chave === "periodo" ? "" : dataFimAplicada;
+    const novaConstrucao = chave === "construcao" ? "" : tipoConstrucaoAplicado;
+    const novoRisco = chave === "grauRisco" ? "" : grauRiscoAplicado;
+
+    setFiltrosAplicados(novosFiltros);
+    setFiltrosAtivos((prev) => ({ ...prev, [chave]: false }));
+
+    if (chave === "periodo") {
+      setDataInicio("");
+      setDataFim("");
+      setDataInicioAplicada("");
+      setDataFimAplicada("");
+    }
+
+    if (chave === "construcao") {
+      setTipoConstrucao("");
+      setTipoConstrucaoAplicado("");
+    }
+    if (chave === "grauRisco") {
+      setGrauRisco("");
+      setGrauRiscoAplicado("");
+    }
+
+    buscarUsuariosFiltrados(true, novosFiltros, novoInicio, novoFim, novaConstrucao, novoRisco);
+  }
 
   async function exportarUsuarios() {
+    const confirmou = window.confirm("Tem certeza que deseja exportar o relatório consolidado com chefe da família, membros, vulnerabilidades e prioridades de evacuação?");
+    if (!confirmou) return;
+
     setExportando(true);
     setFeedback({ tipo: "info", texto: "Gerando relatório consolidado. Aguarde..." });
 
     try {
-      await baixarRelatorioCsv("relatorio-familias.csv");
+      await baixarRelatorioCsv("relatorio-familias.csv", montarParametrosConsulta());
       setFeedback({ tipo: "sucesso", texto: "Relatório exportado com sucesso." });
     } catch (error) {
       console.error("Erro ao exportar relatório:", error);
@@ -260,20 +487,16 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
     }
   }
 
+  const filtrosAplicadosDetalhes = obterFiltrosAplicadosDetalhes();
+
   return (
     <div className="usuarios-page">
       <header className="usuarios-topbar">
-        {/* RETORNADO EXATAMENTE COMO ESTAVA ORIGINALMENTE PARA USAR O iconeLogo COMPILADO */}
-        <div className="usuarios-logo" aria-label="GeoRisc">
-          <span className="usuarios-logo-geo">GEO</span>
-          <img className="usuarios-logo-icon" src={iconeLogo} alt="" aria-hidden="true" />
-          <span className="usuarios-logo-risc">RISC</span>
-        </div>
-
-        <button className="usuarios-voltar" type="button" onClick={onVoltar} aria-label="Voltar">
-          <img src={setaIcone} alt="" aria-hidden="true" />
+        <button className="usuarios-voltar" type="button" onClick={onVoltar}>
+          Voltar
         </button>
 
+        {/* RETORNADO EXATAMENTE COMO ESTAVA ORIGINALMENTE PARA USAR O iconeLogo COMPILADO */}
         <label className="usuarios-busca">
           <span className="sr-only">Buscar usuário</span>
           <input
@@ -289,22 +512,54 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
         <button
           className="usuarios-filtrar"
           type="button"
-          onClick={() => setFiltroAberto(true)}
+          onClick={abrirFiltros}
           aria-label="Filtrar usuários"
         >
           <img src={filtroIcone} alt="" aria-hidden="true" />
         </button>
+
+        <button
+          className={`usuarios-arquivados ${apenasArquivados ? "ativo" : ""}`}
+          type="button"
+          onClick={onArquivados}
+          aria-label={apenasArquivados ? "Sair dos cadastros arquivados" : "Ver cadastros arquivados"}
+          title="Arquivados"
+        >
+          <span className="usuarios-arquivados-icone" aria-hidden="true" />
+        </button>
+
+        <div className="visao-agente-logo-container">
+          <img className="visao-agente-logo-nova" src={logoSecundaria} alt="GeoRisco" />
+        </div>
       </header>
 
       <main className="usuarios-main">
-        <h1>Cadastros</h1>
-        <p className="usuarios-subtitulo">Selecione o cadastro para ver mais informações.</p>
+        <h1>{apenasArquivados ? "Cadastros arquivados" : "Cadastros"}</h1>
+        <p className="usuarios-subtitulo">
+          {apenasArquivados
+            ? "Selecione um cadastro arquivado para ver as informações ou desarquivar."
+            : "Selecione o cadastro para ver mais informações."}
+        </p>
 
-        {feedback ? (
-          <p className={`usuarios-feedback ${feedback.tipo}`} role="status">
-            {feedback.texto}
-          </p>
+        {filtrosAplicadosDetalhes.length > 0 ? (
+          <div className="usuarios-filtros-aplicados" aria-label="Filtros aplicados">
+            {filtrosAplicadosDetalhes.map((filtro) => (
+              <span className="usuarios-filtro-chip" style={{ backgroundColor: filtro.color }} key={filtro.chave}>
+                {filtro.label}
+                <button
+                  className="usuarios-filtro-remover"
+                  type="button"
+                  onClick={() => removerFiltroAplicado(filtro.chave)}
+                  aria-label={`Remover filtro ${filtro.label}`}
+                >
+                  x
+                </button>
+              </span>
+            ))}
+          </div>
         ) : null}
+
+        {feedback ? <p className={`usuarios-feedback ${feedback.tipo}`} role="status">{feedback.texto}</p> : null}
 
         <section className="usuarios-card" aria-label="Tabela de usuários">
           <div className="usuarios-grid usuarios-grid-header">
@@ -344,8 +599,8 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
 
             {!carregando && !erro && listaUsuarios.length === 0 ? (
               <div className="usuarios-estado">
-                Nenhuma família encontrada para os filtros aplicados.<br />
-                <span>Tente ajustar os critérios de vulnerabilidade ou o termo digitado.</span>
+                {apenasArquivados ? "Nenhum cadastro arquivado encontrado." : "Nenhuma família encontrada para os filtros aplicados."}<br />
+                <span>{apenasArquivados ? "Cadastros desarquivados voltam para a lista principal." : "Tente ajustar os critérios de vulnerabilidade ou o termo digitado."}</span>
               </div>
             ) : null}
           </div>
@@ -354,19 +609,25 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario }: I
 
       <footer className="usuarios-footer">
         <button type="button" onClick={exportarUsuarios} disabled={exportando}>
-          {exportando ? "Exportando..." : "Exportar"}
+          {exportando ? "Exportando..." : "Exportar relatório"}
         </button>
       </footer>
 
       {filtroAberto ? (
         <FiltroPopup
-          onClose={() => setFiltroAberto(false)}
+          onClose={fecharFiltros}
+          onFiltrar={aplicarFiltros}
           filtrosAtivos={filtrosAtivos}
           onAlternarFiltro={alternarFiltro}
+          onLimparFiltros={limparFiltros}
           dataInicio={dataInicio}
           setDataInicio={setDataInicio}
           dataFim={dataFim}
           setDataFim={setDataFim}
+          tipoConstrucao={tipoConstrucao}
+          setTipoConstrucao={setTipoConstrucao}
+          grauRisco={grauRisco}
+          setGrauRisco={setGrauRisco}
         />
       ) : null}
     </div>

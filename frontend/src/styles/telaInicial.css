@@ -8,7 +8,7 @@
   padding: 20px;
   box-sizing: border-box;
   overflow: hidden;
-  /* MÁGICA: Elimina de vez qualquer barra de rolagem */
+  /* A tela inicial ocupa a janela inteira sem rolagem lateral ou vertical. */
   background:
     linear-gradient(rgba(247, 247, 246, 0.35), rgba(247, 247, 246, 0.35)),
     url("../assets/imagemFundoInicial.png") center / cover no-repeat;
@@ -23,7 +23,7 @@
   position: relative;
   background: rgba(255, 255, 255, 0.85);
   border: 1px solid #004fa3;
-  border-radius: 30px;
+  border-radius: var(--raio-caixa);
   /* Mantém o raio de canto de 30px do design original */
   box-shadow: 0 10px 4px rgba(0, 0, 0, 0.25);
   overflow: hidden;
@@ -36,7 +36,7 @@
   padding: 40px 30px;
 }
 
-/* NOVO: Container para centralizar perfeitamente a imagem unificada exportada do Figma */
+/* Centraliza a marca no topo do card de login. */
 .login-logo-container {
   display: flex;
   justify-content: center;
@@ -46,7 +46,7 @@
   margin-bottom: 40px; /* Espaço seguro até o campo de código */
 }
 
-/* NOVO: Define e blinda o tamanho da logo integrada sem distorcer o contorno do mapa */
+/* Mantém a proporção da logo dentro do espaço previsto no card. */
 .login-logo-nova {
   width: 280px; /* Tamanho ótimo para preencher o centro do topo do card */
   height: auto; /* Mantém a proporção exata do vetor com a tipografia */
@@ -68,7 +68,7 @@
   width: 100%;
   height: 55px;
   /* Altura mais confortável para inputs de sistema */
-  background: #c2cfdc;
+  background: var(--campo-preenchido);
   border: 2px solid #00336a;
   border-radius: 8px;
   color: #000000;
@@ -78,13 +78,20 @@
   box-sizing: border-box;
 }
 
+.codigo-field input::placeholder {
+  color: var(--campo-vazio);
+  opacity: 1;
+  font-style: italic;
+  font-weight: 400;
+}
+
 .entrar-button {
   width: 100%;
   height: 50px;
   background: #f7f7f6;
   color: #00336a;
   border: 1px solid #00336a;
-  border-radius: 10px;
+  border-radius: var(--raio-caixa);
   font-size: 18px;
   font-weight: 500;
   cursor: pointer;
@@ -99,7 +106,7 @@
 /* Ajustes finos de escala para telas mobile */
 @media (max-width: 480px) {
   .login-card {
-    border-radius: 15px;
+    border-radius: var(--raio-caixa);
     height: auto;
     padding: 30px 20px;
   }

@@ -1,3 +1,4 @@
+/* Variáveis globais de cor e raio usadas para manter consistência visual. */
 :root {
   --color-primary: #00336a;
   --color-secondary: #004fa3;

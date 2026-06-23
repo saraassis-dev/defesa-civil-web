@@ -1,0 +1,746 @@
+/* Ajustes responsivos aplicados sobre as telas principais do sistema. */
+html {
+  width: 100%;
+  overflow-x: hidden;
+}
+
+body,
+#root {
+  width: 100%;
+  min-width: 0;
+}
+
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  min-width: 0;
+}
+
+.tela-inicial {
+  width: 100%;
+  min-height: 100dvh;
+  height: auto;
+}
+
+.cadastro-novo-page,
+.composicao-page,
+.fotos-page,
+.editar-membro-page,
+.editar-animal-page,
+.visao-agente-page,
+.fila-offline-page {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+}
+
+.agente-identificacao-page,
+.agente-inicial-page {
+  max-width: none;
+  width: 100%;
+  min-height: 100dvh;
+  margin: 0;
+}
+
+.usuarios-page,
+.detalhes-page {
+  overflow-x: clip;
+}
+
+.tela-inicial,
+.agente-identificacao-page,
+.agente-inicial-page {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.agente-identificacao-card {
+  width: min(493px, calc(100% - 32px));
+  height: auto;
+  min-height: min(622px, calc(100dvh - 48px));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 28px;
+  padding: clamp(28px, 6vw, 64px) clamp(18px, 5vw, 48px);
+}
+
+.agente-identificacao-field,
+.agente-identificacao-field.nome,
+.agente-identificacao-field.cpf,
+.agente-identificacao-button,
+.agente-identificacao-feedback {
+  position: static;
+  left: auto;
+  top: auto;
+}
+
+.agente-identificacao-field,
+.agente-identificacao-feedback {
+  width: 100%;
+}
+
+.agente-identificacao-field input {
+  height: clamp(52px, 8vw, 64px);
+  font-size: clamp(18px, 3vw, 24px);
+}
+
+.agente-identificacao-button {
+  width: min(240px, 100%);
+  align-self: center;
+}
+
+.agente-identificacao-feedback {
+  margin: 0;
+}
+
+.usuarios-card,
+.cadastros-recentes-card,
+.cadastro-card {
+  min-width: 0;
+}
+
+.usuarios-grid,
+.cadastros-grid,
+.familia-card,
+.main-grid,
+.dados-grid,
+.dados-complementares,
+.cadastro-grid,
+.resumo-familia-grid,
+.fotos-grid,
+.editar-animal-fotos-grid {
+  min-width: 0;
+}
+
+.usuarios-linha > *,
+.cadastros-linha > *,
+.familia-card > *,
+.membro-card > *,
+.animal-composicao-card > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 641px) and (max-width: 1024px) {
+  .agente-identificacao-card {
+    width: min(560px, calc(100% - 48px));
+  }
+
+  .visao-agente-atalhos {
+    margin-left: 32px;
+    margin-right: 32px;
+  }
+
+  .cadastro-novo-page,
+  .composicao-page,
+  .fotos-page,
+  .editar-membro-page,
+  .editar-animal-page,
+  .visao-agente-page,
+  .fila-offline-page {
+    max-width: none;
+  }
+
+  .cadastro-topbar,
+  .composicao-topbar,
+  .fotos-topbar,
+  .editar-membro-topbar,
+  .editar-animal-topbar,
+  .visao-agente-topbar,
+  .fila-offline-topbar {
+    padding-left: 28px;
+    padding-right: 28px;
+  }
+
+  .cadastro-form,
+  .editar-membro-form,
+  .editar-animal-form,
+  .composicao-section,
+  .fotos-section,
+  .busca-familia-section,
+  .cadastros-recentes-section,
+  .fila-offline-header,
+  .fila-offline-tabs,
+  .fila-offline-lista {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+
+  .gps-card {
+    margin-left: 32px;
+    margin-right: 32px;
+  }
+
+  .usuarios-main,
+  .detalhes-container {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .usuarios-topbar {
+    grid-template-columns: 112px minmax(0, 1fr) 56px 56px 140px;
+    gap: 14px;
+  }
+
+  .usuarios-grid {
+    gap: 12px;
+  }
+
+  .usuarios-grid-header {
+    font-size: 18px;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .usuarios-linha {
+    padding-left: 14px;
+    padding-right: 14px;
+    font-size: 14px;
+  }
+
+  .topbar {
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .dados-complementares {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fotos-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cadastros-grid {
+    gap: 8px;
+    font-size: 14px;
+  }
+
+  .cadastros-header {
+    font-size: 15px;
+  }
+}
+
+@media (min-width: 1025px) {
+  .visao-agente-page,
+  .cadastro-novo-page {
+    min-height: 100dvh;
+  }
+
+  .agente-identificacao-card {
+    width: min(620px, 48vw);
+  }
+
+  .visao-agente-atalhos {
+    margin-left: clamp(32px, 5vw, 72px);
+    margin-right: clamp(32px, 5vw, 72px);
+  }
+
+  .cadastro-topbar,
+  .composicao-topbar,
+  .fotos-topbar,
+  .editar-membro-topbar,
+  .editar-animal-topbar,
+  .visao-agente-topbar,
+  .fila-offline-topbar {
+    padding-left: 40px;
+    padding-right: 40px;
+  }
+
+  .cadastro-form,
+  .editar-membro-form,
+  .editar-animal-form,
+  .composicao-section,
+  .fotos-section,
+  .busca-familia-section,
+  .cadastros-recentes-section,
+  .fila-offline-header,
+  .fila-offline-tabs,
+  .fila-offline-lista {
+    padding-left: clamp(32px, 5vw, 72px);
+    padding-right: clamp(32px, 5vw, 72px);
+  }
+
+  .visao-agente-page .gps-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .visao-agente-page .gps-card button {
+    width: 160px;
+  }
+
+  .novo-cadastro-button,
+  .fila-offline-atalho-button {
+    width: min(330px, 100%);
+  }
+
+  .buscar-familia-button {
+    margin-left: 0;
+  }
+
+  .cadastros-recentes-card {
+    width: 100%;
+  }
+
+  .cadastros-linha {
+    min-height: 64px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .gps-card {
+    margin-left: clamp(32px, 5vw, 72px);
+    margin-right: clamp(32px, 5vw, 72px);
+  }
+
+  .cadastro-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .cadastro-field {
+    grid-column: span 2;
+  }
+
+  .cadastro-field:not(.meio) {
+    min-width: 0;
+  }
+
+  .cadastro-field.meio {
+    grid-column: span 1;
+  }
+
+  .cadastro-opcoes > div,
+  .editar-membro-opcoes > div,
+  .editar-animal-porte > div {
+    padding-left: 0;
+  }
+
+  .cadastro-actions {
+    justify-content: flex-start;
+    padding-bottom: 32px;
+  }
+
+  .telefone-field {
+    grid-column: span 2;
+  }
+
+  .composicao-section-header {
+    align-items: center;
+  }
+
+  .membros-lista,
+  .animais-lista,
+  .fila-offline-lista {
+    gap: 10px;
+  }
+
+  .membro-card,
+  .animal-composicao-card {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .resumo-familia-grid,
+  .fotos-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .editar-animal-fotos-grid {
+    grid-template-columns: minmax(280px, 1fr) minmax(209px, 280px);
+    gap: clamp(28px, 5vw, 64px);
+    padding-left: clamp(0px, 3vw, 48px);
+    padding-right: clamp(0px, 3vw, 48px);
+  }
+
+  .editar-animal-captura > button:first-of-type {
+    width: min(420px, 100%);
+  }
+
+  .cadastros-recentes-card {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .cadastros-grid {
+    grid-template-columns: 1.4fr 0.8fr 0.7fr 1.1fr 0.8fr;
+  }
+
+  .fila-offline-card {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 360px);
+  }
+}
+
+@media (max-width: 760px) {
+  .cadastro-topbar,
+  .composicao-topbar,
+  .fotos-topbar,
+  .editar-membro-topbar,
+  .editar-animal-topbar,
+  .fila-offline-topbar {
+    flex-wrap: wrap;
+    align-items: center !important;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .cadastro-fluxo-topbar .cadastro-topbar-actions {
+    order: 1;
+  }
+
+  .cadastro-fluxo-topbar .visao-agente-logo-container {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .cadastro-fluxo-topbar .cadastro-etapas {
+    order: 3;
+  }
+
+  .cadastro-etapas,
+  .composicao-etapas,
+  .fotos-etapas,
+  .editar-membro-etapas,
+  .editar-animal-etapas {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(94px, 1fr));
+    gap: 8px;
+  }
+
+  .cadastro-etapas button,
+  .composicao-etapas button,
+  .fotos-etapas button,
+  .editar-membro-etapas button,
+  .editar-animal-etapas button {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: 44px;
+    padding: 9px 8px;
+    font-size: 15px;
+    line-height: 1.15;
+    white-space: normal;
+  }
+
+  .cadastro-form,
+  .editar-membro-form,
+  .editar-animal-form,
+  .composicao-section,
+  .fotos-section,
+  .busca-familia-section,
+  .cadastros-recentes-section,
+  .fila-offline-header,
+  .fila-offline-tabs,
+  .fila-offline-lista {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .visao-agente-atalhos {
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+
+  .gps-card {
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+
+  .cadastro-section h1,
+  .cadastro-section h2,
+  .composicao-section h1,
+  .composicao-section h2,
+  .fotos-section h1,
+  .fotos-section h2,
+  .editar-membro-form h1,
+  .editar-animal-form h1,
+  .editar-animal-fotos h2,
+  .busca-familia-section h1,
+  .cadastros-recentes-section h2 {
+    font-size: 26px;
+    line-height: 1.15;
+  }
+
+  .cadastro-field,
+  .cadastro-opcoes legend,
+  .editar-membro-field,
+  .editar-membro-opcoes legend,
+  .editar-animal-field,
+  .editar-animal-porte legend {
+    font-size: 18px;
+  }
+
+  .cadastro-field input,
+  .cadastro-field select,
+  .editar-membro-field input,
+  .editar-animal-field input,
+  .editar-animal-field select,
+  .editar-animal-field textarea {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .usuarios-topbar {
+    grid-template-columns: 96px minmax(0, 1fr) 50px 50px 86px;
+    gap: 8px;
+  }
+
+  .usuarios-logo {
+    grid-column: auto;
+    justify-self: end;
+    transform: scale(0.72);
+    transform-origin: right center;
+  }
+
+  .usuarios-voltar,
+  .usuarios-filtrar,
+  .usuarios-arquivados,
+  .detalhes-voltar {
+    min-width: 50px;
+    height: 50px;
+  }
+
+  .usuarios-voltar,
+  .detalhes-voltar {
+    min-width: 96px;
+    height: 44px;
+    font-size: 16px;
+    padding-inline: 12px;
+  }
+
+  .visao-agente-voltar,
+  .fila-offline-voltar {
+    min-width: 96px;
+    height: 44px;
+    font-size: 16px;
+  }
+
+  .usuarios-filtrar img {
+    width: 100%;
+    height: 100%;
+  }
+
+  .usuarios-card {
+    background: transparent;
+    padding: 0;
+  }
+
+  .usuarios-lista {
+    gap: 10px;
+  }
+
+  .usuarios-linha.usuarios-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 14px;
+    border: 1px solid #cbd5e1;
+  }
+
+  .prioridade-badge,
+  .status {
+    width: fit-content;
+    min-width: 84px;
+  }
+
+  .topbar {
+    min-height: 72px;
+    height: auto;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 10px 14px;
+  }
+
+  .cadastro-card {
+    border-radius: 8px;
+  }
+
+  .dados-grid,
+  .dados-complementares,
+  .main-grid,
+  .familia-card {
+    grid-template-columns: 1fr !important;
+  }
+
+  .footer-actions {
+    padding: 12px 16px;
+    gap: 10px;
+  }
+
+  .detalhes-page {
+    padding-bottom: 160px;
+  }
+
+  .gps-card,
+  .fila-offline-title-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .gps-card button,
+  .cadastro-gps-actions button,
+  .fila-offline-conexao {
+    width: 100%;
+  }
+
+  .cadastros-recentes-card {
+    overflow-x: visible;
+    background: transparent;
+    padding: 0;
+  }
+
+  .cadastros-header {
+    display: none;
+  }
+
+  .cadastros-lista {
+    gap: 10px;
+  }
+
+  .cadastros-grid {
+    min-width: 0 !important;
+  }
+
+  .cadastros-linha.cadastros-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    text-align: left;
+    border: 1px solid #cbd5e1;
+  }
+
+  .cadastro-prioridade,
+  .cadastro-status {
+    max-width: none;
+    width: fit-content;
+    min-width: 88px;
+    margin: 0;
+  }
+
+  .fotos-grid,
+  .resumo-familia-grid,
+  .fila-offline-tabs,
+  .fila-offline-card-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .fotos-actions,
+  .cadastro-actions,
+  .composicao-actions,
+  .editar-membro-actions,
+  .editar-animal-actions {
+    gap: 10px;
+  }
+
+  .editar-animal-captura {
+    width: 100%;
+  }
+
+  .editar-animal-captura > button:first-of-type,
+  .composicao-adicionar-button {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .editar-animal-preview {
+    width: min(209px, 100%);
+    aspect-ratio: 1;
+    height: auto;
+  }
+
+  .filtro-overlay {
+    align-items: start;
+    overflow-y: auto;
+  }
+
+  .filtro-header {
+    grid-template-columns: 68px 1fr 36px;
+    gap: 8px;
+    margin-bottom: 22px;
+  }
+
+  .filtro-limpar-button {
+    min-width: 68px;
+    height: 34px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .filtro-header h2 {
+    font-size: 24px;
+  }
+
+  .filtro-calendario-container {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 430px) {
+  .login-card,
+  .agente-login-card,
+  .agente-identificacao-card {
+    width: 100%;
+    border-radius: var(--raio-caixa);
+  }
+
+  .tela-inicial,
+  .agente-identificacao-page,
+  .agente-inicial-page {
+    padding: 12px;
+  }
+
+  .agente-identificacao-card {
+    min-height: auto;
+    gap: 22px;
+  }
+
+  .visao-agente-topbar {
+    height: auto;
+    min-height: 76px;
+    padding: 10px 14px;
+  }
+
+  .visao-agente-logo-nova {
+    height: 48px;
+  }
+
+  .usuarios-main h1,
+  .detalhes-container h1 {
+    font-size: 24px;
+  }
+
+  .cadastro-section h1,
+  .cadastro-section h2,
+  .composicao-section h1,
+  .composicao-section h2,
+  .fotos-section h1,
+  .fotos-section h2,
+  .editar-membro-form h1,
+  .editar-animal-form h1,
+  .editar-animal-fotos h2,
+  .busca-familia-section h1,
+  .cadastros-recentes-section h2,
+  .fila-offline-header h1 {
+    font-size: 24px;
+  }
+
+  .cadastro-etapas,
+  .composicao-etapas,
+  .fotos-etapas,
+  .editar-membro-etapas,
+  .editar-animal-etapas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

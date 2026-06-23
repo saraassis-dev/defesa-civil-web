@@ -3,6 +3,7 @@ type ModalProps = {
   children: React.ReactNode;
 };
 
+// Modal mínimo para conteúdo condicional. Quando fechado, não deixa marcação invisível na tela.
 export default function Modal({ aberto, children }: ModalProps) {
   if (!aberto) {
     return null;

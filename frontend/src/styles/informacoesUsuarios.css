@@ -1,16 +1,20 @@
 .usuarios-page {
   min-height: 100vh;
-  padding-bottom: 96px;
+  padding: 0 20px 96px;
   background: #f7f7f6;
 }
 
 .usuarios-topbar {
   height: 90px;
+  position: sticky !important;
+  top: 0;
+  z-index: 1000;
   background: #00336a;
   display: grid;
-  grid-template-columns: 150px 61px minmax(220px, 926px) 61px;
+  grid-template-columns: 112px minmax(0, 1fr) 61px 61px auto;
   gap: 20px;
   align-items: center;
+  margin: 0 -20px;
   padding: 0 22px;
 }
 
@@ -42,8 +46,30 @@
   pointer-events: none;
 }
 
-.usuarios-voltar,
-.usuarios-filtrar {
+.usuarios-voltar {
+  min-width: 112px;
+  height: 44px;
+  background: #ffffff;
+  color: #00336a;
+  border: 1px solid #ffffff;
+  border-radius: 8px;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.usuarios-voltar {
+  display: grid;
+  place-items: center;
+  padding: 0 18px;
+}
+
+.usuarios-voltar:hover {
+  background: #dbe4ec;
+}
+
+.usuarios-filtrar,
+.usuarios-arquivados {
   width: 61px;
   height: 57px;
   background: #00336a;
@@ -53,17 +79,57 @@
   cursor: pointer;
 }
 
-.usuarios-voltar {
-  display: grid;
-  place-items: center;
-  padding: 0;
-}
-
-.usuarios-voltar img,
 .usuarios-filtrar img {
   width: 61px;
   height: 57px;
   display: block;
+}
+
+.usuarios-arquivados {
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+
+.usuarios-arquivados.ativo {
+  background: #dc762f;
+  border-color: #f1a36c;
+}
+
+.usuarios-arquivados.ativo .usuarios-arquivados-icone {
+  border-color: #ffffff;
+}
+
+.usuarios-arquivados-icone {
+  width: 31px;
+  height: 25px;
+  position: relative;
+  display: block;
+  border: 3px solid #ffffff;
+  border-top-width: 8px;
+  border-radius: 4px;
+}
+
+.usuarios-arquivados-icone::before {
+  content: "";
+  width: 17px;
+  height: 4px;
+  position: absolute;
+  top: -13px;
+  left: 4px;
+  background: #ffffff;
+  border-radius: 3px 3px 0 0;
+}
+
+.usuarios-arquivados-icone::after {
+  content: "";
+  width: 15px;
+  height: 3px;
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  background: #ffffff;
+  border-radius: 999px;
 }
 
 .usuarios-busca {
@@ -95,7 +161,7 @@
 }
 
 .usuarios-main {
-  padding: 32px 20px;
+  padding: 32px 0;
 }
 
 .usuarios-main h1 {
@@ -137,17 +203,96 @@
   border: 1px solid #58a86f;
 }
 
+.usuarios-feedback.sucesso::after {
+  content: "✓";
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-left: 8px;
+  border-radius: 999px;
+  background: #176b36;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 900;
+}
+
 .usuarios-feedback.erro {
   background: #fbe7eb;
   color: #b00020;
   border: 1px solid #d94a64;
 }
 
+.usuarios-feedback.erro::before {
+  content: "X";
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-right: 8px;
+  border-radius: 999px;
+  background: #b00020;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.usuarios-filtros-aplicados {
+  max-width: 760px;
+  margin: 0 auto 8px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.usuarios-filtro-chip {
+  position: relative;
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 7px 32px 7px 16px;
+  color: #ffffff;
+  border: 0;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.16);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.usuarios-filtro-remover {
+  position: absolute;
+  top: 50%;
+  right: 7px;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.95);
+  color: #00336a;
+  border: 0;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.usuarios-filtro-remover:hover {
+  background: #ffffff;
+  filter: brightness(0.96);
+}
+
 .usuarios-card {
   max-width: 1398px;
   margin: 0 auto;
   background: #00336a;
-  border-radius: 10px;
+  border-radius: var(--raio-caixa);
   padding: 24px 4px 10px;
 }
 
@@ -196,6 +341,7 @@
   font-size: 16px;
   text-align: left;
   cursor: pointer;
+  transition: background-color 160ms ease, box-shadow 160ms ease;
 }
 
 .usuarios-linha:nth-child(even) {
@@ -203,7 +349,8 @@
 }
 
 .usuarios-linha:hover {
-  filter: brightness(0.97);
+  background: #aec3cc;
+  box-shadow: inset 0 0 0 2px rgba(0, 51, 106, 0.18);
 }
 
 .usuarios-linha>span:not(.prioridade-badge):not(.status) {
@@ -213,7 +360,8 @@
 .prioridade-badge {
   width: 84px;
   min-height: 35px;
-  border-radius: 10px;
+  border-radius: 999px;
+  border: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -224,29 +372,26 @@
 
 .prioridade-badge.alta {
   background: rgba(173, 12, 12, 0.88);
-  border: 1px solid rgba(255, 0, 0, 0.5);
 }
 
 .prioridade-badge.maxima {
   background: #a92f2f;
   color: #ffffff;
-  border: 1px solid #ffdddd;
 }
 
 .prioridade-badge.media {
   background: rgba(224, 192, 16, 0.74);
-  border: 1px solid #c3a600;
 }
 
 .prioridade-badge.baixa {
   background: #bedc86;
-  border: 1px solid #609300;
 }
 
 .status {
   width: 110px;
   min-height: 41px;
-  border-radius: 10px;
+  border-radius: 999px;
+  border: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -257,13 +402,11 @@
 .status.ativo {
   background: rgba(102, 61, 152, 0.2);
   color: #663d98;
-  border: 1px solid rgba(102, 61, 152, 0.5);
 }
 
 .status.desativado {
   background: #d0d0d0;
   color: rgba(76, 80, 83, 0.58);
-  border: 1px solid rgba(85, 85, 85, 0.3);
 }
 
 .usuarios-footer {
@@ -275,9 +418,9 @@
 .usuarios-footer button {
   width: 216px;
   height: 50px;
-  background: #00336a;
+  background: #dc762f;
   color: #ffffff;
-  border: 1px solid #ffffff;
+  border: 1px solid #f1a36c;
   border-radius: 8px;
   font-size: 20px;
   font-weight: 600;
@@ -303,21 +446,43 @@
   width: min(566px, 100%);
   background: #00336a;
   border-radius: 8px;
-  padding: 38px 34px 26px;
+  padding: 24px 30px 22px;
 }
 
 .filtro-header {
   display: grid;
-  grid-template-columns: 34px 1fr 40px;
+  grid-template-columns: 78px 1fr 40px;
   align-items: center;
   gap: 12px;
-  margin-bottom: 36px;
+  margin-bottom: 18px;
 }
 
-.filtro-header-icon {
-  width: 32px;
-  height: 24px;
-  display: block;
+.filtro-limpar-button {
+  min-width: 78px;
+  height: 36px;
+  padding: 0 14px;
+  color: #ffffff;
+  background: #dc762f;
+  border: 1px solid #f1a36c;
+  border-radius: var(--raio-caixa);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+}
+
+.usuarios-footer button:not(:disabled):hover {
+  background: #c96727;
+}
+
+.filtro-limpar-button:hover {
+  background: #c96727;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.filtro-limpar-button:focus-visible {
+  outline: 3px solid #ffd1ad;
+  outline-offset: 2px;
 }
 
 .filtro-header h2 {
@@ -342,57 +507,79 @@
 .filtro-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px 12px;
+  gap: 9px 10px;
+}
+
+.filtro-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+
+.filtro-aplicar {
+  min-width: 160px;
+  height: 48px;
+  background: #ffffff;
+  color: #00336a;
+  border: 1px solid #ffffff;
+  border-radius: 8px;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.filtro-aplicar:hover {
+  filter: brightness(0.96);
 }
 
 .filtro-card {
-  min-height: 65px;
+  min-height: 48px;
   background: #fafafa;
   border: 0;
   border-left: 4px solid;
-  border-radius: 10px;
+  border-radius: var(--raio-caixa);
   box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
-  padding: 16px 18px;
+  padding: 10px 14px;
   text-align: left;
-  font-size: 20px;
+  font-size: 17px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .filtro-card.grande {
-  font-size: 24px;
+  font-size: 18px;
 }
 
-/* ================= ALVO ESPECÍFICO: FILTRO PERÍODO DE CADASTRO ================= */
+/* Ajustes do filtro de período de cadastro. */
 
-/* Garante que o botão do período tenha um tamanho de fonte controlado */
+/* Mantém o botão do período com tamanho de fonte controlado. */
 .filtro-card.filtro-periodo-unico {
   font-size: 15px !important;
   padding: 12px 14px !important;
 }
 
-/* CORREÇÃO: Ajusta a caixa para ficar MENOR e perfeitamente centralizada dentro do espaço */
+/* Mantém o calendário menor e centralizado dentro do espaço do filtro. */
 .filtro-calendario-container {
   width: 100% !important;
-  /* Fica menor que a largura do botão, criando o recuo desejado */
+  /* Fica menor que a largura do botão, criando o recuo desejado. */
   margin: 0 auto !important;
-  /* Centraliza perfeitamente o quadrado menor */
+  /* Centraliza o bloco menor. */
   box-sizing: border-box;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 5px !important;
   padding: 5px !important;
-  /* Padding interno reduzido para não estufar */
+  /* Padding interno reduzido para não estufar. */
   background: #f1f5f9 !important;
-  border-radius: 6px;
+  border-radius: var(--raio-caixa);
   border: 1px solid #cbd5e1 !important;
 }
 
-/* Ajusta as labels "Início" e "Fim" */
+/* Ajusta as labels "Início" e "Fim". */
 .filtro-calendario-container label {
   color: #475569 !important;
   font-size: 10px !important;
-  /* Fonte ligeiramente menor para harmonizar */
+  /* Fonte ligeiramente menor para harmonizar. */
   text-transform: uppercase;
   letter-spacing: 0.5px;
   font-weight: 700;
@@ -401,13 +588,13 @@
   gap: 4px;
 }
 
-/* Corrige os inputs de data para se adaptarem ao tamanho reduzido */
+/* Ajusta os inputs de data para o tamanho reduzido. */
 .filtro-calendario-container input[type="date"] {
   width: 100% !important;
   height: 30px !important;
-  /* Altura ideal reduzida para não estourar os limites */
+  /* Altura reduzida para não estourar os limites. */
   border: 1px solid #cbd5e1 !important;
-  border-radius: 4px !important;
+  border-radius: var(--raio-caixa) !important;
   color: #0f172a !important;
   font-family: inherit;
   font-weight: 500;
@@ -417,15 +604,13 @@
   cursor: pointer;
   box-sizing: border-box;
   font-size: 11px !important;
-  /* Diminui a fonte do texto interno do input */
+  /* Diminui a fonte do texto interno do input. */
 }
 
 .filtro-calendario-container input[type="date"]:focus {
   border-color: #858283 !important;
   box-shadow: 0 0 0 2px rgba(133, 130, 131, 0.2) !important;
 }
-
-/* =============================================================================== */
 
 .sr-only {
   position: absolute;
@@ -442,12 +627,30 @@
 @media (max-width: 900px) {
   .usuarios-topbar {
     height: auto;
-    grid-template-columns: 1fr auto auto;
+    grid-template-columns: 112px minmax(0, 1fr) 56px 56px 110px;
     padding: 16px;
   }
 
   .usuarios-logo {
-    grid-column: 1 / -1;
+    grid-column: 5;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .usuarios-voltar {
+    grid-row: 1;
+    grid-column: 1;
+    z-index: 1;
+  }
+
+  .usuarios-filtrar {
+    grid-row: 1;
+    grid-column: 3;
+  }
+
+  .usuarios-arquivados {
+    grid-row: 1;
+    grid-column: 4;
   }
 
   .usuarios-busca {

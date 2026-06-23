@@ -52,6 +52,7 @@ export function createFamilyRouter(): Router {
   router.put('/familias/:id/residencia', asyncHandler(familyController.updateResidence));
   router.post('/familias/:id/transferir-moradores', asyncHandler(familyController.transferResidents));
   router.put('/familias/:id/inativar', asyncHandler(familyController.inactivateFamily));
+  router.put('/familias/:id/desarquivar', asyncHandler(familyController.reactivateFamily));
   router.put('/familias/:id', asyncHandler(familyController.updateFamily));
 
   // RF016 - sinais observados no imovel, separado de familia por linguagem de dominio.

@@ -8,14 +8,31 @@ type PriorityPersonInput = VulnerabilityDto & {
 // Normaliza vocabularios antigos e novos antes da regra de pontuacao.
 export function normalizeMobility(value?: string | null): NormalizedMobilityType {
   if (value === 'mobilidade_reduzida') return 'reduzida';
+  if (value === 'sem_restricao') return 'normal';
   if (value === 'reduzida' || value === 'acamado' || value === 'normal') return value;
   return 'normal';
+}
+
+export function normalizeDisability(value?: string | null): string {
+  const normalized = String(value ?? '').trim().toLowerCase();
+  if (!normalized || normalized === 'nenhuma') return 'nenhuma';
+
+  const values = normalized
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+  if (values.length > 1 && values.every((item) => ['motora', 'visual', 'auditiva', 'intelectual'].includes(item))) {
+    return Array.from(new Set(values)).join(',');
+  }
+  if (['motora', 'visual', 'auditiva', 'intelectual', 'multipla'].includes(values[0])) return values[0];
+  return normalized;
 }
 
 export function normalizeVulnerability(value?: Partial<VulnerabilityDto> & { tipoMobilidade?: string | null }): VulnerabilityDto {
   return {
     tipoMobilidade: normalizeMobility(value?.tipoMobilidade),
-    tipoDeficiencia: value?.tipoDeficiencia || 'nenhuma',
+    tipoDeficiencia: normalizeDisability(value?.tipoDeficiencia),
     observacao: value?.observacao ?? null,
     necessitaMedicacao: Boolean(value?.necessitaMedicacao),
     medicacao: value?.medicacao ?? null,
@@ -36,7 +53,7 @@ export function calculatePriorityFromInputs(vulnerabilities: PriorityPersonInput
 }
 
 export function calculatePriorityScoreFromInputs(vulnerabilities: PriorityPersonInput[], grauRisco?: RiskLevel | string): number {
-  const riskScore = { R4: 70, R3: 40, R2: 20, R1: 10 }[String(grauRisco)] ?? 10;
+  const riskScore = { R4: 70, R3: 40, R1: 10 }[String(grauRisco)] ?? 10;
   const childCount = vulnerabilities.filter((item) => isChild(item.dataNascimento)).length;
   const youngChildCount = vulnerabilities.filter((item) => isYoungChild(item.dataNascimento)).length;
   const childRescueBonus = youngChildCount >= 3 ? 45 : childCount >= 4 ? 35 : 0;
