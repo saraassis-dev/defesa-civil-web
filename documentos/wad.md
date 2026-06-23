@@ -4492,6 +4492,59 @@ Os testes foram realizados com cinco participantes, em ambiente acadêmico, util
 
 **Síntese da tarefa:** o cadastro do responsável familiar foi o fluxo com melhor desempenho. A principal melhoria identificada está na affordance do campo de data e na clareza dos botões relacionados à composição familiar.
 
+
+#### 5.2.1.6. Tarefa 3 - Consultar e editar cadastro existente
+
+
+**Critério de sucesso:** a tarefa seria considerada concluída quando o participante conseguisse acessar o perfil de gestor, selecionar um cadastro existente, acionar a edição, alterar uma informação e salvar a alteração com feedback claro.
+
+
+| Etapa | Resultado esperado |
+| --- | --- |
+| 1 | Entrar no perfil de gestor |
+| 2 | Clicar em um cadastro existente |
+| 3 | Apertar o botão de editar |
+| 4 | Alterar algum dado do cadastro |
+| 5 | Salvar as alterações |
+
+
+| Participante | Resultado geral | Principais observações |
+| --- | --- | --- |
+| Laura Faria Damasceno | Sucesso | Não entendeu imediatamente que clicar no cadastro abriria outra tela. Considerou os botões em geral intuitivos, mas não achou o botão de arquivar claro. |
+| Candido Luiz | Não conseguiu | O participante teve imprevisto e não concluiu o fluxo no perfil de gestor. |
+| Vinicius Correia Bonani | Sucesso parcial | Identificou o cadastro ao passar o mouse, mas encontrou erro de conexão com Supabase ao tentar salvar. |
+| Mariana Azevedo | Sucesso parcial | Não encontrou sozinha o botão de editar. Ao alterar dados, percebeu que alguns campos não permaneciam salvos ao retornar. |
+| Kawã Bazante | Conseguiu com dificuldade | Conseguiu trocar de perfil e selecionar o cadastro, mas demorou para encontrar o botão de editar. Após salvar, alguns campos esperados apareceram limpos. |
+
+
+**Síntese da tarefa:** a consulta é compreensível, mas a edição concentra problemas relevantes. Foram observados dificuldade de descoberta do botão de editar, incerteza sobre o comportamento de abrir cadastro ao clicar, falhas de persistência e feedback insuficiente após salvar.
+
+#### 5.2.1.7. Tarefa 4 - Exportar relatório
+
+
+**Critério de sucesso:** a tarefa seria considerada concluída quando o participante conseguisse acessar o perfil de gestor, selecionar um cadastro, localizar o botão de exportação e abrir o arquivo gerado com entendimento claro do conteúdo exportado.
+
+
+| Etapa | Resultado esperado |
+| --- | --- |
+| 1 | Entrar no perfil de gestor |
+| 2 | Clicar em um cadastro existente |
+| 3 | Apertar o botão exportar |
+| 4 | Visualizar o arquivo com as informações exportadas |
+
+
+| Participante | Resultado geral | Principais observações |
+| --- | --- | --- |
+| Laura Faria Damasceno | Não conseguiu | O arquivo não abriu no computador utilizado, embora as demais etapas não tenham apresentado problemas. |
+| Candido Luiz | Não conseguiu | O participante teve imprevisto e não concluiu o fluxo no perfil de gestor. |
+| Vinicius Correia Bonani | Sucesso | Encontrou a exportação e considerou o botão intuitivo, mas não entendeu se todo o cadastro seria exportado. |
+| Mariana Azevedo | Sucesso | Exportou facilmente e conseguiu abrir o arquivo. |
+| Kawã Bazante | Sucesso | Encontrou o botão e abriu o arquivo, mas percebeu que a exportação parecia geral, não específica do cadastro selecionado. |
+
+
+**Síntese da tarefa:** a exportação é localizável para a maioria dos participantes, mas falta clareza sobre o escopo do relatório. A interface precisa explicitar se o arquivo contém um cadastro específico, uma lista filtrada ou a base completa.
+
+
 ### 5.2.2. Relatório da segunda rodada de testes de guerrilha
 
 #### 5.2.2.1. Contexto de aplicação
