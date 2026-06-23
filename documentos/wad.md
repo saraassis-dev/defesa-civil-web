@@ -4540,11 +4540,49 @@ Constatou-se que a principal ação promocional prevista é a apresentação dos
 
 # <a name="c7"></a>7. Conclusões e trabalhos futuros (sprint 5)
 
-*Escreva de que formas a solução da aplicação web atingiu os objetivos descritos na seção 2 deste documento. Indique pontos fortes e pontos a melhorar de maneira geral.*
+## 7.1. Conclusões
 
-*Relacione os pontos de melhorias evidenciados nos testes com planos de ações para serem implementadas. O grupo não precisa implementá-las, pode deixar registrado aqui o plano para ações futuras*
+&emsp;O projeto GeoRisco Santo André foi desenvolvido com o objetivo de mitigar a fragmentação de dados socioestruturais que comprometia a pronta-resposta da Defesa Civil de Santo André em cenários de risco e emergência, conforme problema delimitado na Seção 2 deste documento e no Termo de Abertura do Projeto (TAPI). Ao longo das cinco sprints, foi entregue o Módulo de Mapeamento Socioestrutural Georreferenciado (Campo), definido como MVP no TAPI, contemplando o cadastro completo de famílias em áreas de risco, a captura georreferenciada de coordenadas via GPS, o registro fotográfico de fachada e entorno, a classificação automática de prioridade de evacuação e o painel de busca com filtros compostos por setor de risco, bairro, faixa etária, vulnerabilidade e deficiência.
 
-*Relacione também quaisquer outras ideias que o grupo tenha para melhorias futuras*
+&emsp;Constatou-se que os 19 requisitos funcionais planejados para este módulo foram implementados e encontram-se integrados ao banco de dados Supabase/PostgreSQL, conforme registrado na Matriz de Rastreabilidade (RTM, Seção 3.9) e evidenciado pelos endpoints documentados na Seção 3.7. A arquitetura em camadas (Controller, Service, Repository, Model, DTO) mostrou-se adequada à complexidade das regras de negócio do domínio, em especial ao cálculo de prioridade de evacuação, à validação de núcleo familiar e à sincronização de cadastros offline. Foi validada a robustez dessa última funcionalidade por meio do endpoint `POST /familias/sincronizar`, que assegura idempotência no reenvio de lotes de cadastros coletados sem conectividade, prevenindo duplicidade de registros quando o agente de campo retoma a conexão.
+
+&emsp;Quanto à qualidade técnica, foi alcançada cobertura de testes automatizados (Jest, abordagens *white-box* e *black-box* via Supertest) com aprovação integral da suíte executada, conferindo confiabilidade ao contrato HTTP dos endpoints e às regras de negócio críticas isoladas na camada de Service. Complementarmente, foram conduzidos testes de usabilidade por meio de testes de guerrilha com usuários representativos dos perfis de Agente de Campo e Gestor, e por meio da aplicação do questionário SUS (System Usability Scale). Os resultados qualitativos desses testes indicaram boa aceitação dos fluxos de cadastro e busca, ao mesmo tempo em que evidenciaram pontos de atenção relacionados à clareza de feedback visual em operações de sincronização offline — situação já parcialmente mitigada durante a Sprint 4, conforme descrito na Seção 4.2, por meio de ajustes na transição visual dos cards de pendência.
+
+&emsp;Verificou-se, contudo, que a camada de autenticação e autorização não foi implementada com mecanismos de login e senha (hash de credenciais, sessão ou token). Essa ausência está em conformidade com o TAPI, que delimita explicitamente, em suas restrições de escopo, que o projeto não contemplaria sistemas de autenticação de usuários (*sign in* e *log in*). O modelo adotado, identificação da requisição por meio dos headers `x-user-profile` e `x-profissional-id` , atende à necessidade de diferenciação de perfis (Agente de Campo, Analista, Gestor) para fins de autorização por rota, sem extrapolar o escopo acordado com o parceiro. Da mesma forma, as estratégias de resiliência implementadas restringiram-se à idempotência de operações críticas de sincronização; mecanismos adicionais como retry com backoff exponencial e circuit breaker não foram desenvolvidos nesta entrega.
+
+&emsp;Conclui-se que o GeoRisco Santo André atingiu o objetivo central estabelecido para o MVP: transformar o cadastro manual e fragmentado de famílias em áreas de risco em um processo digital, georreferenciado e estruturado, fornecendo à Defesa Civil de Santo André uma base de dados íntegra para priorização de evacuações. Os Módulos de Gestão de Acolhimento e Abrigos e de Logística Humanitária e Bens, também descritos no escopo macro do TAPI, não foram desenvolvidos nesta etapa, por não integrarem o recorte definido como MVP, permanecendo como direcionamento para trabalhos futuros.
+
+## 7.2. Trabalhos futuros
+
+&emsp;A partir da análise dos resultados obtidos e das limitações identificadas na Seção 7.1, foram delineadas as seguintes frentes de evolução técnica para o GeoRisco Santo André:
+
+**a) Implementação de autenticação e autorização robustas**
+
+&emsp;Recomenda-se a substituição do modelo de identificação por headers por um mecanismo de autenticação real, com persistência de credenciais via hash (bcrypt ou argon2) e controle de sessão ou token, caso o escopo do projeto venha a ser ampliado pelo parceiro em uma fase futura para incluir múltiplos usuários externos ou exposição pública da API. Enquanto o uso permanecer restrito a agentes e gestores em ambiente controlado, conforme delimitado pelo TAPI, recomenda-se a manutenção do modelo simplificado, formalizando-o como decisão arquitetural deliberada.
+
+**b) Estratégias de resiliência complementares**
+
+&emsp;Propõe-se a implementação de retry com backoff exponencial nas chamadas de sincronização offline, de modo a tratar automaticamente falhas transitórias de rede sem exigir nova ação manual do agente de campo, bem como a avaliação da aplicabilidade de um circuit breaker para os endpoints de persistência, reduzindo o impacto de instabilidades momentâneas do Supabase sobre a experiência do usuário.
+
+**c) Desenvolvimento do Módulo de Gestão de Acolhimento e Abrigos**
+
+&emsp;Conforme escopo macro do TAPI, recomenda-se o desenvolvimento do módulo responsável pelo monitoramento em tempo real da ocupação de abrigos, pelo check-in e triagem multidisciplinar dos desabrigados vinculados ao cadastro socioestrutural já existente, e pelo preenchimento do Prontuário SUAS, reaproveitando a base de dados de famílias e vulnerabilidades já consolidada no Módulo de Mapeamento.
+
+**d) Desenvolvimento do Módulo de Logística Humanitária e Bens**
+
+&emsp;Recomenda-se a implementação da custódia de patrimônio (registro e inventário de bens sob guarda da Defesa Civil, com emissão de comprovantes) e da gestão de donativos (controle de estoque e distribuição baseada nas necessidades identificadas nos cadastros), consolidando o ciclo completo de resposta a desastres previsto no objetivo do TAPI.
+
+**e) Evolução do Painel de Visualização de Dados**
+
+&emsp;Sugere-se a evolução do painel de filtros atual para incorporar visualização espacial por mapas de calor de densidade de vulnerabilidade por região, conforme previsto no TAPI, e a adição de exportação de dados em formato PDF, complementando a exportação em CSV já disponível pelo endpoint `GET /relatorios/exportar`.
+
+**f) Ampliação da cobertura de testes de usabilidade**
+
+&emsp;Recomenda-se a aplicação de novas rodadas de teste de guerrilha e SUS após a implementação dos itens acima, com coleta sistemática de métricas quantitativas (nota SUS, taxa de conclusão de tarefas), de modo a permitir comparação objetiva de evolução entre versões do sistema nas próximas iterações do projeto.
+
+**g) Diagrama de Implantação**
+
+&emsp;Recomenda-se a elaboração do diagrama de implantação (deployment), representando os nós físicos de hospedagem do backend, frontend e banco de dados Supabase, bem como os canais de comunicação entre eles, de modo a documentar formalmente a topologia de infraestrutura do sistema em produção.
 
 # <a name="c8"></a>8. Referências (sprints 1 a 5)
 
