@@ -5,11 +5,14 @@
   margin: 0 auto;
   padding-bottom: 40px;
   background: #f7f7f6;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .fotos-topbar {
   min-height: 90px;
+  position: sticky !important;
+  top: 0;
+  z-index: 1000;
   background: #00336a;
   display: flex;
   align-items: center;
@@ -64,9 +67,9 @@
 }
 
 .fotos-etapas button.ativa {
-  background: #ffffff;
-  color: #00336a;
-  border-color: #00336a;
+  background: #dc762f;
+  color: #ffffff;
+  border-color: #f1a36c;
 }
 
 .fotos-section {
@@ -103,21 +106,13 @@
   font-weight: 700;
 }
 
-.camera-card {
-  width: 130px;
-  height: 130px;
-  margin: 0 auto 19px;
-  background: #c2cfdc;
-  border-radius: 8px;
-  display: grid;
-  place-items: center;
-}
-
 .camera-icon {
   width: 52px;
   height: 39px;
-  background: #00336a;
-  border-radius: 4px;
+  display: block;
+  flex: 0 0 auto;
+  background: #ffffff;
+  border-radius: var(--raio-caixa);
   position: relative;
 }
 
@@ -125,7 +120,7 @@
   content: "";
   width: 18px;
   height: 18px;
-  border: 3px solid #c2cfdc;
+  border: 3px solid #00336a;
   border-radius: 50%;
   position: absolute;
   left: 14px;
@@ -135,31 +130,41 @@
 .fotos-upload-actions {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: 4px;
   margin-bottom: 14px;
 }
 
 .tirar-foto-button {
-  width: 330px;
+  width: 150px;
   max-width: 100%;
-  height: 50px;
+  aspect-ratio: 1;
+  min-height: 150px;
   background: #00336a;
   color: #ffffff;
-  border: 1px solid #ffffff;
+  border: 1px solid #004fa3;
   border-radius: 8px;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.tirar-foto-button:hover {
+  background: #004b91;
 }
 
 .galeria-button {
   width: 180px;
   height: 40px;
-  background: #f7f7f6;
-  color: #004fa3;
+  background: #00336a;
+  color: #ffffff;
   border: 1px solid #004fa3;
-  border-radius: 10px;
+  border-radius: var(--raio-caixa);
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
@@ -169,125 +174,6 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
-}
-
-.fotos-gps-section {
-  padding-bottom: 0;
-}
-
-.fotos-gps-card {
-  background: #ffffff;
-  border: 1px solid #c2cfdc;
-  border-radius: 8px;
-  box-shadow: 0 3px 10px rgba(0, 51, 106, 0.12);
-  display: flex;
-  justify-content: space-between;
-  gap: 18px;
-  padding: 18px;
-}
-
-.fotos-gps-card h2 {
-  margin-bottom: 0;
-}
-
-.fotos-gps-card p {
-  color: #000000;
-  font-size: 18px;
-  font-weight: 600;
-  margin: 0;
-}
-
-.fotos-gps-card small {
-  display: block;
-  color: #00336a;
-  font-size: 12px;
-  font-weight: 600;
-  margin-top: 8px;
-}
-
-.fotos-gps-coordenadas {
-  display: grid;
-  gap: 4px;
-}
-
-.fotos-gps-coordenadas p {
-  font-size: 16px;
-}
-
-.fotos-gps-coordenadas span {
-  color: #00336a;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.fotos-gps-actions {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.fotos-gps-actions button {
-  min-width: 132px;
-  height: 40px;
-  background: #f7f7f6;
-  color: #004fa3;
-  border: 1px solid #004fa3;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.fotos-gps-actions button:disabled {
-  cursor: not-allowed;
-  opacity: 0.7;
-}
-
-.fotos-gps-manual {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 12px;
-}
-
-.fotos-gps-manual label {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  color: #00336a;
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.fotos-gps-manual input {
-  width: 100%;
-  height: 42px;
-  background: #c2cfdc;
-  border: 0;
-  border-radius: 8px;
-  color: #000000;
-  font-size: 16px;
-  font-weight: 500;
-  padding: 0 10px;
-}
-
-@media (max-width: 720px) {
-  .fotos-gps-card {
-    flex-direction: column;
-  }
-
-  .fotos-gps-actions {
-    width: 100%;
-  }
-
-  .fotos-gps-actions button {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .fotos-gps-manual {
-    grid-template-columns: 1fr;
-  }
 }
 
 .foto-card {
@@ -308,7 +194,7 @@
   background: #f7f7f6;
   color: #004fa3;
   border: 1px solid #004fa3;
-  border-radius: 10px;
+  border-radius: var(--raio-caixa);
   font-size: 10px;
   font-weight: 500;
   cursor: pointer;
@@ -316,7 +202,7 @@
 
 .foto-preview {
   aspect-ratio: 1;
-  background: #c2cfdc;
+  background: var(--campo-preenchido);
   border-radius: 8px;
 }
 
@@ -329,7 +215,8 @@
 .sinais-risco-lista {
   display: grid;
   gap: 5px;
-  padding: 16px 0 0 92px;
+  justify-items: start;
+  padding: 16px 0 0;
 }
 
 .sinais-risco-lista label {
@@ -362,7 +249,7 @@
 
 .grau-risco-fotos-field select {
   min-height: 44px;
-  background: #eaf4f6;
+  background: var(--campo-preenchido);
   border: 1px solid rgba(0, 0, 0, 0.2);
   border-radius: 8px;
   color: #00336a;
@@ -376,7 +263,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  background: #c2cfdc;
+  background: var(--campo-preenchido);
   border-radius: 8px;
   padding: 10px 12px;
   color: #00336a;
@@ -387,7 +274,7 @@
 .observacoes-fotos-field textarea {
   flex: 1;
   min-height: 150px;
-  background: #eaf4f6;
+  background: var(--campo-preenchido);
   border: 1px solid rgba(0, 0, 0, 0.2);
   border-radius: 8px;
   resize: vertical;
@@ -418,8 +305,8 @@
 
 .tipo-foto-field {
   width: 330px;
-  max-width: calc(100% - 40px);
-  margin: 0 auto 14px;
+  max-width: 100%;
+  margin: 0 auto 14px 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -432,7 +319,7 @@
   height: 42px;
   border: 1px solid #004fa3;
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--campo-preenchido);
   color: #00336a;
   padding: 0 44px 0 10px;
   font-size: 14px;
@@ -480,7 +367,7 @@
   width: 100%;
   aspect-ratio: 1;
   object-fit: cover;
-  background: #c2cfdc;
+  background: var(--campo-preenchido);
   border-radius: 8px;
   display: block;
 }

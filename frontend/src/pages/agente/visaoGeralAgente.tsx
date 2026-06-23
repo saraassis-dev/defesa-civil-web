@@ -1,9 +1,7 @@
 ﻿import { useEffect, useState } from "react";
 import pesquisarIcone from "../../assets/pesquisar.svg";
-import setaIcone from "../../assets/seta.svg";
 import api from "../../services/api";
 import { OfflineService } from "../../services/offline.service";
-import { getCurrentLocation } from "../../helpers/geolocation.helper";
 import "../../styles/visaoGeralAgente.css";
 import logoSecundaria from "../../../../assets/logosecundaria.svg";
 
@@ -110,25 +108,7 @@ function obterClasseSincronizacao(status: SincronizacaoCadastro) {
 export default function VisaoGeralAgente({ onVoltar, onNovoCadastro, onFilaOffline }: VisaoGeralAgenteProps) {
   const [listaRecentes, setListaRecentes] = useState<CadastroRecente[]>([]);
   const [carregando, setCarregando] = useState(false);
-  const [coordenadas, setCoordenadas] = useState<{ latitude: number; longitude: number } | null>(null);
-  const [sincronizandoGps, setSincronizandoGps] = useState(false);
   const [pesquisaRegiao, setPesquisaRegiao] = useState("");
-
-  async function sincronizarGpsAtual() {
-    setSincronizandoGps(true);
-    try {
-      const location = await getCurrentLocation();
-      setCoordenadas({
-        latitude: location.latitude,
-        longitude: location.longitude,
-      });
-    } catch (error) {
-      console.error("Não foi possível obter a localizacao nesta tela:", error);
-      alert("Erro ao capturar sinal do GPS. Verifique as permissões do dispositivo.");
-    } finally {
-      setSincronizandoGps(false);
-    }
-  }
 
   const carregarCadastrosDoDia = async (termoBusca = "") => {
     setCarregando(true);
@@ -222,66 +202,48 @@ export default function VisaoGeralAgente({ onVoltar, onNovoCadastro, onFilaOffli
   return (
     <main className="visao-agente-page">
       <header className="visao-agente-topbar">
+        <button className="visao-agente-voltar" type="button" onClick={onVoltar}>
+          Voltar
+        </button>
+
         <div className="visao-agente-logo-container">
           <img className="visao-agente-logo-nova" src={logoSecundaria} alt="GeoRisco" />
         </div>
-
-        <button className="visao-agente-voltar" type="button" onClick={onVoltar} aria-label="Voltar">
-          <img src={setaIcone} alt="" aria-hidden="true" />
-        </button>
       </header>
 
-      <section className="gps-card" aria-label="Status de sincronização do GPS">
-        <div>
-          <h2>Status de sincronização do GPS</h2>
-          {sincronizandoGps ? (
-            <p className="gps-card-mensagem">Capturando coordenadas pelo GPS...</p>
-          ) : coordenadas ? (
-            <div className="gps-card-coordenadas">
-              <p>Latitude: {coordenadas.latitude.toFixed(6)}</p>
-              <p>Longitude: {coordenadas.longitude.toFixed(6)}</p>
-            </div>
-          ) : (
-            <p className="gps-card-mensagem">Localização ainda não capturada.</p>
-          )}
-        </div>
-
-        <button type="button" onClick={sincronizarGpsAtual} disabled={sincronizandoGps}>
-          {sincronizandoGps ? "Capturando..." : "Sincronizar"}
+      <div className="visao-agente-atalhos">
+        <button className="novo-cadastro-button" type="button" onClick={onNovoCadastro}>
+          <span aria-hidden="true">+</span>
+          Novo Cadastro de Família
         </button>
-      </section>
 
-      <button className="novo-cadastro-button" type="button" onClick={onNovoCadastro}>
-        <span aria-hidden="true">+</span>
-        Novo Cadastro de Família
-      </button>
-
-      <button className="fila-offline-atalho-button" type="button" onClick={onFilaOffline}>
-        Fila Offline
-      </button>
+        <button className="fila-offline-atalho-button" type="button" onClick={onFilaOffline}>
+          Fila Offline
+        </button>
+      </div>
 
       <section className="busca-familia-section">
         <h1>Buscar família</h1>
-        <label className="busca-familia-input">
-          <span className="sr-only">Buscar família por região</span>
-          <input
-            type="search"
-            value={pesquisaRegiao}
-            onChange={(e) => setPesquisaRegiao(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                pesquisarCadastrosRecentes();
-              }
-            }}
-            placeholder="Digite o nome do bairro ou região..."
-            aria-label="Buscar família por região"
-          />
-          <img src={pesquisarIcone} alt="" aria-hidden="true" />
-        </label>
-        <button className="buscar-familia-button" type="button" onClick={pesquisarCadastrosRecentes}>
-          <img src={pesquisarIcone} alt="" aria-hidden="true" />
-          Buscar
-        </button>
+        <div className="busca-familia-controles">
+          <label className="busca-familia-input">
+            <span className="sr-only">Buscar família por região</span>
+            <input
+              type="search"
+              value={pesquisaRegiao}
+              onChange={(e) => setPesquisaRegiao(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") pesquisarCadastrosRecentes();
+              }}
+              placeholder="Digite o nome do bairro ou região..."
+              aria-label="Buscar família por região"
+            />
+            <img src={pesquisarIcone} alt="" aria-hidden="true" />
+          </label>
+          <button className="buscar-familia-button" type="button" onClick={pesquisarCadastrosRecentes}>
+            <img src={pesquisarIcone} alt="" aria-hidden="true" />
+            Buscar
+          </button>
+        </div>
       </section>
 
       <section className="cadastros-recentes-section" aria-labelledby="cadastros-recentes-titulo">

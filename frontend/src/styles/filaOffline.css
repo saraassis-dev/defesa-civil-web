@@ -5,11 +5,14 @@
   margin: 0 auto;
   padding-bottom: 32px;
   background: #f7f7f6;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .fila-offline-topbar {
   min-height: 90px;
+  position: sticky !important;
+  top: 0;
+  z-index: 1000;
   background: #00336a;
   display: flex;
   align-items: center;
@@ -47,21 +50,22 @@
 }
 
 .fila-offline-voltar {
-  width: 56px;
-  height: 52px;
+  min-width: 112px;
+  height: 44px;
   display: grid;
   place-items: center;
-  padding: 0;
-  background: #00336a;
+  padding: 0 18px;
+  background: #ffffff;
   border: 1px solid #ffffff;
   border-radius: 8px;
+  color: #00336a;
+  font-size: 18px;
+  font-weight: 700;
   cursor: pointer;
 }
 
-.fila-offline-voltar img {
-  width: 56px;
-  height: 52px;
-  display: block;
+.fila-offline-voltar:hover {
+  background: #dbe4ec;
 }
 
 .fila-offline-header {
@@ -109,7 +113,7 @@
 .fila-offline-conexao span {
   width: 11px;
   height: 11px;
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
 }
 
 .fila-offline-conexao.online {

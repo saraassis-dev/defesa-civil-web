@@ -15,7 +15,7 @@ import TelaInicial from "./pages/gestor/telaInicial";
 import api from "./services/api";
 import { OfflineService } from "./services/offline.service";
 
-type Tela = "login" | "identificacaoGestor" | "usuarios" | "detalhes" | "historico" | "editarCadastro" | "editarFamilia" | "editarMembro" | "editarAnimal" | "editarFotos";
+type Tela = "login" | "identificacaoGestor" | "usuarios" | "arquivados" | "detalhes" | "historico" | "editarCadastro" | "editarFamilia" | "editarMembro" | "editarAnimal" | "editarFotos";
 
 type TelaAgente =
   | "login"
@@ -225,9 +225,11 @@ export default function App() {
 
   const [codigoAcesso, setCodigoAcesso] = useState("");
   const [cadastroGestorSelecionadoId, setCadastroGestorSelecionadoId] = useState<string | null>(null);
+  const [origemDetalhesGestor, setOrigemDetalhesGestor] = useState<"usuarios" | "arquivados">("usuarios");
 
   const [indiceAnimalEditando, setIndiceAnimalEditando] = useState<number | null>(null);
   const [indiceMembroEditando, setIndiceMembroEditando] = useState<number | null>(null);
+  const [salvarCadastroSolicitado, setSalvarCadastroSolicitado] = useState(0);
 
   const [cadastroDados, setCadastroDados] = useState({
     idProfissional: undefined as number | undefined,
@@ -308,7 +310,7 @@ export default function App() {
       const perfilSalvo = localStorage.getItem("user-profile");
 
       if (caminhoAtual.includes("/gestor") && perfilSalvo === "agente_campo") {
-        alert("Acesso negado! Seu perfil de Agente de Campo nÃ£o possui permissÃµes administrativas para acessar o painel do Gestor.");
+        alert("Acesso negado! Seu perfil de Agente de Campo não possui permissões administrativas para acessar o painel do Gestor.");
         
         window.history.pushState({}, "", "/agente");
         setFluxoAtivo("agente");
@@ -342,7 +344,7 @@ export default function App() {
       return;
     }
 
-    alert("CÃ³digo nÃ£o reconhecido! Use '100' para Agente ou '001' para Gestor.");
+    alert("Código não reconhecido! Use '100' para Agente ou '001' para Gestor.");
   };
 
   const voltarParaCodigoAgente = () => {
@@ -361,9 +363,19 @@ export default function App() {
       setIndiceAnimalEditando(null);
       setTela("editarCadastro");
     } catch (error) {
-      console.error("Erro ao carregar cadastro para ediÃ§Ã£o:", error);
-      alert("NÃ£o foi possÃ­vel carregar o cadastro para ediÃ§Ã£o.");
+      console.error("Erro ao carregar cadastro para edição:", error);
+      alert("Não foi possível carregar o cadastro para edição.");
     }
+  }
+
+  function solicitarSalvarCadastroAgente() {
+    setSalvarCadastroSolicitado((valor) => valor + 1);
+    setTelaAgente("fotos");
+  }
+
+  function solicitarSalvarCadastroGestor() {
+    setSalvarCadastroSolicitado((valor) => valor + 1);
+    setTela("editarFotos");
   }
 
   if (fluxoAtivo === "agente") {
@@ -416,6 +428,7 @@ export default function App() {
           onCancelar={() => setTelaAgente("visaoGeral")}
           onProximo={() => setTelaAgente("composicaoFamiliar")}
           onIrFotos={() => setTelaAgente("fotos")}
+          onSalvarCadastro={solicitarSalvarCadastroAgente}
         />
       );
     }
@@ -428,7 +441,9 @@ export default function App() {
             setCadastroDados((prev) => ({ ...prev, ...novosDados }))
           }
           onVoltar={() => setTelaAgente("cadastroNovo")}
+          onCancelar={() => setTelaAgente("visaoGeral")}
           onProximo={() => setTelaAgente("fotos")}
+          onSalvarCadastro={solicitarSalvarCadastroAgente}
           onAdicionarMembro={() => {
             setIndiceMembroEditando(null);
             setTelaAgente("adicionarMembro");
@@ -506,7 +521,10 @@ export default function App() {
             setCadastroDados((prev) => ({ ...prev, ...novosDados }))
           }
           onVoltar={() => setTelaAgente("composicaoFamiliar")}
+          onCancelar={() => setTelaAgente("visaoGeral")}
           onIrResidencia={() => setTelaAgente("cadastroNovo")}
+          salvarSolicitado={salvarCadastroSolicitado}
+          onSalvarSolicitadoProcessado={() => setSalvarCadastroSolicitado(0)}
           onConcluir={() => {
             setIndiceAnimalEditando(null);
             setIndiceMembroEditando(null);
@@ -560,6 +578,22 @@ export default function App() {
           onSelecionarUsuario={(id) => {
             // Ajuste atual: guarda o id real da familia para buscar GET /familias/:id no detalhe.
             setCadastroGestorSelecionadoId(id);
+            setOrigemDetalhesGestor("usuarios");
+            setTela("detalhes");
+          }}
+          onArquivados={() => setTela("arquivados")}
+        />
+      );
+    }
+
+    if (tela === "arquivados") {
+      return (
+        <InformacoesUsuarios
+          apenasArquivados
+          onVoltar={() => setTela("usuarios")}
+          onSelecionarUsuario={(id) => {
+            setCadastroGestorSelecionadoId(id);
+            setOrigemDetalhesGestor("arquivados");
             setTela("detalhes");
           }}
         />
@@ -570,10 +604,11 @@ export default function App() {
       return (
         <DetalhesCadastro
           cadastroId={cadastroGestorSelecionadoId}
-          onVoltar={() => setTela("usuarios")}
+          onVoltar={() => setTela(origemDetalhesGestor)}
           onEditar={(id) => iniciarEdicaoGestor(id)}
           onHistorico={() => setTela("historico")}
           onArquivado={() => setTela("usuarios")}
+          onDesarquivado={() => setTela("usuarios")}
         />
       );
     }
@@ -597,6 +632,7 @@ export default function App() {
           onCancelar={() => setTela("detalhes")}
           onProximo={() => setTela("editarFamilia")}
           onIrFotos={() => setTela("editarFotos")}
+          onSalvarCadastro={solicitarSalvarCadastroGestor}
         />
       );
     }
@@ -609,7 +645,9 @@ export default function App() {
             setCadastroDados((prev) => ({ ...prev, ...novosDados }))
           }
           onVoltar={() => setTela("editarCadastro")}
+          onCancelar={() => setTela("detalhes")}
           onProximo={() => setTela("editarFotos")}
+          onSalvarCadastro={solicitarSalvarCadastroGestor}
           onAdicionarMembro={() => {
             setIndiceMembroEditando(null);
             setTela("editarMembro");
@@ -689,7 +727,10 @@ export default function App() {
             setCadastroDados((prev) => ({ ...prev, ...novosDados }))
           }
           onVoltar={() => setTela("editarFamilia")}
+          onCancelar={() => setTela("detalhes")}
           onIrResidencia={() => setTela("editarCadastro")}
+          salvarSolicitado={salvarCadastroSolicitado}
+          onSalvarSolicitadoProcessado={() => setSalvarCadastroSolicitado(0)}
           onConcluir={() => setTela("detalhes")}
         />
       );
