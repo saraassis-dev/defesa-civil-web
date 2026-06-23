@@ -4432,7 +4432,7 @@ Os testes foram realizados com cinco participantes, em ambiente acadêmico, util
 
 #### 5.2.1.3. Participantes
 
-Para preservar a privacidade dos participantes na documentação final, os registros foram anonimizados como P1 a P5.
+
 
 | Participante | Idade | Perfil declarado | Familiaridade observada |
 | --- | ---: | --- | --- |
@@ -4464,6 +4464,33 @@ Para preservar a privacidade dos participantes na documentação final, os regis
 | Kawã Bazante | Conseguiu com dificuldade | Entrou usando registro existente, não percebeu sozinho a obrigatoriedade da localização e selecionou a foto sem perceber claramente que era obrigatória. |
 
 **Síntese da tarefa:** a funcionalidade é executável, mas a interface ainda não comunica com clareza três pontos críticos do cadastro: forma de acesso, captura de localização e obrigatoriedade de foto. Esses pontos afetam diretamente o cadastro em campo e devem ser priorizados.
+
+#### 5.2.1.5. Tarefa 2 - Cadastrar campos obrigatórios de um responsável familiar
+
+
+**Critério de sucesso:** a tarefa seria considerada concluída quando o participante conseguisse acessar o perfil de agente, iniciar um cadastro e preencher nome completo, data de nascimento, telefone e sexo do responsável familiar.
+
+
+| Etapa | Resultado esperado |
+| --- | --- |
+| 1 | Entrar no perfil de agente |
+| 2 | Iniciar novo cadastro |
+| 3 | Preencher `Nome completo` |
+| 4 | Preencher `Data de nascimento` |
+| 5 | Preencher `Telefone` |
+| 6 | Preencher `Sexo` |
+
+
+| Participante | Resultado geral | Principais observações |
+| --- | --- | --- |
+| Laura Faria Damasceno | Sucesso | Não foram observados problemas relevantes nas etapas. |
+| Candido Luiz | Sucesso | Não foram observados problemas relevantes nas etapas. |
+| Vinicius Correia Bonani | Conseguiu com dificuldade | Não percebeu que podia digitar a data de nascimento, teve dúvida no botão de adicionar família e sentiu falta de indicação de cadastro mais recente. |
+| Mariana Azevedo | Sucesso | Não foram observados problemas relevantes nas etapas. |
+| Kawã Bazante | Sucesso | Os dados já estavam salvos e o participante seguiu o fluxo sem dificuldade. |
+
+
+**Síntese da tarefa:** o cadastro do responsável familiar foi o fluxo com melhor desempenho. A principal melhoria identificada está na affordance do campo de data e na clareza dos botões relacionados à composição familiar.
 
 ### 5.2.2. Relatório da segunda rodada de testes de guerrilha
 
