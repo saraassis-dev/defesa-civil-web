@@ -310,6 +310,18 @@ export async function inactivateFamily(req: Request, res: Response): Promise<Res
   return sendJson(res, 200, { mensagem: 'Cadastro inativado com sucesso', ...result });
 }
 
+// Reativa um cadastro arquivado, mantendo o registro de auditoria.
+export async function reactivateFamily(req: Request, res: Response): Promise<Response> {
+  const payload = await readJsonBody(req) as Record<string, any>;
+  const actor = getActor(req);
+  if (actor.profile !== 'agente_campo') {
+    actor.idProfissional = actor.idProfissional ?? Number(payload.idProfissional ?? payload.id_profissional);
+  }
+
+  const result = await familyService.reactivateFamily(requirePositiveId(req.params.id), actor, payload.motivoAlteracao ?? payload.motivo_alteracao);
+  return sendJson(res, 200, { mensagem: 'Cadastro desarquivado com sucesso', ...result });
+}
+
 // Centraliza a validacao dos filtros usados por listagem, busca, mapa e relatorio.
 function validateFiltersOrThrow(query: Record<string, any>) {
   const errors = validateFamilyFilters(query);

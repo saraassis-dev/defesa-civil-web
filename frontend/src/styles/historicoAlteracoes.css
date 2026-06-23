@@ -14,10 +14,14 @@
 
 .historico-topbar {
   height: 90px;
+  position: sticky !important;
+  top: 0;
+  z-index: 1000;
   background: var(--historico-azul);
   display: flex;
   align-items: center;
-  gap: 96px;
+  justify-content: space-between;
+  gap: 24px;
   padding: 0 22px;
 }
 
@@ -50,21 +54,22 @@
 }
 
 .historico-voltar {
-  width: 61px;
-  height: 57px;
+  min-width: 112px;
+  height: 44px;
   display: grid;
   place-items: center;
-  padding: 0;
-  background: var(--historico-azul);
+  padding: 0 18px;
+  background: #ffffff;
   border: 1px solid #ffffff;
   border-radius: 8px;
+  color: var(--historico-azul);
+  font-size: 18px;
+  font-weight: 700;
   cursor: pointer;
 }
 
-.historico-voltar img {
-  width: 61px;
-  height: 57px;
-  display: block;
+.historico-voltar:hover {
+  background: #dbe4ec;
 }
 
 .historico-container {
@@ -99,14 +104,18 @@
   flex: 0 0 auto;
   min-width: 186px;
   min-height: 44px;
-  background: var(--historico-azul);
+  background: #dc762f;
   color: #ffffff;
-  border: 1px solid var(--historico-azul);
+  border: 1px solid #f1a36c;
   border-radius: 8px;
   padding: 0 18px;
   font-size: 15px;
   font-weight: 800;
   cursor: pointer;
+}
+
+.historico-titulo-linha button:hover {
+  background: #c96727;
 }
 
 .historico-titulo-linha button:disabled {
@@ -235,7 +244,7 @@
 
 .historico-card {
   display: grid;
-  grid-template-columns: 1.05fr 0.75fr 1fr 1.9fr;
+  grid-template-columns: 1.05fr 0.75fr 1.35fr 1fr 1.9fr;
   gap: 18px;
   align-items: center;
   background: #ffffff;

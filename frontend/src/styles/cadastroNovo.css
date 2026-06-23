@@ -5,17 +5,41 @@
   margin: 0 auto;
   padding-bottom: 40px;
   background: #f7f7f6;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
-.cadastro-topbar {
+.cadastro-fluxo-topbar.cadastro-topbar,
+.cadastro-fluxo-topbar.composicao-topbar,
+.cadastro-fluxo-topbar.fotos-topbar {
   min-height: 90px;
-  position: relative;
+  position: sticky !important;
+  top: 0;
+  z-index: 1000;
   background: #00336a;
   display: flex;
   align-items: center;
-  gap: 40px;
-  padding: 14px 96px 14px 20px;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 10px;
+  padding: 14px 20px;
+}
+
+.cadastro-fluxo-topbar .cadastro-topbar-actions {
+  order: 1;
+}
+
+.cadastro-fluxo-topbar .cadastro-etapas {
+  order: 2;
+}
+
+.cadastro-fluxo-topbar .visao-agente-logo-container {
+  order: 3;
+  justify-content: flex-end;
+  margin-left: auto;
+}
+
+.cadastro-fluxo-topbar .visao-agente-logo-nova {
+  height: 52px;
 }
 
 .cadastro-logo {
@@ -46,15 +70,19 @@
   pointer-events: none;
 }
 
-.cadastro-etapas {
+.cadastro-fluxo-topbar .cadastro-etapas {
   display: flex;
-  gap: 20px;
-  flex-wrap: wrap;
+  gap: 7px;
+  flex-wrap: nowrap;
+  justify-content: center;
+  min-width: 0;
+  width: auto;
+  flex: 1 1 auto;
 }
 
-.cadastro-etapas button {
-  width: 125px;
-  height: 40px;
+.cadastro-fluxo-topbar .cadastro-etapas button {
+  width: 104px;
+  height: 46px;
   background: #00336a;
   color: #ffffff;
   border: 1px solid #ffffff;
@@ -62,95 +90,152 @@
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, filter 160ms ease;
+}
+
+.cadastro-etapas button:hover {
+  transform: none;
+}
+
+.cadastro-etapas button:focus-visible {
+  outline: 3px solid #f3aa72;
+  outline-offset: 3px;
 }
 
 .cadastro-etapas button.ativa {
-  background: #ffffff;
-  color: #00336a;
-  border-color: #00336a;
+  background: #dc762f;
+  color: #ffffff;
+  border-color: #f1a36c;
 }
 
-.cadastro-voltar {
-  width: 61px;
-  height: 57px;
-  position: absolute;
-  top: 50%;
-  right: 20px;
-  transform: translateY(-50%);
-  display: grid;
-  place-items: center;
+.cadastro-topbar-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
   flex: 0 0 auto;
-  padding: 0;
-  background: #00336a;
+}
+
+.cadastro-topbar-actions > button {
+  min-width: 82px;
+  height: 46px;
+  padding: 0 12px;
+  color: #00336a;
+  background: #ffffff;
   border: 1px solid #ffffff;
   border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
   cursor: pointer;
 }
 
-.cadastro-voltar img {
-  width: 61px;
-  height: 57px;
-  display: block;
+.cadastro-topbar-actions > button.cancelar {
+  color: #ffffff;
+  background: #dc762f;
+  border-color: #f1a36c;
 }
 
-@media (max-width: 760px) {
-  .cadastro-topbar {
-    padding-right: 78px;
-  }
+.cadastro-topbar-actions > button.salvar-cadastro,
+.cadastro-topbar-actions > button:last-child {
+  color: #ffffff;
+  background: #dc762f;
+  border-color: #f1a36c;
+}
 
-  .cadastro-voltar {
-    width: 50px;
-    height: 48px;
-    right: 14px;
-  }
-
-  .cadastro-voltar img {
-    width: 100%;
-    height: 100%;
-  }
+.cadastro-topbar-actions > button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
 }
 
 .cadastro-gps-card {
-  min-height: 70px;
-  margin: 18px 20px 0;
-  padding: 8px 8px 8px 18px;
-  background: #8495a6;
-  border-radius: 8px;
+  margin-top: 12px;
+  padding: 22px;
+  background: #fff4e8;
+  border: 1px solid #e8b183;
+  border-left: 5px solid #d98243;
+  border-radius: var(--raio-caixa);
+  box-shadow: 0 8px 22px rgba(83, 52, 28, 0.08);
+}
+
+.cadastro-gps-card.com-erro {
+  border-color: #c74e40;
+  box-shadow: 0 0 0 3px rgba(199, 78, 64, 0.12);
+}
+
+.cadastro-gps-header {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
-  align-items: center;
+  align-items: flex-start;
+  gap: 16px;
 }
 
 .cadastro-gps-card h2 {
   color: #00336a;
-  font-size: 14px;
-  font-weight: 700;
-  margin: 0 0 10px;
+  font-size: 24px;
+  margin: 6px 0;
+}
+
+.cadastro-gps-card h2 strong {
+  color: #b52d24;
 }
 
 .cadastro-gps-card p {
-  color: #000000;
-  font-size: 18px;
+  color: #4c4036;
+  font-size: 15px;
   font-weight: 500;
   margin: 0;
 }
 
-.cadastro-gps-card small {
-  display: block;
-  color: #00336a;
+.cadastro-gps-etiqueta {
+  color: #884313;
   font-size: 12px;
-  font-weight: 600;
-  margin-top: 8px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cadastro-gps-status {
+  flex: 0 0 auto;
+  padding: 7px 10px;
+  border-radius: var(--raio-pilula);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.cadastro-gps-status.pendente {
+  color: #7b3c10;
+  background: #f7d6b9;
+}
+
+.cadastro-gps-status.sincronizado {
+  color: #17643a;
+  background: #dff0e5;
 }
 
 .cadastro-gps-coordenadas {
   display: grid;
-  gap: 4px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  margin-top: 18px;
+  padding: 14px;
+  background: rgba(255, 255, 255, 0.68);
+  border-radius: var(--raio-caixa);
 }
 
 .cadastro-gps-coordenadas p {
-  font-size: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cadastro-gps-coordenadas p span {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cadastro-gps-coordenadas p strong {
+  color: #00336a;
+  font-size: 17px;
 }
 
 .cadastro-gps-coordenadas span {
@@ -159,21 +244,38 @@
   font-weight: 600;
 }
 
+.cadastro-gps-feedback {
+  margin-top: 14px !important;
+  color: #70451f !important;
+}
+
+.cadastro-gps-card.com-erro .cadastro-gps-feedback {
+  color: #a12720 !important;
+  font-weight: 700;
+}
+
 .cadastro-gps-actions {
   display: flex;
-  gap: 20px;
+  gap: 10px;
+  margin-top: 16px;
 }
 
 .cadastro-gps-actions button {
-  width: 109px;
-  height: 40px;
-  background: #f7f7f6;
-  color: #004fa3;
-  border: 1px solid #004fa3;
-  border-radius: 10px;
-  font-size: 12px;
-  font-weight: 500;
+  min-height: 44px;
+  padding: 0 18px;
+  background: #d47735;
+  color: #ffffff;
+  border: 1px solid #bb6125;
+  border-radius: var(--raio-caixa);
+  font-size: 14px;
+  font-weight: 700;
   cursor: pointer;
+}
+
+.cadastro-gps-actions button.secundario {
+  color: #79411b;
+  background: #fffaf5;
+  border-color: #d99a69;
 }
 
 .cadastro-gps-actions button:disabled {
@@ -182,7 +284,7 @@
 }
 
 .cadastro-gps-manual {
-  margin: 12px 20px 0;
+  margin-top: 16px;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
@@ -200,8 +302,8 @@
 .cadastro-gps-manual input {
   width: 100%;
   height: 42px;
-  background: #c2cfdc;
-  border: 0;
+  background: var(--campo-preenchido);
+  border: 1px solid #d7a77f;
   border-radius: 8px;
   color: #000000;
   font-size: 16px;
@@ -229,6 +331,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px 15px;
+  align-items: end;
 }
 
 .cadastro-field {
@@ -268,18 +371,10 @@
   flex-wrap: wrap;
 }
 
-.telefone-field > span {
-  min-height: 58px;
-  display: flex;
-  align-items: center;
-  font-size: 24px;
-  line-height: 1.15;
-}
-
 .cadastro-field input {
   width: 100%;
   height: 50px;
-  background: #c2cfdc;
+  background: var(--campo-preenchido);
   border: 0;
   border-radius: 8px;
   color: #000000;
@@ -291,7 +386,7 @@
 .cadastro-field select {
   width: 100%;
   height: 50px;
-  background: #c2cfdc;
+  background: var(--campo-preenchido);
   border: 0;
   border-radius: 8px;
   color: #000000;
@@ -355,23 +450,62 @@
 }
 
 @media (max-width: 640px) {
-  .cadastro-topbar {
-    align-items: flex-start;
-    gap: 16px;
+  .cadastro-fluxo-topbar.cadastro-topbar,
+  .cadastro-fluxo-topbar.composicao-topbar,
+  .cadastro-fluxo-topbar.fotos-topbar {
+    min-height: 76px;
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding: 10px 8px;
   }
 
-  .cadastro-etapas {
-    gap: 8px;
+  .cadastro-topbar-actions {
+    order: 1;
+    gap: 4px;
   }
 
-  .cadastro-etapas button {
-    width: 96px;
+  .cadastro-fluxo-topbar .visao-agente-logo-container {
+    order: 2;
+    display: flex;
+    flex: 0 0 auto;
+  }
+
+  .cadastro-fluxo-topbar .cadastro-etapas {
+    order: 3;
+    width: auto;
+    flex: 1 1 90px;
+    display: flex;
+    gap: 4px;
+  }
+
+  .cadastro-fluxo-topbar .visao-agente-logo-nova {
+    height: 34px;
+  }
+
+  .cadastro-fluxo-topbar .cadastro-etapas button {
+    width: auto;
+    min-width: 0;
+    flex: 1 1 0;
+    min-height: 44px;
+    padding: 8px 5px;
+    font-size: 13px;
+  }
+
+  .cadastro-topbar-actions > button {
+    min-width: 70px;
+    height: 44px;
+    padding: 0 7px;
+    font-size: 13px;
   }
 
   .cadastro-gps-card,
   .cadastro-gps-actions,
   .cadastro-actions {
     flex-direction: column;
+  }
+
+  .cadastro-gps-header {
+    align-items: flex-start;
   }
 
   .cadastro-gps-actions,

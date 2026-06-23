@@ -14,25 +14,26 @@
 }
 
 .agente-identificacao-voltar {
-  width: 61px;
-  height: 57px;
+  min-width: 112px;
+  height: 44px;
   position: absolute;
   top: 22px;
-  right: 24px;
+  left: 24px;
   z-index: 2;
   display: grid;
   place-items: center;
-  padding: 0;
+  padding: 0 18px;
   background: #00336a;
   border: 1px solid #ffffff;
   border-radius: 8px;
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 700;
   cursor: pointer;
 }
 
-.agente-identificacao-voltar img {
-  width: 61px;
-  height: 57px;
-  display: block;
+.agente-identificacao-voltar:hover {
+  background: #004b91;
 }
 
 .agente-identificacao-card {
@@ -41,7 +42,7 @@
   position: relative;
   background: rgba(255, 255, 255, 0.8);
   border: 1px solid #004fa3;
-  border-radius: 30px;
+  border-radius: var(--raio-caixa);
   box-shadow: 0 10px 4px rgba(0, 0, 0, 0.25);
   overflow: hidden;
 }
@@ -88,7 +89,7 @@
   background: #f7f7f6;
   color: #00336a;
   border: 1px solid #00336a;
-  border-radius: 10px;
+  border-radius: var(--raio-caixa);
   font-size: 20px;
   font-weight: 500;
   cursor: pointer;
@@ -125,15 +126,11 @@
   }
 
   .agente-identificacao-voltar {
-    width: 50px;
-    height: 48px;
+    min-width: 96px;
+    height: 40px;
     top: 16px;
-    right: 16px;
-  }
-
-  .agente-identificacao-voltar img {
-    width: 100%;
-    height: 100%;
+    left: 16px;
+    font-size: 16px;
   }
 
   .agente-identificacao-card {

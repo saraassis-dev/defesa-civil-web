@@ -543,6 +543,30 @@ export async function inactivateFamily(familyId: string, actor: Actor, motivo = 
   return { familia: await getFamilyDetails(familyId), historicoAlteracao: [history] };
 }
 
+export async function reactivateFamily(familyId: string, actor: Actor, motivo = 'Desarquivamento de cadastro') {
+  // Desarquivar devolve o cadastro ao fluxo principal e registra a auditoria da reativacao.
+  assertCanInactivate(actor.profile);
+  const family = await getFamilyDetails(familyId);
+  if (family.moradia.status === 'ativo') throw createHttpError(409, 'Familia ja esta ativa');
+  const auditoria = getAuditActor(actor);
+
+  await familyRepository.updateMoradiaStatus(familyId, 'ativo');
+  const history = await familyRepository.insertHistory({
+    idMoradia: familyId,
+    idProfissional: actor.idProfissional ? String(actor.idProfissional) : null,
+    operadorNome: auditoria.operadorNome,
+    operadorCpf: auditoria.operadorCpf,
+    entidadeAlterada: 'moradia',
+    campoAlterado: 'status',
+    valorAnterior: 'inativo',
+    valorNovo: 'ativo',
+    motivoAlteracao: motivo,
+    dataAlteracao: new Date().toISOString()
+  });
+
+  return { familia: await getFamilyDetails(familyId), historicoAlteracao: [history] };
+}
+
 async function assertFamilyCanBeEdited(familyId: string) {
   // Bloqueia edicoes em cadastro inexistente ou ja inativado.
   const status = await familyRepository.findFamilyStatus(familyId);

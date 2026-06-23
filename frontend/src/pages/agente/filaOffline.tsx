@@ -1,6 +1,5 @@
 ﻿import { useEffect, useMemo, useState } from "react";
 import iconeLogo from "../../assets/iconeLogoBranco.svg";
-import setaIcone from "../../assets/seta.svg";
 import logoSecundaria from "../../../../assets/logosecundaria.svg";
 import {
   OfflineService,
@@ -116,11 +115,11 @@ export default function FilaOffline({ onVoltar }: FilaOfflineProps) {
   return (
     <main className="fila-offline-page">
       <header className="fila-offline-topbar">
-        <LogoTopo />
-
-        <button className="fila-offline-voltar" type="button" onClick={onVoltar} aria-label="Voltar">
-          <img src={setaIcone} alt="" aria-hidden="true" />
+        <button className="fila-offline-voltar" type="button" onClick={onVoltar}>
+          Voltar
         </button>
+
+        <LogoTopo />
       </header>
 
       <section className="fila-offline-header" aria-labelledby="fila-offline-titulo">
