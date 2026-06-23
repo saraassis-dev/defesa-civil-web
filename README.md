@@ -262,20 +262,127 @@ Copie o resultado para `SESSION_SECRET` e nunca envie o valor real ao Git.
 
 > **Estado atual da autenticacao:** a aplicacao identifica o profissional pelo CPF cadastrado no Supabase e envia `x-user-profile` e `x-profissional-id` nas requisicoes. `SESSION_SECRET` esta documentada para a evolucao prevista com sessao no servidor; ela ainda nao e consumida pelo codigo atual.
 
-### Execucao basica
+## Banco de dados e migrations
 
-Backend:
+O schema atual esta definido em:
+
+```text
+src/database/migration/migracao.sql
+```
+
+O arquivo cria ou atualiza as tabelas `USUARIOS`, `PROFISSIONAL`, `MORADIA`, `ENDERECO`, `INFORMACOES_CONSTRUCAO`, `AVALIACAO_RISCO`, `PESSOA`, `CHEFE_FAMILIA`, `VULNERABILIDADE`, `ANIMAL`, `FOTO` e `VINCULO_MORADIA_PESSOA`. Ele tambem cria indices, constraints e o trigger de atualizacao dos metadados da moradia.
+
+### Opcao 1: Supabase SQL Editor
+
+1. Acesse o projeto no Supabase.
+2. Abra **SQL Editor**.
+3. Crie uma nova consulta.
+4. Copie o conteudo de `src/database/migration/migracao.sql`.
+5. Execute a consulta.
+6. Confirme no **Table Editor** se as tabelas foram criadas.
+
+### Opcao 2: cliente `psql`
+
+Defina uma conexao PostgreSQL valida em `DATABASE_URL` e execute:
+
+PowerShell:
+
+```powershell
+psql $env:DATABASE_URL -f src/database/migration/migracao.sql
+```
+
+Bash:
+
+```bash
+psql "$DATABASE_URL" -f src/database/migration/migracao.sql
+```
+
+> O projeto ainda nao possui um migration runner no `package.json`. A aplicacao do DDL e manual. Antes de executar em um banco com dados reais, revise o script e mantenha um backup.
+
+## Inicializacao da aplicacao
+
+O backend e o frontend devem ser executados em terminais separados.
+
+### Backend em desenvolvimento
+
+No primeiro terminal, na raiz do repositorio:
 
 ```bash
 npm run dev
 ```
 
-Frontend, em outro terminal:
+A API utiliza `PORT` ou, quando a variavel nao estiver definida, a porta `3000`.
+
+Valide o backend:
+
+```text
+http://localhost:3000/health
+```
+
+Uma instalacao configurada deve retornar HTTP `200`, `status: "ok"` e `database.configured: true`.
+
+Documentacao tecnica:
+
+```text
+http://localhost:3000/docs
+http://localhost:3000/docs/swagger.json
+```
+
+### Frontend em desenvolvimento
+
+No segundo terminal:
 
 ```bash
 cd frontend
 npm run dev
 ```
+
+O Vite informa o endereco no terminal, normalmente:
+
+```text
+http://localhost:5173
+```
+
+O cliente Axios esta configurado para acessar o backend em `http://localhost:3000`. Portanto, mantenha a API nessa porta durante a validacao integrada.
+
+### Build e execucao de producao
+
+Compile e inicie o backend:
+
+```bash
+npm run build
+npm start
+```
+
+Compile o frontend:
+
+```bash
+cd frontend
+npm run build
+npm run preview
+```
+
+O preview do frontend utiliza normalmente `http://localhost:4173`.
+
+### Sequencia completa para ambiente limpo
+
+```bash
+git clone https://git.inteli.edu.br/graduacao/2026-1b/t25/g05.git
+cd g05
+npm ci
+cd frontend
+npm ci
+cd ..
+```
+
+Em seguida:
+
+1. Crie e preencha `.env`.
+2. Aplique `src/database/migration/migracao.sql`.
+3. Execute `npm run dev` na raiz.
+4. Execute `npm run dev` dentro de `frontend`.
+5. Verifique `/health`.
+6. Abra o frontend e valide os fluxos descritos na secao de autenticacao.
 
 ## Documentacao
 
