@@ -5,12 +5,15 @@
   margin: 0 auto;
   padding-bottom: 40px;
   background: #f7f7f6;
-  overflow-x: hidden;
+  overflow-x: clip;
   box-sizing: border-box;
 }
 
 .editar-animal-topbar {
   min-height: 90px;
+  position: sticky !important;
+  top: 0;
+  z-index: 1000;
   background: #00336a;
   display: flex;
   align-items: center;
@@ -20,6 +23,37 @@
 }
 
 /* NOVO: Reaproveita a estrutura flexível global para alinhar a logo unificada */
+.editar-animal-logo {
+  order: 3;
+  width: 120px;
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  margin-left: auto;
+  font-size: 32px;
+  font-style: italic;
+  font-weight: 900;
+  line-height: 0.8;
+}
+
+.editar-animal-logo-geo {
+  color: #c2cfdc;
+}
+
+.editar-animal-logo-risc {
+  color: #ffffff;
+}
+
+.editar-animal-logo-icon {
+  width: 26px;
+  height: 31px;
+  position: absolute;
+  left: 72px;
+  top: 30px;
+  pointer-events: none;
+}
+
 .visao-agente-logo-container {
   display: flex;
   align-items: center;
@@ -27,6 +61,7 @@
 }
 
 .editar-animal-etapas {
+  order: 2;
   display: flex;
   gap: 20px;
   flex-wrap: wrap;
@@ -45,9 +80,9 @@
 }
 
 .editar-animal-etapas button.ativa {
-  background: #ffffff;
-  color: #00336a;
-  border-color: #00336a;
+  background: #dc762f;
+  color: #ffffff;
+  border-color: #f1a36c;
 }
 
 .editar-animal-form {
@@ -72,10 +107,28 @@
   margin-bottom: 18px;
 }
 
+.editar-animal-required,
+.editar-animal-required-text {
+  color: #e11111;
+  font-weight: 700;
+}
+
+.editar-animal-required-text {
+  font-size: 14px;
+  margin-left: 6px;
+}
+
+.editar-animal-field > span:has(.editar-animal-required-text) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
 .editar-animal-field input {
   width: 100%;
   height: 50px;
-  background: #c2cfdc;
+  background: var(--campo-preenchido);
   border: 0;
   border-radius: 8px;
   color: #000000;
@@ -125,43 +178,17 @@
 
 .editar-animal-fotos-grid {
   display: grid;
-  grid-template-columns: 1fr 209px;
-  gap: 46px;
+  gap: 20px;
   align-items: start;
-  padding: 0 40px 0 100px;
+  justify-items: start;
+  padding: 0;
 }
 
 .editar-animal-captura {
   display: flex;
   flex-direction: column;
-  align-items: center;
-}
-
-.editar-animal-camera {
-  width: 130px;
-  height: 130px;
-  background: #c2cfdc;
-  border-radius: 8px;
-  display: grid;
-  place-items: center;
-  margin-bottom: 19px;
-  position: relative;
-}
-
-.editar-animal-camera::before {
-  content: "";
-  width: 52px;
-  height: 39px;
-  background: #00336a;
-  border-radius: 4px;
-}
-
-.editar-animal-camera span {
-  position: absolute;
-  width: 20px;
-  height: 20px;
-  border: 4px solid #c2cfdc;
-  border-radius: 999px;
+  align-items: flex-start;
+  gap: 4px;
 }
 
 .editar-animal-captura button,
@@ -173,28 +200,58 @@
   cursor: pointer;
 }
 
-.editar-animal-captura > button:first-of-type {
-  width: 330px;
-  height: 50px;
+.editar-animal-captura > button.editar-animal-tirar-foto {
+  width: 150px;
+  max-width: 100%;
+  aspect-ratio: 1;
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
   font-size: 16px;
-  font-weight: 600;
-  margin-bottom: 4px;
+  font-weight: 700;
+  margin-bottom: 0;
+  border-color: #004fa3;
+}
+
+.editar-animal-tirar-foto .camera-icon {
+  width: 52px;
+  height: 39px;
+  display: block;
+  flex: 0 0 auto;
+  background: #ffffff;
+  border-radius: var(--raio-caixa);
+  position: relative;
+}
+
+.editar-animal-tirar-foto .camera-icon::after {
+  content: "";
+  width: 18px;
+  height: 18px;
+  border: 3px solid #00336a;
+  border-radius: 50%;
+  position: absolute;
+  left: 14px;
+  top: 8px;
 }
 
 .editar-animal-captura .editar-animal-galeria {
   width: 180px;
   height: 40px;
-  background: #f7f7f6;
-  color: #004fa3;
+  background: #00336a;
+  color: #ffffff;
   border: 1px solid #004fa3;
-  border-radius: 10px;
+  border-radius: var(--raio-caixa);
   font-size: 12px;
   font-weight: 500;
 }
 
 .editar-animal-preview {
-  width: 209px;
-  height: 209px;
+  width: 100%;
+  aspect-ratio: 1;
+  min-height: 160px;
   background: #d9d9d9;
   border-radius: 8px;
   display: flex;
@@ -209,7 +266,7 @@
   background: #f7f7f6;
   color: #004fa3;
   border: 1px solid #004fa3;
-  border-radius: 10px;
+  border-radius: var(--raio-caixa);
   font-size: 10px;
   font-weight: 500;
   cursor: pointer;
@@ -258,11 +315,11 @@
 
   .editar-animal-fotos-grid {
     grid-template-columns: 1fr;
-    justify-items: center;
+    justify-items: stretch;
     padding: 0;
   }
 
-  .editar-animal-captura > button:first-of-type {
+  .editar-animal-captura > button.editar-animal-tirar-foto {
     width: 100%;
     min-width: 280px;
   }
@@ -281,7 +338,7 @@
 .editar-animal-field textarea {
   width: 100%;
   height: 50px;
-  background: #c2cfdc;
+  background: var(--campo-preenchido);
   border: 0;
   border-radius: 8px;
   color: #000000;
@@ -306,7 +363,9 @@
 
 .editar-animal-preview-lista {
   display: grid;
-  gap: 14px;
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
 }
 
 .editar-animal-preview {
@@ -344,7 +403,7 @@
   bottom: 8px;
   background: rgba(247, 247, 246, 0.9);
   color: #00336a;
-  border-radius: 6px;
+  border-radius: var(--raio-caixa);
   padding: 4px;
   font-size: 10px;
   font-weight: 700;

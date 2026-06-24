@@ -5,11 +5,14 @@
   margin: 0 auto;
   padding-bottom: 40px;
   background: #f7f7f6;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .editar-membro-topbar {
   min-height: 90px;
+  position: sticky !important;
+  top: 0;
+  z-index: 1000;
   background: #00336a;
   display: flex;
   align-items: center;
@@ -64,9 +67,9 @@
 }
 
 .editar-membro-etapas button.ativa {
-  background: #ffffff;
-  color: #00336a;
-  border-color: #00336a;
+  background: #dc762f;
+  color: #ffffff;
+  border-color: #f1a36c;
 }
 
 .editar-membro-form {
@@ -95,10 +98,11 @@
   font-weight: 500;
 }
 
-.editar-membro-field input {
+.editar-membro-field input,
+.editar-membro-field select {
   width: 100%;
   height: 50px;
-  background: #c2cfdc;
+  background: var(--campo-preenchido);
   border: 0;
   border-radius: 8px;
   color: #000000;
@@ -159,6 +163,16 @@
   font-size: 20px;
   font-weight: 600;
   cursor: pointer;
+}
+
+.editar-membro-erro {
+  color: #b00020;
+  background: #fbe7eb;
+  border: 1px solid #d94a64;
+  border-radius: var(--raio-caixa);
+  padding: 10px 12px;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 @media (max-width: 640px) {

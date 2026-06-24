@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import { aplicarEstadoVisualCampos } from "../../helpers/camposVisuais.helper";
+import { dataNascimentoParaISO, dataNascimentoValida, formatarCpf, formatarDataNascimento, formatarMoedaRealInput, limparCpf, normalizarMoedaRealParaNumero } from "../../helpers/mascaras.helper";
 import "../../styles/editarMembro.css";
 import logoSecundaria from "../../../../assets/logosecundaria.svg";
 
@@ -20,9 +21,74 @@ type EditarMembroProps = {
 };
 
 const gruposOpcoes: GrupoOpcoes[] = [
-  { titulo: "Sexo", opcoes: ["Masculino", "Feminino", "Prefiro não responder"], chave: "sexo" },
-  { titulo: "Status de Vida", opcoes: ["Falecido", "Vivo", "Desaparecido"], chave: "statusVida" },
+  { titulo: "Gênero", opcoes: ["Masculino", "Feminino", "Prefiro não responder"], chave: "sexo" },
 ];
+
+const opcoesParentesco = [
+  { valor: "conjuge", rotulo: "Cônjuge" },
+  { valor: "filho", rotulo: "Filho" },
+  { valor: "filha", rotulo: "Filha" },
+  { valor: "pai", rotulo: "Pai" },
+  { valor: "mae", rotulo: "Mãe" },
+  { valor: "irmao", rotulo: "Irmão" },
+  { valor: "irma", rotulo: "Irmã" },
+  { valor: "avo", rotulo: "Avô" },
+  { valor: "avoa", rotulo: "Avó" },
+  { valor: "neto", rotulo: "Neto" },
+  { valor: "neta", rotulo: "Neta" },
+  { valor: "tio", rotulo: "Tio" },
+  { valor: "tia", rotulo: "Tia" },
+  { valor: "sobrinho", rotulo: "Sobrinho" },
+  { valor: "sobrinha", rotulo: "Sobrinha" },
+  { valor: "outro_parente", rotulo: "Outro parente" },
+  { valor: "nao_parente", rotulo: "Não parente" },
+];
+
+const opcoesEscolaridade = [
+  { valor: "nao_informado", rotulo: "Não informado" },
+  { valor: "nao_alfabetizado", rotulo: "Não alfabetizado" },
+  { valor: "fundamental_incompleto", rotulo: "Ensino fundamental incompleto" },
+  { valor: "fundamental_completo", rotulo: "Ensino fundamental completo" },
+  { valor: "medio_incompleto", rotulo: "Ensino médio incompleto" },
+  { valor: "medio_completo", rotulo: "Ensino médio completo" },
+  { valor: "superior_incompleto", rotulo: "Ensino superior incompleto" },
+  { valor: "superior_completo", rotulo: "Ensino superior completo" },
+  { valor: "pos_graduacao", rotulo: "Pós-graduação" },
+];
+
+function normalizarParentesco(valor: unknown) {
+  const texto = String(valor ?? "")
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, "_");
+
+  const aliases: Record<string, string> = {
+    conjugue: "conjuge",
+    cônjuge: "conjuge",
+    esposo: "conjuge",
+    esposa: "conjuge",
+    companheiro: "conjuge",
+    companheira: "conjuge",
+    irmao: "irmao",
+    irma: "irma",
+    avo: "avo",
+    avô: "avo",
+    avoh: "avo",
+    avoa: "avoa",
+    avó: "avoa",
+    mae: "mae",
+    mãe: "mae",
+    outro: "outro_parente",
+    outros: "outro_parente",
+    nao_parentesco: "nao_parente",
+    sem_parentesco: "nao_parente",
+  };
+
+  const normalizado = aliases[texto] ?? texto;
+  return opcoesParentesco.some((opcao) => opcao.valor === normalizado) ? normalizado : "";
+}
 
 // ALTERADO APENAS AQUI: Ajuste estrutural focado na logo unificada global
 function LogoTopo() {
@@ -35,13 +101,6 @@ function LogoTopo() {
       />
     </div>
   );
-}
-
-function formatarRenda(valor: string) {
-  const limpo = valor.replace(/[^\d,]/g, "");
-  const [inteiro, decimal = ""] = limpo.split(",");
-  const temVirgula = limpo.includes(",");
-  return temVirgula ? `${inteiro},${decimal.slice(0, 2)}` : inteiro;
 }
 
 export default function EditarMembro({
@@ -63,10 +122,10 @@ export default function EditarMembro({
   const [dataNascimento, setDataNascimento] = useState("");
   const [parentesco, setParentesco] = useState("");
   const [escolaridade, setEscolaridade] = useState("");
+  const [erro, setErro] = useState("");
 
   // Estados para as opções de seleção única (Radio Buttons)
   const [sexo, setSexo] = useState("Feminino");
-  const [statusVida, setStatusVida] = useState("Vivo");
 
   // ===================== EFEITO COLATERAL DE CARREGAMENTO (MOLDA EDIÇÃO) =====================
   useEffect(() => {
@@ -74,18 +133,16 @@ export default function EditarMembro({
       setNomeCompleto(membroEditando.nomeCompleto || membroEditando.nome_completo || "");
       setNomeSocial(membroEditando.nomeSocial || membroEditando.nome_social || "");
       setApelido(membroEditando.apelido || "");
-      setCpf(membroEditando.cpf || "");
-      setRenda(membroEditando.renda ? String(membroEditando.renda).replace(".", ",") : "");
-      setDataNascimento(membroEditando.dataNascimento || membroEditando.data_nascimento || "");
-      setParentesco(membroEditando.parentesco || "");
+      setCpf(formatarCpf(membroEditando.cpf || ""));
+      setRenda(formatarMoedaRealInput(membroEditando.renda ?? ""));
+      setDataNascimento(formatarDataNascimento(membroEditando.dataNascimento || membroEditando.data_nascimento || ""));
+      setParentesco(normalizarParentesco(membroEditando.parentesco));
       setEscolaridade(membroEditando.escolaridade || "");
 
       // Normaliza as respostas textuais do banco de dados para os botões visuais
       const sOriginal = String(membroEditando.sexo || "").toLowerCase();
       setSexo(sOriginal === "masculino" ? "Masculino" : sOriginal === "feminino" ? "Feminino" : "Prefiro não responder");
 
-      const vOriginal = String(membroEditando.statusVida || membroEditando.status_vida || "").toLowerCase();
-      setStatusVida(vOriginal === "falecido" ? "Falecido" : vOriginal === "desaparecido" ? "Desaparecido" : "Vivo");
     } else {
       // Se mudar para o modo "adicionar", limpa os inputs da memória
       setNomeCompleto("");
@@ -97,7 +154,6 @@ export default function EditarMembro({
       setParentesco("");
       setEscolaridade("");
       setSexo("Feminino");
-      setStatusVida("Vivo");
     }
   }, [modo, membroEditando]);
 
@@ -109,8 +165,22 @@ export default function EditarMembro({
   const lidarComSalvar = (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!nomeCompleto.trim() || !dataNascimento || !parentesco.trim()) {
-      alert("Por favor, preencha todos os campos obrigatórios (*)");
+    const camposFaltando: string[] = [];
+    const camposInvalidos: string[] = [];
+
+    if (!nomeCompleto.trim()) camposFaltando.push("nome completo");
+    if (!dataNascimento.trim()) {
+      camposFaltando.push("data de nascimento");
+    } else if (!dataNascimentoValida(dataNascimento)) {
+      camposInvalidos.push("data de nascimento deve seguir o formato dd/mm/aaaa e ser uma data real");
+    }
+    if (!parentesco.trim()) camposFaltando.push("parentesco");
+
+    if (camposFaltando.length || camposInvalidos.length) {
+      setErro([
+        camposFaltando.length ? `Campos obrigatórios faltando: ${camposFaltando.join(", ")}.` : "",
+        camposInvalidos.length ? `Campos inválidos: ${camposInvalidos.join("; ")}.` : "",
+      ].filter(Boolean).join(" "));
       return;
     }
 
@@ -120,13 +190,13 @@ export default function EditarMembro({
       nomeCompleto: nomeCompleto.trim(),
       nomeSocial: nomeSocial.trim() || null,
       apelido: apelido.trim() || null,
-      cpf: cpf.trim() || null,
-      renda: Number(renda.replace(",", ".")) || 0,
-      dataNascimento,
-      parentesco: parentesco.trim().toLowerCase(), // Evita erros de domínio no Postgres
+      cpf: limparCpf(cpf) || null,
+      renda: normalizarMoedaRealParaNumero(renda) ?? 0,
+      dataNascimento: dataNascimentoParaISO(dataNascimento),
+      parentesco: normalizarParentesco(parentesco),
       escolaridade: escolaridade.trim() || null,
       sexo: sexo === "Masculino" ? "masculino" : sexo === "Feminino" ? "feminino" : "nao_informado",
-      statusVida: statusVida === "Vivo" ? "ativo" : statusVida === "Falecido" ? "falecido" : "desaparecido",
+      statusVida: membroEditando?.statusVida || membroEditando?.status_vida || "ativo",
       vulnerabilidade: membroEditando?.vulnerabilidade || {
         tipoMobilidade: "normal",
         tipoDeficiencia: "nenhuma"
@@ -143,6 +213,8 @@ export default function EditarMembro({
       listaMembrosAtualizada[indiceMembroEditando] = moradorTratado;
       onAtualizarDados({ membros: listaMembrosAtualizada });
     }
+
+    setErro("");
 
     // Retorna para a tela de Composição Familiar atualizada
     if (onSalvar) onSalvar();
@@ -179,9 +251,9 @@ export default function EditarMembro({
           <input type="text" value={apelido} onChange={(e) => setApelido(e.target.value)} placeholder="Digite o apelido" />
         </label>
 
-        {/* Seleção de Sexo (Radio único) */}
+        {/* Seleção de gênero */}
         <fieldset className="editar-membro-opcoes">
-          <legend>Sexo</legend>
+          <legend>Gênero</legend>
           <div>
             {gruposOpcoes[0].opcoes.map((opcao) => (
               <label key={opcao}>
@@ -201,48 +273,59 @@ export default function EditarMembro({
         {/* Bloco 2: Socioeconômico e Idade */}
         <label className="editar-membro-field">
           <span>CPF</span>
-          <input type="text" value={cpf} onChange={(e) => setCpf(e.target.value)} placeholder="000.000.000-00" />
+          <input
+            type="text"
+            inputMode="numeric"
+            maxLength={14}
+            value={cpf}
+            onChange={(e) => setCpf(formatarCpf(e.target.value))}
+            placeholder="000.000.000-00"
+          />
         </label>
 
         <label className="editar-membro-field">
           <span>Renda</span>
-          <input type="text" inputMode="decimal" value={renda} onChange={(e) => setRenda(formatarRenda(e.target.value))} placeholder="2500,00" />
+          <input type="text" inputMode="decimal" value={formatarMoedaRealInput(renda)} onChange={(e) => setRenda(formatarMoedaRealInput(e.target.value))} placeholder="R$ 0,00" />
         </label>
 
         <label className="editar-membro-field">
           <span>Data de Nascimento<strong> *</strong></span>
-          <input type="date" value={dataNascimento} onChange={(e) => setDataNascimento(e.target.value)} />
+          <input
+            type="text"
+            inputMode="numeric"
+            maxLength={10}
+            value={formatarDataNascimento(dataNascimento)}
+            onChange={(e) => setDataNascimento(formatarDataNascimento(e.target.value))}
+            placeholder="dd/mm/aaaa"
+          />
         </label>
 
         {/* Bloco 3: Escola e Parentesco */}
         <label className="editar-membro-field">
-          <span>Parentesco (Ex: filho, conjuge, irmao, mae)<strong> *</strong></span>
-          <input type="text" value={parentesco} onChange={(e) => setParentesco(e.target.value)} placeholder="Ex: filho, conjuge" />
+          <span>Parentesco<strong> *</strong></span>
+          <select value={parentesco} onChange={(e) => setParentesco(e.target.value)}>
+            <option value="">Selecione</option>
+            {opcoesParentesco.map((opcao) => (
+              <option key={opcao.valor} value={opcao.valor}>
+                {opcao.rotulo}
+              </option>
+            ))}
+          </select>
         </label>
 
         <label className="editar-membro-field">
           <span>Escolaridade</span>
-          <input type="text" value={escolaridade} onChange={(e) => setEscolaridade(e.target.value)} placeholder="Ex: Ensino Médio" />
+          <select value={escolaridade} onChange={(e) => setEscolaridade(e.target.value)}>
+            <option value="">Selecione</option>
+            {opcoesEscolaridade.map((opcao) => (
+              <option key={opcao.valor} value={opcao.valor}>
+                {opcao.rotulo}
+              </option>
+            ))}
+          </select>
         </label>
 
-        {/* Seleção de Status de Vida (Radio único) */}
-        <fieldset className="editar-membro-opcoes">
-          <legend>Status de Vida</legend>
-          <div>
-            {gruposOpcoes[1].opcoes.map((opcao) => (
-              <label key={opcao}>
-                <input
-                  type="radio"
-                  name="statusVida"
-                  value={opcao}
-                  checked={statusVida === opcao}
-                  onChange={() => setStatusVida(opcao)}
-                />
-                {opcao}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        {erro ? <p className="editar-membro-erro" role="alert">{erro}</p> : null}
 
         {/* Ações */}
         <footer className="editar-membro-actions">

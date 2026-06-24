@@ -1,6 +1,8 @@
-﻿import { useEffect, useState } from "react";
-import { getCurrentLocation } from "../../helpers/geolocation.helper";
+﻿import { useEffect } from "react";
 import { aplicarEstadoVisualCampos } from "../../helpers/camposVisuais.helper";
+import { formatarCep, formatarCpf, formatarDataNascimento, formatarMoedaRealInput, formatarTelefone, somenteDigitos } from "../../helpers/mascaras.helper";
+import { useState } from "react";
+import { getCurrentLocation } from "../../helpers/geolocation.helper";
 import "../../styles/cadastroNovo.css";
 import logoSecundaria from "../../../../assets/logosecundaria.svg";
 
@@ -10,6 +12,7 @@ type CadastroNovoProps = {
   onCancelar?: () => void;
   onProximo?: () => void;
   onIrFotos?: () => void;
+  onSalvarCadastro?: () => void;
 };
 
 // ALTERADO APENAS AQUI: Adaptação estrutural para a logo unificada global
@@ -29,36 +32,13 @@ function formatCoordinate(value: number) {
   return value.toFixed(6);
 }
 
-function somenteDigitos(valor: string, limite: number) {
-  return valor.replace(/\D/g, "").slice(0, limite);
-}
-
-function formatarCpf(valor: string) {
-  const digitos = somenteDigitos(valor, 11);
-  return digitos
-    .replace(/^(\d{3})(\d)/, "$1.$2")
-    .replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3")
-    .replace(/^(\d{3})\.(\d{3})\.(\d{3})(\d)/, "$1.$2.$3-$4");
-}
-
-function formatarTelefone(valor: string) {
-  const digitos = somenteDigitos(valor, 11);
-  if (digitos.length <= 2) return digitos ? `(${digitos}` : "";
-  if (digitos.length <= 7) return `(${digitos.slice(0, 2)}) ${digitos.slice(2)}`;
-  return `(${digitos.slice(0, 2)}) ${digitos.slice(2, 7)}-${digitos.slice(7)}`;
-}
-
-function formatarCep(valor: string) {
-  const digitos = somenteDigitos(valor, 8);
-  if (digitos.length <= 5) return digitos;
-  return `${digitos.slice(0, 5)}-${digitos.slice(5)}`;
-}
-
-function formatarRenda(valor: string) {
-  const limpo = valor.replace(/[^\d,]/g, "");
-  const [inteiro, decimal = ""] = limpo.split(",");
-  const temVirgula = limpo.includes(",");
-  return temVirgula ? `${inteiro},${decimal.slice(0, 2)}` : inteiro;
+function possuiCoordenadasValidas(coordenadas: any) {
+  if (coordenadas?.latitude === null || coordenadas?.latitude === undefined || coordenadas?.latitude === "" ||
+      coordenadas?.longitude === null || coordenadas?.longitude === undefined || coordenadas?.longitude === "") return false;
+  const latitude = Number(coordenadas?.latitude);
+  const longitude = Number(coordenadas?.longitude);
+  return Number.isFinite(latitude) && Number.isFinite(longitude) &&
+    latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180;
 }
 
 function formatarEstado(valor: string) {
@@ -70,10 +50,15 @@ function formatarEstado(valor: string) {
     .toUpperCase();
 }
 
-export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onProximo, onIrFotos }: CadastroNovoProps) {
-  const [mensagemGps, setMensagemGps] = useState("Localização ainda não capturada.");
+export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onProximo, onIrFotos, onSalvarCadastro }: CadastroNovoProps) {
+  const [mensagemGps, setMensagemGps] = useState(
+    possuiCoordenadasValidas(dados.endereco.coordenadas)
+      ? "Localização sincronizada e pronta para o cadastro."
+      : "Localização ainda não capturada."
+  );
   const [capturandoGps, setCapturandoGps] = useState(false);
   const [modoManual, setModoManual] = useState(false);
+  const [erroGps, setErroGps] = useState(false);
   const [coordenadasManuais, setCoordenadasManuais] = useState({
     latitude: dados.endereco.coordenadas?.latitude ? String(dados.endereco.coordenadas.latitude) : "",
     longitude: dados.endereco.coordenadas?.longitude ? String(dados.endereco.coordenadas.longitude) : ""
@@ -108,12 +93,16 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
     onProximo?.();
   }
 
+  function irParaFotos() {
+    onIrFotos?.();
+  }
+
   async function sincronizarLocalizacao() {
     setCapturandoGps(true);
-    setMensagemGps("Solicitando permissão e capturando coordenadas...");
+    setMensagemGps("Solicitando permissão e capturando coordenadas do GPS do dispositivo...");
 
     try {
-      const location = await getCurrentLocation();
+      const location = await getCurrentLocation({ allowCachedLocation: false });
 
       onAtualizarDados({
         endereco: {
@@ -124,7 +113,9 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
             accuracy: location.accuracy,
             capturadoEm: location.capturadoEm,
             origem: location.origem
-          }
+          },
+          localizacaoManual: false,
+          justificativaLocalizacaoManual: null
         }
       });
 
@@ -132,14 +123,12 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
         latitude: String(location.latitude),
         longitude: String(location.longitude),
       });
-      setMensagemGps(
-        location.origem === "cache"
-          ? "Sem nova leitura do GPS. Usando a última coordenada salva neste navegador."
-          : "Coordenadas capturadas com sucesso pelo GPS.",
-      );
+      setMensagemGps("Coordenadas capturadas diretamente pelo GPS do dispositivo.");
+      setErroGps(false);
       setModoManual(false);
     } catch (error) {
-      setMensagemGps(error instanceof Error ? error.message : "Não foi possível capturar a localização.");
+      const mensagem = error instanceof Error ? error.message : "Não foi possível capturar a localização.";
+      setMensagemGps(`${mensagem} Se estiver sem sinal de GPS, insira as coordenadas manualmente.`);
     } finally {
       setCapturandoGps(false);
     }
@@ -166,6 +155,12 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
       return;
     }
 
+    if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
+      setErroGps(true);
+      setMensagemGps("Use uma latitude entre -90 e 90 e uma longitude entre -180 e 180.");
+      return;
+    }
+
     onAtualizarDados({
       endereco: {
         ...dados.endereco,
@@ -175,83 +170,31 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
           accuracy: null,
           capturadoEm: new Date().toISOString(),
           origem: "manual"
-        }
+        },
+        localizacaoManual: true,
+        justificativaLocalizacaoManual: "Coordenadas inseridas manualmente em atendimento offline."
       }
     });
     setMensagemGps("Coordenadas manuais prontas para salvar no cadastro.");
+    setErroGps(false);
   }
 
   return (
     <main className="cadastro-novo-page">
-      <header className="cadastro-topbar">
+      <header className="cadastro-topbar cadastro-fluxo-topbar">
         <LogoTopo />
         <nav className="cadastro-etapas" aria-label="Etapas do cadastro">
           <button className="ativa" type="button">Residência</button>
           <button type="button" onClick={avancarParaFamilia}>Família</button>
-          <button type="button" onClick={onIrFotos}>Fotos</button>
+          <button type="button" onClick={irParaFotos}>Fotos</button>
         </nav>
+        <div className="cadastro-topbar-actions">
+          <button className="cancelar" type="button" onClick={onCancelar}>Cancelar</button>
+          <button type="button" onClick={onCancelar}>Voltar</button>
+          <button type="button" onClick={avancarParaFamilia}>Avançar</button>
+          <button className="salvar-cadastro" type="button" onClick={onSalvarCadastro}>Salvar cadastro</button>
+        </div>
       </header>
-
-      {/* CARD DE CONFIGURAÇÃO DO GPS AUTOMÁTICO / MANUAL */}
-      <section className="cadastro-gps-card" aria-label="Status de sincronização do GPS">
-        <div>
-          <h2>Status de sincronização do GPS</h2>
-          {dados.endereco.coordenadas ? (
-            <div className="cadastro-gps-coordenadas">
-              <p>Latitude: {formatCoordinate(dados.endereco.coordenadas.latitude)}</p>
-              <p>Longitude: {formatCoordinate(dados.endereco.coordenadas.longitude)}</p>
-              <span>
-                Precisão:{" "}
-                {dados.endereco.coordenadas.accuracy !== null ? `${Math.round(dados.endereco.coordenadas.accuracy)}m` : "não informada"}
-              </span>
-              <span>Origem: {dados.endereco.coordenadas.origem === "cache" ? "última captura local" : "GPS do dispositivo"}</span>
-              <span>Capturado em: {new Date(dados.endereco.coordenadas.capturadoEm).toLocaleString("pt-BR")}</span>
-            </div>
-          ) : (
-            <p>{mensagemGps}</p>
-          )}
-          {dados.endereco.coordenadas ? <small>{mensagemGps}</small> : null}
-        </div>
-
-        <div className="cadastro-gps-actions">
-          <button type="button" onClick={sincronizarLocalizacao} disabled={capturandoGps}>
-            {capturandoGps ? "Capturando..." : "Sincronizar"}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setModoManual((ativo) => !ativo);
-            }}
-          >
-            Inserir manualmente
-          </button>
-        </div>
-      </section>
-
-      {modoManual ? (
-        <section className="cadastro-gps-manual" aria-label="Inserção manual das coordenadas">
-          <label>
-            <span>Latitude</span>
-            <input
-              type="number"
-              step="any"
-              value={coordenadasManuais.latitude}
-              placeholder="-23.6638"
-              onChange={(event) => atualizarLocalizacaoManual("latitude", event.target.value)}
-            />
-          </label>
-          <label>
-            <span>Longitude</span>
-            <input
-              type="number"
-              step="any"
-              value={coordenadasManuais.longitude}
-              placeholder="-46.5383"
-              onChange={(event) => atualizarLocalizacaoManual("longitude", event.target.value)}
-            />
-          </label>
-        </section>
-      ) : null}
 
       <form className="cadastro-form" onSubmit={(e) => e.preventDefault()}>
 
@@ -327,7 +270,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               <span>CEP</span>
               <input
                 type="text"
-                value={dados.endereco.cep}
+                value={formatarCep(dados.endereco.cep)}
                 inputMode="numeric"
                 maxLength={9}
                 placeholder="00000-000"
@@ -432,7 +375,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               <span>CPF</span>
               <input
                 type="text"
-                value={dados.responsavel.cpf}
+                value={formatarCpf(dados.responsavel.cpf)}
                 inputMode="numeric"
                 maxLength={14}
                 placeholder="000.000.000-00"
@@ -442,16 +385,19 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
             <label className="cadastro-field">
               <span>Data de Nascimento <strong>*</strong><span className="cadastro-required-text">Campo obrigatório</span></span>
               <input
-                type="date"
-                value={dados.responsavel.dataNascimento}
-                onChange={(e) => mudarCampoSubObjeto("responsavel", "dataNascimento", e.target.value)}
+                type="text"
+                inputMode="numeric"
+                maxLength={10}
+                value={formatarDataNascimento(dados.responsavel.dataNascimento)}
+                placeholder="dd/mm/aaaa"
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "dataNascimento", formatarDataNascimento(e.target.value))}
               />
             </label>
             <label className="cadastro-field meio telefone-field">
               <span>Telefone / Contato <strong>*</strong><span className="cadastro-required-text">Campo obrigatório</span></span>
               <input
                 type="text"
-                value={dados.responsavel.telefone}
+                value={formatarTelefone(dados.responsavel.telefone)}
                 inputMode="numeric"
                 maxLength={15}
                 placeholder="(00) 00000-0000"
@@ -462,7 +408,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               <span>Telefone de emergência</span>
               <input
                 type="text"
-                value={dados.responsavel.telefoneEmergencia}
+                value={formatarTelefone(dados.responsavel.telefoneEmergencia)}
                 inputMode="numeric"
                 maxLength={15}
                 placeholder="(00) 00000-0000"
@@ -470,7 +416,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               />
             </label>
             <label className="cadastro-field">
-              <span>Email</span>
+              <span>E-mail</span>
               <input
                 type="email"
                 value={dados.responsavel.email}
@@ -494,13 +440,13 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               </select>
             </label>
             <label className="cadastro-field">
-              <span>Renda Bruta Mensal (R$)</span>
+              <span>Renda Bruta Mensal</span>
               <input
                 type="text"
                 inputMode="decimal"
-                value={dados.responsavel.renda}
-                placeholder="2500,00"
-                onChange={(e) => mudarCampoSubObjeto("responsavel", "renda", formatarRenda(e.target.value))}
+                value={formatarMoedaRealInput(dados.responsavel.renda)}
+                placeholder="R$ 0,00"
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "renda", formatarMoedaRealInput(e.target.value))}
               />
             </label>
             <label className="cadastro-field">
@@ -526,21 +472,11 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               <input
                 type="text"
                 value={dados.responsavel.nis}
+                inputMode="numeric"
+                maxLength={11}
                 placeholder="00000000000"
-                onChange={(e) => mudarCampoSubObjeto("responsavel", "nis", e.target.value)}
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "nis", somenteDigitos(e.target.value, 11))}
               />
-            </label>
-            <label className="cadastro-field">
-              <span>Status de vida</span>
-              <select
-                value={dados.responsavel.statusVida}
-                onChange={(e) => mudarCampoSubObjeto("responsavel", "statusVida", e.target.value)}
-              >
-                <option value="ativo">Vivo</option>
-                <option value="falecido">Falecido</option>
-                <option value="evacuado">Evacuado</option>
-                <option value="desaparecido">Desaparecido</option>
-              </select>
             </label>
             <label className="cadastro-field">
               <span>Estado civil</span>
@@ -572,9 +508,9 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
             </label>
           </div>
 
-          {/* CHECKBOX SIMPLIFICADO PARA O SEXO */}
+          {/* Seleção simplificada de gênero */}
           <fieldset className="cadastro-opcoes">
-            <legend>Sexo <strong className="cadastro-required">*</strong><span className="cadastro-required-text">Campo obrigatório</span></legend>
+            <legend>Gênero <strong className="cadastro-required">*</strong><span className="cadastro-required-text">Campo obrigatório</span></legend>
             <div>
               {["masculino", "feminino", "nao_informado"].map((opcao) => (
                 <label key={opcao}>
@@ -650,10 +586,45 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
           </div>
         </section>
 
-        <footer className="cadastro-actions">
-          <button type="button" onClick={onCancelar}>Cancelar</button>
-          <button type="button" onClick={avancarParaFamilia}>Próximo</button>
-        </footer>
+        <section className={`cadastro-gps-card${erroGps ? " com-erro" : ""}`} aria-labelledby="cadastro-gps-titulo">
+          <div className="cadastro-gps-header">
+            <div>
+              <span className="cadastro-gps-etiqueta">Etapa obrigatória</span>
+              <h2 id="cadastro-gps-titulo">Localização por GPS <strong aria-label="obrigatório">*</strong></h2>
+              <p>Confirme a posição desta residência antes de avançar.</p>
+            </div>
+            <span className={`cadastro-gps-status ${possuiCoordenadasValidas(dados.endereco.coordenadas) ? "sincronizado" : "pendente"}`}>
+              {possuiCoordenadasValidas(dados.endereco.coordenadas) ? "✓ Sincronizada" : "! Pendente"}
+            </span>
+          </div>
+
+          {possuiCoordenadasValidas(dados.endereco.coordenadas) ? (
+            <div className="cadastro-gps-coordenadas">
+              <p><span>Latitude</span><strong>{formatCoordinate(Number(dados.endereco.coordenadas.latitude))}</strong></p>
+              <p><span>Longitude</span><strong>{formatCoordinate(Number(dados.endereco.coordenadas.longitude))}</strong></p>
+              <span>Precisão: {dados.endereco.coordenadas.accuracy !== null && dados.endereco.coordenadas.accuracy !== undefined && Number.isFinite(Number(dados.endereco.coordenadas.accuracy)) ? `${Math.round(Number(dados.endereco.coordenadas.accuracy))} m` : "não informada"}</span>
+              <span>Origem: {dados.endereco.coordenadas.origem === "manual" ? "inserção manual" : dados.endereco.coordenadas.origem === "cache" ? "última captura local" : "GPS do dispositivo"}</span>
+            </div>
+          ) : null}
+
+          <p className="cadastro-gps-feedback" role="status">{mensagemGps}</p>
+
+          <div className="cadastro-gps-actions">
+            <button type="button" onClick={sincronizarLocalizacao} disabled={capturandoGps}>
+              {capturandoGps ? "Capturando..." : possuiCoordenadasValidas(dados.endereco.coordenadas) ? "Sincronizar novamente" : "Sincronizar GPS"}
+            </button>
+            <button type="button" className="secundario" onClick={() => setModoManual((ativo) => !ativo)} aria-expanded={modoManual}>
+              {modoManual ? "Fechar inserção manual" : "Inserir manualmente"}
+            </button>
+          </div>
+
+          {modoManual ? (
+            <div className="cadastro-gps-manual" aria-label="Inserção manual das coordenadas">
+              <label><span>Latitude *</span><input type="number" step="any" min="-90" max="90" required value={coordenadasManuais.latitude} placeholder="-23.6638" onChange={(event) => atualizarLocalizacaoManual("latitude", event.target.value)} /></label>
+              <label><span>Longitude *</span><input type="number" step="any" min="-180" max="180" required value={coordenadasManuais.longitude} placeholder="-46.5383" onChange={(event) => atualizarLocalizacaoManual("longitude", event.target.value)} /></label>
+            </div>
+          ) : null}
+        </section>
       </form>
     </main>
   );

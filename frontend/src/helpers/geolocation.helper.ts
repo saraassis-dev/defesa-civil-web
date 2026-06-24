@@ -3,11 +3,12 @@ export type GeolocationData = {
   longitude: number;
   accuracy: number | null;
   capturadoEm: string;
-  origem?: "gps" | "cache";
+  origem?: "gps" | "cache" | "manual";
 };
 
 type GetCurrentLocationOptions = {
   allowCachedLocation?: boolean;
+  timeoutMs?: number;
 };
 
 type WatchLocationOptions = {
@@ -20,6 +21,12 @@ const geolocationOptions: PositionOptions = {
   enableHighAccuracy: true,
   timeout: 60000,
   maximumAge: 300000,
+};
+
+const freshGeolocationOptions: PositionOptions = {
+  enableHighAccuracy: true,
+  timeout: 45000,
+  maximumAge: 0,
 };
 
 const cachedLocationKey = "georisc:last-location";
@@ -142,7 +149,8 @@ function calculateDistanceInMeters(origin: GeolocationData, destination: Geoloca
  * console.log(location.latitude, location.longitude);
  */
 export function getCurrentLocation({
-  allowCachedLocation = true,
+  allowCachedLocation = false,
+  timeoutMs,
 }: GetCurrentLocationOptions = {}): Promise<GeolocationData> {
   try {
     ensureGeolocationAvailable();
@@ -151,6 +159,25 @@ export function getCurrentLocation({
     return cachedLocation ? Promise.resolve(cachedLocation) : Promise.reject(error);
   }
 
+  const options = {
+    ...freshGeolocationOptions,
+    timeout: timeoutMs ?? freshGeolocationOptions.timeout,
+  };
+
+  return getFreshPosition(options)
+    .catch(() => watchFreshPosition(options))
+    .catch((error) => {
+      const cachedLocation = allowCachedLocation ? getCachedLocation() : null;
+
+      if (cachedLocation) {
+        return cachedLocation;
+      }
+
+      throw error;
+    });
+}
+
+function getFreshPosition(options: PositionOptions): Promise<GeolocationData> {
   return new Promise((resolve, reject) => {
     navigator.geolocation.getCurrentPosition(
       (position) => {
@@ -158,18 +185,44 @@ export function getCurrentLocation({
         saveCachedLocation(location);
         resolve(location);
       },
-      (error) => {
-        const cachedLocation = allowCachedLocation ? getCachedLocation() : null;
-
-        if (cachedLocation) {
-          resolve(cachedLocation);
-          return;
-        }
-
-        reject(new Error(getGeolocationErrorMessage(error)));
-      },
-      geolocationOptions,
+      (error) => reject(new Error(getGeolocationErrorMessage(error))),
+      options,
     );
+  });
+}
+
+function watchFreshPosition(options: PositionOptions): Promise<GeolocationData> {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    let lastError = "Nao foi possivel capturar a localizacao.";
+    const timeout = window.setTimeout(() => {
+      finish(null, new Error(lastError));
+    }, options.timeout ?? 45000);
+
+    const watcherId = navigator.geolocation.watchPosition(
+      (position) => {
+        finish(mapPositionToGeolocationData(position));
+      },
+      (error) => {
+        lastError = getGeolocationErrorMessage(error);
+      },
+      options,
+    );
+
+    function finish(location: GeolocationData | null, error?: Error) {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timeout);
+      navigator.geolocation.clearWatch(watcherId);
+
+      if (location) {
+        saveCachedLocation(location);
+        resolve(location);
+        return;
+      }
+
+      reject(error ?? new Error(lastError));
+    }
   });
 }
 

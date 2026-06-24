@@ -1,53 +1,44 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import api from "../../services/api";
+import { formatarCpf, limparCpf } from "../../helpers/mascaras.helper";
 import "../../styles/identificacaoAgente.css";
 
-export default function IdentificacaoAgente() {
+type IdentificacaoAgenteProps = {
+  onVoltar?: () => void;
+};
+
+export default function IdentificacaoAgente({ onVoltar }: IdentificacaoAgenteProps) {
   const [nome, setNome] = useState("");
   const [cpf, setCpf] = useState("");
   const [carregando, setCarregando] = useState(false);
   const [feedback, setFeedback] = useState<{ tipo: "erro" | "sucesso"; texto: string } | null>(null);
 
-  const lidarComLoginSimulado = async () => {
-    if (!cpf.trim()) {
-      setFeedback({ tipo: "erro", texto: "Informe o CPF para entrar." });
-      return;
-    }
-
-    setCarregando(true);
+  const lidarComEntrada = () => {
     setFeedback(null);
 
     try {
-      // Ajuste atual: a identificação do agente é feita pelo CPF cadastrado no Supabase.
-      const resposta = await api.post("/usuarios/login", {
-        cpf: cpf.trim()
-      });
+      const nomeOperador = nome.trim();
+      const cpfOperador = limparCpf(cpf);
+      const nomeCompletoInformado = nomeOperador.split(/\s+/).filter(Boolean).length >= 2;
 
-      const idRealDoProfissional = resposta.data.id;
-      const nomeProfissional = resposta.data.nome || nome.trim() || "Agente";
-
-      localStorage.setItem("profissional-id", String(idRealDoProfissional));
-      localStorage.setItem("profissional-nome", nomeProfissional);
-      if (resposta.data.perfil) {
-        localStorage.setItem("user-profile", resposta.data.perfil);
+      if (!nomeCompletoInformado || cpfOperador.length !== 11) {
+        setFeedback({ tipo: "erro", texto: "Informe nome completo e CPF com 11 números para continuar." });
+        return;
       }
 
-      setFeedback({ tipo: "sucesso", texto: "Agente identificado com sucesso." });
+      setCarregando(true);
+
+      localStorage.setItem("operador-nome", nomeOperador);
+      localStorage.setItem("operador-cpf", cpfOperador);
+      localStorage.setItem("profissional-nome", nomeOperador);
+      localStorage.setItem("user-profile", "agente_campo");
+      localStorage.removeItem("profissional-id");
+
+      setFeedback({ tipo: "sucesso", texto: "Operador identificado para auditoria." });
       window.location.href = "/agente";
-    } catch (error: any) {
-      console.error("Erro na identificação do agente:", error);
-      const status = error?.response?.status;
-      const mensagemBackend = error?.response?.data?.erro || error?.response?.data?.mensagem;
-
-      if (status === 400) {
-        setFeedback({ tipo: "erro", texto: mensagemBackend || "Informe um CPF válido." });
-      } else if (status === 404) {
-        setFeedback({ tipo: "erro", texto: mensagemBackend || "CPF não cadastrado." });
-      } else if (!error?.response) {
-        setFeedback({ tipo: "erro", texto: "Erro de conexão com o backend. Verifique se o servidor está rodando na porta 3000." });
-      } else {
-        setFeedback({ tipo: "erro", texto: mensagemBackend || "Não foi possível identificar o agente agora." });
-      }
+    } catch (error) {
+      console.error("Erro na identificação do operador:", error);
+      setFeedback({ tipo: "erro", texto: "Não foi possível registrar a identificação local." });
     } finally {
       setCarregando(false);
     }
@@ -55,16 +46,21 @@ export default function IdentificacaoAgente() {
 
   return (
     <main className="agente-identificacao-page">
+      <button className="agente-identificacao-voltar" type="button" onClick={onVoltar}>
+        Voltar
+      </button>
+
       <section className="agente-identificacao-card" aria-labelledby="identificacao-titulo">
         <label className="agente-identificacao-field nome" htmlFor="nome-agente">
           <span id="identificacao-titulo">Insira seu nome:</span>
           <input
             id="nome-agente"
             type="text"
-            placeholder="xxxxxxxxx"
+            placeholder="Nome completo do operador"
             value={nome}
             onChange={(e) => setNome(e.target.value)}
             disabled={carregando}
+            required
           />
         </label>
 
@@ -73,17 +69,20 @@ export default function IdentificacaoAgente() {
           <input
             id="cpf-agente"
             type="text"
-            placeholder="xxxxxxxxx"
+            inputMode="numeric"
+            maxLength={14}
+            placeholder="000.000.000-00"
             value={cpf}
-            onChange={(e) => setCpf(e.target.value)}
+            onChange={(e) => setCpf(formatarCpf(e.target.value))}
             disabled={carregando}
+            required
           />
         </label>
 
         <button
           className="agente-identificacao-button"
           type="button"
-          onClick={lidarComLoginSimulado}
+          onClick={lidarComEntrada}
           disabled={carregando}
         >
           {carregando ? "Carregando..." : "Entrar"}

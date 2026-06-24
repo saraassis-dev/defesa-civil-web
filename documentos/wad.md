@@ -4372,11 +4372,11 @@ Constatou-se que a principal ação promocional prevista é a apresentação dos
 
 # <a name="c8"></a>8. Referências (sprints 1 a 5)
 
-<sup>1</sup> PORTER, Michael E. As Cinco Forças Competitivas que Moldam a Estratégia. *Harvard Business Review*, 1979. <br>
+<sup>1</sup> PORTER, Michael E. As Cinco Forças Competitivas que Moldam a Estratégia. *Harvard Business Review*, Disponível em: https://hbr.org/2008/01/the-five-competitive-forces-that-shape-strategy?language=pt. Acesso em: 26 abr. 2026. <br>
 
-<sup>2</sup> BRASIL. Lei nº 12.608, de 10 de abril de 2012. Institui a Política Nacional de Proteção e Defesa Civil. <br>
+<sup>2</sup> BRASIL. Lei nº 12.608, de 10 de abril de 2012. Institui a Política Nacional de Proteção e Defesa Civil. Disponível em: https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12608.htm. Acesso em: 26 abr. 2026. <br>
 
-<sup>3</sup> BRASIL. Lei nº 14.750, de 12 de dezembro de 2023. Aprimora instrumentos de prevenção de acidentes ou desastres. <br>
+<sup>3</sup> BRASIL. Lei nº 14.750, de 12 de dezembro de 2023. Aprimora instrumentos de prevenção de acidentes ou desastres. Disponível em: https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14750.htm. Acesso em 26 abr. 2026. <br>
 
 <sup>4</sup> CENTRO NACIONAL DE MONITORAMENTO E ALERTAS DE DESASTRES NATURAIS (Cemaden). Defesa Civil de Santo André realiza visita técnica ao Cemaden. São José dos Campos: Cemaden, 2024. Disponível em: https://www.gov.br/cemaden/pt-br/assuntos/noticias-cemaden/defesa-civil-de-santo-andre-realiza-visita-tecnica-ao-cemaden. Acesso em: 27 abr. 2026. <br>
 
@@ -4384,8 +4384,7 @@ Constatou-se que a principal ação promocional prevista é a apresentação dos
 
 <sup>6</sup> SANTO ANDRÉ. Defesa Civil de Santo André é a segunda melhor do Brasil em índice de capacidade. Nov. 2025. Disponível em: https://web.santoandre.sp.gov.br/portal/noticias/0/3/197. <br>
 
-<sup>7</sup> OLIVEIRA JUNIOR, Nilson José de. Modelo das 5 forças de Porter adaptadas à gestão pública. *Studies in Social Sciences Review*, 2022. Disponível em: https://ojs.studiespublicacoes.com.br/ojs/index.php/sssr/article/view/299. Acesso em: 24 abr. 2026. DOI: https://doi.org/10.54018/
-sssry3n1-007. <br>
+<sup>7</sup> OLIVEIRA JUNIOR, Nilson José de. Modelo das 5 forças de Porter adaptadas à gestão pública. *Studies in Social Sciences Review*, 2022. Disponível em: https://ojs.studiespublicacoes.com.br/ojs/index.php/sssr/article/view/299. Acesso em: 24 abr. 2026. <br>
 
 <sup>8</sup>BRASIL. Lei nº 13.709, de 14 de agosto de 2018. Lei Geral de Proteção de Dados Pessoais (LGPD). Diário Oficial da União, Brasília, DF, 15 ago. 2018. Disponível em: https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm. Acesso em: 29 abr. 2026. <br>
 
@@ -4397,7 +4396,7 @@ sssry3n1-007. <br>
 
 <sup>12</sup>ORGANIZAÇÃO DAS NAÇÕES UNIDAS (ONU). Transformar nosso mundo: a Agenda 2030 para o Desenvolvimento Sustentável. Nova York: ONU, 2015. Disponível em: https://brasil.un.org/pt-br/91863-agenda-2030-para-o-desenvolvimento-sustent%C3%A1vel. Acesso em: 29 abr. 2026. <br>
 
-<sup>13</sup>PROJECT MANAGEMENT INSTITUTE (PMI). Um Guia do Conhecimento em Gerenciamento de Projetos (Guia PMBOK®). 6. ed. Newtown Square, PA: PMI, 2017. <br>
+<sup>13</sup>PROJECT MANAGEMENT INSTITUTE (PMI). Um Guia do Conhecimento em Gerenciamento de Projetos (Guia PMBOK®). 6. ed. Newtown Square, PA: PMI, 2017. Disponível em: https://drive.google.com/file/d/1Rm7dkqvQcbBDUtsxQntorpy0fto_TNi0/view?usp=drive_link. Acesso em: 29 abr. 2026. <br>
 
 <sup>14</sup>SILVA, J. R. da et al. Os impactos da adoção de soluções digitais na otimização da gestão pública no Brasil. COGNITIONIS Scientific Journal, v. 8, n. 1, 2025. Disponível em: https://revista.cognitioniss.org/index.php/cogn/article/view/640. Acesso em: 29 abr. 2026. <br>
 
@@ -4409,6 +4408,3 @@ sssry3n1-007. <br>
 
 <sup>18</sup>BRAZILLAB; ORACLE. Mapa Govtech Brasil 2024. São Paulo: BrazilLab, 2024. Disponível em: https://www.brazillab.org.br/mapa-govtech. Acesso em: 12 jun. 2026. <br>
 
-# <a name="c9"></a>Anexos
-
-*Inclua aqui quaisquer complementos para seu projeto, como diagramas, imagens, tabelas etc. Organize em sub-tópicos utilizando headings menores (use ## ou ### para isso)*

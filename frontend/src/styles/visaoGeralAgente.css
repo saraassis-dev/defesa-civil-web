@@ -5,11 +5,14 @@
   margin: 0 auto;
   padding-bottom: 32px;
   background: #f7f7f6;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .visao-agente-topbar {
   height: 90px;
+  position: sticky !important;
+  top: 0;
+  z-index: 1000;
   background: #00336a;
   display: flex;
   align-items: center;
@@ -26,27 +29,28 @@
 
 /* Garante a altura ideal para a logo interna sem deixar o layout torto */
 .visao-agente-logo-nova {
-  height: 60px; /* Altura ajustada com presença */
+  height: 52px; /* Altura padrão nos cabeçalhos */
   width: auto;  /* Mantém a proporção perfeita do vetor do Figma */
   object-fit: contain;
 }
 
 .visao-agente-voltar {
-  width: 61px;
-  height: 57px;
+  min-width: 112px;
+  height: 44px;
   display: grid;
   place-items: center;
-  padding: 0;
-  background: #00336a;
+  padding: 0 18px;
+  background: #ffffff;
   border: 1px solid #ffffff;
   border-radius: 8px;
+  color: #00336a;
+  font-size: 18px;
+  font-weight: 700;
   cursor: pointer;
 }
 
-.visao-agente-voltar img {
-  width: 61px;
-  height: 57px;
-  display: block;
+.visao-agente-voltar:hover {
+  background: #dbe4ec;
 }
 
 .gps-card {
@@ -97,7 +101,7 @@
   background: #f7f7f6;
   color: #004fa3;
   border: 1px solid #004fa3;
-  border-radius: 10px;
+  border-radius: var(--raio-caixa);
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
@@ -108,17 +112,25 @@
   opacity: 0.7;
 }
 
+.visao-agente-atalhos {
+  margin: 17px 20px 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
 .novo-cadastro-button {
-  width: min(330px, calc(100% - 40px));
+  width: min(330px, 100%);
   height: 50px;
-  margin: 17px auto 12px;
+  margin: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 14px;
-  background: #00336a;
+  background: #dc762f;
   color: #ffffff;
-  border: 1px solid #ffffff;
+  border: 1px solid #f1a36c;
   border-radius: 8px;
   font-size: 16px;
   font-weight: 600;
@@ -131,9 +143,9 @@
 }
 
 .fila-offline-atalho-button {
-  width: min(330px, calc(100% - 40px));
+  width: min(330px, 100%);
   height: 50px;
-  margin: 0 auto 56px;
+  margin: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -161,6 +173,15 @@
 .busca-familia-input {
   position: relative;
   display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.busca-familia-controles {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 60px;
 }
 
 .busca-familia-input input {
@@ -185,9 +206,10 @@
 }
 
 .buscar-familia-button {
-  width: 200px;
-  height: 50px;
-  margin: 15px auto 60px;
+  width: 150px;
+  height: 53px;
+  margin: 0;
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -215,14 +237,14 @@
 
 .cadastros-recentes-card {
   background: #00336a;
-  border-radius: 10px;
+  border-radius: var(--raio-caixa);
   padding: 12px 2px 4px;
 }
 
 /* Controla o alinhamento das colunas de dados */
 .cadastros-grid {
   display: grid;
-  grid-template-columns: 1.2fr 1fr 0.8fr 1.2fr 0.9fr;
+  grid-template-columns: 1.45fr 0.9fr 0.7fr 1.1fr 1fr;
   gap: 10px;
   align-items: center;
   text-align: center;
@@ -265,7 +287,7 @@
   width: 100%;
   max-width: 90px;
   min-height: 32px;
-  border-radius: 8px;
+  border-radius: var(--raio-pilula);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -295,7 +317,7 @@
   width: 100%;
   max-width: 100px;
   min-height: 32px;
-  border-radius: 8px;
+  border-radius: var(--raio-pilula);
   background: rgba(102, 61, 152, 0.15);
   color: #663d98;
   border: 1px solid rgba(102, 61, 152, 0.4);
@@ -305,6 +327,44 @@
   font-size: 13px;
   font-weight: 600;
   margin: 0 auto;
+}
+
+.cadastro-sincronizacao {
+  width: 100%;
+  max-width: 120px;
+  min-height: 32px;
+  border-radius: var(--raio-pilula);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  margin: 0 auto;
+}
+
+.cadastro-sincronizacao.sincronizado {
+  background: rgba(16, 157, 71, 0.14);
+  color: #0f6c35;
+  border: 1px solid rgba(16, 157, 71, 0.45);
+}
+
+.cadastro-sincronizacao.pendente {
+  background: rgba(224, 192, 16, 0.18);
+  color: #6f5a00;
+  border: 1px solid rgba(195, 166, 0, 0.5);
+}
+
+.cadastro-sincronizacao.erro {
+  background: rgba(173, 12, 12, 0.12);
+  color: #8b1111;
+  border: 1px solid rgba(173, 12, 12, 0.42);
+}
+
+.cadastros-estado {
+  text-align: center;
+  padding: 20px;
+  color: #7f8c8d;
+  font-style: italic;
 }
 
 /* Responsividade da Grid */
@@ -318,6 +378,19 @@
   }
 
   .cadastros-grid {
-    min-width: 600px;
+    min-width: 760px;
+  }
+
+  .visao-agente-atalhos {
+    margin-bottom: 40px;
+  }
+
+  .busca-familia-controles {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .buscar-familia-button {
+    width: 100%;
   }
 }

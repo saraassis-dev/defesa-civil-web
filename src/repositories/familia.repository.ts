@@ -18,7 +18,6 @@ import {
 } from '../types/dominio.types';
 import { calculatePriorityFromInputs, calculatePriorityScoreFromInputs, normalizeVulnerability } from '../utils/prioridade.util';
 import { calculateAge } from '../utils/idade.util';
-import { createHttpError } from '../utils/http.util';
 
 type Row = Record<string, any>;
 type SupabaseError = {
@@ -38,34 +37,38 @@ const TABLES = {
   pessoa: 'PESSOA',
   chefe: 'CHEFE_FAMILIA',
   vulnerabilidade: 'VULNERABILIDADE',
+  pessoaDeficiencia: 'PESSOA_DEFICIENCIA',
   animal: 'ANIMAL',
   foto: 'FOTO',
   vinculo: 'VINCULO_MORADIA_PESSOA'
 };
 
+const TIPOS_DEFICIENCIA = ['motora', 'visual', 'auditiva', 'intelectual'];
+
 // Persiste o cadastro completo: moradia, endereco, construcao, risco, pessoas, fotos e animais.
 export async function createFamilyAggregate(dto: CreateFamilyDto): Promise<FamilyAggregate> {
   const client: any = getSupabaseClient();
-
-  await assertProfessionalExists(dto.idProfissional);
+  const audit = auditFromDto(dto);
 
   // A API fala em familia, mas no banco a entidade raiz e MORADIA.
   // Todo o resto pendura nesse id para montar o agregado completo.
   const moradia = await insertMoradiaWithOptionalOfflineId(dto);
   const idMoradia = moradia.id;
-
+  
   const endereco = await insertEnderecoRow(client, toAddressRow(dto.endereco, idMoradia), 'criar endereco');
   await insertSingle(client, TABLES.construcao, toConstructionRow(dto.construcao, idMoradia), 'criar informacoes de construcao');
   await insertSingle(client, TABLES.avaliacaoRisco, toRiskAssessmentRow(dto.avaliacaoRisco, idMoradia), 'criar avaliacao de risco');
 
-  const responsiblePerson = await insertSingle(client, TABLES.pessoa, toPersonRow(dto.responsavel, idMoradia), 'criar pessoa responsavel');
+  
+  const responsiblePerson = await insertPersonRow(client, toPersonRow(dto.responsavel, idMoradia), 'criar pessoa responsavel');
   await insertResponsibleRow(client, dto.responsavel, idMoradia, responsiblePerson.id);
-  await insertPersonLink(idMoradia, responsiblePerson.id, dto.idProfissional, 'Cadastro do chefe de familia');
+  
+  await insertPersonLink(idMoradia, responsiblePerson.id, dto.idProfissional, 'Cadastro do chefe de familia', audit);
   await upsertVulnerability(responsiblePerson.id, dto.responsavel.vulnerabilidade);
-
+  
   for (const membro of dto.membros) {
-    const person = await insertSingle(client, TABLES.pessoa, toPersonRow(membro, idMoradia), 'criar membro familiar');
-    await insertPersonLink(idMoradia, person.id, dto.idProfissional, 'Cadastro de morador');
+    const person = await insertPersonRow(client, toPersonRow(membro, idMoradia), 'criar membro familiar');
+    await insertPersonLink(idMoradia, person.id, dto.idProfissional, 'Cadastro de morador', audit);
     await upsertVulnerability(person.id, membro.vulnerabilidade);
   }
 
@@ -166,14 +169,15 @@ export async function findActiveFamilyIdByPersonId(pessoaId: string): Promise<st
 // Cria ou atualiza a vulnerabilidade de uma pessoa, sempre normalizando valores padrao.
 export async function upsertVulnerability(pessoaId: string | number, dto: Partial<HealthDto | VulnerabilityDto>): Promise<VulnerabilityDto> {
   const client: any = getSupabaseClient();
+  const normalized = normalizeVulnerability(dto);
   const { data, error } = await client
     .from(TABLES.vulnerabilidade)
-    .upsert(toVulnerabilityRow(pessoaId, normalizeVulnerability(dto)), { onConflict: 'id_pessoa' })
+    .upsert(toVulnerabilityRow(pessoaId, normalized), { onConflict: 'id_pessoa' })
     .select()
-    .single();
 
   if (error) throw toRepositoryError('salvar vulnerabilidade', error);
-  return normalizeVulnerabilityRow(data);
+  await replacePessoaDeficiencias(client, pessoaId, normalized.tipoDeficiencia);
+  return normalizeVulnerabilityRow({ ...data[0], tipo_deficiencia: normalized.tipoDeficiencia });
 }
 
 // Busca o endereco porque fotos sao ligadas a ENDERECO, nao diretamente a MORADIA.
@@ -185,13 +189,15 @@ export async function findEnderecoByMoradiaId(moradiaId: string): Promise<Row | 
 // Insere metadados de foto e retorna o formato exposto pela API.
 export async function insertPhoto(idEndereco: string | number, dto: PhotoDto): Promise<PhotoDto & { id: string }> {
   const client: any = getSupabaseClient();
-  const row = await insertSingle(client, TABLES.foto, {
+  const row = await insertSingleWithOptionalColumns(client, TABLES.foto, {
     id_endereco: idEndereco,
     tipo: dto.tipo,
-    url: dto.url
-  }, 'criar foto');
+    url: dto.url,
+    nome_arquivo: dto.nomeArquivo ?? null,
+    anexada_em: dto.anexadaEm ?? new Date().toISOString()
+  }, 'criar foto', ['nome_arquivo', 'anexada_em']);
 
-  return { id: String(row.id), tipo: row.tipo, url: row.url };
+  return normalizePhotoRow(row);
 }
 
 // Consulta apenas o status para regras rapidas de edicao/inativacao.
@@ -220,12 +226,25 @@ export async function findFamilySyncMetadata(moradiaId: string): Promise<FamilyS
   };
 }
 
-export async function touchMoradiaSyncMetadata(moradiaId: string, clientMutationId?: string): Promise<void> {
+export async function touchMoradiaSyncMetadata(
+  moradiaId: string,
+  clientMutationId?: string,
+  audit: { operadorNome?: string | null; operadorCpf?: string | null } = {}
+): Promise<void> {
   const client: any = getSupabaseClient();
-  await updateRows(client, TABLES.moradia, { id: moradiaId }, {
-    data_ultima_confirmacao: new Date().toISOString(),
-    ultima_mutacao_cliente: clientMutationId
-  }, 'atualizar metadados de sincronizacao da moradia');
+  const auditPatch = auditUpdateRow(audit);
+  await updateRowsWithOptionalColumns(
+    client,
+    TABLES.moradia,
+    { id: moradiaId },
+    cleanRow({
+      data_ultima_confirmacao: new Date().toISOString(),
+      ultima_mutacao_cliente: clientMutationId,
+      ...auditPatch
+    }),
+    'atualizar metadados de sincronizacao da moradia',
+    ['ultima_mutacao_cliente', 'operador_atualizacao_nome', 'operador_atualizacao_cpf']
+  );
 }
 
 // Retorna o registro de chefe de familia associado a uma moradia.
@@ -237,16 +256,26 @@ export async function findChiefByMoradiaId(moradiaId: string): Promise<Row | nul
 // Atualiza campos gerais de uma pessoa, incluindo membros e responsavel.
 export async function updatePessoa(pessoaId: string, dto: Partial<ResponsibleDto | MemberDto>): Promise<void> {
   const client: any = getSupabaseClient();
-  await updateRows(client, TABLES.pessoa, { id: pessoaId }, cleanRow({
-    nome_completo: dto.nomeCompleto,
-    data_nascimento: dto.dataNascimento,
-    sexo: dto.sexo,
-    renda: dto.renda,
-    escolaridade: dto.escolaridade,
-    status_vida: dto.statusVida,
-    parentesco: 'parentesco' in dto ? dto.parentesco : undefined,
-    situacao_operacional: 'situacaoOperacional' in dto ? dto.situacaoOperacional : undefined
-  }), 'atualizar pessoa');
+  await updateRowsWithOptionalColumns(
+    client,
+    TABLES.pessoa,
+    { id: pessoaId },
+    cleanRow({
+      nome_completo: dto.nomeCompleto,
+      nome_social: emptyToNull(dto.nomeSocial),
+      apelido: emptyToNull(dto.apelido),
+      cpf: emptyToNull(dto.cpf),
+      data_nascimento: dto.dataNascimento,
+      sexo: dto.sexo,
+      renda: dto.renda,
+      escolaridade: dto.escolaridade,
+      status_vida: dto.statusVida,
+      parentesco: 'parentesco' in dto ? dto.parentesco : undefined,
+      situacao_operacional: 'situacaoOperacional' in dto ? dto.situacaoOperacional : undefined
+    }),
+    'atualizar pessoa',
+    ['nome_social', 'apelido', 'cpf']
+  );
 }
 
 // Atualiza campos especificos do chefe de familia.
@@ -258,7 +287,7 @@ export async function updateChefe(chefeId: string, dto: Partial<ResponsibleDto>)
     { id: chefeId },
     cleanRow(toResponsiblePatchRow(dto)),
     'atualizar chefe de familia',
-    ['rg', 'apelido']
+    ['rg']
   );
 }
 
@@ -275,8 +304,13 @@ export async function updateEndereco(moradiaId: string, dto: Partial<AddressDto>
     pais: dto.pais,
     referencia: emptyToNull(dto.referencia),
     coordenadas: dto.coordenadas === undefined ? undefined : formatPoint(dto.coordenadas),
-    estado: dto.estado
-  }), 'atualizar endereco', ['pais']);
+    estado: dto.estado,
+    localizacao_manual: dto.localizacaoManual,
+    justificativa_localizacao_manual: emptyToNull(dto.justificativaLocalizacaoManual),
+    gps_accuracy: dto.coordenadas?.accuracy,
+    gps_origem: dto.coordenadas?.origem,
+    gps_capturado_em: dto.coordenadas?.capturadoEm
+  }), 'atualizar endereco', ['pais', 'localizacao_manual', 'justificativa_localizacao_manual', 'gps_accuracy', 'gps_origem', 'gps_capturado_em']);
 }
 
 // Atualiza caracteristicas construtivas usadas tambem no calculo de prioridade.
@@ -319,14 +353,21 @@ export async function upsertRiskAssessment(moradiaId: string, dto: Partial<Creat
 // Atualiza o agregado de familia distribuindo cada bloco para sua tabela correspondente.
 export async function updateFamilyAggregate(moradiaId: string, dto: UpdateFamilyDto): Promise<FamilyAggregate> {
   const client: any = getSupabaseClient();
+  const auditPatch = auditUpdateRow(dto);
 
   if (dto.moradia) {
     await updateRowsWithOptionalColumns(client, TABLES.moradia, { id: moradiaId }, cleanRow({
       destino_evacuacao: dto.moradia.destinoEvacuacao,
       meio_recebimento_alerta: dto.moradia.meioRecebimentoAlerta,
       possui_veiculo: dto.moradia.possuiVeiculo,
-      ultima_mutacao_cliente: dto.clientMutationId
-    }), 'atualizar moradia', ['possui_veiculo', 'ultima_mutacao_cliente', 'versao']);
+      ultima_mutacao_cliente: dto.clientMutationId,
+      ...auditPatch
+    }), 'atualizar moradia', ['possui_veiculo', 'ultima_mutacao_cliente', 'versao', 'operador_atualizacao_nome', 'operador_atualizacao_cpf']);
+  } else if (dto.clientMutationId || Object.keys(auditPatch).length) {
+    await updateRowsWithOptionalColumns(client, TABLES.moradia, { id: moradiaId }, cleanRow({
+      ultima_mutacao_cliente: dto.clientMutationId,
+      ...auditPatch
+    }), 'atualizar metadados da moradia', ['ultima_mutacao_cliente', 'operador_atualizacao_nome', 'operador_atualizacao_cpf']);
   }
 
   if (dto.endereco) await updateEndereco(moradiaId, dto.endereco);
@@ -372,7 +413,7 @@ async function insertMemberInFamily(client: any, moradiaId: string, membro: Part
     vulnerabilidade: membro.vulnerabilidade || {}
   } as MemberDto & { vulnerabilidade: Partial<VulnerabilityDto> };
 
-  const person = await insertSingle(client, TABLES.pessoa, toPersonRow(memberForInsert, moradiaId), 'criar membro familiar');
+  const person = await insertPersonRow(client, toPersonRow(memberForInsert, moradiaId), 'criar membro familiar');
   await upsertVulnerability(person.id, memberForInsert.vulnerabilidade);
 }
 
@@ -462,14 +503,14 @@ export async function updateMoradiaStatus(moradiaId: string, status: FamilyStatu
 // Grava um item de historico/auditoria no vinculo operacional.
 export async function insertHistory(entry: HistoryEntry): Promise<HistoryEntry> {
   const client: any = getSupabaseClient();
-  const { data, error } = await client
-    .from(TABLES.vinculo)
-    .insert(toHistoryRow(entry))
-    .select()
-    .single();
-
-  if (error) throw toRepositoryError('registrar historico', error);
-  return normalizeHistoryRow(data);
+  const row = await insertSingleWithOptionalColumns(
+    client,
+    TABLES.vinculo,
+    toHistoryRow(entry),
+    'registrar historico',
+    ['operador_nome', 'operador_cpf']
+  );
+  return normalizeHistoryRow(row);
 }
 
 // Salva varios historicos em sequencia para preservar erro individual do Supabase.
@@ -530,7 +571,10 @@ export async function transferResidentsByChief(moradiaOrigemId: string, dto: Tra
     }, 'transferir morador');
 
     await finishActiveLinks(String(pessoa.id), moradiaOrigemId);
-    await insertPersonLink(moradiaDestinoId, pessoa.id, dto.idProfissional, dto.motivoAlteracao || 'Transferencia de moradores');
+    await insertPersonLink(moradiaDestinoId, pessoa.id, dto.idProfissional, dto.motivoAlteracao || 'Transferencia de moradores', {
+      operadorNome: dto.operadorNome,
+      operadorCpf: dto.operadorCpf
+    });
   }
 
   return { origem: String(moradiaOrigemId), destino: String(moradiaDestinoId), transferidos: moradores.length };
@@ -540,13 +584,16 @@ async function insertPersonLink(
   moradiaId: string | number,
   pessoaId: string | number,
   idProfissional?: string | number | null,
-  motivoAlteracao = 'Vinculo de pessoa com moradia'
+  motivoAlteracao = 'Vinculo de pessoa com moradia',
+  audit: { operadorNome?: string | null; operadorCpf?: string | null } = {}
 ): Promise<void> {
   // Registra quando a pessoa passou a pertencer a uma moradia.
   const client: any = getSupabaseClient();
-  await insertSingle(client, TABLES.vinculo, {
+  await insertSingleWithOptionalColumns(client, TABLES.vinculo, {
     id_moradia: moradiaId,
     id_profissional: idProfissional ?? null,
+    operador_nome: audit.operadorNome ?? null,
+    operador_cpf: audit.operadorCpf ?? null,
     id_pessoa: pessoaId,
     entidade_alterada: 'PESSOA',
     campo_alterado: 'id_moradia',
@@ -555,7 +602,7 @@ async function insertPersonLink(
     motivo_alteracao: motivoAlteracao,
     status_vinculo: 'ativo',
     data_inicio: new Date().toISOString()
-  }, 'criar vinculo moradia-pessoa');
+  }, 'criar vinculo moradia-pessoa', ['operador_nome', 'operador_cpf']);
 }
 
 async function finishActiveLinks(pessoaId: string, moradiaId: string): Promise<void> {
@@ -588,26 +635,24 @@ async function resolveDestinationHousing(dto: TransferResidentsDto): Promise<str
   throw new Error('Informe idMoradiaDestino ou idChefeDestino para transferir moradores');
 }
 
-async function assertProfessionalExists(idProfissional: number): Promise<void> {
-  // Garante que historico e cadastro apontem para um profissional existente.
-  const client: any = getSupabaseClient();
-  const row = await selectMaybeSingle(client, TABLES.profissional, { id: idProfissional }, 'buscar profissional');
-  if (!row) throw createHttpError(400, `Profissional ${idProfissional} nao encontrado. Faca login novamente antes de cadastrar a familia.`);
-}
-
 async function insertMoradiaWithOptionalOfflineId(dto: CreateFamilyDto): Promise<Row> {
   // Cria a raiz do agregado e tenta guardar metadados de sincronizacao offline.
   const client: any = getSupabaseClient();
+  const audit = auditFromDto(dto);
   const base = {
-    id_profissional: dto.idProfissional,
+    id_profissional: dto.idProfissional ?? null,
+    operador_cadastro_nome: audit.operadorNome ?? null,
+    operador_cadastro_cpf: audit.operadorCpf ?? null,
+    operador_atualizacao_nome: audit.operadorNome ?? null,
+    operador_atualizacao_cpf: audit.operadorCpf ?? null,
     destino_evacuacao: dto.moradia.destinoEvacuacao ?? null,
     meio_recebimento_alerta: dto.moradia.meioRecebimentoAlerta ?? null,
     possui_veiculo: dto.moradia.possuiVeiculo ?? null,
     status: dto.moradia.status || 'ativo'
   };
-
+  
   if (!dto.offlineId) return insertMoradiaRow(client, base, 'criar moradia');
-
+  
   try {
     // offline_id existe na migration atual. O fallback cobre bancos antigos do grupo.
     return await insertMoradiaRow(client, {
@@ -619,6 +664,26 @@ async function insertMoradiaWithOptionalOfflineId(dto: CreateFamilyDto): Promise
     if (!isMissingColumnMessage(error)) throw error;
     return insertSingle(client, TABLES.moradia, base, 'criar moradia');
   }
+}
+
+function auditFromDto(dto: Pick<CreateFamilyDto | UpdateFamilyDto | TransferResidentsDto, 'operadorNome' | 'operadorCpf'>) {
+  return {
+    operadorNome: normalizeAuditValue(dto.operadorNome) ?? null,
+    operadorCpf: normalizeAuditValue(dto.operadorCpf) ?? null
+  };
+}
+
+function auditUpdateRow(audit: { operadorNome?: string | null; operadorCpf?: string | null }): Row {
+  return cleanRow({
+    operador_atualizacao_nome: normalizeAuditValue(audit.operadorNome),
+    operador_atualizacao_cpf: normalizeAuditValue(audit.operadorCpf)
+  });
+}
+
+function normalizeAuditValue(value?: string | null): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  return trimmed || undefined;
 }
 
 async function hydrateFamily(moradia: Row): Promise<FamilyAggregate> {
@@ -641,8 +706,21 @@ async function hydrateFamily(moradia: Row): Promise<FamilyAggregate> {
   const vulnerabilidades = personIds.length
     ? await selectIn(client, TABLES.vulnerabilidade, 'id_pessoa', personIds, 'buscar vulnerabilidades')
     : [];
+  const deficiencias = personIds.length
+    ? await selectOptionalIn(client, TABLES.pessoaDeficiencia, 'id_pessoa', personIds, 'buscar deficiencias')
+    : [];
 
-  const vulnerabilityByPersonId = new Map(vulnerabilidades.map((row) => [String(row.id_pessoa), normalizeVulnerabilityRow(row)]));
+  const disabilityByPersonId = groupDisabilitiesByPerson(deficiencias);
+  const vulnerabilityByPersonId = new Map(vulnerabilidades.map((row) => {
+    const pessoaId = String(row.id_pessoa);
+    return [
+      pessoaId,
+      normalizeVulnerabilityRow({
+        ...row,
+        tipo_deficiencia: disabilityByPersonId.get(pessoaId) ?? row.tipo_deficiencia
+      })
+    ];
+  }));
   const responsiblePerson = pessoas.find((pessoa) => String(pessoa.id) === String(chefe?.id_pessoa)) ?? pessoas[0];
 
   if (!responsiblePerson) throw new Error(`Moradia ${idMoradia} sem pessoa responsavel`);
@@ -662,7 +740,11 @@ async function hydrateFamily(moradia: Row): Promise<FamilyAggregate> {
   return {
     id: String(idMoradia),
     idMoradia: String(idMoradia),
-    idProfissional: String(moradia.id_profissional),
+    idProfissional: moradia.id_profissional ? String(moradia.id_profissional) : null,
+    operadorCadastroNome: moradia.operador_cadastro_nome ?? null,
+    operadorCadastroCpf: moradia.operador_cadastro_cpf ?? null,
+    operadorAtualizacaoNome: moradia.operador_atualizacao_nome ?? null,
+    operadorAtualizacaoCpf: moradia.operador_atualizacao_cpf ?? null,
     offlineId: moradia.offline_id ?? null,
     moradia: {
       status: moradia.status || 'ativo',
@@ -697,23 +779,30 @@ function applyFamilyFilters(families: FamilyAggregate[], filters: FamilyFilters)
   // Filtros em memoria porque o agregado vem de varias tabelas normalizadas.
   // Para volume alto, isso pode virar view/materialized view no banco.
   return families.filter((family) => {
+    if (filters.idMoradia && String(family.idMoradia) !== String(filters.idMoradia) && String(family.id) !== String(filters.idMoradia)) return false;
     if (!filters.incluirInativos && family.moradia.status === 'inativo') return false;
     if (filters.status && family.moradia.status !== filters.status) return false;
+    if (filters.idProfissional && Number(family.idProfissional) !== filters.idProfissional) return false;
     if (filters.nome && !family.moradores.some((person) => normalizeSearch(person.nomeCompleto).includes(normalizeSearch(filters.nome)))) return false;
     if (filters.chefeFamilia && !normalizeSearch(family.responsavel.nomeCompleto).includes(normalizeSearch(filters.chefeFamilia))) return false;
-    if (filters.bairro && normalizeSearch(family.endereco.bairro) !== normalizeSearch(filters.bairro)) return false;
+    if (filters.bairro && !normalizeSearch(family.endereco.bairro).includes(normalizeSearch(filters.bairro))) return false;
     if (filters.areaRisco && normalizeSearch(family.avaliacaoRisco.areaRisco) !== normalizeSearch(filters.areaRisco)) return false;
     if (filters.setorRisco && normalizeSearch(family.avaliacaoRisco.areaRisco) !== normalizeSearch(filters.setorRisco)) return false;
     if (filters.grauRisco && family.construcao.grauRisco !== filters.grauRisco) return false;
+    if (filters.tipoConstrucao && family.construcao.tipoConstrucao !== filters.tipoConstrucao) return false;
     if (filters.prioridade && family.prioridadeEvacuacao !== filters.prioridade) return false;
 
     const vulnerabilities = family.moradores.map((person) => person.vulnerabilidade);
     if (filters.vulnerabilidade) {
       const needle = normalizeSearch(filters.vulnerabilidade);
-      const matches = vulnerabilities.some((item) => {
-        return normalizeSearch(item.tipoMobilidade).includes(needle) || normalizeSearch(item.tipoDeficiencia).includes(needle);
-      });
-      if (!matches) return false;
+      if (needle === 'pcd') {
+        if (!vulnerabilities.some((item) => item.tipoDeficiencia && item.tipoDeficiencia !== 'nenhuma')) return false;
+      } else {
+        const matches = vulnerabilities.some((item) => {
+          return normalizeSearch(item.tipoMobilidade).includes(needle) || normalizeSearch(item.tipoDeficiencia).includes(needle);
+        });
+        if (!matches) return false;
+      }
     }
     if (filters.tipoMobilidade && !vulnerabilities.some((item) => item.tipoMobilidade === filters.tipoMobilidade)) return false;
     if (filters.tipoDeficiencia && !vulnerabilities.some((item) => item.tipoDeficiencia === filters.tipoDeficiencia)) return false;
@@ -722,6 +811,8 @@ function applyFamilyFilters(families: FamilyAggregate[], filters: FamilyFilters)
     if (filters.crianca !== undefined && hasChildUnder12(family) !== filters.crianca) return false;
     if (filters.idoso !== undefined && hasElderOver60(family) !== filters.idoso) return false;
     if (filters.dataAlteracao && !wasChangedOn(family, filters.dataAlteracao)) return false;
+    if (filters.dataInicio && wasCreatedBefore(family, filters.dataInicio)) return false;
+    if (filters.dataFim && wasCreatedAfter(family, filters.dataFim)) return false;
 
     return true;
   });
@@ -747,6 +838,14 @@ function wasChangedOn(family: FamilyAggregate, date: string): boolean {
   return changeDates.some((changeDate) => changeDate && toIsoDate(changeDate) === targetDate);
 }
 
+function wasCreatedBefore(family: FamilyAggregate, date: string): boolean {
+  return toIsoDate(family.criadoEm) < toIsoDate(date);
+}
+
+function wasCreatedAfter(family: FamilyAggregate, date: string): boolean {
+  return toIsoDate(family.criadoEm) > toIsoDate(date);
+}
+
 function toIsoDate(value: string): string {
   return new Date(value).toISOString().slice(0, 10);
 }
@@ -757,10 +856,9 @@ async function insertSingle(client: any, table: string, values: Row, action: str
     .from(table)
     .insert(values)
     .select()
-    .single();
 
   if (error) throw toRepositoryError(action, error);
-  return data;
+  return data[0];
 }
 
 async function insertSingleWithOptionalColumns(client: any, table: string, values: Row, action: string, optionalColumns: string[]): Promise<Row> {
@@ -840,6 +938,15 @@ async function selectIn(client: any, table: string, column: string, values: Arra
   return data ?? [];
 }
 
+async function selectOptionalIn(client: any, table: string, column: string, values: Array<string | number>, action: string): Promise<Row[]> {
+  try {
+    return await selectIn(client, table, column, values, action);
+  } catch (error) {
+    if (isMissingRelationMessage(error)) return [];
+    throw error;
+  }
+}
+
 function toAddressRow(dto: AddressDto, idMoradia: string | number): Row {
   // Traduz nomes camelCase da API para snake_case do banco.
   return {
@@ -853,7 +960,12 @@ function toAddressRow(dto: AddressDto, idMoradia: string | number): Row {
     pais: dto.pais || 'Brasil',
     referencia: emptyToNull(dto.referencia),
     coordenadas: formatPoint(dto.coordenadas),
-    estado: dto.estado || 'SP'
+    estado: dto.estado || 'SP',
+    localizacao_manual: Boolean(dto.localizacaoManual),
+    justificativa_localizacao_manual: emptyToNull(dto.justificativaLocalizacaoManual),
+    gps_accuracy: dto.coordenadas?.accuracy ?? null,
+    gps_origem: dto.coordenadas?.origem ?? null,
+    gps_capturado_em: dto.coordenadas?.capturadoEm ?? null
   };
 }
 
@@ -882,6 +994,9 @@ function toPersonRow(dto: ResponsibleDto | MemberDto, idMoradia: string | number
   return {
     id_moradia: idMoradia,
     nome_completo: dto.nomeCompleto,
+    nome_social: emptyToNull(dto.nomeSocial),
+    apelido: emptyToNull(dto.apelido),
+    cpf: emptyToNull(dto.cpf),
     data_nascimento: dto.dataNascimento,
     sexo: dto.sexo,
     renda: dto.renda ?? null,
@@ -907,9 +1022,6 @@ async function insertResponsibleRow(client: any, dto: ResponsibleDto, idMoradia:
 
 function toResponsiblePatchRow(dto: Partial<ResponsibleDto>): Row {
   return {
-    nome_social: emptyToNull(dto.nomeSocial),
-    apelido: emptyToNull(dto.apelido),
-    cpf: emptyToNull(dto.cpf),
     rg: emptyToNull(dto.rg),
     telefone: emptyToNull(dto.telefone),
     email: emptyToNull(dto.email),
@@ -927,7 +1039,7 @@ function toResponsiblePatchRow(dto: Partial<ResponsibleDto>): Row {
 function toVulnerabilityRow(idPessoa: string | number, dto: VulnerabilityDto): Row {
   return {
     id_pessoa: idPessoa,
-    tipo_deficiencia: dto.tipoDeficiencia || 'nenhuma',
+    tipo_deficiencia: toLegacyDisabilityValue(dto.tipoDeficiencia),
     observacao: dto.observacao ?? null,
     tipo_mobilidade: dto.tipoMobilidade,
     necessita_medicacao: Boolean(dto.necessitaMedicacao),
@@ -940,16 +1052,74 @@ function toVulnerabilityRow(idPessoa: string | number, dto: VulnerabilityDto): R
   };
 }
 
-async function insertEnderecoRow(client: any, values: Row, action: string): Promise<Row> {
-  // Ajuste atual: evita falha em bancos que ainda nao aplicaram a coluna pais.
-  try {
-    return await insertSingle(client, TABLES.endereco, values, action);
-  } catch (error) {
-    if (!isMissingColumnMessage(error)) throw error;
-    const fallback = { ...values };
-    delete fallback.pais;
-    return insertSingle(client, TABLES.endereco, fallback, action);
+function splitDisabilityValues(value?: string | null): string[] {
+  const values = String(value ?? '')
+    .split(',')
+    .map((item) => item.trim().toLowerCase())
+    .filter((item) => TIPOS_DEFICIENCIA.includes(item));
+  return Array.from(new Set(values));
+}
+
+function toLegacyDisabilityValue(value?: string | null): string {
+  const values = splitDisabilityValues(value);
+  if (values.length > 1) return 'multipla';
+  if (values.length === 1) return values[0];
+  return String(value ?? '').trim().toLowerCase() === 'multipla' ? 'multipla' : 'nenhuma';
+}
+
+async function replacePessoaDeficiencias(client: any, pessoaId: string | number, value?: string | null): Promise<void> {
+  const values = splitDisabilityValues(value);
+  const { error: deleteError } = await client
+    .from(TABLES.pessoaDeficiencia)
+    .delete()
+    .eq('id_pessoa', pessoaId);
+
+  if (deleteError) throw toRepositoryError('substituir deficiencias da pessoa', deleteError);
+  if (!values.length) return;
+
+  const rows = values.map((tipoDeficiencia) => ({
+    id_pessoa: pessoaId,
+    tipo_deficiencia: tipoDeficiencia
+  }));
+  const { error } = await client.from(TABLES.pessoaDeficiencia).insert(rows);
+  if (error) throw toRepositoryError('salvar deficiencias da pessoa', error);
+}
+
+function groupDisabilitiesByPerson(rows: Row[]): Map<string, string> {
+  const grouped = new Map<string, string[]>();
+  for (const row of rows) {
+    const pessoaId = String(row.id_pessoa);
+    const tipoDeficiencia = String(row.tipo_deficiencia ?? '').trim().toLowerCase();
+    if (!TIPOS_DEFICIENCIA.includes(tipoDeficiencia)) continue;
+    grouped.set(pessoaId, [...(grouped.get(pessoaId) ?? []), tipoDeficiencia]);
   }
+
+  return new Map(
+    Array.from(grouped.entries()).map(([pessoaId, values]) => [
+      pessoaId,
+      Array.from(new Set(values)).join(',')
+    ])
+  );
+}
+
+async function insertEnderecoRow(client: any, values: Row, action: string): Promise<Row> {
+  // Ajuste atual: evita falha em bancos que ainda nao aplicaram colunas opcionais novas.
+  return insertSingleWithOptionalColumns(client, TABLES.endereco, values, action, [
+    'pais',
+    'localizacao_manual',
+    'justificativa_localizacao_manual',
+    'gps_accuracy',
+    'gps_origem',
+    'gps_capturado_em'
+  ]);
+}
+
+async function insertPersonRow(client: any, values: Row, action: string): Promise<Row> {
+  return insertSingleWithOptionalColumns(client, TABLES.pessoa, values, action, [
+    'nome_social',
+    'apelido',
+    'cpf'
+  ]);
 }
 
 async function insertMoradiaRow(client: any, values: Row, action: string): Promise<Row> {
@@ -962,6 +1132,11 @@ async function insertMoradiaRow(client: any, values: Row, action: string): Promi
     delete fallback.possui_veiculo;
     delete fallback.offline_id;
     delete fallback.sincronizado_em;
+    delete fallback.operador_cadastro_nome;
+    delete fallback.operador_cadastro_cpf;
+    delete fallback.operador_atualizacao_nome;
+    delete fallback.operador_atualizacao_cpf;
+    
     return insertSingle(client, TABLES.moradia, fallback, action);
   }
 }
@@ -969,7 +1144,9 @@ async function insertMoradiaRow(client: any, values: Row, action: string): Promi
 function toHistoryRow(entry: HistoryEntry): Row {
   return {
     id_moradia: entry.idMoradia,
-    id_profissional: entry.idProfissional,
+    id_profissional: entry.idProfissional ?? null,
+    operador_nome: entry.operadorNome ?? null,
+    operador_cpf: entry.operadorCpf ?? null,
     id_pessoa: entry.idPessoa ?? null,
     entidade_alterada: entry.entidadeAlterada,
     campo_alterado: entry.campoAlterado,
@@ -987,9 +1164,9 @@ function mapResponsible(person: Row, chefe: Row | null, vulnerability?: Vulnerab
   // Junta dados de PESSOA, CHEFE_FAMILIA e VULNERABILIDADE em um responsavel.
   return {
     ...mapPersonBase(person),
-    nomeSocial: chefe?.nome_social ?? null,
-    apelido: chefe?.apelido ?? null,
-    cpf: chefe?.cpf ?? null,
+    nomeSocial: person.nome_social ?? chefe?.nome_social ?? null,
+    apelido: person.apelido ?? chefe?.apelido ?? null,
+    cpf: person.cpf ?? chefe?.cpf ?? null,
     telefone: chefe?.telefone ?? null,
     email: chefe?.email ?? null,
     nis: chefe?.nis ?? null,
@@ -1018,6 +1195,9 @@ function mapPersonBase(person: Row) {
   return {
     id: String(person.id),
     nomeCompleto: person.nome_completo,
+    nomeSocial: person.nome_social ?? null,
+    apelido: person.apelido ?? null,
+    cpf: person.cpf ?? null,
     dataNascimento: person.data_nascimento,
     sexo: person.sexo,
     renda: person.renda ?? null,
@@ -1038,7 +1218,9 @@ function normalizeAddressRow(row: Row | null): AddressDto {
     pais: row?.pais ?? 'Brasil',
     referencia: row?.referencia ?? null,
     estado: row?.estado || 'SP',
-    coordenadas: parsePoint(row?.coordenadas)
+    coordenadas: enrichCoordinates(parsePoint(row?.coordenadas), row),
+    localizacaoManual: Boolean(row?.localizacao_manual),
+    justificativaLocalizacaoManual: row?.justificativa_localizacao_manual ?? null
   };
 }
 
@@ -1079,7 +1261,9 @@ function normalizePhotoRow(row: Row): PhotoDto & { id: string } {
   return {
     id: String(row.id),
     tipo: row.tipo,
-    url: row.url
+    url: row.url,
+    nomeArquivo: row.nome_arquivo ?? null,
+    anexadaEm: row.anexada_em ?? null
   };
 }
 
@@ -1111,7 +1295,9 @@ function normalizeHistoryRow(row: Row): HistoryEntry {
   return {
     id: String(row.id),
     idMoradia: String(row.id_moradia),
-    idProfissional: row.id_profissional ? String(row.id_profissional) : '',
+    idProfissional: row.id_profissional ? String(row.id_profissional) : null,
+    operadorNome: row.operador_nome ?? null,
+    operadorCpf: row.operador_cpf ?? null,
     idPessoa: row.id_pessoa ? String(row.id_pessoa) : null,
     entidadeAlterada: row.entidade_alterada || 'vinculo_moradia_pessoa',
     campoAlterado: row.campo_alterado || 'status_vinculo',
@@ -1141,6 +1327,16 @@ function parsePoint(value: unknown): AddressDto['coordenadas'] {
   const match = String(value).match(/\(?\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)?/);
   if (!match) return null;
   return { longitude: Number(match[1]), latitude: Number(match[2]) };
+}
+
+function enrichCoordinates(coordinates: AddressDto['coordenadas'], row: Row | null): AddressDto['coordenadas'] {
+  if (!coordinates) return null;
+  return {
+    ...coordinates,
+    accuracy: row?.gps_accuracy ?? null,
+    origem: row?.gps_origem ?? null,
+    capturadoEm: row?.gps_capturado_em ?? null
+  };
 }
 
 function cleanRow(row: Row): Row {
@@ -1209,9 +1405,17 @@ function toRepositoryError(action: string, error: SupabaseError): Error {
 }
 
 function isMissingColumnError(error: SupabaseError): boolean {
-  return error.code === '42703' || error.message?.includes('offline_id') || error.message?.includes('sincronizado_em') || error.message?.includes('possui_veiculo') || error.message?.includes('ultima_mutacao_cliente') || error.message?.includes('versao') || error.message?.includes('fotos') || error.message?.includes('pais') || error.message?.includes('rg') || error.message?.includes('apelido');
+  return error.code === '42703' || error.code === 'PGRST204' || error.message?.includes('offline_id') || error.message?.includes('sincronizado_em') || error.message?.includes('possui_veiculo') || error.message?.includes('ultima_mutacao_cliente') || error.message?.includes('versao') || error.message?.includes('fotos') || error.message?.includes('pais') || error.message?.includes('rg') || error.message?.includes('nome_social') || error.message?.includes('apelido') || error.message?.includes('cpf') || error.message?.includes('operador_nome') || error.message?.includes('operador_cpf') || error.message?.includes('operador_cadastro_nome') || error.message?.includes('operador_cadastro_cpf') || error.message?.includes('operador_atualizacao_nome') || error.message?.includes('operador_atualizacao_cpf') || error.message?.includes('localizacao_manual') || error.message?.includes('justificativa_localizacao_manual') || error.message?.includes('gps_accuracy') || error.message?.includes('gps_origem') || error.message?.includes('gps_capturado_em');
 }
 
 function isMissingColumnMessage(error: unknown): boolean {
-  return error instanceof Error && (error.message.includes('offline_id') || error.message.includes('sincronizado_em') || error.message.includes('possui_veiculo') || error.message.includes('ultima_mutacao_cliente') || error.message.includes('versao') || error.message.includes('fotos') || error.message.includes('pais') || error.message.includes('rg') || error.message.includes('apelido'));
+  return error instanceof Error && (error.message.includes('PGRST204') || error.message.includes('offline_id') || error.message.includes('sincronizado_em') || error.message.includes('possui_veiculo') || error.message.includes('ultima_mutacao_cliente') || error.message.includes('versao') || error.message.includes('fotos') || error.message.includes('pais') || error.message.includes('rg') || error.message.includes('nome_social') || error.message.includes('apelido') || error.message.includes('cpf') || error.message.includes('operador_nome') || error.message.includes('operador_cpf') || error.message.includes('operador_cadastro_nome') || error.message.includes('operador_cadastro_cpf') || error.message.includes('operador_atualizacao_nome') || error.message.includes('operador_atualizacao_cpf') || error.message.includes('localizacao_manual') || error.message.includes('justificativa_localizacao_manual') || error.message.includes('gps_accuracy') || error.message.includes('gps_origem') || error.message.includes('gps_capturado_em'));
+}
+
+function isMissingRelationMessage(error: unknown): boolean {
+  return error instanceof Error
+    && (error.message.includes('PGRST205')
+      || error.message.includes('42P01')
+      || error.message.includes(TABLES.pessoaDeficiencia)
+      || error.message.includes('Could not find the table'));
 }
