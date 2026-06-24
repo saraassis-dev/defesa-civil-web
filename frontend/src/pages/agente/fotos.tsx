@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+﻿import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { aplicarEstadoVisualCampos } from "../../helpers/camposVisuais.helper";
+import { dataNascimentoParaISO, dataNascimentoValida, formatarCep, formatarTelefone, limparCpf } from "../../helpers/mascaras.helper";
 import api from "../../services/api";
 import { OfflineService } from "../../services/offline.service";
 import "../../styles/fotos.css";
@@ -11,6 +12,7 @@ type FotosProps = {
   cadastroId?: string | null;
   onAtualizarDados?: (novosDados: any) => void;
   onVoltar?: () => void;
+  onCancelar?: () => void;
   onIrResidencia?: () => void;
   onConcluir?: () => void;
 };
@@ -22,7 +24,6 @@ type FotoLocal = {
   tipo: TipoFoto;
   nomeArquivo: string;
   url: string;
-  sinaisRisco: string[];
   anexadaEm: string;
 };
 
@@ -42,11 +43,12 @@ const tiposFoto: { label: string; value: TipoFoto }[] = [
 const formatosPermitidos = ["image/jpeg", "image/png"];
 
 const sinaisRisco = [
-  "Rachaduras",
-  "Encosta instável",
-  "Erosão",
-  "Alagamento Recorrente",
-  "Vegetação solta",
+  "Deslizamento",
+  "Inundação",
+  "Alagamento",
+  "Enxurrada",
+  "Incêndio",
+  "Tecnológico",
 ];
 
 // ALTERADO APENAS AQUI: Ajuste estrutural focado na logo unificada
@@ -87,13 +89,12 @@ function normalizarFotosIniciais(fotosRecebidas: any[] = []): FotoLocal[] {
     tipo: foto.tipo ?? "outro",
     nomeArquivo: foto.nomeArquivo ?? "foto-anexada.png",
     url: foto.url,
-    sinaisRisco: foto.sinaisRisco ?? [],
     anexadaEm: foto.anexadaEm ?? new Date().toISOString(),
   }));
 }
 
 function obterMensagemErroCadastro(erro: any) {
-  // Ajuste atual: erro 400 e validacao do backend, nao instabilidade de rede.
+  // Ajuste atual: erro 400 e validacao do backend, não instabilidade de rede.
   const detalhes = erro?.response?.data?.detalhes;
   if (Array.isArray(detalhes) && detalhes.length > 0) {
     return detalhes.join("\n");
@@ -125,7 +126,7 @@ function validarCamposObrigatoriosCadastro(dados: any) {
   if (!dados.responsavel?.nomeCompleto?.trim()) camposFaltando.push("nome completo do chefe de família");
   if (!dados.responsavel?.dataNascimento) camposFaltando.push("data de nascimento");
   if (!dados.responsavel?.telefone?.trim()) camposFaltando.push("telefone do chefe de família");
-  if (!dados.responsavel?.sexo) camposFaltando.push("sexo");
+  if (!dados.responsavel?.sexo) camposFaltando.push("gênero");
 
   return camposFaltando;
 }
@@ -139,19 +140,23 @@ function validarFormatosCadastro(dados: any) {
     erros.push("Estado deve usar sigla com 2 letras maiúsculas. Exemplo: SP.");
   }
 
-  if (preenchido(endereco.cep) && !/^\d{5}-\d{3}$/.test(String(endereco.cep).trim())) {
+  if (preenchido(endereco.cep) && !/^\d{5}-\d{3}$/.test(formatarCep(String(endereco.cep)))) {
     erros.push("CEP deve seguir o formato 00000-000.");
   }
 
-  if (preenchido(responsavel.cpf) && !/^\d{3}\.\d{3}\.\d{3}-\d{2}$/.test(String(responsavel.cpf).trim())) {
+  if (preenchido(responsavel.cpf) && limparCpf(String(responsavel.cpf)).length !== 11) {
     erros.push("CPF deve seguir o formato 000.000.000-00.");
   }
 
-  if (preenchido(responsavel.telefone) && !/^\(\d{2}\) \d{5}-\d{4}$/.test(String(responsavel.telefone).trim())) {
+  if (preenchido(responsavel.dataNascimento) && !dataNascimentoValida(String(responsavel.dataNascimento))) {
+    erros.push("Data de nascimento deve seguir o formato dd/mm/aaaa.");
+  }
+
+  if (preenchido(responsavel.telefone) && !/^\(\d{2}\) \d{5}-\d{4}$/.test(formatarTelefone(String(responsavel.telefone)))) {
     erros.push("Telefone deve seguir o formato (00) 00000-0000.");
   }
 
-  if (preenchido(responsavel.telefoneEmergencia) && !/^\(\d{2}\) \d{5}-\d{4}$/.test(String(responsavel.telefoneEmergencia).trim())) {
+  if (preenchido(responsavel.telefoneEmergencia) && !/^\(\d{2}\) \d{5}-\d{4}$/.test(formatarTelefone(String(responsavel.telefoneEmergencia)))) {
     erros.push("Telefone de emergência deve seguir o formato (00) 00000-0000.");
   }
 
@@ -166,6 +171,14 @@ function validarFormatosCadastro(dados: any) {
   (dados.membros ?? []).forEach((membro: any, index: number) => {
     if (preenchido(membro.renda) && !rendaEmFormatoValido(membro.renda)) {
       erros.push(`Renda do membro ${index + 1} deve usar apenas números e vírgula para centavos. Exemplo: 1200,00.`);
+    }
+
+    if (preenchido(membro.cpf) && limparCpf(String(membro.cpf)).length !== 11) {
+      erros.push(`CPF do membro ${index + 1} deve seguir o formato 000.000.000-00.`);
+    }
+
+    if (preenchido(membro.dataNascimento) && !dataNascimentoValida(String(membro.dataNascimento))) {
+      erros.push(`Data de nascimento do membro ${index + 1} deve seguir o formato dd/mm/aaaa.`);
     }
   });
 
@@ -190,12 +203,22 @@ function normalizarRendaParaBanco(valor: unknown) {
 function normalizarCadastroParaEnvio(dados: any) {
   return {
     ...dados,
+    endereco: {
+      ...(dados.endereco ?? {}),
+      cep: formatarCep(String(dados.endereco?.cep ?? "")),
+    },
     responsavel: {
-      ...dados.responsavel,
+      ...(dados.responsavel ?? {}),
+      cpf: limparCpf(String(dados.responsavel?.cpf ?? "")) || null,
+      dataNascimento: dataNascimentoParaISO(String(dados.responsavel?.dataNascimento ?? "")),
+      telefone: formatarTelefone(String(dados.responsavel?.telefone ?? "")),
+      telefoneEmergencia: formatarTelefone(String(dados.responsavel?.telefoneEmergencia ?? "")),
       renda: normalizarRendaParaBanco(dados.responsavel?.renda),
     },
     membros: (dados.membros ?? []).map((membro: any) => ({
       ...membro,
+      cpf: limparCpf(String(membro.cpf ?? "")) || null,
+      dataNascimento: dataNascimentoParaISO(String(membro.dataNascimento ?? "")),
       renda: normalizarRendaParaBanco(membro.renda),
     })),
   };
@@ -207,6 +230,7 @@ export default function Fotos({
   cadastroId,
   onAtualizarDados,
   onVoltar,
+  onCancelar,
   onIrResidencia,
   onConcluir,
 }: FotosProps) {
@@ -227,25 +251,27 @@ export default function Fotos({
     return aplicarEstadoVisualCampos(".fotos-page");
   }, [tipoFotoSelecionado, observacoes]);
 
-  function prepararFotosParaPayload(
-    listaFotos: FotoLocal[],
-    sinais = sinaisSelecionados
-  ) {
+  function prepararFotosParaPayload(listaFotos: FotoLocal[]) {
     return listaFotos.map((foto) => ({
       tipo: foto.tipo,
       url: foto.url,
       nomeArquivo: foto.nomeArquivo,
-      sinaisRisco: sinais,
       anexadaEm: foto.anexadaEm,
     }));
   }
 
-  function salvarFotosNoCadastro(
-    listaFotos: FotoLocal[],
-    sinais = sinaisSelecionados
-  ) {
+  function salvarFotosNoCadastro(listaFotos: FotoLocal[]) {
     onAtualizarDados?.({
-      fotos: prepararFotosParaPayload(listaFotos, sinais),
+      fotos: prepararFotosParaPayload(listaFotos),
+    });
+  }
+
+  function salvarSinaisNoCadastro(sinais: string[]) {
+    onAtualizarDados?.({
+      avaliacaoRisco: {
+        ...(dados.avaliacaoRisco ?? {}),
+        sinaisRisco: sinais.join(", "),
+      },
     });
   }
 
@@ -253,7 +279,7 @@ export default function Fotos({
     const erros = OfflineService.salvarNaFila(payloadFinal);
 
     if (erros.length > 0) {
-      const mensagemErro = `Nao foi possivel salvar o cadastro offline:\n${erros.join(
+      const mensagemErro = `Não foi possível salvar o cadastro offline:\n${erros.join(
         "\n"
       )}`;
 
@@ -271,7 +297,16 @@ export default function Fotos({
       : [...sinaisSelecionados, sinal];
 
     setSinaisSelecionados(proximosSinais);
-    salvarFotosNoCadastro(fotos, proximosSinais);
+    salvarSinaisNoCadastro(proximosSinais);
+  };
+
+  const lidarComGrauRisco = (grauRisco: string) => {
+    onAtualizarDados?.({
+      construcao: {
+        ...(dados.construcao ?? {}),
+        grauRisco,
+      },
+    });
   };
 
   async function lidarComSelecaoDeArquivos(
@@ -301,7 +336,6 @@ export default function Fotos({
           tipo: tipoFotoSelecionado,
           nomeArquivo: arquivo.name,
           url: await arquivoParaDataUrl(arquivo),
-          sinaisRisco: sinaisSelecionados,
           anexadaEm: new Date().toISOString(),
         }))
       );
@@ -371,7 +405,7 @@ export default function Fotos({
       },
       avaliacaoRisco: {
         observacoes: observacoes,
-        historicoOcorrencias: sinaisSelecionados.join(", "),
+        sinaisRisco: sinaisSelecionados.join(", "),
         areaRisco: dadosNormalizados.endereco?.bairro || "Zona de Risco Geral",
       },
       fotos: prepararFotosParaPayload(fotos),
@@ -481,7 +515,7 @@ export default function Fotos({
 
   return (
     <main className="fotos-page">
-      <header className="fotos-topbar">
+      <header className="fotos-topbar cadastro-fluxo-topbar">
         <LogoTopo />
 
         <nav className="cadastro-etapas" aria-label="Etapas do cadastro">
@@ -497,13 +531,20 @@ export default function Fotos({
             Fotos
           </button>
         </nav>
+
+        <div className="cadastro-topbar-actions">
+          <button className="cancelar" type="button" onClick={onCancelar} disabled={enviando}>Cancelar</button>
+          <button type="button" onClick={onVoltar} disabled={enviando}>Voltar</button>
+          <button type="button" onClick={lidarComConclusao} disabled={enviando}>
+            Avançar
+          </button>
+        </div>
       </header>
 
       <section className="fotos-section">
-        <h1>Fotos da Residência e Entorno</h1>
-
-        <div className="camera-card" aria-label="Captura de foto">
-          <div className="camera-icon" aria-hidden="true" />
+        <div className="fotos-section-heading">
+          <h1>Fotos da Residência e Entorno <strong className="fotos-required">*</strong></h1>
+          <span className="fotos-required-text">Foto obrigatória para concluir</span>
         </div>
 
         <label className="tipo-foto-field">
@@ -547,6 +588,7 @@ export default function Fotos({
             type="button"
             onClick={() => inputCameraRef.current?.click()}
           >
+            <span className="camera-icon" aria-hidden="true" />
             Tirar Foto
           </button>
 
@@ -611,6 +653,19 @@ export default function Fotos({
             </label>
           ))}
         </div>
+
+        <div className="grau-risco-fotos-field">
+          <h2>Grau de risco da casa</h2>
+          <select
+            value={dados.construcao?.grauRisco ?? "R1"}
+            onChange={(e) => lidarComGrauRisco(e.target.value)}
+            aria-label="Grau de risco da casa"
+          >
+            <option value="R1">Sem risco</option>
+            <option value="R3">Alto-R3</option>
+            <option value="R4">Muito alto-R4</option>
+          </select>
+        </div>
       </section>
 
       <section className="fotos-section">
@@ -624,24 +679,6 @@ export default function Fotos({
         </label>
       </section>
 
-      <footer className="fotos-actions">
-        <button type="button" onClick={onVoltar} disabled={enviando}>
-          Voltar
-        </button>
-
-        <button
-          type="button"
-          onClick={lidarComConclusao}
-          disabled={enviando}
-          style={{
-            backgroundColor: enviando ? "#bdc3c7" : "#00336a",
-            color: "white",
-            fontWeight: "bold",
-          }}
-        >
-          {enviando ? "Enviando..." : modo === "editar" ? "Salvar alterações" : "Concluir"}
-        </button>
-      </footer>
     </main>
   );
 }

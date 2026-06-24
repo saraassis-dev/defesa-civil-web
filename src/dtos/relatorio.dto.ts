@@ -6,7 +6,7 @@ import {
   RiskLevel
 } from '../types/dominio.types';
 
-const VALID_RISK_LEVELS: RiskLevel[] = ['R1', 'R2', 'R3', 'R4'];
+const VALID_RISK_LEVELS: RiskLevel[] = ['R1', 'R3', 'R4'];
 const VALID_CONSTRUCTION_TYPES: ConstructionType[] = ['alvenaria', 'madeira', 'misto', 'metalica', 'outro'];
 const VALID_STATUS: FamilyStatus[] = ['ativo', 'inativo'];
 const VALID_PRIORITIES: Priority[] = ['baixa', 'media', 'alta', 'maxima'];
@@ -51,7 +51,7 @@ export function validateReportFilters(query: Record<string, any>): string[] {
   validateDateQuery(query.data_fim ?? query.dataFim, 'dataFim', errors);
 
   const grauRisco = query.grau_risco ?? query.grauRisco;
-  if (grauRisco && !VALID_RISK_LEVELS.includes(grauRisco)) errors.push('grau_risco deve ser R1, R2, R3 ou R4');
+  if (grauRisco && !VALID_RISK_LEVELS.includes(grauRisco)) errors.push('grau_risco deve ser R1, R3 ou R4');
 
   const tipoConstrucao = query.tipo_construcao ?? query.tipoConstrucao;
   if (tipoConstrucao && !VALID_CONSTRUCTION_TYPES.includes(tipoConstrucao)) errors.push('tipo_construcao invalido');

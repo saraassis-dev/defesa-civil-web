@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import { aplicarEstadoVisualCampos } from "../../helpers/camposVisuais.helper";
+import { dataNascimentoParaISO, dataNascimentoValida, formatarCpf, formatarDataNascimento, limparCpf } from "../../helpers/mascaras.helper";
 import "../../styles/editarMembro.css";
 import logoSecundaria from "../../../../assets/logosecundaria.svg";
 
@@ -20,19 +21,19 @@ type EditarMembroProps = {
 };
 
 const gruposOpcoes: GrupoOpcoes[] = [
-  { titulo: "Sexo", opcoes: ["Masculino", "Feminino", "Prefiro não responder"], chave: "sexo" },
+  { titulo: "Gênero", opcoes: ["Masculino", "Feminino", "Prefiro não responder"], chave: "sexo" },
 ];
 
 const opcoesParentesco = [
-  { valor: "conjuge", rotulo: "Conjuge" },
+  { valor: "conjuge", rotulo: "Cônjuge" },
   { valor: "filho", rotulo: "Filho" },
   { valor: "filha", rotulo: "Filha" },
   { valor: "pai", rotulo: "Pai" },
-  { valor: "mae", rotulo: "Mae" },
-  { valor: "irmao", rotulo: "Irmao" },
-  { valor: "irma", rotulo: "Irma" },
-  { valor: "avo", rotulo: "Avo" },
-  { valor: "avoa", rotulo: "Avoa" },
+  { valor: "mae", rotulo: "Mãe" },
+  { valor: "irmao", rotulo: "Irmão" },
+  { valor: "irma", rotulo: "Irmã" },
+  { valor: "avo", rotulo: "Avô" },
+  { valor: "avoa", rotulo: "Avó" },
   { valor: "neto", rotulo: "Neto" },
   { valor: "neta", rotulo: "Neta" },
   { valor: "tio", rotulo: "Tio" },
@@ -40,19 +41,19 @@ const opcoesParentesco = [
   { valor: "sobrinho", rotulo: "Sobrinho" },
   { valor: "sobrinha", rotulo: "Sobrinha" },
   { valor: "outro_parente", rotulo: "Outro parente" },
-  { valor: "nao_parente", rotulo: "Nao parente" },
+  { valor: "nao_parente", rotulo: "Não parente" },
 ];
 
 const opcoesEscolaridade = [
-  { valor: "nao_informado", rotulo: "Nao informado" },
-  { valor: "nao_alfabetizado", rotulo: "Nao alfabetizado" },
+  { valor: "nao_informado", rotulo: "Não informado" },
+  { valor: "nao_alfabetizado", rotulo: "Não alfabetizado" },
   { valor: "fundamental_incompleto", rotulo: "Ensino fundamental incompleto" },
   { valor: "fundamental_completo", rotulo: "Ensino fundamental completo" },
-  { valor: "medio_incompleto", rotulo: "Ensino medio incompleto" },
-  { valor: "medio_completo", rotulo: "Ensino medio completo" },
+  { valor: "medio_incompleto", rotulo: "Ensino médio incompleto" },
+  { valor: "medio_completo", rotulo: "Ensino médio completo" },
   { valor: "superior_incompleto", rotulo: "Ensino superior incompleto" },
   { valor: "superior_completo", rotulo: "Ensino superior completo" },
-  { valor: "pos_graduacao", rotulo: "Pos-graduacao" },
+  { valor: "pos_graduacao", rotulo: "Pós-graduação" },
 ];
 
 function normalizarParentesco(valor: unknown) {
@@ -109,15 +110,6 @@ function formatarRenda(valor: string) {
   return temVirgula ? `${inteiro},${decimal.slice(0, 2)}` : inteiro;
 }
 
-function formatarCpf(valor: string) {
-  const digitos = valor.replace(/\D/g, "").slice(0, 11);
-
-  if (digitos.length <= 3) return digitos;
-  if (digitos.length <= 6) return `${digitos.slice(0, 3)}.${digitos.slice(3)}`;
-  if (digitos.length <= 9) return `${digitos.slice(0, 3)}.${digitos.slice(3, 6)}.${digitos.slice(6)}`;
-  return `${digitos.slice(0, 3)}.${digitos.slice(3, 6)}.${digitos.slice(6, 9)}-${digitos.slice(9)}`;
-}
-
 export default function EditarMembro({
   modo = "editar",
   dados,
@@ -149,7 +141,7 @@ export default function EditarMembro({
       setApelido(membroEditando.apelido || "");
       setCpf(formatarCpf(membroEditando.cpf || ""));
       setRenda(membroEditando.renda ? String(membroEditando.renda).replace(".", ",") : "");
-      setDataNascimento(membroEditando.dataNascimento || membroEditando.data_nascimento || "");
+      setDataNascimento(formatarDataNascimento(membroEditando.dataNascimento || membroEditando.data_nascimento || ""));
       setParentesco(normalizarParentesco(membroEditando.parentesco));
       setEscolaridade(membroEditando.escolaridade || "");
 
@@ -179,7 +171,7 @@ export default function EditarMembro({
   const lidarComSalvar = (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!nomeCompleto.trim() || !dataNascimento || !parentesco.trim()) {
+    if (!nomeCompleto.trim() || !dataNascimentoValida(dataNascimento) || !parentesco.trim()) {
       alert("Por favor, preencha todos os campos obrigatórios (*)");
       return;
     }
@@ -190,9 +182,9 @@ export default function EditarMembro({
       nomeCompleto: nomeCompleto.trim(),
       nomeSocial: nomeSocial.trim() || null,
       apelido: apelido.trim() || null,
-      cpf: cpf.replace(/\D/g, "") || null,
+      cpf: limparCpf(cpf) || null,
       renda: Number(renda.replace(",", ".")) || 0,
-      dataNascimento,
+      dataNascimento: dataNascimentoParaISO(dataNascimento),
       parentesco: normalizarParentesco(parentesco),
       escolaridade: escolaridade.trim() || null,
       sexo: sexo === "Masculino" ? "masculino" : sexo === "Feminino" ? "feminino" : "nao_informado",
@@ -249,9 +241,9 @@ export default function EditarMembro({
           <input type="text" value={apelido} onChange={(e) => setApelido(e.target.value)} placeholder="Digite o apelido" />
         </label>
 
-        {/* Seleção de Sexo (Radio único) */}
+        {/* Seleção de gênero */}
         <fieldset className="editar-membro-opcoes">
-          <legend>Sexo</legend>
+          <legend>Gênero</legend>
           <div>
             {gruposOpcoes[0].opcoes.map((opcao) => (
               <label key={opcao}>
@@ -288,7 +280,14 @@ export default function EditarMembro({
 
         <label className="editar-membro-field">
           <span>Data de Nascimento<strong> *</strong></span>
-          <input type="date" value={dataNascimento} onChange={(e) => setDataNascimento(e.target.value)} />
+          <input
+            type="text"
+            inputMode="numeric"
+            maxLength={10}
+            value={formatarDataNascimento(dataNascimento)}
+            onChange={(e) => setDataNascimento(formatarDataNascimento(e.target.value))}
+            placeholder="dd/mm/aaaa"
+          />
         </label>
 
         {/* Bloco 3: Escola e Parentesco */}

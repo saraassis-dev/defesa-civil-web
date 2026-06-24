@@ -8,12 +8,14 @@ import Fotos from "./pages/agente/fotos";
 import IdentificacaoAgente from "./pages/agente/identificacaoAgente";
 import VisaoGeralAgente from "./pages/agente/visaoGeralAgente";
 import DetalhesCadastro from "./pages/gestor/detalhesCadastro";
+import HistoricoAlteracoes from "./pages/gestor/historicoAlteracoes";
+import IdentificacaoGestor from "./pages/gestor/identificacaoGestor";
 import InformacoesUsuarios from "./pages/gestor/informacoesUsuarios";
 import TelaInicial from "./pages/gestor/telaInicial";
 import api from "./services/api";
 import { OfflineService } from "./services/offline.service";
 
-type Tela = "login" | "usuarios" | "detalhes" | "editarCadastro" | "editarFamilia" | "editarMembro" | "editarAnimal" | "editarFotos";
+type Tela = "login" | "identificacaoGestor" | "usuarios" | "arquivados" | "detalhes" | "historico" | "editarCadastro" | "editarFamilia" | "editarMembro" | "editarAnimal" | "editarFotos";
 
 type TelaAgente =
   | "login"
@@ -82,7 +84,6 @@ function mapearFamiliaParaFormulario(familia: any, base: any) {
       tipo: foto.tipo ?? "outro",
       nomeArquivo: foto.nomeArquivo ?? "foto-anexada.png",
       url: foto.url,
-      sinaisRisco: foto.sinaisRisco ?? [],
       anexadaEm: foto.anexadaEm ?? new Date().toISOString(),
     })).filter((foto: any) => Boolean(foto.url)),
   };
@@ -200,8 +201,6 @@ export default function App() {
     }
   );
 
-  const [tela, setTela] = useState<Tela>("login");
-
   const [telaAgente, setTelaAgente] = useState<TelaAgente>(() => {
     const operadorIdentificado = localStorage.getItem("operador-nome") !== null || localStorage.getItem("operador-cpf") !== null;
     const perfilSalvo = localStorage.getItem("user-profile");
@@ -213,8 +212,20 @@ export default function App() {
     return "login";
   });
 
+  const [tela, setTela] = useState<Tela>(() => {
+    const operadorIdentificado = localStorage.getItem("operador-nome") !== null || localStorage.getItem("operador-cpf") !== null;
+    const perfilSalvo = localStorage.getItem("user-profile");
+
+    if (perfilSalvo === "gestor") {
+      return operadorIdentificado ? "usuarios" : "identificacaoGestor";
+    }
+
+    return "login";
+  });
+
   const [codigoAcesso, setCodigoAcesso] = useState("");
   const [cadastroGestorSelecionadoId, setCadastroGestorSelecionadoId] = useState<string | null>(null);
+  const [origemDetalhesGestor, setOrigemDetalhesGestor] = useState<"usuarios" | "arquivados">("usuarios");
 
   const [indiceAnimalEditando, setIndiceAnimalEditando] = useState<number | null>(null);
   const [indiceMembroEditando, setIndiceMembroEditando] = useState<number | null>(null);
@@ -298,7 +309,7 @@ export default function App() {
       const perfilSalvo = localStorage.getItem("user-profile");
 
       if (caminhoAtual.includes("/gestor") && perfilSalvo === "agente_campo") {
-        alert("Acesso negado! Seu perfil de Agente de Campo nÃ£o possui permissÃµes administrativas para acessar o painel do Gestor.");
+        alert("Acesso negado! Seu perfil de Agente de Campo não possui permissões administrativas para acessar o painel do Gestor.");
         
         window.history.pushState({}, "", "/agente");
         setFluxoAtivo("agente");
@@ -328,11 +339,11 @@ export default function App() {
       localStorage.setItem("profissional-id", "2");
       window.history.pushState({}, "", "/gestor");
       setFluxoAtivo("gestor");
-      setTela("usuarios");
+      setTela("identificacaoGestor");
       return;
     }
 
-    alert("CÃ³digo nÃ£o reconhecido! Use '100' para Agente ou '001' para Gestor.");
+    alert("Código não reconhecido! Use '100' para Agente ou '001' para Gestor.");
   };
 
   const voltarParaCodigoAgente = () => {
@@ -351,8 +362,8 @@ export default function App() {
       setIndiceAnimalEditando(null);
       setTela("editarCadastro");
     } catch (error) {
-      console.error("Erro ao carregar cadastro para ediÃ§Ã£o:", error);
-      alert("NÃ£o foi possÃ­vel carregar o cadastro para ediÃ§Ã£o.");
+      console.error("Erro ao carregar cadastro para edição:", error);
+      alert("Não foi possível carregar o cadastro para edição.");
     }
   }
 
@@ -418,6 +429,7 @@ export default function App() {
             setCadastroDados((prev) => ({ ...prev, ...novosDados }))
           }
           onVoltar={() => setTelaAgente("cadastroNovo")}
+          onCancelar={() => setTelaAgente("visaoGeral")}
           onProximo={() => setTelaAgente("fotos")}
           onAdicionarMembro={() => {
             setIndiceMembroEditando(null);
@@ -496,6 +508,7 @@ export default function App() {
             setCadastroDados((prev) => ({ ...prev, ...novosDados }))
           }
           onVoltar={() => setTelaAgente("composicaoFamiliar")}
+          onCancelar={() => setTelaAgente("visaoGeral")}
           onIrResidencia={() => setTelaAgente("cadastroNovo")}
           onConcluir={() => {
             setIndiceAnimalEditando(null);
@@ -511,6 +524,25 @@ export default function App() {
   }
 
   if (fluxoAtivo === "gestor") {
+    if (tela === "identificacaoGestor") {
+      return (
+        <IdentificacaoGestor
+          onVoltar={() => {
+            localStorage.removeItem("user-profile");
+            localStorage.removeItem("profissional-id");
+            localStorage.removeItem("profissional-nome");
+            localStorage.removeItem("operador-nome");
+            localStorage.removeItem("operador-cpf");
+            window.history.pushState({}, "", "/");
+            setFluxoAtivo("login");
+            setTela("login");
+            setCodigoAcesso("");
+          }}
+          onIdentificado={() => setTela("usuarios")}
+        />
+      );
+    }
+
     if (tela === "usuarios") {
       return (
         <InformacoesUsuarios
@@ -531,6 +563,22 @@ export default function App() {
           onSelecionarUsuario={(id) => {
             // Ajuste atual: guarda o id real da familia para buscar GET /familias/:id no detalhe.
             setCadastroGestorSelecionadoId(id);
+            setOrigemDetalhesGestor("usuarios");
+            setTela("detalhes");
+          }}
+          onArquivados={() => setTela("arquivados")}
+        />
+      );
+    }
+
+    if (tela === "arquivados") {
+      return (
+        <InformacoesUsuarios
+          apenasArquivados
+          onVoltar={() => setTela("usuarios")}
+          onSelecionarUsuario={(id) => {
+            setCadastroGestorSelecionadoId(id);
+            setOrigemDetalhesGestor("arquivados");
             setTela("detalhes");
           }}
         />
@@ -541,9 +589,20 @@ export default function App() {
       return (
         <DetalhesCadastro
           cadastroId={cadastroGestorSelecionadoId}
-          onVoltar={() => setTela("usuarios")}
+          onVoltar={() => setTela(origemDetalhesGestor)}
           onEditar={(id) => iniciarEdicaoGestor(id)}
+          onHistorico={() => setTela("historico")}
           onArquivado={() => setTela("usuarios")}
+          onDesarquivado={() => setTela("usuarios")}
+        />
+      );
+    }
+
+    if (tela === "historico") {
+      return (
+        <HistoricoAlteracoes
+          cadastroId={cadastroGestorSelecionadoId}
+          onVoltar={() => setTela("detalhes")}
         />
       );
     }
@@ -570,6 +629,7 @@ export default function App() {
             setCadastroDados((prev) => ({ ...prev, ...novosDados }))
           }
           onVoltar={() => setTela("editarCadastro")}
+          onCancelar={() => setTela("detalhes")}
           onProximo={() => setTela("editarFotos")}
           onAdicionarMembro={() => {
             setIndiceMembroEditando(null);
@@ -650,6 +710,7 @@ export default function App() {
             setCadastroDados((prev) => ({ ...prev, ...novosDados }))
           }
           onVoltar={() => setTela("editarFamilia")}
+          onCancelar={() => setTela("detalhes")}
           onIrResidencia={() => setTela("editarCadastro")}
           onConcluir={() => setTela("detalhes")}
         />

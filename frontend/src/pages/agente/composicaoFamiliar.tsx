@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import "../../styles/composicaoFamiliar.css";
 import logoSecundaria from "../../../../assets/logosecundaria.svg";
 
@@ -6,6 +6,7 @@ type ComposicaoFamiliarProps = {
   dados: any;
   onAtualizarDados: (novosDados: any) => void;
   onVoltar?: () => void;
+  onCancelar?: () => void;
   onProximo?: () => void;
   onAdicionarMembro?: () => void;
   onEditarMembro?: (indice?: number) => void;
@@ -56,6 +57,7 @@ export default function ComposicaoFamiliar({
   dados,
   onAtualizarDados,
   onVoltar,
+  onCancelar,
   onProximo,
   onAdicionarMembro,
   onEditarMembro,
@@ -201,7 +203,7 @@ export default function ComposicaoFamiliar({
 
   return (
     <main className="composicao-page">
-      <header className="composicao-topbar">
+      <header className="composicao-topbar cadastro-fluxo-topbar">
         <LogoTopo />
 
         <nav className="cadastro-etapas" aria-label="Etapas do cadastro">
@@ -217,15 +219,17 @@ export default function ComposicaoFamiliar({
             Fotos
           </button>
         </nav>
+
+        <div className="cadastro-topbar-actions">
+          <button className="cancelar" type="button" onClick={onCancelar}>Cancelar</button>
+          <button type="button" onClick={onVoltar}>Voltar</button>
+          <button type="button" onClick={onProximo}>Avançar</button>
+        </div>
       </header>
 
       <section className="composicao-section">
         <div className="composicao-section-header">
           <h1>Composição Familiar</h1>
-
-          <button type="button" onClick={onAdicionarMembro}>
-            <span aria-hidden="true">+</span> Adicionar Membro
-          </button>
         </div>
 
         <div className="membros-lista">
@@ -248,6 +252,10 @@ export default function ComposicaoFamiliar({
               </span>
             </article>
           )}
+
+          <button className="composicao-adicionar-button" type="button" onClick={onAdicionarMembro}>
+            <span aria-hidden="true">+</span> Adicionar Membro
+          </button>
 
           {dados.membros.length === 0 ? (
             <p style={{ color: "#7f8c8d", fontStyle: "italic", padding: "10px 0" }}>
@@ -361,13 +369,13 @@ export default function ComposicaoFamiliar({
       <section className="composicao-section">
         <div className="composicao-section-header">
           <h2>Animais domésticos</h2>
-
-          <button type="button" onClick={() => onEditarAnimal?.()}>
-            <span aria-hidden="true">+</span> Adicionar Animal
-          </button>
         </div>
 
         <div className="animais-lista">
+          <button className="composicao-adicionar-button" type="button" onClick={() => onEditarAnimal?.()}>
+            <span aria-hidden="true">+</span> Adicionar Animal
+          </button>
+
           {dados.animais.length === 0 ? (
             <p style={{ color: "#7f8c8d", fontStyle: "italic", padding: "10px 0" }}>
               Nenhum animal registrado para esta residência.
@@ -397,15 +405,6 @@ export default function ComposicaoFamiliar({
         </div>
       </section>
 
-      <footer className="composicao-actions">
-        <button type="button" onClick={onVoltar}>
-          Voltar
-        </button>
-
-        <button type="button" onClick={onProximo}>
-          Próximo
-        </button>
-      </footer>
     </main>
   );
 }

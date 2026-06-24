@@ -99,8 +99,8 @@ export async function calculatePriority(req: Request, res: Response): Promise<Re
     ?? payload.construcao?.grauRisco ?? payload.construcao?.grau_risco;
   const membros = payload.membros ?? payload.moradores;
 
-  if (grauRisco !== undefined && !['R1', 'R2', 'R3', 'R4'].includes(String(grauRisco).toUpperCase())) {
-    throw createHttpError(400, 'grauRisco deve ser R1, R2, R3 ou R4');
+  if (grauRisco !== undefined && !['R1', 'R3', 'R4'].includes(String(grauRisco).toUpperCase())) {
+    throw createHttpError(400, 'grauRisco deve ser R1, R3 ou R4');
   }
   if (membros !== undefined && !Array.isArray(membros)) {
     throw createHttpError(400, 'membros ou moradores deve ser um array');
@@ -308,6 +308,18 @@ export async function inactivateFamily(req: Request, res: Response): Promise<Res
 
   const result = await familyService.inactivateFamily(requirePositiveId(req.params.id), actor, payload.motivoAlteracao ?? payload.motivo_alteracao);
   return sendJson(res, 200, { mensagem: 'Cadastro inativado com sucesso', ...result });
+}
+
+// Reativa um cadastro arquivado, mantendo o registro de auditoria.
+export async function reactivateFamily(req: Request, res: Response): Promise<Response> {
+  const payload = await readJsonBody(req) as Record<string, any>;
+  const actor = getActor(req);
+  if (actor.profile !== 'agente_campo') {
+    actor.idProfissional = actor.idProfissional ?? Number(payload.idProfissional ?? payload.id_profissional);
+  }
+
+  const result = await familyService.reactivateFamily(requirePositiveId(req.params.id), actor, payload.motivoAlteracao ?? payload.motivo_alteracao);
+  return sendJson(res, 200, { mensagem: 'Cadastro desarquivado com sucesso', ...result });
 }
 
 // Centraliza a validacao dos filtros usados por listagem, busca, mapa e relatorio.

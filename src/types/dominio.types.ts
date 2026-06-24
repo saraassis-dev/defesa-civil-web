@@ -1,7 +1,7 @@
 export type UserProfile = 'agente_campo' | 'analista' | 'gestor';
 export type Priority = 'baixa' | 'media' | 'alta' | 'maxima';
 export type FamilyStatus = 'ativo' | 'inativo';
-export type RiskLevel = 'R1' | 'R2' | 'R3' | 'R4';
+export type RiskLevel = 'R1' | 'R3' | 'R4';
 export type MobilityType = 'normal' | 'reduzida' | 'mobilidade_reduzida' | 'acamado';
 export type NormalizedMobilityType = 'normal' | 'reduzida' | 'acamado';
 export type Sex = 'masculino' | 'feminino' | 'nao_informado';
@@ -131,13 +131,13 @@ export interface RiskAssessmentDto {
   areaRisco: string;
   observacoes?: string | null;
   historicoOcorrencias?: string | null;
+  sinaisRisco?: string | null;
 }
 
 export interface PhotoDto {
   tipo: PhotoType;
   url: string;
   nomeArquivo?: string | null;
-  sinaisRisco?: string[];
   anexadaEm?: string | null;
 }
 

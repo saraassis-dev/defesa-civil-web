@@ -1,4 +1,4 @@
-import logoCompleta from "../../../../assets/logooficial.svg"; // 1. Importa a nova logo unificada
+﻿import logoCompleta from "../../../../assets/logooficial.svg"; // 1. Importa a nova logo unificada
 import "../../styles/telaInicialAgente.css";
 
 type TelaInicialAgenteProps = {
@@ -17,10 +17,10 @@ export default function TelaInicialAgente({ value, onChange, onEntrar }: TelaIni
           <img className="agente-logo-nova" src={logoCompleta} alt="Logo GeoRisco" />
         </div>
 
-        <label className="agente-codigo-field" htmlFor="codigo-acesso-agente">
+        <label className="agente-código-field" htmlFor="código-acesso-agente">
           <span id="agente-login-titulo">Insira seu código:</span>
           <input 
-            id="codigo-acesso-agente" 
+            id="código-acesso-agente" 
             type="text" 
             placeholder="xxxxxxxxx" 
             value={value}

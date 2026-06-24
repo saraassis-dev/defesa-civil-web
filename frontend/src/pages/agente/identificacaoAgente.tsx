@@ -1,5 +1,6 @@
-import { useState } from "react";
-import setaIcone from "../../assets/seta.svg";
+﻿import { useState } from "react";
+import api from "../../services/api";
+import { formatarCpf, limparCpf } from "../../helpers/mascaras.helper";
 import "../../styles/identificacaoAgente.css";
 
 type IdentificacaoAgenteProps = {
@@ -13,12 +14,19 @@ export default function IdentificacaoAgente({ onVoltar }: IdentificacaoAgentePro
   const [feedback, setFeedback] = useState<{ tipo: "erro" | "sucesso"; texto: string } | null>(null);
 
   const lidarComEntrada = () => {
-    setCarregando(true);
     setFeedback(null);
 
     try {
       const nomeOperador = nome.trim();
-      const cpfOperador = cpf.trim();
+      const cpfOperador = limparCpf(cpf);
+      const nomeCompletoInformado = nomeOperador.split(/\s+/).filter(Boolean).length >= 2;
+
+      if (!nomeCompletoInformado || cpfOperador.length !== 11) {
+        setFeedback({ tipo: "erro", texto: "Informe nome completo e CPF com 11 números para continuar." });
+        return;
+      }
+
+      setCarregando(true);
 
       localStorage.setItem("operador-nome", nomeOperador);
       localStorage.setItem("operador-cpf", cpfOperador);
@@ -29,8 +37,8 @@ export default function IdentificacaoAgente({ onVoltar }: IdentificacaoAgentePro
       setFeedback({ tipo: "sucesso", texto: "Operador identificado para auditoria." });
       window.location.href = "/agente";
     } catch (error) {
-      console.error("Erro na identificacao do operador:", error);
-      setFeedback({ tipo: "erro", texto: "Nao foi possivel registrar a identificacao local." });
+      console.error("Erro na identificação do operador:", error);
+      setFeedback({ tipo: "erro", texto: "Não foi possível registrar a identificação local." });
     } finally {
       setCarregando(false);
     }
@@ -38,8 +46,8 @@ export default function IdentificacaoAgente({ onVoltar }: IdentificacaoAgentePro
 
   return (
     <main className="agente-identificacao-page">
-      <button className="agente-identificacao-voltar" type="button" onClick={onVoltar} aria-label="Voltar">
-        <img src={setaIcone} alt="" aria-hidden="true" />
+      <button className="agente-identificacao-voltar" type="button" onClick={onVoltar}>
+        Voltar
       </button>
 
       <section className="agente-identificacao-card" aria-labelledby="identificacao-titulo">
@@ -48,10 +56,11 @@ export default function IdentificacaoAgente({ onVoltar }: IdentificacaoAgentePro
           <input
             id="nome-agente"
             type="text"
-            placeholder="Nome do operador"
+            placeholder="Nome completo do operador"
             value={nome}
             onChange={(e) => setNome(e.target.value)}
             disabled={carregando}
+            required
           />
         </label>
 
@@ -60,10 +69,13 @@ export default function IdentificacaoAgente({ onVoltar }: IdentificacaoAgentePro
           <input
             id="cpf-agente"
             type="text"
-            placeholder="CPF do operador"
+            inputMode="numeric"
+            maxLength={14}
+            placeholder="000.000.000-00"
             value={cpf}
-            onChange={(e) => setCpf(e.target.value)}
+            onChange={(e) => setCpf(formatarCpf(e.target.value))}
             disabled={carregando}
+            required
           />
         </label>
 
