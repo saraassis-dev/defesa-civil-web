@@ -24,7 +24,7 @@ export default function TelaInicial({ value, onChange, onEntrar }: TelaInicialPr
             type="text" 
             inputMode="numeric"
             maxLength={3}
-            placeholder="Ex: 100 ou 001" 
+            placeholder="Ex: XXX" 
             value={value}
             onChange={onChange}
           />

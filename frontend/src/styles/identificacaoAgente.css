@@ -1,12 +1,11 @@
 .agente-identificacao-page {
-  width: 100%;
-  max-width: 744px;
+  width: 100vw;
   min-height: 100vh;
-  margin: 0 auto;
+  margin: 0;
   position: relative;
   display: grid;
   place-items: center;
-  padding: 24px 16px;
+  padding: 20px;
   background:
     linear-gradient(rgba(247, 247, 246, 0.35), rgba(247, 247, 246, 0.35)),
     url("../assets/imagemFundoInicial.png") center / cover no-repeat;
@@ -17,8 +16,8 @@
   min-width: 112px;
   height: 44px;
   position: absolute;
-  top: 22px;
-  left: 24px;
+  top: 20px;
+  left: 20px;
   z-index: 2;
   display: grid;
   place-items: center;
@@ -37,8 +36,9 @@
 }
 
 .agente-identificacao-card {
-  width: min(493px, 100%);
-  height: 622px;
+  width: 100%;
+  max-width: 450px;
+  height: min(650px, 90vh);
   position: relative;
   background: rgba(255, 255, 255, 0.8);
   border: 1px solid #004fa3;
@@ -48,9 +48,9 @@
 }
 
 .agente-identificacao-field {
-  width: 336px;
+  width: calc(100% - 40px);
   position: absolute;
-  left: 78px;
+  left: 20px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -70,14 +70,15 @@
 
 .agente-identificacao-field input {
   width: 100%;
-  height: 64px;
+  height: 55px;
   background: var(--campo-preenchido);
   border: 2px solid #00336a;
   border-radius: 8px;
   color: #000000;
   text-align: center;
-  font-size: 24px;
+  font-size: 20px;
   font-weight: 400;
+  box-sizing: border-box;
 }
 
 .agente-identificacao-field input::placeholder {
@@ -88,18 +89,23 @@
 }
 
 .agente-identificacao-button {
-  width: 192px;
-  height: 44px;
+  width: calc(100% - 40px);
+  height: 50px;
   position: absolute;
   top: 400px;
-  left: 150px;
+  left: 20px;
   background: #f7f7f6;
   color: #00336a;
   border: 1px solid #00336a;
   border-radius: var(--raio-caixa);
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 500;
   cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.agente-identificacao-button:hover {
+  background: #eaf4f6;
 }
 
 .agente-identificacao-feedback {
@@ -141,6 +147,20 @@
   color: #175c30;
 }
 
+.agente-identificacao-feedback.sucesso::after {
+  content: "✓";
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-left: 8px;
+  border-radius: 999px;
+  background: #175c30;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 900;
+}
+
 @media (max-width: 430px) {
   .agente-identificacao-page {
     padding: 20px 12px;
@@ -155,7 +175,8 @@
   }
 
   .agente-identificacao-card {
-    height: 560px;
+    height: auto;
+    padding: 30px 20px;
   }
 
   .agente-identificacao-field {
@@ -172,9 +193,9 @@
   }
 
   .agente-identificacao-button {
-    width: calc(100% - 120px);
+    width: calc(100% - 48px);
     top: 380px;
-    left: 60px;
+    left: 24px;
   }
 
   .agente-identificacao-feedback {

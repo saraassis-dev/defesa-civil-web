@@ -53,11 +53,11 @@ export default function IdentificacaoGestor({ onVoltar, onIdentificado }: Identi
 
       <section className="agente-identificacao-card" aria-labelledby="identificacao-gestor-titulo">
         <label className="agente-identificacao-field nome" htmlFor="nome-gestor">
-          <span id="identificacao-gestor-titulo">Insira seu nome:</span>
+          <span id="identificacao-gestor-titulo">Insira seu nome completo:</span>
           <input
             id="nome-gestor"
             type="text"
-            placeholder="Ex: Maria Silva Santos"
+            placeholder="Ex: Nome Sobrenome"
             value={nome}
             onChange={(e) => setNome(normalizarTextoAoDigitar(e.target.value))}
             disabled={carregando}
@@ -72,7 +72,7 @@ export default function IdentificacaoGestor({ onVoltar, onIdentificado }: Identi
             type="text"
             inputMode="numeric"
             maxLength={14}
-            placeholder="Ex: 123.456.789-00"
+            placeholder="Ex: 000.000.000-00"
             value={cpf}
             onChange={(e) => setCpf(formatarCpf(e.target.value))}
             disabled={carregando}

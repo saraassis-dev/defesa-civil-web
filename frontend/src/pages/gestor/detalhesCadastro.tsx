@@ -155,7 +155,7 @@ function GrupoCamposMembro({
   if (!camposVisiveis.length) return null;
 
   return (
-    <div>
+    <div className="familia-detalhe-grupo">
       <strong>{titulo}</strong>
       {camposVisiveis.map((campo) => (
         <span key={`${titulo}-${campo.label}`}>{campo.label}: {campo.value}</span>
@@ -183,14 +183,22 @@ function GaleriaFotos({
   vazio: string;
   alt: string;
 }) {
-  const fotoAtual = fotos[indice];
-
   return (
     <div className="detalhes-galeria">
-      {fotoAtual ? (
-        <button className="detalhes-foto-botao" type="button" onClick={() => onAbrirFoto?.(fotoAtual.url)} aria-label="Abrir foto em tela cheia">
-          <img className={className} src={fotoAtual.url} alt={alt} />
-        </button>
+      {fotos.length ? (
+        <div className="detalhes-galeria-trilha" aria-label={alt}>
+          {fotos.map((foto, fotoIndice) => (
+            <button
+              className={fotoIndice === indice ? "detalhes-foto-botao atual" : "detalhes-foto-botao"}
+              type="button"
+              key={`${foto.url}-${fotoIndice}`}
+              onClick={() => onAbrirFoto?.(foto.url)}
+              aria-label={`Abrir foto ${fotoIndice + 1} em tela cheia`}
+            >
+              <img className={className} src={foto.url} alt={`${alt} ${fotoIndice + 1}`} />
+            </button>
+          ))}
+        </div>
       ) : (
         <div className={className}>{vazio}</div>
       )}
@@ -801,54 +809,61 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onHis
                       <span>Nascimento: {membro.nascimento} ({membro.idade})</span>
                     ) : null}
                   </div>
-                  <span className="status-badge">{membro.statusCadastro}</span>
                 </div>
 
-                <GrupoCamposMembro
-                  titulo="Identificação"
-                  campos={[
-                    { label: "Nome social", value: membro.nomeSocial },
-                    { label: "Apelido", value: membro.apelido },
-                    { label: "CPF", value: membro.documento },
-                    { label: "Gênero", value: membro.sexo },
-                  ]}
-                />
+                <details className="familia-card-detalhes">
+                  <summary>
+                    <span>Ver mais</span>
+                  </summary>
 
-                <GrupoCamposMembro
-                  titulo="Dados sociais"
-                  campos={[
-                    { label: "Escolaridade", value: membro.escolaridade },
-                    { label: "Renda", value: membro.renda },
-                    { label: "Status de vida", value: membro.statusVida },
-                  ]}
-                />
+                  <div className="familia-card-conteudo">
+                    <GrupoCamposMembro
+                      titulo="Identificação"
+                      campos={[
+                        { label: "Nome social", value: membro.nomeSocial },
+                        { label: "Apelido", value: membro.apelido },
+                        { label: "CPF", value: membro.documento },
+                        { label: "Gênero", value: membro.sexo },
+                      ]}
+                    />
 
-                <GrupoCamposMembro
-                  titulo="Saúde e vulnerabilidades"
-                  campos={[
-                    { label: "Grau de risco", value: membro.grauRisco },
-                    { label: "Mobilidade", value: membro.mobilidade },
-                    { label: "Deficiência", value: membro.deficiencia },
-                    { label: "Gestante", value: membro.gestante },
-                    { label: "Tempo de gestação", value: membro.tempoGestacao },
-                    { label: "Lactante", value: membro.lactante },
-                    { label: "Tempo de lactante", value: membro.tempoLactante },
-                    { label: "Necessita medicação", value: membro.necessitaMedicacao },
-                    { label: "Medicação", value: membro.medicacao },
-                    { label: "Observações", value: membro.observacoesSaude },
-                  ]}
-                />
+                    <GrupoCamposMembro
+                      titulo="Dados sociais"
+                      campos={[
+                        { label: "Escolaridade", value: membro.escolaridade },
+                        { label: "Renda", value: membro.renda },
+                        { label: "Status de vida", value: membro.statusVida },
+                      ]}
+                    />
 
-                {membro.vulnerabilidades.some(valorMembroPreenchido) ? (
-                  <div className="familia-vulnerabilidades">
-                    <strong>Vulnerabilidades identificadas</strong>
-                    <ul>
-                      {membro.vulnerabilidades.filter(valorMembroPreenchido).map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
+                    <GrupoCamposMembro
+                      titulo="Saúde e vulnerabilidades"
+                      campos={[
+                        { label: "Grau de risco", value: membro.grauRisco },
+                        { label: "Mobilidade", value: membro.mobilidade },
+                        { label: "Deficiência", value: membro.deficiencia },
+                        { label: "Gestante", value: membro.gestante },
+                        { label: "Tempo de gestação", value: membro.tempoGestacao },
+                        { label: "Lactante", value: membro.lactante },
+                        { label: "Tempo de lactante", value: membro.tempoLactante },
+                        { label: "Necessita medicação", value: membro.necessitaMedicacao },
+                        { label: "Medicação", value: membro.medicacao },
+                        { label: "Observações", value: membro.observacoesSaude },
+                      ]}
+                    />
+
+                    {membro.vulnerabilidades.some(valorMembroPreenchido) ? (
+                      <div className="familia-vulnerabilidades">
+                        <strong>Vulnerabilidades identificadas</strong>
+                        <ul>
+                          {membro.vulnerabilidades.filter(valorMembroPreenchido).map((item) => (
+                            <li key={item}>{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : null}
                   </div>
-                ) : null}
+                </details>
               </article>
             ))}
           </section>

@@ -1,11 +1,10 @@
 .agente-inicial-page {
-  width: 100%;
-  max-width: 744px;
+  width: 100vw;
   min-height: 100vh;
-  margin: 0 auto;
+  margin: 0;
   display: grid;
   place-items: center;
-  padding: 24px 16px;
+  padding: 20px;
   background:
     linear-gradient(rgba(247, 247, 246, 0.35), rgba(247, 247, 246, 0.35)),
     url("../assets/imagemFundoInicial.png") center / cover no-repeat;
@@ -60,13 +59,13 @@
 
 .agente-codigo-field input {
   width: 100%;
-  height: 64px;
+  height: 55px;
   background: var(--campo-preenchido);
   border: 2px solid #00336a;
   border-radius: 8px;
   color: #000000;
   text-align: center;
-  font-size: 24px;
+  font-size: 20px;
   font-weight: 400;
   box-sizing: border-box;
 }

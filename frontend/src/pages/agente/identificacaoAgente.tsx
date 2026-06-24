@@ -53,11 +53,11 @@ export default function IdentificacaoAgente({ onVoltar }: IdentificacaoAgentePro
 
       <section className="agente-identificacao-card" aria-labelledby="identificacao-titulo">
         <label className="agente-identificacao-field nome" htmlFor="nome-agente">
-          <span id="identificacao-titulo">Insira seu nome:</span>
+          <span id="identificacao-titulo">Insira seu nome completo:</span>
           <input
             id="nome-agente"
             type="text"
-            placeholder="Ex: Maria Silva Santos"
+            placeholder="Ex: Nome e Sobrenome"
             value={nome}
             onChange={(e) => setNome(normalizarTextoAoDigitar(e.target.value))}
             disabled={carregando}
@@ -72,7 +72,7 @@ export default function IdentificacaoAgente({ onVoltar }: IdentificacaoAgentePro
             type="text"
             inputMode="numeric"
             maxLength={14}
-            placeholder="Ex: 123.456.789-00"
+            placeholder="Ex: 000.000.000-00"
             value={cpf}
             onChange={(e) => setCpf(formatarCpf(e.target.value))}
             disabled={carregando}

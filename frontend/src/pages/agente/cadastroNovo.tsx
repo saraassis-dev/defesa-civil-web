@@ -499,7 +499,9 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               <span>Estado civil</span>
               <select
                 value={dados.responsavel.estadoCivil}
-                onChange={(e) => mudarCampoSubObjeto("responsavel", "estadoCivil", e.target.value)}
+                onChange={(e) => {
+                  mudarCampoSubObjeto("responsavel", "estadoCivil", e.target.value);
+                }}
               >
                 <option value="solteiro">Solteiro</option>
                 <option value="casado">Casado</option>

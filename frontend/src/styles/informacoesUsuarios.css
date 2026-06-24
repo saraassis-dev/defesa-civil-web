@@ -203,6 +203,20 @@
   border: 1px solid #58a86f;
 }
 
+.usuarios-feedback.sucesso::after {
+  content: "✓";
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-left: 8px;
+  border-radius: 999px;
+  background: #176b36;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 900;
+}
+
 .usuarios-feedback.erro {
   background: #fbe7eb;
   color: #b00020;

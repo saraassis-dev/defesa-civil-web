@@ -185,8 +185,8 @@
 }
 
 .foto-card button {
-  width: 98px;
-  height: 30px;
+  width: 38px;
+  height: 38px;
   justify-self: end;
   margin-bottom: -38px;
   position: relative;
@@ -195,23 +195,17 @@
   color: #004fa3;
   border: 1px solid #004fa3;
   border-radius: var(--raio-caixa);
-  font-size: 10px;
+  font-size: 0;
   font-weight: 500;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
 }
 
-.foto-excluir-button::before {
-  content: "";
-  width: 9px;
-  height: 11px;
-  border: 2px solid currentColor;
-  border-top: 0;
-  border-radius: 1px 1px 2px 2px;
-  box-shadow: 0 -4px 0 -1px currentColor;
+.foto-excluir-button .material-symbols-outlined {
+  font-size: 22px;
+  line-height: 1;
 }
 
 .foto-preview {
@@ -378,6 +372,20 @@
   background: #e4f5ea;
   color: #176b36;
   border: 1px solid #58a86f;
+}
+
+.fotos-feedback.sucesso::after {
+  content: "✓";
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-left: 8px;
+  border-radius: 999px;
+  background: #176b36;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 900;
 }
 
 .fotos-feedback.info {
