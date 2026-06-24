@@ -29,43 +29,86 @@ type TelaAgente =
   | "fotos"
   | "filaOffline";
 
-function mapearFamiliaParaFormulario(familia: any, base: any) {
-  const responsavel = familia.responsavel ?? {};
-  const vulnerabilidade = responsavel.vulnerabilidade ?? {};
-
+function mesclarCadastroDados(base: any, novosDados: any = {}) {
   return {
     ...base,
-    idProfissional: familia.idProfissional ? Number(familia.idProfissional) : base.idProfissional,
-    ...obterOperadorAuditoria(),
+    ...novosDados,
     operador: {
-      nome: localStorage.getItem("operador-nome") ?? familia.operadorAtualizacaoNome ?? familia.operadorCadastroNome ?? "",
-      cpf: localStorage.getItem("operador-cpf") ?? familia.operadorAtualizacaoCpf ?? familia.operadorCadastroCpf ?? "",
+      ...(base.operador ?? {}),
+      ...(novosDados.operador ?? {}),
     },
     moradia: {
-      ...base.moradia,
-      ...(familia.moradia ?? {}),
+      ...(base.moradia ?? {}),
+      ...(novosDados.moradia ?? {}),
     },
     endereco: {
-      ...base.endereco,
-      ...(familia.endereco ?? {}),
+      ...(base.endereco ?? {}),
+      ...(novosDados.endereco ?? {}),
     },
     construcao: {
-      ...base.construcao,
-      ...(familia.construcao ?? {}),
+      ...(base.construcao ?? {}),
+      ...(novosDados.construcao ?? {}),
     },
     avaliacaoRisco: {
-      ...base.avaliacaoRisco,
-      ...(familia.avaliacaoRisco ?? familia.avaliacao_risco ?? {}),
+      ...(base.avaliacaoRisco ?? {}),
+      ...(novosDados.avaliacaoRisco ?? {}),
     },
     responsavel: {
-      ...base.responsavel,
+      ...(base.responsavel ?? {}),
+      ...(novosDados.responsavel ?? {}),
+      vulnerabilidade: {
+        ...(base.responsavel?.vulnerabilidade ?? {}),
+        ...(novosDados.responsavel?.vulnerabilidade ?? {}),
+      },
+    },
+    membros: Array.isArray(novosDados.membros) ? novosDados.membros : (base.membros ?? []),
+    animais: Array.isArray(novosDados.animais) ? novosDados.animais : (base.animais ?? []),
+    fotos: Array.isArray(novosDados.fotos) ? novosDados.fotos : (base.fotos ?? []),
+  };
+}
+
+function mapearFamiliaParaFormulario(familia: any, base: any) {
+  const baseSegura = mesclarCadastroDados(criarCadastroVazio(), base);
+  const familiaSegura = familia ?? {};
+  const responsavel = familiaSegura.responsavel ?? {};
+  const vulnerabilidade = responsavel.vulnerabilidade ?? {};
+  const membros = Array.isArray(familiaSegura.membros) ? familiaSegura.membros : [];
+  const animais = Array.isArray(familiaSegura.animais) ? familiaSegura.animais : [];
+  const fotos = Array.isArray(familiaSegura.fotos) ? familiaSegura.fotos : [];
+
+  return {
+    ...baseSegura,
+    idProfissional: familiaSegura.idProfissional ? Number(familiaSegura.idProfissional) : baseSegura.idProfissional,
+    ...obterOperadorAuditoria(),
+    operador: {
+      nome: localStorage.getItem("operador-nome") ?? familiaSegura.operadorAtualizacaoNome ?? familiaSegura.operadorCadastroNome ?? "",
+      cpf: localStorage.getItem("operador-cpf") ?? familiaSegura.operadorAtualizacaoCpf ?? familiaSegura.operadorCadastroCpf ?? "",
+    },
+    moradia: {
+      ...baseSegura.moradia,
+      ...(familiaSegura.moradia ?? {}),
+    },
+    endereco: {
+      ...baseSegura.endereco,
+      ...(familiaSegura.endereco ?? {}),
+    },
+    construcao: {
+      ...baseSegura.construcao,
+      ...(familiaSegura.construcao ?? {}),
+    },
+    avaliacaoRisco: {
+      ...baseSegura.avaliacaoRisco,
+      ...(familiaSegura.avaliacaoRisco ?? familiaSegura.avaliacao_risco ?? {}),
+    },
+    responsavel: {
+      ...baseSegura.responsavel,
       ...responsavel,
       vulnerabilidade: {
-        ...base.responsavel.vulnerabilidade,
+        ...baseSegura.responsavel.vulnerabilidade,
         ...vulnerabilidade,
       },
     },
-    membros: (familia.membros ?? []).map((membro: any) => ({
+    membros: membros.map((membro: any) => ({
       ...membro,
       vulnerabilidade: {
         tipoMobilidade: "normal",
@@ -74,12 +117,12 @@ function mapearFamiliaParaFormulario(familia: any, base: any) {
         ...(membro.vulnerabilidade ?? {}),
       },
     })),
-    animais: (familia.animais ?? []).map((animal: any) => ({
+    animais: animais.map((animal: any) => ({
       ...animal,
       tipo: animal.tipo ?? animal.especie ?? "",
       fotos: Array.isArray(animal.fotos) ? animal.fotos : [],
     })),
-    fotos: (familia.fotos ?? []).map((foto: any) => ({
+    fotos: fotos.map((foto: any) => ({
       id: foto.id ?? `${Date.now()}-${Math.random()}`,
       tipo: foto.tipo ?? "outro",
       nomeArquivo: foto.nomeArquivo ?? "foto-anexada.png",
@@ -360,9 +403,9 @@ export default function App() {
   async function iniciarEdicaoGestor(id: string) {
     try {
       const resposta = await api.get(`/familias/${id}`);
-      const familia = resposta.data?.familia ?? resposta.data;
+      const familia = resposta.data?.familia ?? resposta.data?.data ?? resposta.data;
       if (!familia) throw new Error("Resposta sem dados da família.");
-      setCadastroDados((prev) => mapearFamiliaParaFormulario(familia, prev));
+      setCadastroDados(mapearFamiliaParaFormulario(familia, criarCadastroVazio()));
       setCadastroGestorSelecionadoId(id);
       setIndiceAnimalEditando(null);
       setIndiceMembroEditando(null);
@@ -420,7 +463,17 @@ export default function App() {
     }
 
     if (telaAgente === "filaOffline") {
-      return <FilaOffline onVoltar={() => setTelaAgente("visaoGeral")} />;
+      return (
+        <FilaOffline
+          onVoltar={() => setTelaAgente("visaoGeral")}
+          onNovoCadastro={() => {
+            setIndiceAnimalEditando(null);
+            setIndiceMembroEditando(null);
+            setCadastroDados(criarCadastroVazio());
+            setTelaAgente("cadastroNovo");
+          }}
+        />
+      );
     }
 
     if (telaAgente === "cadastroNovo") {
@@ -428,7 +481,7 @@ export default function App() {
         <CadastroNovo
           dados={cadastroDados}
           onAtualizarDados={(novosDados: any) =>
-            setCadastroDados((prev) => ({ ...prev, ...novosDados }))
+            setCadastroDados((prev) => mesclarCadastroDados(prev, novosDados))
           }
           onCancelar={() => setTelaAgente("visaoGeral")}
           onProximo={() => setTelaAgente("composicaoFamiliar")}
@@ -443,7 +496,7 @@ export default function App() {
         <ComposicaoFamiliar
           dados={cadastroDados}
           onAtualizarDados={(novosDados: any) =>
-            setCadastroDados((prev) => ({ ...prev, ...novosDados }))
+            setCadastroDados((prev) => mesclarCadastroDados(prev, novosDados))
           }
           onVoltar={() => setTelaAgente("cadastroNovo")}
           onCancelar={() => setTelaAgente("visaoGeral")}
@@ -478,7 +531,7 @@ export default function App() {
           membroEditando={membroSelecionado}
           indiceMembroEditando={indiceMembroEditando}
           onAtualizarDados={(novosDados: any) =>
-            setCadastroDados((prev) => ({ ...prev, ...novosDados }))
+            setCadastroDados((prev) => mesclarCadastroDados(prev, novosDados))
           }
           onCancelar={() => {
             setIndiceMembroEditando(null);
@@ -504,7 +557,7 @@ export default function App() {
           animalEditando={animalSelecionado}
           indiceAnimalEditando={indiceAnimalEditando}
           onAtualizarDados={(novosDados: any) =>
-            setCadastroDados((prev) => ({ ...prev, ...novosDados }))
+            setCadastroDados((prev) => mesclarCadastroDados(prev, novosDados))
           }
           onCancelar={() => {
             setIndiceAnimalEditando(null);
@@ -523,7 +576,7 @@ export default function App() {
         <Fotos
           dados={cadastroDados}
           onAtualizarDados={(novosDados: any) =>
-            setCadastroDados((prev) => ({ ...prev, ...novosDados }))
+            setCadastroDados((prev) => mesclarCadastroDados(prev, novosDados))
           }
           onVoltar={() => setTelaAgente("composicaoFamiliar")}
           onCancelar={() => setTelaAgente("visaoGeral")}
@@ -633,7 +686,7 @@ export default function App() {
         <CadastroNovo
           dados={cadastroDados}
           onAtualizarDados={(novosDados: any) =>
-            setCadastroDados((prev) => ({ ...prev, ...novosDados }))
+            setCadastroDados((prev) => mesclarCadastroDados(prev, novosDados))
           }
           onCancelar={() => setTela("detalhes")}
           onProximo={() => setTela("editarFamilia")}
@@ -648,7 +701,7 @@ export default function App() {
         <ComposicaoFamiliar
           dados={cadastroDados}
           onAtualizarDados={(novosDados: any) =>
-            setCadastroDados((prev) => ({ ...prev, ...novosDados }))
+            setCadastroDados((prev) => mesclarCadastroDados(prev, novosDados))
           }
           onVoltar={() => setTela("editarCadastro")}
           onCancelar={() => setTela("detalhes")}
@@ -683,7 +736,7 @@ export default function App() {
           membroEditando={membroSelecionado}
           indiceMembroEditando={indiceMembroEditando}
           onAtualizarDados={(novosDados: any) =>
-            setCadastroDados((prev) => ({ ...prev, ...novosDados }))
+            setCadastroDados((prev) => mesclarCadastroDados(prev, novosDados))
           }
           onCancelar={() => {
             setIndiceMembroEditando(null);
@@ -709,7 +762,7 @@ export default function App() {
           animalEditando={animalSelecionado}
           indiceAnimalEditando={indiceAnimalEditando}
           onAtualizarDados={(novosDados: any) =>
-            setCadastroDados((prev) => ({ ...prev, ...novosDados }))
+            setCadastroDados((prev) => mesclarCadastroDados(prev, novosDados))
           }
           onCancelar={() => {
             setIndiceAnimalEditando(null);
@@ -730,7 +783,7 @@ export default function App() {
           modo="editar"
           cadastroId={cadastroGestorSelecionadoId}
           onAtualizarDados={(novosDados: any) =>
-            setCadastroDados((prev) => ({ ...prev, ...novosDados }))
+            setCadastroDados((prev) => mesclarCadastroDados(prev, novosDados))
           }
           onVoltar={() => setTela("editarFamilia")}
           onCancelar={() => setTela("detalhes")}

@@ -208,7 +208,7 @@ export default function VisaoGeralAgente({ onVoltar, onNovoCadastro, onFilaOffli
 
         <nav className="visao-agente-menu" aria-label="Atalhos do agente">
           <button type="button" onClick={onNovoCadastro}>
-            Cadastrar
+            <span aria-hidden="true">+</span> Cadastrar
           </button>
           <button type="button" onClick={onFilaOffline}>
             Fila offline
@@ -235,7 +235,6 @@ export default function VisaoGeralAgente({ onVoltar, onNovoCadastro, onFilaOffli
               placeholder="Digite o nome do bairro ou região..."
               aria-label="Buscar família por região"
             />
-            <img src={pesquisarIcone} alt="" aria-hidden="true" />
           </label>
           <button className="buscar-familia-button" type="button" onClick={pesquisarCadastrosRecentes}>
             <img src={pesquisarIcone} alt="" aria-hidden="true" />

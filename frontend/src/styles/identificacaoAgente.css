@@ -121,6 +121,20 @@
   color: #8a1f17;
 }
 
+.agente-identificacao-feedback.erro::before {
+  content: "X";
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-right: 8px;
+  border-radius: 999px;
+  background: #8a1f17;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 900;
+}
+
 .agente-identificacao-feedback.sucesso {
   background: #e7f6ed;
   border: 1px solid #1f7a3f;

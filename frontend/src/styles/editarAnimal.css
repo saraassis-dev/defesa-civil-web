@@ -385,6 +385,20 @@
   top: 8px;
   right: 8px;
   z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.editar-animal-excluir-foto::before {
+  content: "";
+  width: 9px;
+  height: 11px;
+  border: 2px solid currentColor;
+  border-top: 0;
+  border-radius: 1px 1px 2px 2px;
+  box-shadow: 0 -4px 0 -1px currentColor;
 }
 
 .editar-animal-sem-foto {

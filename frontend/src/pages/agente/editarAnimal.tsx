@@ -480,7 +480,7 @@ export default function EditarAnimal({
               ) : (
                 fotos.map((foto) => (
                   <div className="editar-animal-preview" key={foto.id}>
-                    <button type="button" onClick={() => excluirFoto(foto.id)}>
+                    <button className="editar-animal-excluir-foto" type="button" onClick={() => excluirFoto(foto.id)}>
                       Excluir
                     </button>
 

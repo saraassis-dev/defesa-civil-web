@@ -209,6 +209,20 @@
   border: 1px solid #d94a64;
 }
 
+.usuarios-feedback.erro::before {
+  content: "X";
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-right: 8px;
+  border-radius: 999px;
+  background: #b00020;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 900;
+}
+
 .usuarios-filtros-aplicados {
   max-width: 760px;
   margin: 0 auto 8px;

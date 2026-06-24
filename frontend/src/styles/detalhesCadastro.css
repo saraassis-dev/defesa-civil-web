@@ -115,6 +115,20 @@
   border: 1px solid #d94a64;
 }
 
+.detalhes-feedback.erro::before {
+  content: "X";
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-right: 8px;
+  border-radius: 999px;
+  background: #b00020;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 900;
+}
+
 .cadastro-card {
   background: var(--azul-principal);
   border-radius: var(--raio-caixa);
@@ -542,8 +556,8 @@ img.animal-placeholder {
 }
 
 .familia-card {
-  background: #f7fbfc;
-  border-left: 6px solid #dc762f;
+  background: var(--azul-claro);
+  border: 1px solid transparent;
   border-radius: 8px;
   padding: 18px;
   display: grid;
@@ -553,6 +567,11 @@ img.animal-placeholder {
   color: var(--azul-principal);
   font-size: 16px;
   font-weight: 600;
+}
+
+.familia-card:hover,
+.familia-card:focus-within {
+  border-color: var(--azul-principal);
 }
 
 .familia-card-header,
@@ -640,6 +659,7 @@ img.animal-placeholder {
 .footer-actions button {
   width: 216px;
   height: 50px;
+  padding: 0 14px;
   background: #dc762f;
   color: var(--branco);
   border: 1px solid #f1a36c;
@@ -651,6 +671,12 @@ img.animal-placeholder {
   align-items: center;
   justify-content: center;
   text-align: center;
+  line-height: 1.1;
+  white-space: normal;
+}
+
+.footer-actions button:first-child {
+  width: 280px;
 }
 
 .footer-actions button:hover {
@@ -663,11 +689,6 @@ img.animal-placeholder {
 
 .familia-card .status-badge {
   justify-self: start;
-}
-
-.footer-actions button:first-child {
-  background: #dc762f;
-  border-color: #f1a36c;
 }
 
 .footer-actions button:disabled {

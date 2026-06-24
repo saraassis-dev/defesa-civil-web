@@ -760,7 +760,7 @@ export default function Fotos({
           ) : (
             fotos.map((foto) => (
               <article className="foto-card" key={foto.id}>
-                <button type="button" onClick={() => excluirFoto(foto.id)}>
+                <button className="foto-excluir-button" type="button" onClick={() => excluirFoto(foto.id)}>
                   Excluir
                 </button>
 

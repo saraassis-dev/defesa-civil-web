@@ -185,7 +185,7 @@
 }
 
 .foto-card button {
-  width: 82px;
+  width: 98px;
   height: 30px;
   justify-self: end;
   margin-bottom: -38px;
@@ -198,6 +198,20 @@
   font-size: 10px;
   font-weight: 500;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.foto-excluir-button::before {
+  content: "";
+  width: 9px;
+  height: 11px;
+  border: 2px solid currentColor;
+  border-top: 0;
+  border-radius: 1px 1px 2px 2px;
+  box-shadow: 0 -4px 0 -1px currentColor;
 }
 
 .foto-preview {
@@ -344,6 +358,20 @@
   background: #fbe7eb;
   color: #b00020;
   border: 1px solid #d94a64;
+}
+
+.fotos-feedback.erro::before {
+  content: "X";
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-right: 8px;
+  border-radius: 999px;
+  background: #b00020;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 900;
 }
 
 .fotos-feedback.sucesso {

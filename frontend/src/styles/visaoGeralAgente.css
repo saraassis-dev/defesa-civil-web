@@ -81,9 +81,10 @@
 
 .gps-card {
   min-height: 70px;
-  margin: 15px 20px 0;
-  padding: 8px 8px 8px 14px;
-  background: #8495a6;
+  margin: 15px 0 0;
+  padding: 16px;
+  background: #eaf4f6;
+  border: 1px solid #c2cfdc;
   border-radius: 8px;
   display: flex;
   justify-content: space-between;
@@ -122,14 +123,14 @@
 }
 
 .gps-card button {
-  width: 109px;
-  height: 40px;
-  background: #f7f7f6;
-  color: #004fa3;
+  min-width: 132px;
+  height: 44px;
+  background: #00336a;
+  color: #ffffff;
   border: 1px solid #004fa3;
-  border-radius: var(--raio-caixa);
-  font-size: 12px;
-  font-weight: 500;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -176,7 +177,7 @@
   background: var(--campo-preenchido);
   border: 1px solid #000000;
   border-radius: 8px;
-  padding: 0 62px 0 24px;
+  padding: 0 24px;
   color: #000000;
   font-size: 18px;
   font-weight: 500;
