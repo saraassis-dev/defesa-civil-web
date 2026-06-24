@@ -29,7 +29,7 @@ const mapaDeficienciasVisual: Record<string, string> = {
   intelectual: "Intelectual",
 };
 
-// ALTERADO APENAS AQUI: Ajuste estrutural focado na logo unificada global
+// Cabeçalho visual reutilizado nas etapas do cadastro do agente.
 function LogoTopo() {
   return (
     <div className="visao-agente-logo-container">
@@ -66,7 +66,7 @@ export default function ComposicaoFamiliar({
 }: ComposicaoFamiliarProps) {
   const anoAtual = new Date().getFullYear();
 
-  // ===================== ESTADOS REATIVOS DA SEÇÃO DE SAÚDE DINÂMICA =====================
+  // Estado usado para editar as informações de saúde do morador selecionado.
   const [moradorSelecionadoId, setMoradorSelecionadoId] = useState("responsavel");
   const [deficienciasMarcadas, setDeficienciasMarcadas] = useState<string[]>([]);
   const [mobilidadeSelecionada, setMobilidadeSelecionada] = useState("Sem restrição");
@@ -111,7 +111,7 @@ export default function ComposicaoFamiliar({
     { label: "Total", valor: totalMembros },
   ];
 
-  // ===================== MONITOR DE TROCA DE MORADOR (DROPDOWN) =====================
+  // Atualiza os campos de saúde quando o usuário troca o morador selecionado.
   useEffect(() => {
     let moradorAtual: any = null;
 
@@ -124,7 +124,7 @@ export default function ComposicaoFamiliar({
     if (moradorAtual) {
       const vul = moradorAtual.vulnerabilidade || {};
 
-      // Traduz o formato do banco de volta para a exibição visual amigável do componente
+      // Traduz o formato do banco para os rótulos exibidos na tela.
       const mobBanco = vul.tipoMobilidade || "normal";
       if (mobBanco === "mobilidade_reduzida" || mobBanco === "reduzida") setMobilidadeSelecionada("Mobilidade reduzida");
       else if (mobBanco === "acamado") setMobilidadeSelecionada("Acamado");
@@ -132,7 +132,7 @@ export default function ComposicaoFamiliar({
 
       setObservacoesSaude(vul.observacao || vul.doencasCronicas || vul.observacoes || "");
 
-      // Traduz as deficiências vindas do banco de dados (ex: "motora,visual") para o estado do formulário
+      // Converte deficiências salvas como lista em texto para o estado do formulário.
       if (vul.tipoDeficiencia) {
         const arrayFormatado = String(vul.tipoDeficiencia)
           .split(",")
@@ -145,10 +145,10 @@ export default function ComposicaoFamiliar({
     }
   }, [moradorSelecionadoId, dados.responsavel, dados.membros]);
 
-  // ===================== SALVAMENTO EM TEMPO REAL NO ESTADO GLOBAL COM MAPEAMENTO BACKEND =====================
+  // Salva as informações de saúde no estado global usando os valores aceitos pela API.
   const atualizarSaudeMorador = (tipoMobilidadeVisual: string, tipoDeficienciaArray: string[], observacoes: string) => {
 
-    // Converte o texto da tela para as chaves normalizadas aceitas pelo banco/API (Evita o erro de validação offline)
+    // Converte o texto da tela para as chaves normalizadas aceitas pelo banco e pela fila offline.
     let mobilidadeMapeada = "normal";
     if (tipoMobilidadeVisual === "Mobilidade reduzida") {
       mobilidadeMapeada = "reduzida";

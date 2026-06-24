@@ -91,7 +91,7 @@ function normalizarParentesco(valor: unknown) {
   return opcoesParentesco.some((opcao) => opcao.valor === normalizado) ? normalizado : "";
 }
 
-// ALTERADO APENAS AQUI: Ajuste estrutural focado na logo unificada global
+// Cabeçalho visual reutilizado nas etapas do cadastro do agente.
 function LogoTopo() {
   return (
     <div className="visao-agente-logo-container">
@@ -126,10 +126,10 @@ export default function EditarMembro({
   const [escolaridade, setEscolaridade] = useState("");
   const [erro, setErro] = useState("");
 
-  // Estados para as opções de seleção única (Radio Buttons)
+  // Estado para as opções de seleção única.
   const [sexo, setSexo] = useState("Feminino");
 
-  // ===================== EFEITO COLATERAL DE CARREGAMENTO (MOLDA EDIÇÃO) =====================
+  // Ao editar, carrega o membro selecionado; ao adicionar, limpa os campos.
   useEffect(() => {
     if (modo === "editar" && membroEditando) {
       setNomeCompleto(membroEditando.nomeCompleto || membroEditando.nome_completo || "");
@@ -142,12 +142,12 @@ export default function EditarMembro({
       setParentescoOutro(membroEditando.parentescoOutro || membroEditando.parentesco_outro || "");
       setEscolaridade(membroEditando.escolaridade || "");
 
-      // Normaliza as respostas textuais do banco de dados para os botões visuais
+      // Normaliza as respostas do banco para os botões visuais.
       const sOriginal = String(membroEditando.sexo || "").toLowerCase();
       setSexo(sOriginal === "masculino" ? "Masculino" : sOriginal === "feminino" ? "Feminino" : "Prefiro não responder");
 
     } else {
-      // Se mudar para o modo "adicionar", limpa os inputs da memória
+      // Ao entrar no modo "adicionar", o formulário começa sem dados antigos.
       setNomeCompleto("");
       setNomeSocial("");
       setApelido("");
@@ -165,7 +165,7 @@ export default function EditarMembro({
     return aplicarEstadoVisualCampos(".editar-membro-page");
   }, [nomeCompleto, nomeSocial, apelido, cpf, renda, dataNascimento, parentesco, parentescoOutro, escolaridade]);
 
-  // ===================== SALVAMENTO DINÂMICO CONFORME O MODO =====================
+  // Salva criando um novo membro ou substituindo o membro em edição.
   const lidarComSalvar = (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -297,12 +297,9 @@ export default function EditarMembro({
         <label className="editar-membro-field">
           <span>Data de Nascimento<strong> *</strong></span>
           <input
-            type="text"
-            inputMode="numeric"
-            maxLength={10}
-            value={formatarDataNascimento(dataNascimento)}
-            onChange={(e) => setDataNascimento(formatarDataNascimento(e.target.value))}
-            placeholder="dd/mm/aaaa"
+            type="date"
+            value={dataNascimentoParaISO(dataNascimento)}
+            onChange={(e) => setDataNascimento(e.target.value)}
           />
         </label>
 

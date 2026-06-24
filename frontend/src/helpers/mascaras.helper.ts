@@ -1,9 +1,11 @@
 export function somenteDigitos(valor: unknown, limite?: number) {
+  // Aceita null/undefined porque dados vindos do backend podem chegar incompletos em edição.
   const digitos = String(valor ?? "").replace(/\D/g, "");
   return limite ? digitos.slice(0, limite) : digitos;
 }
 
 export function formatarCpf(valor: unknown) {
+  // Máscara progressiva usada enquanto o usuário digita o CPF.
   const digitos = somenteDigitos(valor, 11);
   if (digitos.length <= 3) return digitos;
   if (digitos.length <= 6) return `${digitos.slice(0, 3)}.${digitos.slice(3)}`;
@@ -16,6 +18,7 @@ export function limparCpf(valor: unknown) {
 }
 
 export function formatarTelefone(valor: unknown) {
+  // Mantém o padrão brasileiro de celular com DDD.
   const digitos = somenteDigitos(valor, 11);
   if (digitos.length <= 2) return digitos ? `(${digitos}` : "";
   if (digitos.length <= 7) return `(${digitos.slice(0, 2)}) ${digitos.slice(2)}`;
@@ -29,6 +32,7 @@ export function formatarCep(valor: unknown) {
 }
 
 export function formatarMoedaReal(valor: unknown) {
+  // Exibe valores numéricos ou strings monetárias no padrão brasileiro.
   const texto = String(valor ?? "").trim();
   if (!texto) return "";
 
@@ -110,6 +114,7 @@ export function dataNascimentoParaISO(valor: unknown) {
 }
 
 export function dataNascimentoValida(valor: unknown) {
+  // Valida datas reais, evitando aceitar combinações impossíveis como 31/02.
   const iso = dataNascimentoParaISO(valor);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
 

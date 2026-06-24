@@ -38,6 +38,7 @@ const filtrosEstrutura = [
   { nome: "Mobilidade reduzida", color: "#7a1c1c", chave: "mobilidade" },
   { nome: "Gestante / Lactante", color: "#c13c8c", chave: "gestante" },
   { nome: "Chefe de Família", color: "#c13c3e", chave: "chefe" },
+  { nome: "A-Z", color: "#00336a", tamanho: "grande", chave: "az" },
 ];
 
 const filtroLabels = filtrosEstrutura.reduce<Record<string, string>>((acc, filtro) => {
@@ -51,6 +52,7 @@ const filtroCores = filtrosEstrutura.reduce<Record<string, string>>((acc, filtro
 }, {});
 
 function criarFiltrosVazios(): Record<string, boolean> {
+  // Mantém o estado dos filtros alinhado com a lista visual declarada acima.
   return filtrosEstrutura.reduce<Record<string, boolean>>((acc, filtro) => {
     acc[filtro.chave] = false;
     return acc;
@@ -241,6 +243,7 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario, onA
   const [filtrosAplicados, setFiltrosAplicados] = useState<Record<string, boolean>>(criarFiltrosVazios);
 
   const alternarFiltro = (chave: string) => {
+    // Alguns filtros são mutuamente exclusivos para evitar consultas contraditórias.
     setFiltrosAtivos((prev) => {
       const novoEstado = { ...prev, [chave]: !prev[chave] };
       if (chave === "periodo" && prev.periodo === true) {
@@ -292,6 +295,7 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario, onA
     construcaoConsulta = tipoConstrucaoAplicado,
     riscoConsulta = grauRiscoAplicado
   ) {
+    // Converte filtros visuais em query params entendidos pelo backend.
     const params: Record<string, string> = {};
     const nome = pesquisaNome.trim();
 
@@ -329,6 +333,7 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario, onA
     construcaoConsulta = tipoConstrucaoAplicado,
     riscoConsulta = grauRiscoAplicado
   ) => {
+    // A busca sempre consulta a API para refletir arquivamentos e alterações recentes.
     setCarregando(true);
     setErro("");
     setFeedback({ tipo: "info", texto: "Consultando cadastros no banco de dados..." });
@@ -364,14 +369,18 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario, onA
         };
       }).filter((usuario: UsuarioResumo) => Boolean(usuario.idUnico));
 
-      setListaUsuarios(usuariosMapeados);
+      const usuariosOrdenados = filtrosConsulta.az
+        ? [...usuariosMapeados].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base" }))
+        : usuariosMapeados;
+
+      setListaUsuarios(usuariosOrdenados);
 
       setFeedback({
-        tipo: usuariosMapeados.length > 0 ? "sucesso" : "info",
+        tipo: usuariosOrdenados.length > 0 ? "sucesso" : "info",
         texto: mostrarResumoFiltros
-          ? `${usuariosMapeados.length} cadastro(s) encontrado(s).`
-          : usuariosMapeados.length > 0
-            ? `${usuariosMapeados.length} cadastro(s) encontrado(s) para a consulta atual.`
+          ? `${usuariosOrdenados.length} cadastro(s) encontrado(s).`
+          : usuariosOrdenados.length > 0
+            ? `${usuariosOrdenados.length} cadastro(s) encontrado(s) para a consulta atual.`
             : "Nenhum cadastro encontrado para os filtros aplicados.",
       });
     } catch (error) {
@@ -461,6 +470,9 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario, onA
   }
 
   async function exportarUsuarios() {
+    const confirmou = window.confirm("Tem certeza que deseja exportar o relatório consolidado com chefe da família, membros, vulnerabilidades e prioridades de evacuação?");
+    if (!confirmou) return;
+
     setExportando(true);
     setFeedback({ tipo: "info", texto: "Gerando relatório consolidado. Aguarde..." });
 

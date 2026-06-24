@@ -15,6 +15,7 @@ export default function IdentificacaoGestor({ onVoltar, onIdentificado }: Identi
   const [feedback, setFeedback] = useState<{ tipo: "erro" | "sucesso"; texto: string } | null>(null);
 
   const lidarComEntrada = () => {
+    // O gestor também precisa ser identificado para assinar ações de edição e arquivamento.
     setFeedback(null);
 
     try {

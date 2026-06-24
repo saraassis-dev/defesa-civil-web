@@ -14,6 +14,7 @@ type FilaOfflineProps = {
 };
 
 function formatarData(valor?: string) {
+  // Datas da fila podem vir de gravação local, erro ou sincronização.
   if (!valor) return "Sem data";
 
   const data = new Date(valor);
@@ -55,6 +56,7 @@ export default function FilaOffline({ onVoltar, onNovoCadastro }: FilaOfflinePro
   }), [pendentes.length, sincronizados.length, comErro.length]);
 
   function atualizarTela() {
+    // A tela lê diretamente do armazenamento local usado pela fila offline.
     setPendentes(OfflineService.obterPendentes());
     setSincronizados(OfflineService.obterSincronizados());
     setComErro(OfflineService.obterComErro());
@@ -77,6 +79,7 @@ export default function FilaOffline({ onVoltar, onNovoCadastro }: FilaOfflinePro
   }, []);
 
   async function sincronizarAgora() {
+    // Sincronização manual reaproveita a mesma rotina automática do serviço offline.
     setSincronizando(true);
 
     try {

@@ -893,7 +893,7 @@ async function updateRows(client: any, table: string, match: Row, values: Row, a
 }
 
 async function updateRowsWithOptionalColumns(client: any, table: string, match: Row, values: Row, action: string, optionalColumns: string[]): Promise<void> {
-  // Ajuste atual: permite editar cadastros mesmo quando o Supabase ainda nao recebeu colunas opcionais novas.
+  // Permite editar cadastros mesmo quando o Supabase ainda não recebeu colunas opcionais novas.
   try {
     await updateRows(client, table, match, values, action);
   } catch (error) {
@@ -1050,7 +1050,7 @@ function toVulnerabilityRow(idPessoa: string | number, dto: VulnerabilityDto): R
     necessita_medicacao: Boolean(dto.necessitaMedicacao),
     medicacao: dto.medicacao ?? null,
     gestante: Boolean(dto.gestante),
-    // Ajuste atual: quando gestante/lactante for falso, o banco exige periodo nulo.
+    // Quando gestante/lactante for falso, o banco exige período nulo.
     periodo_gestacao: dto.gestante ? emptyToNull(dto.periodoGestacional) : null,
     lactante: Boolean(dto.lactante),
     periodo_amamentacao: dto.lactante ? emptyToNull(dto.periodoAmamentacao) : null
@@ -1108,7 +1108,7 @@ function groupDisabilitiesByPerson(rows: Row[]): Map<string, string> {
 }
 
 async function insertEnderecoRow(client: any, values: Row, action: string): Promise<Row> {
-  // Ajuste atual: evita falha em bancos que ainda nao aplicaram colunas opcionais novas.
+  // Evita falha em bancos que ainda não aplicaram colunas opcionais novas.
   return insertSingleWithOptionalColumns(client, TABLES.endereco, values, action, [
     'pais',
     'localizacao_manual',
@@ -1129,7 +1129,7 @@ async function insertPersonRow(client: any, values: Row, action: string): Promis
 }
 
 async function insertMoradiaRow(client: any, values: Row, action: string): Promise<Row> {
-  // Ajuste atual: evita falha em bancos que ainda nao aplicaram a coluna possui_veiculo.
+  // Evita falha em bancos que ainda não aplicaram a coluna possui_veiculo.
   try {
     return await insertSingle(client, TABLES.moradia, values, action);
   } catch (error) {

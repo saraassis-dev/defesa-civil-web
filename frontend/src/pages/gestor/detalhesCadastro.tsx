@@ -132,6 +132,7 @@ const VALORES_MEMBRO_VAZIOS = new Set([
   "baixa",
 ]);
 
+// Evita mostrar, no detalhe expandido, campos que não acrescentam informação real.
 function valorMembroPreenchido(value: unknown) {
   const texto = String(value ?? "").trim();
   if (!texto) return false;
@@ -151,6 +152,7 @@ function GrupoCamposMembro({
   titulo: string;
   campos: Array<{ label: string; value: string }>;
 }) {
+  // Cada grupo só aparece quando existe pelo menos um campo preenchido.
   const camposVisiveis = campos.filter((campo) => valorMembroPreenchido(campo.value));
   if (!camposVisiveis.length) return null;
 
@@ -183,6 +185,7 @@ function GaleriaFotos({
   vazio: string;
   alt: string;
 }) {
+  // A mesma galeria atende fotos da residência e fotos dos animais, mantendo navegação consistente.
   return (
     <div className="detalhes-galeria">
       {fotos.length ? (
@@ -228,7 +231,7 @@ function formatarValor(value: unknown, fallback = "Não informado") {
 }
 
 function formatarEndereco(familia: any) {
-  // Ajuste atual: monta o endereco exibido a partir do agregado real vindo do banco.
+  // Monta o endereço exibido a partir do agregado real vindo do banco.
   const endereco = familia.endereco ?? {};
   return [
     endereco.rua,
@@ -382,6 +385,7 @@ function calcularIdade(dataNascimento: unknown) {
 }
 
 function listarVulnerabilidades(pessoa: any) {
+  // A tela do gestor resume vulnerabilidades em termos úteis para decisão operacional.
   const vulnerabilidade = pessoa?.vulnerabilidade ?? {};
   const itens: string[] = [];
   const idade = Number.parseInt(calcularIdade(pessoa?.dataNascimento), 10);
@@ -451,7 +455,7 @@ function formatarGrauRisco(value: unknown) {
 }
 
 function primeiraFotoAnimal(animal: any) {
-  // Ajuste atual: aceita fotos vindas tanto do cadastro offline quanto do formato salvo no banco.
+  // Aceita fotos vindas tanto do cadastro offline quanto do formato salvo no banco.
   if (typeof animal.fotoUrl === "string" && animal.fotoUrl) return animal.fotoUrl;
   if (typeof animal.urlFoto === "string" && animal.urlFoto) return animal.urlFoto;
   if (typeof animal.foto === "string" && animal.foto) return animal.foto;
@@ -499,6 +503,7 @@ function juntarObservacoes(...valores: unknown[]) {
 }
 
 function mapearFamiliaParaCadastro(familia: any): Cadastro {
+  // Transforma a resposta da API em um modelo pronto para renderização da tela de detalhes.
   const responsavel = familia.responsavel ?? {};
   const vulnerabilidade = responsavel.vulnerabilidade ?? {};
   const prioridade = familia.prioridadeEvacuacao ?? "baixa";
@@ -719,7 +724,8 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onHis
 
   async function exportarCadastro() {
     if (processandoAcao) return;
-    const confirmou = window.confirm("Exportar relatorio individual deste cadastro com chefe da familia, membros, vulnerabilidades e prioridades de evacuacao?");
+    // A confirmação evita gerar arquivo por clique acidental.
+    const confirmou = window.confirm("Tem certeza que deseja exportar o relatório individual deste cadastro com chefe da família, membros, vulnerabilidades e prioridades de evacuação?");
     if (!confirmou) return;
 
     try {
@@ -813,7 +819,8 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onHis
 
                 <details className="familia-card-detalhes">
                   <summary>
-                    <span>Ver mais</span>
+                    <span className="familia-card-ver-mais">Ver mais</span>
+                    <span className="familia-card-ver-menos">Ver menos</span>
                   </summary>
 
                   <div className="familia-card-conteudo">

@@ -8,7 +8,7 @@
   padding: 20px;
   box-sizing: border-box;
   overflow: hidden;
-  /* MÁGICA: Elimina de vez qualquer barra de rolagem */
+  /* A tela inicial ocupa a janela inteira sem rolagem lateral ou vertical. */
   background:
     linear-gradient(rgba(247, 247, 246, 0.35), rgba(247, 247, 246, 0.35)),
     url("../assets/imagemFundoInicial.png") center / cover no-repeat;
@@ -36,7 +36,7 @@
   padding: 40px 30px;
 }
 
-/* NOVO: Container para centralizar perfeitamente a imagem unificada exportada do Figma */
+/* Centraliza a marca no topo do card de login. */
 .login-logo-container {
   display: flex;
   justify-content: center;
@@ -46,7 +46,7 @@
   margin-bottom: 40px; /* Espaço seguro até o campo de código */
 }
 
-/* NOVO: Define e blinda o tamanho da logo integrada sem distorcer o contorno do mapa */
+/* Mantém a proporção da logo dentro do espaço previsto no card. */
 .login-logo-nova {
   width: 280px; /* Tamanho ótimo para preencher o centro do topo do card */
   height: auto; /* Mantém a proporção exata do vetor com a tipografia */

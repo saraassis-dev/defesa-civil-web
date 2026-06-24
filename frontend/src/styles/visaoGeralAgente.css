@@ -221,7 +221,7 @@
   padding: 0;
 }
 
-/* ================= ESTRUTURA REVISADA DA TABELA DE RECENTES ================= */
+/* Estrutura da tabela de cadastros recentes. */
 
 .cadastros-recentes-card {
   background: #00336a;
@@ -229,7 +229,7 @@
   padding: 12px 20px 10px;
 }
 
-/* Controla o alinhamento das colunas de dados */
+/* Controla o alinhamento das colunas de dados. */
 .cadastros-grid {
   display: grid;
   grid-template-columns: 1.45fr 0.9fr 0.7fr 1.1fr 1fr;

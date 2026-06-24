@@ -1,4 +1,4 @@
-import logoCompleta from "../../../../assets/logooficial.svg"; // 1. Importa a nova logo unificada
+import logoCompleta from "../../../../assets/logooficial.svg";
 import "../../styles/telaInicial.css";
 
 type TelaInicialProps = {
@@ -11,20 +11,19 @@ export default function TelaInicial({ value, onChange, onEntrar }: TelaInicialPr
   return (
     <main className="tela-inicial">
       <section className="login-card" aria-labelledby="login-titulo">
-        
-        {/* 2. Substituímos as 3 tags soltas antigas por uma única div contendo a logo integrada */}
+        {/* Logo oficial exibida na entrada do perfil gestor. */}
         <div className="login-logo-container">
           <img className="login-logo-nova" src={logoCompleta} alt="Logo GeoRisco" />
         </div>
 
         <label className="codigo-field" htmlFor="codigo-acesso">
           <span id="login-titulo">Insira seu código:</span>
-          <input 
-            id="codigo-acesso" 
-            type="text" 
+          <input
+            id="codigo-acesso"
+            type="text"
             inputMode="numeric"
             maxLength={3}
-            placeholder="Ex: XXX" 
+            placeholder="Ex: XXX"
             value={value}
             onChange={onChange}
           />

@@ -1,9 +1,8 @@
-﻿import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { aplicarEstadoVisualCampos } from "../../helpers/camposVisuais.helper";
-import { formatarCep, formatarCpf, formatarDataNascimento, formatarMoedaRealInput, formatarTelefone, somenteDigitos } from "../../helpers/mascaras.helper";
+import { dataNascimentoParaISO, formatarCep, formatarCpf, formatarMoedaRealInput, formatarTelefone, somenteDigitos } from "../../helpers/mascaras.helper";
 import { normalizarTextoAoDigitar } from "../../helpers/texto.helper";
-import { useState } from "react";
-import { getCurrentLocation } from "../../helpers/geolocation.helper";
+import { getCurrentLocation, watchCurrentLocation, type GeolocationData } from "../../helpers/geolocation.helper";
 import "../../styles/cadastroNovo.css";
 import logoSecundaria from "../../../../assets/logosecundaria.svg";
 
@@ -16,7 +15,7 @@ type CadastroNovoProps = {
   onSalvarCadastro?: () => void;
 };
 
-// ALTERADO APENAS AQUI: Adaptação estrutural para a logo unificada global
+// Cabeçalho visual reutilizado nas etapas do cadastro do agente.
 function LogoTopo() {
   return (
     <div className="visao-agente-logo-container">
@@ -34,6 +33,7 @@ function formatCoordinate(value: number) {
 }
 
 function possuiCoordenadasValidas(coordenadas: any) {
+  // Latitude e longitude precisam existir e respeitar os limites geográficos aceitos.
   if (coordenadas?.latitude === null || coordenadas?.latitude === undefined || coordenadas?.latitude === "" ||
       coordenadas?.longitude === null || coordenadas?.longitude === undefined || coordenadas?.longitude === "") return false;
   const latitude = Number(coordenadas?.latitude);
@@ -52,6 +52,7 @@ function formatarEstado(valor: string) {
 }
 
 export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onProximo, onIrFotos, onSalvarCadastro }: CadastroNovoProps) {
+  const pararMonitoramentoGpsRef = useRef<(() => void) | null>(null);
   const [mensagemGps, setMensagemGps] = useState(
     possuiCoordenadasValidas(dados.endereco.coordenadas)
       ? "Localização sincronizada e pronta para o cadastro."
@@ -68,6 +69,12 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
   useEffect(() => {
     return aplicarEstadoVisualCampos(".cadastro-novo-page");
   }, [dados, modoManual, coordenadasManuais]);
+
+  useEffect(() => {
+    return () => {
+      pararMonitoramentoGpsRef.current?.();
+    };
+  }, []);
 
   const mudarCampoSubObjeto = (subObjeto: "endereco" | "responsavel" | "construcao" | "moradia", campo: string, valor: any) => {
     onAtualizarDados({
@@ -102,33 +109,55 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
     onIrFotos?.();
   }
 
+  function salvarLocalizacaoGps(location: GeolocationData) {
+    onAtualizarDados({
+      endereco: {
+        coordenadas: {
+          latitude: location.latitude,
+          longitude: location.longitude,
+          accuracy: location.accuracy,
+          capturadoEm: location.capturadoEm,
+          origem: location.origem
+        },
+        localizacaoManual: false,
+        justificativaLocalizacaoManual: null
+      }
+    });
+
+    setCoordenadasManuais({
+      latitude: String(location.latitude),
+      longitude: String(location.longitude),
+    });
+  }
+
+  function pararMonitoramentoGps() {
+    pararMonitoramentoGpsRef.current?.();
+    pararMonitoramentoGpsRef.current = null;
+  }
+
   async function sincronizarLocalizacao() {
     setCapturandoGps(true);
     setMensagemGps("Solicitando permissão e capturando coordenadas do GPS do dispositivo...");
 
     try {
+      // O helper centraliza permissão, cache e tratamento das APIs de geolocalização do navegador.
       const location = await getCurrentLocation({ allowCachedLocation: false });
 
-      onAtualizarDados({
-        endereco: {
-          ...dados.endereco,
-          coordenadas: {
-            latitude: location.latitude,
-            longitude: location.longitude,
-            accuracy: location.accuracy,
-            capturadoEm: location.capturadoEm,
-            origem: location.origem
-          },
-          localizacaoManual: false,
-          justificativaLocalizacaoManual: null
-        }
+      salvarLocalizacaoGps(location);
+      pararMonitoramentoGps();
+      pararMonitoramentoGpsRef.current = watchCurrentLocation({
+        minDistanceMeters: 2,
+        onLocationChange: (novaLocalizacao) => {
+          salvarLocalizacaoGps(novaLocalizacao);
+          setMensagemGps("GPS ativo: coordenadas atualizadas após deslocamento de pelo menos 2 metros.");
+          setErroGps(false);
+        },
+        onError: (mensagem) => {
+          setMensagemGps(`${mensagem} Se estiver sem sinal de GPS, insira as coordenadas manualmente.`);
+        },
       });
 
-      setCoordenadasManuais({
-        latitude: String(location.latitude),
-        longitude: String(location.longitude),
-      });
-      setMensagemGps("Coordenadas capturadas diretamente pelo GPS do dispositivo.");
+      setMensagemGps("Coordenadas capturadas. GPS ativo para atualizar quando houver deslocamento de 2 metros.");
       setErroGps(false);
       setModoManual(false);
     } catch (error) {
@@ -140,6 +169,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
   }
 
   function atualizarLocalizacaoManual(campo: "latitude" | "longitude", valor: string) {
+    pararMonitoramentoGps();
     const proximasCoordenadas = {
       ...coordenadasManuais,
       [campo]: valor,
@@ -201,7 +231,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
 
       <form className="cadastro-form" onSubmit={(e) => e.preventDefault()}>
 
-        {/* SEÇÃO 1: LOCALIZAÇÃO DA RESIDÊNCIA */}
+        {/* Campos de endereço, localização e condições da residência. */}
         <section className="cadastro-section">
           <h1>Localização da Residência</h1>
           <div className="cadastro-grid">
@@ -357,7 +387,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
           </div>
         </section>
 
-        {/* SEÇÃO 2: DADOS DO RESPONSÁVEL FAMILIAR */}
+        {/* Dados pessoais e operacionais do responsável familiar. */}
         <section className="cadastro-section">
           <h2>Responsável Familiar</h2>
           <div className="cadastro-grid">
@@ -402,12 +432,9 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
             <label className="cadastro-field">
               <span>Data de Nascimento <strong>*</strong><span className="cadastro-required-text">Campo obrigatório</span></span>
               <input
-                type="text"
-                inputMode="numeric"
-                maxLength={10}
-                value={formatarDataNascimento(dados.responsavel.dataNascimento)}
-                placeholder="dd/mm/aaaa"
-                onChange={(e) => mudarCampoSubObjeto("responsavel", "dataNascimento", formatarDataNascimento(e.target.value))}
+                type="date"
+                value={dataNascimentoParaISO(dados.responsavel.dataNascimento)}
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "dataNascimento", e.target.value)}
               />
             </label>
             <label className="cadastro-field meio telefone-field">

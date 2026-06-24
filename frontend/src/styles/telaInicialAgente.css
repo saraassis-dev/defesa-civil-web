@@ -29,7 +29,7 @@
   padding: 40px 24px;
 }
 
-/* NOVO: Container centralizado para a nova logo integrada do Figma */
+/* Centraliza a marca no topo do card de login do agente. */
 .agente-logo-container {
   display: flex;
   justify-content: center;
@@ -39,7 +39,7 @@
   margin-bottom: 45px; /* Mantém o bloco de código na altura planejada de ~380px */
 }
 
-/* NOVO: Controla e protege a proporção da logo única do agente */
+/* Mantém a proporção da logo dentro do espaço previsto no card. */
 .agente-logo-nova {
   width: 260px; /* Altere para mais ou menos se quiser ajustar o tamanho */
   height: auto;

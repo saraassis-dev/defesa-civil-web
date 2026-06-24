@@ -43,7 +43,7 @@ const portes = [
   { label: "Pequeno", value: "pequeno" },
   { label: "Médio", value: "medio" },
   { label: "Grande", value: "grande" },
-  // Ajuste atual: usa o mesmo literal aceito pelo backend e pelo banco.
+  // Usa o mesmo literal aceito pelo backend e pelo banco.
   { label: "Não se aplica", value: "nao_aplicavel" },
 ];
 

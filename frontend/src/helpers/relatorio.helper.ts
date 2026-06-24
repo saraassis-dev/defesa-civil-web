@@ -1,5 +1,6 @@
 import api from "../services/api";
 
+// Baixa o CSV gerado pelo backend sem trocar de página.
 export async function baixarRelatorioCsv(nomeArquivo = "relatorio-familias.csv", params: Record<string, any> = {}) {
   const resposta = await api.get("/relatorios/exportar", {
     params,

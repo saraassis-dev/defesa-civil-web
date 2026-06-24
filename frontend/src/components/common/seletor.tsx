@@ -11,6 +11,7 @@ type SeletorProps = {
   onChange?: (value: string) => void;
 };
 
+// Select controlado usado quando a tela precisa trabalhar só com o value da opção escolhida.
 export default function Seletor({ id, label, value, opcoes, onChange }: SeletorProps) {
   return (
     <label htmlFor={id}>

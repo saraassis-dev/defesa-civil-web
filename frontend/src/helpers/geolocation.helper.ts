@@ -120,7 +120,7 @@ function mapPositionToGeolocationData(position: GeolocationPosition): Geolocatio
 /**
  * Calcula a distancia aproximada entre duas coordenadas usando a formula de
  * Haversine. O monitoramento continuo usa essa distancia para disparar uma
- * atualizacao quando houver deslocamento relevante, por padrao a partir de 1m.
+ * atualizacao quando houver deslocamento relevante, por padrao a partir de 2m.
  */
 function calculateDistanceInMeters(origin: GeolocationData, destination: GeolocationData) {
   const earthRadiusInMeters = 6371000;
@@ -240,7 +240,7 @@ function watchFreshPosition(options: PositionOptions): Promise<GeolocationData> 
 export function watchCurrentLocation({
   onLocationChange,
   onError,
-  minDistanceMeters = 1,
+  minDistanceMeters = 2,
 }: WatchLocationOptions) {
   ensureGeolocationAvailable();
 

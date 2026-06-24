@@ -15,6 +15,7 @@ export default function IdentificacaoAgente({ onVoltar }: IdentificacaoAgentePro
   const [feedback, setFeedback] = useState<{ tipo: "erro" | "sucesso"; texto: string } | null>(null);
 
   const lidarComEntrada = () => {
+    // A identificação local alimenta os headers de auditoria enviados nas requisições.
     setFeedback(null);
 
     try {

@@ -22,7 +22,7 @@
   box-sizing: border-box;
 }
 
-/* NOVO: Reaproveita a estrutura flexível global para alinhar a logo unificada */
+/* Mantém a logo alinhada com o padrão visual das telas do agente. */
 .editar-animal-logo {
   order: 3;
   width: 120px;

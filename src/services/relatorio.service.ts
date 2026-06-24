@@ -35,6 +35,7 @@ type SectionRow = {
 };
 
 function generateIndividualReportCsv(family: FamilyAggregate): string {
+  // O relatório individual prioriza leitura operacional e minimiza dados sensíveis.
   const responsavel = family.responsavel;
   const pessoas = [responsavel, ...family.membros];
   const rows: unknown[][] = [];
@@ -97,6 +98,7 @@ function toReadableCsv(rows: unknown[][]): string {
 }
 
 function adicionarSecao(rows: unknown[][], titulo: string): void {
+  // A linha em branco ajuda Excel e Google Sheets a separar visualmente cada bloco.
   if (rows.length) rows.push([]);
   rows.push([titulo]);
 }
@@ -107,6 +109,7 @@ function adicionarTabela(rows: unknown[][], headers: string[], data: unknown[][]
 }
 
 function valorOuNaoInformado(value: unknown): string {
+  // Normaliza ausências comuns para não expor "null" ou "undefined" no CSV.
   if (value === null || value === undefined) return 'Nao informado';
   const text = String(value).trim();
   if (!text || text === 'null' || text === 'undefined') return 'Nao informado';
@@ -172,6 +175,7 @@ function temMobilidadeReduzida(valor: unknown): boolean {
 }
 
 function resumirVulnerabilidades(pessoa: { vulnerabilidade?: Record<string, any> }): string {
+  // Mostra apenas vulnerabilidades aplicáveis, sem lista longa de campos "Sim/Não".
   const vulnerabilidade = pessoa.vulnerabilidade ?? {};
   const itens = [
     temMobilidadeReduzida(vulnerabilidade.tipoMobilidade) ? formatarEnum(vulnerabilidade.tipoMobilidade) : '',
@@ -184,6 +188,7 @@ function resumirVulnerabilidades(pessoa: { vulnerabilidade?: Record<string, any>
 }
 
 function calcularPrioridadePessoa(pessoa: { dataNascimento?: string; vulnerabilidade?: Record<string, any> }): string {
+  // A prioridade combina idade e vulnerabilidades para orientar evacuação rápida.
   const vulnerabilidade = pessoa.vulnerabilidade ?? {};
   const idade = idadeNumero(pessoa.dataNascimento);
   if (vulnerabilidade.tipoMobilidade === 'acamado') return 'Alta';

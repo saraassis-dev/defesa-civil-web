@@ -29,6 +29,8 @@ type TelaAgente =
   | "fotos"
   | "filaOffline";
 
+// O cadastro percorre várias telas e cada etapa atualiza apenas uma parte do objeto.
+// Este merge preserva os blocos já preenchidos para evitar perda de dados entre etapas.
 function mesclarCadastroDados(base: any, novosDados: any = {}) {
   return {
     ...base,
@@ -67,6 +69,8 @@ function mesclarCadastroDados(base: any, novosDados: any = {}) {
   };
 }
 
+// Converte o agregado vindo da API para o mesmo formato usado pelo formulário.
+// A base completa protege a edição contra campos nulos ou ausentes no banco.
 function mapearFamiliaParaFormulario(familia: any, base: any) {
   const baseSegura = mesclarCadastroDados(criarCadastroVazio(), base);
   const familiaSegura = familia ?? {};
@@ -132,6 +136,7 @@ function mapearFamiliaParaFormulario(familia: any, base: any) {
   };
 }
 
+// O operador identificado no login simples acompanha criação e alteração de cadastros.
 function obterOperadorAuditoria() {
   return {
     operadorNome: localStorage.getItem("operador-nome") ?? "",
@@ -139,6 +144,8 @@ function obterOperadorAuditoria() {
   };
 }
 
+// Estrutura inicial compartilhada por criação e edição de cadastro.
+// Manter todos os blocos aqui evita telas em branco por acesso a campos indefinidos.
 function criarCadastroVazio() {
   const operador = obterOperadorAuditoria();
   return {
@@ -402,6 +409,7 @@ export default function App() {
 
   async function iniciarEdicaoGestor(id: string) {
     try {
+      // A edição sempre começa buscando a versão mais recente do cadastro no backend.
       const resposta = await api.get(`/familias/${id}`);
       const familia = resposta.data?.familia ?? resposta.data?.data ?? resposta.data;
       if (!familia) throw new Error("Resposta sem dados da família.");
@@ -634,7 +642,7 @@ export default function App() {
             setIndiceMembroEditando(null);
           }}
           onSelecionarUsuario={(id) => {
-            // Ajuste atual: guarda o id real da familia para buscar GET /familias/:id no detalhe.
+            // Guarda o id real da família para carregar os detalhes pelo endpoint de consulta.
             setCadastroGestorSelecionadoId(id);
             setOrigemDetalhesGestor("usuarios");
             setTela("detalhes");

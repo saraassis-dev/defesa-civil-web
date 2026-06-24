@@ -1,3 +1,4 @@
+/* Estilos da visualização detalhada de um cadastro no painel do gestor. */
 :root {
   --azul-principal: #00336a;
   --azul-claro: #c2cfdc;
@@ -533,7 +534,7 @@ img.animal-placeholder {
   flex: 0 0 220px;
   scroll-snap-align: start;
   padding: 0;
-  border: 2px solid transparent;
+  border: 0;
   border-radius: 8px;
   background: transparent;
   cursor: zoom-in;
@@ -546,7 +547,7 @@ img.animal-placeholder {
 }
 
 .detalhes-foto-botao.atual {
-  border-color: var(--azul-principal);
+  border-color: transparent;
 }
 
 .detalhes-galeria-controles {
@@ -676,6 +677,15 @@ img.animal-placeholder {
 
 .familia-card-detalhes summary::-webkit-details-marker {
   display: none;
+}
+
+.familia-card-ver-menos,
+.familia-card-detalhes[open] .familia-card-ver-mais {
+  display: none;
+}
+
+.familia-card-detalhes[open] .familia-card-ver-menos {
+  display: inline;
 }
 
 .familia-card-seta {

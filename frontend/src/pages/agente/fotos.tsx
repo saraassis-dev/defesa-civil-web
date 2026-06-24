@@ -54,7 +54,7 @@ const sinaisRisco = [
   "Tecnológico",
 ];
 
-// ALTERADO APENAS AQUI: Ajuste estrutural focado na logo unificada
+// Cabeçalho reutilizado nas etapas do cadastro do agente.
 function LogoTopo() {
   return (
     <div className="visao-agente-logo-container">
@@ -87,6 +87,7 @@ function gerarIdFoto() {
 }
 
 function normalizarFotosIniciais(fotosRecebidas: any[] = []): FotoLocal[] {
+  // Fotos podem vir do backend ou da fila offline; aqui deixamos todas no mesmo formato da tela.
   return fotosRecebidas.map((foto) => ({
     id: foto.id ?? gerarIdFoto(),
     tipo: foto.tipo ?? "outro",
@@ -97,7 +98,7 @@ function normalizarFotosIniciais(fotosRecebidas: any[] = []): FotoLocal[] {
 }
 
 function obterMensagemErroCadastro(erro: any) {
-  // Ajuste atual: erro 400 e validacao do backend, não instabilidade de rede.
+  // Quando o backend retorna detalhes de validação, mostramos tudo para orientar a correção do cadastro.
   const detalhes = erro?.response?.data?.detalhes;
   if (Array.isArray(detalhes) && detalhes.length > 0) {
     return detalhes.join("\n");
@@ -120,7 +121,7 @@ function obterOperadorAuditoria() {
 }
 
 function validarCamposObrigatoriosCadastro(dados: any) {
-  // Ajuste atual: permite navegar entre etapas e exige obrigatorios apenas ao concluir.
+  // A navegação entre etapas é livre; a exigência dos campos acontece somente no salvamento final.
   const camposFaltando: string[] = [];
 
   if (!dados.endereco?.coordenadas) camposFaltando.push("sincronizar ou inserir manualmente o GPS");
@@ -202,6 +203,7 @@ function normalizarTextoOpcional(valor: unknown) {
 }
 
 function normalizarCadastroParaEnvio(dados: any) {
+  // Antes de enviar ao backend, textos são padronizados e valores vazios viram null quando o banco espera ausência.
   return {
     ...dados,
     endereco: {
@@ -302,6 +304,7 @@ export default function Fotos({
   }, []);
 
   function prepararFotosParaPayload(listaFotos: FotoLocal[]) {
+    // O payload leva apenas os dados necessários para persistência, sem estado visual da tela.
     return listaFotos.map((foto) => ({
       tipo: foto.tipo,
       url: foto.url,
@@ -326,6 +329,7 @@ export default function Fotos({
   }
 
   function salvarPayloadNaFilaOffline(payloadFinal: any, mensagemSucesso: string) {
+    // Se a API não puder receber agora, o cadastro fica preparado para sincronizar depois.
     const erros = OfflineService.salvarNaFila(payloadFinal);
 
     if (erros.length > 0) {
@@ -379,6 +383,7 @@ export default function Fotos({
     try {
       pararCamera();
 
+      // Preferimos a câmera traseira no celular, mas aceitamos qualquer câmera disponível como fallback.
       let stream: MediaStream;
       try {
         stream = await navigator.mediaDevices.getUserMedia({
