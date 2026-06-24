@@ -88,8 +88,9 @@
 &nbsp;&nbsp;&nbsp;&nbsp;<a href="#c5-1-3">5.1.3. Testes de Integração de Endpoints</a><br>
 &nbsp;&nbsp;&nbsp;&nbsp;<a href="#c5-1-4">5.1.4. Evidências de Execução</a><br>
 &nbsp;&nbsp;<a href="#c5-2">5.2. Testes de usabilidade</a><br>
-&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c5-2-1">5.2.1. Relatório de testes de guerrilha</a><br>
-&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c5-2-2">5.2.2. Relatório de testes SUS</a>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c5-2-1">5.2.1. Relatório da primeira rodada dos testes de guerrilha</a><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c5-2-2">5.2.2. Relatório da segunda rodada de testes de guerrilha</a><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c5-2-3">5.2.3. Relatório de testes SUS (System Usability Scale)</a>
 
 </details>
 
@@ -4390,9 +4391,7 @@ Os testes foram realizados com cinco participantes, em ambiente acadêmico, util
 | Tarefa 3 | Suponha que você está revisitando uma família já cadastrada e percebeu que uma informação mudou. Use o sistema para encontrar esse cadastro, consultar os dados e editar uma informação. | US04 - Consulta de registros; US08 - Atualização de cadastro | Consulta, visualização, edição e salvamento |
 | Tarefa 4 | Suponha que você é uma gestora da Defesa Civil e precisa enviar os dados cadastrados para outra pessoa. Use o sistema para exportar um relatório com essas informações. | US10 - Geração e exportação de relatórios | Exportação de dados para relatório |
 
-#### <a name="c5-2-1-3"></a>5.2.1.3. Participantes
-
-
+#### 5.2.1.3. Participantes
 
 | Participante | Idade | Perfil declarado | Familiaridade observada |
 | --- | ---: | --- | --- |
@@ -4401,6 +4400,8 @@ Os testes foram realizados com cinco participantes, em ambiente acadêmico, util
 | Vinicius Correia Bonani | 19 | Estudante | Familiaridade geral com tecnologia |
 | Mariana Azevedo | 18 | Estudante | Familiaridade geral com tecnologia |
 | Kawã Bazante | 21 | Estudante de Engenharia da Computação | Familiaridade alta com tecnologia |
+
+<a href=" Acesse aqui a tabela completa dos testes de usabilidade" target="_blank"> Acesse a planilha do primeiro teste de usabilidade</a>
 
 #### <a name="c5-2-1-4"></a>5.2.1.4. Tarefa 1 - Cadastrar campos obrigatórios de uma residência
 
@@ -4507,7 +4508,7 @@ Os testes foram realizados com cinco participantes, em ambiente acadêmico, util
 
 ### <a name="c5-2-1-8"></a>5.2.1.8 Ocorrências identificadas e priorização das melhorias
 
-As ocorrências foram classificadas conforme a escala de severidade usada no modelo de avaliação: 0 - sem importância, 1 - cosmética, 2 - simples, 3 - grave e 4 - catastrófica.
+As ocorrências foram classificadas conforme a escala de severidade usada no modelo de avaliação: 1 - cosmética, 2 - simples, 3 - grave e 4 - catastrófica.
 
 | Prioridade | Severidade | Ocorrência identificada | Evidência nos testes | Melhoria proposta | Status |
 | ---: | ---: | --- | --- | --- | --- |
@@ -4571,6 +4572,8 @@ A segunda rodada de testes foi realizada com quatro participantes, em ambiente a
 | Nathiele Laisa | 18 | Estudante, T-26 | Familiaridade geral com tecnologia |
 | Vanessa Carli | 23 | Estudante, T-29 | Familiaridade geral com tecnologia |
 | Heloisa Kadota | 18 | Estudante, T-24 | Familiaridade geral com tecnologia |
+
+<a href="https://docs.google.com/spreadsheets/d/1bcDBr9WfG7wrtAF6P2QLBzITj0ltkbbQjhdVb7NyuiE/edit?usp=sharing" target="_blank"> Acesse a planilha do segundo teste de usabilidade</a>
 
 #### <a name="c5-2-2-4"></a>5.2.2.4. Tarefa 1 - Realizar o cadastro completo de uma família
 
@@ -4637,7 +4640,7 @@ A segunda rodada de testes foi realizada com quatro participantes, em ambiente a
 
 ### <a name="c5-2-2-7"></a>5.2.2.7. Ocorrências identificadas e priorização das melhorias
 
-As ocorrências foram classificadas conforme a escala de severidade usada no modelo de avaliação: 0 - sem importância, 1 - cosmética, 2 - simples, 3 - grave e 4 - catastrófica.
+As ocorrências foram classificadas conforme a escala de severidade usada no modelo de avaliação: 0 - Sem Importância, 1 - cosmética, 2 - simples, 3 - grave e 4 - catastrófica.
 
 | Prioridade | Severidade | Ocorrência identificada | Evidência nos testes | Melhoria proposta | Status |
 | ---: | ---: | --- | --- | --- | --- |
@@ -4665,7 +4668,55 @@ Conclui-se que a aplicação avançou em clareza e confiabilidade nas iteraçõe
 
 ### <a name="c5-2-3"></a>5.2.3. Relatório de testes SUS (System Usability Scale)
 
-*Posicione aqui o relatório dos testes SUS realizados.*
+#### <a name="c5-2-3-1"></a>5.2.3.1. Contexto de aplicação
+
+Ao término da segunda rodada de testes de guerrilha, os quatro participantes responderam ao questionário SUS (System Usability Scale), instrumento padronizado de avaliação de usabilidade composto por dez afirmações em escala Likert de cinco pontos (1 - Discordo totalmente a 5 - Concordo totalmente). O SUS alterna afirmações positivas e negativas para reduzir viés de resposta, e seu resultado final é expresso em uma pontuação de 0 a 100 que permite classificar a usabilidade percebida do sistema.
+
+O questionário foi aplicado individualmente após a conclusão das tarefas, sem interferência dos facilitadores, para que as respostas refletissem a percepção acumulada de cada participante ao longo da sessão.
+
+#### <a name="c5-2-3-2"></a>5.2.3.2. Afirmações e respostas
+
+As dez afirmações do questionário seguem a estrutura original do SUS, adaptada para o contexto do GeoRisco. A tabela abaixo apresenta a distribuição das respostas dos quatro participantes para cada afirmação.
+
+| # | Afirmação | 1 - Discordo totalmente | 2 - Discordo parcialmente | 3 - Neutro | 4 - Concordo parcialmente | 5 - Concordo totalmente |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | Eu acredito que gostaria de utilizar o sistema GeoRisco com frequência no trabalho da Defesa Civil. | — | — | — | 2 | 2 |
+| 2 | Eu achei o sistema GeoRisco mais complexo do que o necessário. | 3 | 1 | — | — | — |
+| 3 | Eu achei o sistema GeoRisco fácil de usar. | — | — | — | 2 | 2 |
+| 4 | Eu acredito que precisaria de ajuda de uma pessoa com conhecimentos técnicos para utilizar o sistema GeoRisco. | 1 | 2 | — | 1 | — |
+| 5 | Eu achei que as funcionalidades do GeoRisco, como cadastro, consulta, edição e exportação, estão bem integradas. | — | — | — | 1 | 3 |
+| 6 | Eu achei que o sistema GeoRisco apresenta inconsistências durante o uso. | 3 | 1 | — | — | — |
+| 7 | Eu acredito que os usuários aprenderão a utilizar o sistema GeoRisco rapidamente. | — | — | — | 3 | 1 |
+| 8 | Eu achei o sistema GeoRisco confuso ou atrapalhado de usar. | 2 | 2 | — | — | — |
+| 9 | Eu me senti confiante ao utilizar o sistema GeoRisco. | — | 1 | — | — | 3 |
+| 10 | Eu precisei aprender muitas coisas novas antes de conseguir utilizar o sistema GeoRisco. | 3 | 1 | — | — | — |
+
+#### <a name="c5-2-3-3"></a>5.2.3.3. Cálculo do score SUS
+
+O score SUS é calculado a partir das contribuições individuais de cada afirmação: para itens positivos (ímpares), subtrai-se 1 do valor atribuído; para itens negativos (pares), subtrai-se o valor atribuído de 5. A soma das dez contribuições é multiplicada por 2,5, resultando em uma pontuação final entre 0 e 100.
+
+| # | Tipo | Média das respostas | Contribuição SUS |
+| ---: | --- | ---: | ---: |
+| 1 | Positivo | 4,50 | 3,50 |
+| 2 | Negativo | 1,25 | 3,75 |
+| 3 | Positivo | 4,50 | 3,50 |
+| 4 | Negativo | 2,25 | 2,75 |
+| 5 | Positivo | 4,75 | 3,75 |
+| 6 | Negativo | 1,25 | 3,75 |
+| 7 | Positivo | 4,25 | 3,25 |
+| 8 | Negativo | 1,50 | 3,50 |
+| 9 | Positivo | 4,25 | 3,25 |
+| 10 | Negativo | 1,25 | 3,75 |
+| | **Soma** | | **34,75** |
+| | **Score SUS (× 2,5)** | | **86,9** |
+
+#### <a name="c5-2-3-4"></a>5.2.3.4. Interpretação do resultado
+
+O score obtido de **86,9** situa o GeoRisco na faixa de classificação **"Ótimo"** pela escala de adjetivos de Bangor et al. (2009), que posiciona sistemas acima de 80,3 nessa categoria. Pela escala de percentis, esse resultado corresponde aproximadamente ao percentil 90, indicando que o sistema supera a percepção de usabilidade da grande maioria dos sistemas avaliados com o mesmo instrumento.
+
+Os itens com melhor desempenho foram os relacionados à integração das funcionalidades (Q5), à ausência de inconsistências percebidas (Q6) e à baixa complexidade desnecessária (Q2), todos com contribuição máxima ou próxima do teto. O item com menor contribuição foi a afirmação sobre necessidade de ajuda técnica (Q4), que obteve resposta mais distribuída entre os participantes, refletindo o perfil heterogêneo da amostra em relação à familiaridade com sistemas similares.
+
+De forma geral, os resultados do SUS corroboram as observações qualitativas da segunda rodada: o sistema é percebido como funcional, integrado e acessível, com pontos de atenção concentrados em fluxos específicos — especialmente o salvamento de edições e a visibilidade da captura de localização — que não comprometeram a percepção global de usabilidade, mas devem ser tratados nas próximas iterações para consolidar a experiência em campo.
 
 # <a name="c6"></a>6. Estudo de Mercado e Plano de Marketing 
 
