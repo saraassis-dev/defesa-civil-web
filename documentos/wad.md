@@ -4407,7 +4407,7 @@ Os testes tiveram como objetivo avaliar se os usuários conseguiam concluir tare
 
 Foi adotada a metodologia de teste de guerrilha, com sessões rápidas e observação direta. Os participantes receberam enunciados de tarefa sem instruções excessivamente guiadas, para que fosse possível identificar se o próprio sistema comunicava bem os caminhos esperados. Durante a execução, foram registradas ocorrências por etapa, resultado geral da tarefa e oportunidades de melhoria.
 
-### 5.2.1. Relatório dos testes de guerrilha
+### 5.2.1. Relatório da primeira rodada dos testes de guerrilha
 
 #### 5.2.1.1. Contexto de aplicação
 
@@ -4464,6 +4464,102 @@ Para preservar a privacidade dos participantes na documentação final, os regis
 | Kawã Bazante | Conseguiu com dificuldade | Entrou usando registro existente, não percebeu sozinho a obrigatoriedade da localização e selecionou a foto sem perceber claramente que era obrigatória. |
 
 **Síntese da tarefa:** a funcionalidade é executável, mas a interface ainda não comunica com clareza três pontos críticos do cadastro: forma de acesso, captura de localização e obrigatoriedade de foto. Esses pontos afetam diretamente o cadastro em campo e devem ser priorizados.
+
+### 5.2.2. Relatório da segunda rodada de testes de guerrilha
+
+#### 5.2.2.1. Contexto de aplicação
+
+A segunda rodada de testes foi realizada com quatro participantes, em ambiente acadêmico, utilizando uma versão atualizada do GeoRisco após os feedbacks identificados na primeira rodada. A amostra foi composta por estudantes com familiaridade geral com tecnologia, que não participaram diretamente da construção da interface.
+
+O objetivo desta rodada foi verificar se os fluxos principais do sistema estavam mais claros para os usuários, especialmente nas funcionalidades de cadastro completo de família, consulta e edição de informações e exportação de relatórios. Durante os testes, foram observadas as ações dos participantes, suas dificuldades e sugestões de melhoria.
+
+| Item                        | Descrição                                                                               |
+| --- | ----- |
+| Método                      | Teste de guerrilha com observação direta                                                |
+| Quantidade de participantes | 4 participantes                                                                         |
+| Perfil geral                | Estudantes entre 18 e 23 anos, com familiaridade geral com tecnologia                   |
+| Funcionalidades avaliadas   | Cadastro completo de família, consulta e edição de cadastro e exportação de relatório   |
+| Critério geral de análise   | Sucesso ou conseguiu com dificuldade, considerando as ocorrências registradas por etapa |
+
+#### 5.2.2.2. Relação entre tarefas, histórias e funcionalidades
+
+| Tarefa   | Enunciado aplicado                                                                                                                                                                        | História de usuário relacionada                                  | Funcionalidade avaliada                                                         |
+| -------- | --- | --- |--- |
+| Tarefa 1 | Suponha que você é um agente da Defesa Civil e precisa cadastrar uma nova família, incluindo os dados da residência e de seus moradores. Use o sistema para realizar o cadastro completo. | US01 - Cadastro de famílias em áreas de risco com geolocalização | Cadastro de residência, dados da família, localização e finalização do cadastro |
+| Tarefa 2 | Suponha que você está revisitando uma família já cadastrada e percebeu que uma informação mudou. Use o sistema para encontrar esse cadastro, consultar os dados e editar uma informação.  | US04 - Consulta de registros; US08 - Atualização de cadastro     | Consulta, visualização, edição e salvamento                                     |
+| Tarefa 3 | Suponha que você é uma gestora da Defesa Civil e precisa enviar os dados cadastrados de uma família para outra pessoa. Use o sistema para exportar um relatório com essas informações.    | US10 - Geração e exportação de relatórios                        | Exportação de dados para relatório                                              |
+
+#### 5.2.2.3. Participantes
+
+| Participante   | Idade | Perfil declarado | Familiaridade observada            |
+| --- | ----: | --- | -------- |
+| Julia Amanda   |    18 | Estudante, T-29  | Familiaridade geral com tecnologia |
+| Nathiele Laisa |    18 | Estudante, T-26  | Familiaridade geral com tecnologia |
+| Vanessa Carli  |    23 | Estudante, T-29  | Familiaridade geral com tecnologia |
+| Heloisa Kadota |    18 | Estudante, T-24  | Familiaridade geral com tecnologia |
+
+#### 5.2.2.4. Tarefa 1 - Realizar o cadastro de uma família
+
+**Critério de sucesso:** a tarefa seria considerada concluída quando o participante conseguisse acessar o perfil de agente, iniciar um novo cadastro, preencher os campos da residência e da família, capturar a localização e finalizar o cadastro.
+
+| Etapa | Resultado esperado                              |
+| ----- | ----------------------------------------------- |
+| 1     | Entrar no perfil de agente                      |
+| 2     | Iniciar novo cadastro                           |
+| 3     | Preencher os campos da residência               |
+| 4     | Preencher os campos da família e do responsável |
+| 5     | Capturar a localização                          |
+| 6     | Finalizar o cadastro                            |
+
+| Participante   | Resultado geral           | Principais observações         |
+| --- | --- | --- |
+| Julia Amanda   | Conseguiu com dificuldade | Acessou o perfil, iniciou o cadastro e preencheu os dados da residência e da família. Porém, não percebeu que precisava capturar a localização antes de avançar. Ao finalizar, observou que o cadastro não aparecia nos cadastros recentes. |
+| Nathiele Laisa | Sucesso                   | Conseguiu acessar o perfil, iniciar o cadastro, preencher os dados, capturar a localização e finalizar a tarefa sem dificuldades. Ao finalizar, observou que o cadastro não aparecia nos cadastros recentes.                                |
+| Vanessa Carli  | Sucesso                   | Realizou todas as etapas do cadastro sem dificuldades, incluindo o preenchimento dos dados e a captura da localização. Ao finalizar, observou que o cadastro não aparecia nos cadastros recentes.                                           |
+| Heloisa Kadota | Conseguiu com dificuldade | Preencheu os dados da residência e da família, mas não percebeu inicialmente que precisava capturar a localização antes de avançar. Ao finalizar, observou que o cadastro não aparecia nos cadastros recentes.                              |
+
+**Síntese da tarefa:** os participantes conseguiram realizar o preenchimento dos dados da residência e da família, demonstrando que o fluxo geral de cadastro está compreensível. Entretanto, a captura de localização ainda não está suficientemente visível para todos os usuários. Além disso, todos os participantes observaram que o cadastro concluído não aparecia nos cadastros recentes, o que pode gerar insegurança sobre o salvamento das informações e deve ser priorizado como melhoria.
+
+#### 5.2.2.5. Tarefa 2 - Consultar e editar cadastro existente
+
+**Critério de sucesso:** a tarefa seria considerada concluída quando o participante conseguisse acessar o perfil de gestor, selecionar um cadastro existente, encontrar o botão de editar, alterar uma informação e salvar as alterações.
+
+| Etapa | Resultado esperado              |
+| ----- | ------------------------------- |
+| 1     | Entrar no perfil de gestor      |
+| 2     | Clicar em um cadastro existente |
+| 3     | Encontrar o botão de editar     |
+| 4     | Alterar algum dado do cadastro  |
+| 5     | Salvar as alterações            |
+
+| Participante   | Resultado geral           | Principais observações                                                                                                              |
+| --- | ---- | ------ |
+| Julia Amanda   | Sucesso                   | Conseguiu acessar o perfil de gestor, selecionar um cadastro, editar uma informação e salvar as alterações sem dificuldades.        |
+| Nathiele Laisa | Sucesso                   | Concluiu todas as etapas sem problemas, mas sugeriu reposicionar o botão de salvar para deixá-lo mais visível durante a edição.     |
+| Vanessa Carli  | Conseguiu com dificuldade | Conseguiu acessar o cadastro, editar uma informação e salvar as alterações. Porém, não identificou de primeira o botão para salvar. |
+| Heloisa Kadota | Conseguiu com dificuldade | Conseguiu editar e salvar uma informação, mas não percebeu claramente que a alteração havia sido salva após clicar no botão.        |
+
+**Síntese da tarefa:** os participantes conseguiram consultar e editar cadastros existentes, indicando que as etapas de acesso, seleção e edição estão compreensíveis. As principais dificuldades ocorreram no salvamento das alterações, pois o botão não foi percebido imediatamente por todos os usuários e não houve um retorno suficientemente claro de que as informações foram salvas. Recomenda-se dar mais destaque ao botão de salvar e apresentar uma confirmação visual após a conclusão da ação.
+
+#### 5.2.2.6. Tarefa 3 - Exportar relatório
+
+**Critério de sucesso:** a tarefa seria considerada concluída quando o participante conseguisse acessar o perfil de gestor, selecionar um cadastro existente, encontrar o botão de exportação e visualizar o arquivo gerado.
+
+| Etapa | Resultado esperado                                 |
+| ----- | -------------------------------------------------- |
+| 1     | Entrar no perfil de gestor                         |
+| 2     | Clicar em um cadastro existente                    |
+| 3     | Apertar o botão de exportar                        |
+| 4     | Visualizar o arquivo com as informações exportadas |
+
+| Participante   | Resultado geral | Principais observações                                                                                                                      |
+| --- | --- | --- |
+| Julia Amanda   | Sucesso  | Conseguiu acessar o perfil de gestor, selecionar um cadastro, encontrar o botão de exportar e visualizar o arquivo gerado sem dificuldades. |
+| Nathiele Laisa | Sucesso | Realizou todas as etapas da exportação sem dificuldades.                                                                                    |
+| Vanessa Carli  | Sucesso | Encontrou o botão de exportar e conseguiu visualizar corretamente o arquivo com as informações exportadas.   |
+| Heloisa Kadota | Sucesso   | Concluiu todas as etapas da tarefa sem dificuldades.                                                                                        |
+
+**Síntese da tarefa:** a funcionalidade de exportação apresentou bom desempenho durante a segunda rodada de testes. Todos os participantes conseguiram acessar o perfil de gestor, selecionar um cadastro, localizar o botão de exportar e visualizar o arquivo gerado sem dificuldades relevantes. Dessa forma, não foram identificados problemas críticos nesse fluxo.
 
 
 ## 6.1 Resumo Executivo
