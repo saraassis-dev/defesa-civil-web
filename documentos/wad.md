@@ -4545,6 +4545,43 @@ Os testes foram realizados com cinco participantes, em ambiente acadêmico, util
 **Síntese da tarefa:** a exportação é localizável para a maioria dos participantes, mas falta clareza sobre o escopo do relatório. A interface precisa explicitar se o arquivo contém um cadastro específico, uma lista filtrada ou a base completa.
 
 
+### 5.2.1.8 Ocorrências identificadas e priorização das melhorias
+
+As ocorrências foram classificadas conforme a escala de severidade usada no modelo de avaliação: 0 - sem importância, 1 - cosmética, 2 - simples, 3 - grave e 4 - catastrófica.
+
+| Prioridade | Severidade | Ocorrência identificada | Evidência nos testes | Melhoria proposta | Status |
+| ---: | ---: | --- | --- | --- | --- |
+| 1 | 4 | Alterações de cadastro nem sempre eram persistidas ou apresentavam erro de conexão ao salvar. | Tarefa 3, participantes: Vinicius Correia Bonani, Mariana Azevedo e Kawã Bazante. | Revisar integração de salvamento, exibir erro específico, confirmar campos salvos e bloquear falsa sensação de sucesso. | Prioritária |
+| 2 | 3 | Captura de localização não foi percebida como etapa obrigatória. | Tarefa 1, participantes: Laura Faria Damasceno, Candido Luiz, Mariana Azevedo e Kawã Bazante. | Destacar botão de localização, mostrar estado “localização capturada” e sinalizar obrigatoriedade antes do envio. | Prioritária |
+| 3 | 3 | Foto da residência obrigatória não ficou clara. | Tarefa 1, participantes: Vinicius Correia Bonani, Mariana Azevedo e Kawã Bazante. | Indicar a foto como campo obrigatório, aproximar mensagem de erro do campo e exibir progresso de etapas obrigatórias. | Prioritária |
+| 4 | 3 | Forma de acesso por perfil/código/CPF gerou confusão. | Tarefa 1, participantes: Laura Faria Damasceno e Candido Luiz; Tarefa 4, Kawã Bazante decorou o código. | Melhorar textos de login, separar claramente perfil, CPF e código, e evitar que o usuário precise inferir credenciais. | Prioritária |
+| 5 | 3 | Escopo da exportação não ficou claro. | Tarefa 4, participantes: Vinicius Correia Bonani e Kawã Bazante. | Exibir antes da exportação se o relatório é do cadastro selecionado, da lista filtrada ou de todos os registros. | Prioritária |
+| 6 | 2 | Botão de editar não foi encontrado imediatamente. | Tarefa 3, participantes: Mariana Azevedo e Kawã Bazante. | Reposicionar botão, usar ícone e rótulo mais evidentes e reforçar estado de hover/ação. | Recomendada |
+| 7 | 2 | Campo de data de nascimento não comunicava que aceitava digitação. | Tarefa 2, participante: Vinicius Correia Bonani. | Adicionar máscara, placeholder e opção visual de calendário sem impedir digitação. | Recomendada |
+| 8 | 2 | Botões de adicionar família, animal e foto geraram dúvida. | Tarefas 1 e 2, principalmente Vinicius Correia Bonani. | Padronizar rótulos de ação, agrupar botões por seção e inserir feedback após adicionar item. | Recomendada |
+| 9 | 2 | Ausência de feedback de sucesso ao finalizar cadastro. | Tarefa 1, participante: Vinicius Correia Bonani. | Exibir confirmação persistente após salvar, com resumo do cadastro e próximo passo. | Recomendada |
+| 10 | 2 | Termos como “composição familiar” e ícone de arquivar não ficaram autoexplicativos. | Tarefas 1 e 3. | Revisar microcopy e tooltips para termos menos usuais. | Recomendada |
+
+### 5.2.1.9 Melhorias priorizadas
+
+A partir da criticidade observada, as melhorias mais importantes para a próxima iteração são:
+
+1. Garantir salvamento confiável na edição de cadastro, com validação de persistência e mensagem clara de sucesso ou falha.
+2. Tornar a captura de localização e a foto da residência visualmente obrigatórias antes da tentativa de envio.
+3. Reescrever o fluxo de acesso para reduzir dúvidas sobre perfil, CPF, código e senha.
+4. Explicitar o escopo da exportação de relatório antes da geração do arquivo.
+5. Melhorar a descoberta dos botões de editar, adicionar item e anexar foto.
+6. Inserir feedback visual consistente após ações críticas, como cadastro salvo, localização capturada, foto anexada e relatório exportado.
+
+### 5.2.1.9.1 Conclusão dos testes de usabilidade
+
+Os testes demonstraram que as principais funcionalidades do GeoRisco são compreensíveis e executáveis, especialmente o cadastro de responsável familiar e a exportação para participantes que conseguiram abrir o arquivo. Contudo, os registros também evidenciaram pontos de atrito que podem comprometer o uso em campo: campos obrigatórios pouco evidentes, feedback insuficiente, dúvidas no acesso por perfil e falhas ou incertezas no salvamento de edições.
+
+A tarefa com maior risco operacional foi a consulta e edição de cadastro existente, pois envolve atualização de dados sensíveis e apresentou ocorrências relacionadas à persistência das alterações. Em seguida, o cadastro de residência exige atenção por depender de localização e foto, duas informações essenciais para a Defesa Civil e que nem todos os participantes perceberam como obrigatórias.
+
+Conclui-se que a aplicação possui uma base funcional adequada, mas deve priorizar refinamentos de clareza, feedback e confiabilidade nas ações críticas. Essas melhorias aumentam a segurança do usuário, reduzem erros durante o cadastro e aproximam o GeoRisco das necessidades reais de agentes de campo e gestores.
+
+
 ### 5.2.2. Relatório da segunda rodada de testes de guerrilha
 
 #### 5.2.2.1. Contexto de aplicação
