@@ -68,7 +68,7 @@
   width: 100%;
   height: 55px;
   /* Altura mais confortável para inputs de sistema */
-  background: #c2cfdc;
+  background: var(--campo-preenchido);
   border: 2px solid #00336a;
   border-radius: 8px;
   color: #000000;
@@ -76,6 +76,13 @@
   font-size: 20px;
   font-weight: 400;
   box-sizing: border-box;
+}
+
+.codigo-field input::placeholder {
+  color: var(--campo-vazio);
+  opacity: 1;
+  font-style: italic;
+  font-weight: 400;
 }
 
 .entrar-button {

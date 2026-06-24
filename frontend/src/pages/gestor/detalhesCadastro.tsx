@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import iconeLogo from "../../assets/iconeLogoBranco.svg";
+import logoSecundaria from "../../../../assets/logosecundaria.svg";
+import { formatarMoedaReal } from "../../helpers/mascaras.helper";
 import { baixarRelatorioCsv } from "../../helpers/relatorio.helper";
 import api from "../../services/api";
 import "../../styles/detalhesCadastro.css";
@@ -168,6 +169,7 @@ function GaleriaFotos({
   indice,
   onAnterior,
   onProxima,
+  onAbrirFoto,
   className,
   vazio,
   alt,
@@ -176,6 +178,7 @@ function GaleriaFotos({
   indice: number;
   onAnterior: () => void;
   onProxima: () => void;
+  onAbrirFoto?: (url: string) => void;
   className: string;
   vazio: string;
   alt: string;
@@ -185,7 +188,9 @@ function GaleriaFotos({
   return (
     <div className="detalhes-galeria">
       {fotoAtual ? (
-        <img className={className} src={fotoAtual.url} alt={alt} />
+        <button className="detalhes-foto-botao" type="button" onClick={() => onAbrirFoto?.(fotoAtual.url)} aria-label="Abrir foto em tela cheia">
+          <img className={className} src={fotoAtual.url} alt={alt} />
+        </button>
       ) : (
         <div className={className}>{vazio}</div>
       )}
@@ -349,6 +354,11 @@ function formatarEnum(value: unknown) {
   const chave = String(value).trim().toLowerCase();
   if (rotulos[chave]) return rotulos[chave];
   return chave.replace(/_/g, " ").replace(/(^|\s)\S/g, (letra) => letra.toUpperCase());
+}
+
+function formatarOutro(rotulo: string, detalhe: unknown) {
+  const texto = String(detalhe ?? "").trim();
+  return texto ? `${rotulo}: ${texto}` : rotulo;
 }
 
 function calcularIdade(dataNascimento: unknown) {
@@ -523,7 +533,9 @@ function mapearFamiliaParaCadastro(familia: any): Cadastro {
     possuiVeiculo: moradia.possuiVeiculo === null || moradia.possuiVeiculo === undefined ? "Não informado" : moradia.possuiVeiculo ? "Sim" : "Não",
     condicaoOcupacao: formatarEnum(construcao.condicaoOcupacao),
     tempoResidencia: formatarValor(construcao.tempoResidencia),
-    tipoConstrucao: formatarEnum(construcao.tipoConstrucao),
+    tipoConstrucao: construcao.tipoConstrucao === "outro"
+      ? formatarOutro("Outro", construcao.tipoConstrucaoOutro ?? construcao.tipo_construcao_outro)
+      : formatarEnum(construcao.tipoConstrucao),
     numeroPavimentos: formatarValor(construcao.numeroPavimentos),
     usoImovel: formatarEnum(construcao.usoImovel),
     grauRisco: formatarGrauRisco(grauRiscoOriginal),
@@ -536,7 +548,7 @@ function mapearFamiliaParaCadastro(familia: any): Cadastro {
     nomeMae: formatarValor(responsavel.nomeMae),
     nomePai: formatarValor(responsavel.nomePai),
     sexo: formatarEnum(responsavel.sexo),
-    renda: formatarValor(responsavel.renda),
+    renda: formatarMoedaReal(responsavel.renda) || "Não informado",
     escolaridade: formatarEnum(responsavel.escolaridade),
     nis: formatarValor(responsavel.nis),
     statusVida: formatarEnum(responsavel.statusVida),
@@ -578,13 +590,15 @@ function mapearFamiliaParaCadastro(familia: any): Cadastro {
       nome: formatarValor(membro.nomeCompleto),
       nomeSocial: formatarValor(membro.nomeSocial),
       apelido: formatarValor(membro.apelido),
-      parentesco: formatarEnum(membro.parentesco),
+      parentesco: membro.parentesco === "outro_parente"
+        ? formatarOutro("Outro parente", membro.parentescoOutro ?? membro.parentesco_outro)
+        : formatarEnum(membro.parentesco),
       nascimento: formatarValor(membro.dataNascimento),
       idade: calcularIdade(membro.dataNascimento),
       documento: formatarValor(membro.cpf),
       sexo: formatarEnum(membro.sexo),
       escolaridade: formatarEnum(membro.escolaridade),
-      renda: formatarValor(membro.renda),
+      renda: formatarMoedaReal(membro.renda) || "Não informado",
       statusVida: formatarEnum(membro.statusVida),
       mobilidade: formatarEnum(membro.vulnerabilidade?.tipoMobilidade),
       deficiencia: formatarEnum(membro.vulnerabilidade?.tipoDeficiencia),
@@ -617,6 +631,7 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onHis
   const [feedbackAcao, setFeedbackAcao] = useState<{ tipo: "info" | "sucesso" | "erro"; texto: string } | null>(null);
   const [indiceFotoResidencia, setIndiceFotoResidencia] = useState(0);
   const [indicesFotosAnimais, setIndicesFotosAnimais] = useState<Record<number, number>>({});
+  const [fotoAberta, setFotoAberta] = useState<string | null>(null);
 
   useEffect(() => {
     async function carregarDetalhes() {
@@ -696,6 +711,8 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onHis
 
   async function exportarCadastro() {
     if (processandoAcao) return;
+    const confirmou = window.confirm("Exportar relatorio individual deste cadastro com chefe da familia, membros, vulnerabilidades e prioridades de evacuacao?");
+    if (!confirmou) return;
 
     try {
       setProcessandoAcao("exportar");
@@ -717,10 +734,8 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onHis
           Voltar
         </button>
 
-        <div className="logo" aria-label="GeoRisc">
-          <span className="logo-geo">GEO</span>
-          <img className="logo-icon" src={iconeLogo} alt="" aria-hidden="true" />
-          <span className="logo-risc">RISC</span>
+        <div className="visao-agente-logo-container">
+          <img className="visao-agente-logo-nova" src={logoSecundaria} alt="GeoRisco" />
         </div>
       </header>
 
@@ -899,6 +914,7 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onHis
               indice={Math.min(indiceFotoResidencia, Math.max(cadastro.fotos.length - 1, 0))}
               onAnterior={() => setIndiceFotoResidencia((indice) => (indice - 1 + cadastro.fotos.length) % cadastro.fotos.length)}
               onProxima={() => setIndiceFotoResidencia((indice) => (indice + 1) % cadastro.fotos.length)}
+              onAbrirFoto={setFotoAberta}
               className="foto-placeholder"
               vazio="Nenhuma foto cadastrada"
               alt="Foto do cadastro"
@@ -930,6 +946,7 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onHis
                     ...indices,
                     [index]: ((indices[index] ?? 0) + 1) % animal.fotos.length,
                   }))}
+                  onAbrirFoto={setFotoAberta}
                   className="animal-placeholder"
                   vazio="Foto do animal"
                   alt={`Foto do animal: ${animal.especie}`}
@@ -963,6 +980,15 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onHis
           </button>
         )}
       </footer>
+
+      {fotoAberta ? (
+        <div className="foto-modal" role="dialog" aria-modal="true" aria-label="Foto em tela cheia">
+          <button className="foto-modal-fechar" type="button" onClick={() => setFotoAberta(null)} aria-label="Fechar foto">
+            x
+          </button>
+          <img src={fotoAberta} alt="Foto ampliada" />
+        </div>
+      ) : null}
     </div>
   );
 }

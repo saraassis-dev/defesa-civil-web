@@ -107,6 +107,24 @@
   margin-bottom: 18px;
 }
 
+.editar-animal-required,
+.editar-animal-required-text {
+  color: #e11111;
+  font-weight: 700;
+}
+
+.editar-animal-required-text {
+  font-size: 14px;
+  margin-left: 6px;
+}
+
+.editar-animal-field > span:has(.editar-animal-required-text) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
 .editar-animal-field input {
   width: 100%;
   height: 50px;
@@ -160,43 +178,17 @@
 
 .editar-animal-fotos-grid {
   display: grid;
-  grid-template-columns: 1fr 209px;
-  gap: 46px;
+  gap: 20px;
   align-items: start;
-  padding: 0 40px 0 100px;
+  justify-items: start;
+  padding: 0;
 }
 
 .editar-animal-captura {
   display: flex;
   flex-direction: column;
-  align-items: center;
-}
-
-.editar-animal-camera {
-  width: 130px;
-  height: 130px;
-  background: #c2cfdc;
-  border-radius: 8px;
-  display: grid;
-  place-items: center;
-  margin-bottom: 19px;
-  position: relative;
-}
-
-.editar-animal-camera::before {
-  content: "";
-  width: 52px;
-  height: 39px;
-  background: #00336a;
-  border-radius: var(--raio-caixa);
-}
-
-.editar-animal-camera span {
-  position: absolute;
-  width: 20px;
-  height: 20px;
-  border: 4px solid #c2cfdc;
-  border-radius: var(--raio-pilula);
+  align-items: flex-start;
+  gap: 4px;
 }
 
 .editar-animal-captura button,
@@ -208,19 +200,48 @@
   cursor: pointer;
 }
 
-.editar-animal-captura > button:first-of-type {
-  width: 330px;
-  height: 50px;
+.editar-animal-captura > button.editar-animal-tirar-foto {
+  width: 150px;
+  max-width: 100%;
+  aspect-ratio: 1;
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
   font-size: 16px;
-  font-weight: 600;
-  margin-bottom: 4px;
+  font-weight: 700;
+  margin-bottom: 0;
+  border-color: #004fa3;
+}
+
+.editar-animal-tirar-foto .camera-icon {
+  width: 52px;
+  height: 39px;
+  display: block;
+  flex: 0 0 auto;
+  background: #ffffff;
+  border-radius: var(--raio-caixa);
+  position: relative;
+}
+
+.editar-animal-tirar-foto .camera-icon::after {
+  content: "";
+  width: 18px;
+  height: 18px;
+  border: 3px solid #00336a;
+  border-radius: 50%;
+  position: absolute;
+  left: 14px;
+  top: 8px;
 }
 
 .editar-animal-captura .editar-animal-galeria {
   width: 180px;
   height: 40px;
-  background: #f7f7f6;
-  color: #004fa3;
+  background: #00336a;
+  color: #ffffff;
   border: 1px solid #004fa3;
   border-radius: var(--raio-caixa);
   font-size: 12px;
@@ -228,8 +249,9 @@
 }
 
 .editar-animal-preview {
-  width: 209px;
-  height: 209px;
+  width: 100%;
+  aspect-ratio: 1;
+  min-height: 160px;
   background: #d9d9d9;
   border-radius: 8px;
   display: flex;
@@ -293,11 +315,11 @@
 
   .editar-animal-fotos-grid {
     grid-template-columns: 1fr;
-    justify-items: center;
+    justify-items: stretch;
     padding: 0;
   }
 
-  .editar-animal-captura > button:first-of-type {
+  .editar-animal-captura > button.editar-animal-tirar-foto {
     width: 100%;
     min-width: 280px;
   }
@@ -341,7 +363,9 @@
 
 .editar-animal-preview-lista {
   display: grid;
-  gap: 14px;
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
 }
 
 .editar-animal-preview {
@@ -391,4 +415,113 @@
   font-size: 14px;
   font-weight: 700;
   margin: 8px 0 0;
+}
+
+.editar-animal-camera-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.82);
+}
+
+.editar-animal-camera-conteudo {
+  width: min(720px, 100%);
+  max-height: calc(100vh - 40px);
+  display: grid;
+  gap: 14px;
+  background: #00336a;
+  border-radius: 8px;
+  padding: 16px;
+  color: #ffffff;
+}
+
+.editar-animal-camera-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.editar-animal-camera-topo h2 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 20px;
+}
+
+.editar-animal-camera-topo button {
+  width: 40px;
+  height: 40px;
+  border: 1px solid #ffffff;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #00336a;
+  font-size: 22px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.editar-animal-camera-preview {
+  display: grid;
+  gap: 10px;
+}
+
+.editar-animal-camera-preview video {
+  width: 100%;
+  max-height: min(64vh, 520px);
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: #000000;
+  border-radius: 8px;
+}
+
+.editar-animal-camera-preview span,
+.editar-animal-camera-preview p {
+  margin: 0;
+  border-radius: 8px;
+  padding: 10px 12px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.editar-animal-camera-preview span {
+  background: #e8f0f8;
+  color: #00336a;
+}
+
+.editar-animal-camera-preview p {
+  background: #fbe7eb;
+  color: #b00020;
+}
+
+.editar-animal-camera-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 20px;
+}
+
+.editar-animal-camera-acoes button {
+  min-width: 160px;
+  height: 48px;
+  border: 1px solid #f1a36c;
+  border-radius: 8px;
+  background: #dc762f;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.editar-animal-camera-acoes button:first-child {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: #00336a;
+}
+
+.editar-animal-camera-acoes button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
 }

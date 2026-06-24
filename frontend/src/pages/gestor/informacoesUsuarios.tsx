@@ -1,7 +1,7 @@
 ﻿import { useState, useEffect } from "react";
 import filtroIcone from "../../assets/filtro.svg";
-import iconeLogo from "../../assets/iconeLogoBranco.svg";
 import pesquisarIcone from "../../assets/pesquisar.svg";
+import logoSecundaria from "../../../../assets/logosecundaria.svg";
 import { baixarRelatorioCsv } from "../../helpers/relatorio.helper";
 import api from "../../services/api";
 import "../../styles/informacoesUsuarios.css";
@@ -506,24 +506,18 @@ export default function InformacoesUsuarios({ onVoltar, onSelecionarUsuario, onA
           <img src={filtroIcone} alt="" aria-hidden="true" />
         </button>
 
-        {!apenasArquivados ? (
-          <button
-            className="usuarios-arquivados"
-            type="button"
-            onClick={onArquivados}
-            aria-label="Ver cadastros arquivados"
-            title="Arquivados"
-          >
-            <span className="usuarios-arquivados-icone" aria-hidden="true" />
-          </button>
-        ) : (
-          <span aria-hidden="true" />
-        )}
+        <button
+          className={`usuarios-arquivados ${apenasArquivados ? "ativo" : ""}`}
+          type="button"
+          onClick={onArquivados}
+          aria-label={apenasArquivados ? "Sair dos cadastros arquivados" : "Ver cadastros arquivados"}
+          title="Arquivados"
+        >
+          <span className="usuarios-arquivados-icone" aria-hidden="true" />
+        </button>
 
-        <div className="usuarios-logo" aria-label="GeoRisc">
-          <span className="usuarios-logo-geo">GEO</span>
-          <img className="usuarios-logo-icon" src={iconeLogo} alt="" aria-hidden="true" />
-          <span className="usuarios-logo-risc">RISC</span>
+        <div className="visao-agente-logo-container">
+          <img className="visao-agente-logo-nova" src={logoSecundaria} alt="GeoRisco" />
         </div>
       </header>
 

@@ -1,6 +1,7 @@
 ﻿import { useEffect } from "react";
 import { aplicarEstadoVisualCampos } from "../../helpers/camposVisuais.helper";
-import { formatarCep, formatarCpf, formatarDataNascimento, formatarTelefone, somenteDigitos } from "../../helpers/mascaras.helper";
+import { formatarCep, formatarCpf, formatarDataNascimento, formatarMoedaRealInput, formatarTelefone, somenteDigitos } from "../../helpers/mascaras.helper";
+import { normalizarTextoAoDigitar } from "../../helpers/texto.helper";
 import { useState } from "react";
 import { getCurrentLocation } from "../../helpers/geolocation.helper";
 import "../../styles/cadastroNovo.css";
@@ -12,6 +13,7 @@ type CadastroNovoProps = {
   onCancelar?: () => void;
   onProximo?: () => void;
   onIrFotos?: () => void;
+  onSalvarCadastro?: () => void;
 };
 
 // ALTERADO APENAS AQUI: Adaptação estrutural para a logo unificada global
@@ -40,13 +42,6 @@ function possuiCoordenadasValidas(coordenadas: any) {
     latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180;
 }
 
-function formatarRenda(valor: string) {
-  const limpo = valor.replace(/[^\d,]/g, "");
-  const [inteiro, decimal = ""] = limpo.split(",");
-  const temVirgula = limpo.includes(",");
-  return temVirgula ? `${inteiro},${decimal.slice(0, 2)}` : inteiro;
-}
-
 function formatarEstado(valor: string) {
   return valor
     .normalize("NFD")
@@ -56,7 +51,7 @@ function formatarEstado(valor: string) {
     .toUpperCase();
 }
 
-export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onProximo, onIrFotos }: CadastroNovoProps) {
+export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onProximo, onIrFotos, onSalvarCadastro }: CadastroNovoProps) {
   const [mensagemGps, setMensagemGps] = useState(
     possuiCoordenadasValidas(dados.endereco.coordenadas)
       ? "Localização sincronizada e pronta para o cadastro."
@@ -83,6 +78,10 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
     });
   };
 
+  const mudarCampoTexto = (subObjeto: "endereco" | "responsavel" | "construcao" | "moradia", campo: string, valor: string) => {
+    mudarCampoSubObjeto(subObjeto, campo, normalizarTextoAoDigitar(valor));
+  };
+
   const mudarCamposVulnerabilidade = (campos: Record<string, any>) => {
     onAtualizarDados({
       responsavel: {
@@ -96,22 +95,10 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
   };
 
   function avancarParaFamilia() {
-    if (!possuiCoordenadasValidas(dados.endereco.coordenadas)) {
-      setErroGps(true);
-      setMensagemGps("A localização é obrigatória. Sincronize o GPS ou informe as coordenadas manualmente para continuar.");
-      document.querySelector(".cadastro-gps-card")?.scrollIntoView({ behavior: "smooth", block: "center" });
-      return;
-    }
     onProximo?.();
   }
 
   function irParaFotos() {
-    if (!possuiCoordenadasValidas(dados.endereco.coordenadas)) {
-      setErroGps(true);
-      setMensagemGps("A localização é obrigatória. Sincronize o GPS ou informe as coordenadas manualmente para continuar.");
-      document.querySelector(".cadastro-gps-card")?.scrollIntoView({ behavior: "smooth", block: "center" });
-      return;
-    }
     onIrFotos?.();
   }
 
@@ -207,7 +194,6 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
           <button type="button" onClick={irParaFotos}>Fotos</button>
         </nav>
         <div className="cadastro-topbar-actions">
-          <button className="cancelar" type="button" onClick={onCancelar}>Cancelar</button>
           <button type="button" onClick={onCancelar}>Voltar</button>
           <button type="button" onClick={avancarParaFamilia}>Avançar</button>
         </div>
@@ -225,7 +211,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
                 type="text"
                 value={dados.endereco.rua}
                 placeholder="Rua Vianas"
-                onChange={(e) => mudarCampoSubObjeto("endereco", "rua", e.target.value)}
+                onChange={(e) => mudarCampoTexto("endereco", "rua", e.target.value)}
               />
             </label>
             <label className="cadastro-field meio">
@@ -243,7 +229,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
                 type="text"
                 value={dados.endereco.complemento}
                 placeholder="Casa 2"
-                onChange={(e) => mudarCampoSubObjeto("endereco", "complemento", e.target.value)}
+                onChange={(e) => mudarCampoTexto("endereco", "complemento", e.target.value)}
               />
             </label>
             <label className="cadastro-field">
@@ -252,7 +238,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
                 type="text"
                 value={dados.endereco.bairro}
                 placeholder="Vianas"
-                onChange={(e) => mudarCampoSubObjeto("endereco", "bairro", e.target.value)}
+                onChange={(e) => mudarCampoTexto("endereco", "bairro", e.target.value)}
               />
             </label>
             <label className="cadastro-field">
@@ -261,7 +247,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
                 type="text"
                 value={dados.endereco.cidade}
                 placeholder="Santo André"
-                onChange={(e) => mudarCampoSubObjeto("endereco", "cidade", e.target.value)}
+                onChange={(e) => mudarCampoTexto("endereco", "cidade", e.target.value)}
               />
             </label>
             <label className="cadastro-field meio">
@@ -280,7 +266,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
                 type="text"
                 value={dados.endereco.pais}
                 placeholder="Brasil"
-                onChange={(e) => mudarCampoSubObjeto("endereco", "pais", e.target.value)}
+                onChange={(e) => mudarCampoTexto("endereco", "pais", e.target.value)}
               />
             </label>
             <label className="cadastro-field">
@@ -300,7 +286,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
                 type="text"
                 value={dados.endereco.referencia}
                 placeholder="Próximo à escola municipal"
-                onChange={(e) => mudarCampoSubObjeto("endereco", "referencia", e.target.value)}
+                onChange={(e) => mudarCampoTexto("endereco", "referencia", e.target.value)}
               />
             </label>
             <label className="cadastro-field">
@@ -323,14 +309,17 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
                 type="text"
                 value={dados.construcao.tempoResidencia}
                 placeholder="5 anos"
-                onChange={(e) => mudarCampoSubObjeto("construcao", "tempoResidencia", e.target.value)}
+                onChange={(e) => mudarCampoTexto("construcao", "tempoResidencia", e.target.value)}
               />
             </label>
             <label className="cadastro-field">
               <span>Tipo de Construção <strong>*</strong><span className="cadastro-required-text">Campo obrigatório</span></span>
               <select
                 value={dados.construcao.tipoConstrucao}
-                onChange={(e) => mudarCampoSubObjeto("construcao", "tipoConstrucao", e.target.value)}
+                onChange={(e) => {
+                  mudarCampoSubObjeto("construcao", "tipoConstrucao", e.target.value);
+                  if (e.target.value !== "outro") mudarCampoSubObjeto("construcao", "tipoConstrucaoOutro", "");
+                }}
               >
                 <option value="">Selecione</option>
                 <option value="alvenaria">Alvenaria</option>
@@ -340,6 +329,17 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
                 <option value="outro">Outro</option>
               </select>
             </label>
+            {dados.construcao.tipoConstrucao === "outro" ? (
+              <label className="cadastro-field">
+                <span>Descreva o tipo de construção</span>
+                <input
+                  type="text"
+                  value={dados.construcao.tipoConstrucaoOutro ?? ""}
+                  placeholder="Ex: Taipa"
+                  onChange={(e) => mudarCampoTexto("construcao", "tipoConstrucaoOutro", e.target.value)}
+                />
+              </label>
+            ) : null}
             <label className="cadastro-field">
               <span>Possui veículo?</span>
               <select
@@ -367,7 +367,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
                 type="text"
                 value={dados.responsavel.nomeCompleto}
                 placeholder="Maria Silva Santos"
-                onChange={(e) => mudarCampoSubObjeto("responsavel", "nomeCompleto", e.target.value)}
+                onChange={(e) => mudarCampoTexto("responsavel", "nomeCompleto", e.target.value)}
               />
             </label>
             <label className="cadastro-field">
@@ -376,7 +376,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
                 type="text"
                 value={dados.responsavel.nomeSocial}
                 placeholder="Maria"
-                onChange={(e) => mudarCampoSubObjeto("responsavel", "nomeSocial", e.target.value)}
+                onChange={(e) => mudarCampoTexto("responsavel", "nomeSocial", e.target.value)}
               />
             </label>
             <label className="cadastro-field">
@@ -385,7 +385,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
                 type="text"
                 value={dados.responsavel.apelido ?? ""}
                 placeholder="Maria"
-                onChange={(e) => mudarCampoSubObjeto("responsavel", "apelido", e.target.value)}
+                onChange={(e) => mudarCampoTexto("responsavel", "apelido", e.target.value)}
               />
             </label>
             <label className="cadastro-field">
@@ -457,13 +457,13 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               </select>
             </label>
             <label className="cadastro-field">
-              <span>Renda Bruta Mensal (R$)</span>
+              <span>Renda Bruta Mensal</span>
               <input
                 type="text"
                 inputMode="decimal"
-                value={dados.responsavel.renda}
-                placeholder="2500,00"
-                onChange={(e) => mudarCampoSubObjeto("responsavel", "renda", formatarRenda(e.target.value))}
+                value={formatarMoedaRealInput(dados.responsavel.renda)}
+                placeholder="R$ 0,00"
+                onChange={(e) => mudarCampoSubObjeto("responsavel", "renda", formatarMoedaRealInput(e.target.value))}
               />
             </label>
             <label className="cadastro-field">
@@ -472,7 +472,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
                 type="text"
                 value={dados.responsavel.nomeMae}
                 placeholder="Ana Silva Santos"
-                onChange={(e) => mudarCampoSubObjeto("responsavel", "nomeMae", e.target.value)}
+                onChange={(e) => mudarCampoTexto("responsavel", "nomeMae", e.target.value)}
               />
             </label>
             <label className="cadastro-field">
@@ -481,7 +481,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
                 type="text"
                 value={dados.responsavel.nomePai}
                 placeholder="José Silva Santos"
-                onChange={(e) => mudarCampoSubObjeto("responsavel", "nomePai", e.target.value)}
+                onChange={(e) => mudarCampoTexto("responsavel", "nomePai", e.target.value)}
               />
             </label>
             <label className="cadastro-field">
@@ -584,7 +584,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
                   type="text"
                   value={dados.responsavel.vulnerabilidade?.periodoGestacional ?? ""}
                   placeholder="20 semanas"
-                  onChange={(e) => mudarCamposVulnerabilidade({ periodoGestacional: e.target.value })}
+                  onChange={(e) => mudarCamposVulnerabilidade({ periodoGestacional: normalizarTextoAoDigitar(e.target.value) })}
                 />
               </label>
             ) : null}
@@ -596,7 +596,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
                   type="text"
                   value={dados.responsavel.vulnerabilidade?.periodoAmamentacao ?? ""}
                   placeholder="3 meses"
-                  onChange={(e) => mudarCamposVulnerabilidade({ periodoAmamentacao: e.target.value })}
+                  onChange={(e) => mudarCamposVulnerabilidade({ periodoAmamentacao: normalizarTextoAoDigitar(e.target.value) })}
                 />
               </label>
             ) : null}
@@ -643,6 +643,7 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
           ) : null}
         </section>
       </form>
+      <button className="salvar-cadastro-fixo" type="button" onClick={onSalvarCadastro}>Salvar cadastro</button>
     </main>
   );
 }

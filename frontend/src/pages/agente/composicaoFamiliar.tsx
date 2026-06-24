@@ -8,6 +8,7 @@ type ComposicaoFamiliarProps = {
   onVoltar?: () => void;
   onCancelar?: () => void;
   onProximo?: () => void;
+  onSalvarCadastro?: () => void;
   onAdicionarMembro?: () => void;
   onEditarMembro?: (indice?: number) => void;
   onEditarAnimal?: (indice?: number) => void;
@@ -57,8 +58,8 @@ export default function ComposicaoFamiliar({
   dados,
   onAtualizarDados,
   onVoltar,
-  onCancelar,
   onProximo,
+  onSalvarCadastro,
   onAdicionarMembro,
   onEditarMembro,
   onEditarAnimal,
@@ -221,7 +222,6 @@ export default function ComposicaoFamiliar({
         </nav>
 
         <div className="cadastro-topbar-actions">
-          <button className="cancelar" type="button" onClick={onCancelar}>Cancelar</button>
           <button type="button" onClick={onVoltar}>Voltar</button>
           <button type="button" onClick={onProximo}>Avançar</button>
         </div>
@@ -404,7 +404,7 @@ export default function ComposicaoFamiliar({
           )}
         </div>
       </section>
-
+      <button className="salvar-cadastro-fixo" type="button" onClick={onSalvarCadastro}>Salvar cadastro</button>
     </main>
   );
 }

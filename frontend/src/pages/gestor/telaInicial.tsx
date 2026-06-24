@@ -22,7 +22,9 @@ export default function TelaInicial({ value, onChange, onEntrar }: TelaInicialPr
           <input 
             id="codigo-acesso" 
             type="text" 
-            placeholder="xxxxxxxxx" 
+            inputMode="numeric"
+            maxLength={3}
+            placeholder="Ex: 100 ou 001" 
             value={value}
             onChange={onChange}
           />

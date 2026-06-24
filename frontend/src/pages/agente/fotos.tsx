@@ -1,6 +1,7 @@
 ﻿import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { aplicarEstadoVisualCampos } from "../../helpers/camposVisuais.helper";
-import { dataNascimentoParaISO, dataNascimentoValida, formatarCep, formatarTelefone, limparCpf } from "../../helpers/mascaras.helper";
+import { dataNascimentoParaISO, dataNascimentoValida, formatarCep, formatarTelefone, limparCpf, moedaRealValida, normalizarMoedaRealParaNumero } from "../../helpers/mascaras.helper";
+import { normalizarTextoCapitalizado } from "../../helpers/texto.helper";
 import api from "../../services/api";
 import { OfflineService } from "../../services/offline.service";
 import "../../styles/fotos.css";
@@ -14,6 +15,8 @@ type FotosProps = {
   onVoltar?: () => void;
   onCancelar?: () => void;
   onIrResidencia?: () => void;
+  salvarSolicitado?: number;
+  onSalvarSolicitadoProcessado?: () => void;
   onConcluir?: () => void;
 };
 
@@ -164,13 +167,13 @@ function validarFormatosCadastro(dados: any) {
     erros.push("Email deve seguir o formato nome@email.com.");
   }
 
-  if (preenchido(responsavel.renda) && !rendaEmFormatoValido(responsavel.renda)) {
-    erros.push("Renda Bruta Mensal deve usar apenas números e vírgula para centavos. Exemplo: 1200,00.");
+  if (preenchido(responsavel.renda) && !moedaRealValida(responsavel.renda)) {
+    erros.push("Renda bruta mensal deve seguir o formato de real. Exemplo: R$ 1.200,00.");
   }
 
   (dados.membros ?? []).forEach((membro: any, index: number) => {
-    if (preenchido(membro.renda) && !rendaEmFormatoValido(membro.renda)) {
-      erros.push(`Renda do membro ${index + 1} deve usar apenas números e vírgula para centavos. Exemplo: 1200,00.`);
+    if (preenchido(membro.renda) && !moedaRealValida(membro.renda)) {
+      erros.push(`Renda do membro ${index + 1} deve seguir o formato de real. Exemplo: R$ 1.200,00.`);
     }
 
     if (preenchido(membro.cpf) && limparCpf(String(membro.cpf)).length !== 11) {
@@ -189,15 +192,13 @@ function preenchido(valor: unknown) {
   return String(valor ?? "").trim().length > 0;
 }
 
-function rendaEmFormatoValido(valor: unknown) {
-  if (typeof valor === "number") return Number.isFinite(valor);
-  return /^\d+(,\d{1,2})?$/.test(String(valor ?? "").trim());
+function normalizarRendaParaBanco(valor: unknown) {
+  return normalizarMoedaRealParaNumero(valor);
 }
 
-function normalizarRendaParaBanco(valor: unknown) {
-  if (!preenchido(valor)) return null;
-  if (typeof valor === "number") return valor;
-  return Number(String(valor).trim().replace(",", "."));
+function normalizarTextoOpcional(valor: unknown) {
+  const texto = normalizarTextoCapitalizado(valor);
+  return texto || null;
 }
 
 function normalizarCadastroParaEnvio(dados: any) {
@@ -205,21 +206,57 @@ function normalizarCadastroParaEnvio(dados: any) {
     ...dados,
     endereco: {
       ...(dados.endereco ?? {}),
+      rua: normalizarTextoOpcional(dados.endereco?.rua) || "",
+      bairro: normalizarTextoCapitalizado(dados.endereco?.bairro),
+      complemento: normalizarTextoOpcional(dados.endereco?.complemento),
+      cidade: normalizarTextoOpcional(dados.endereco?.cidade) || "",
+      pais: normalizarTextoOpcional(dados.endereco?.pais) || "",
+      referencia: normalizarTextoOpcional(dados.endereco?.referencia),
       cep: formatarCep(String(dados.endereco?.cep ?? "")),
+    },
+    construcao: {
+      ...(dados.construcao ?? {}),
+      tempoResidencia: normalizarTextoOpcional(dados.construcao?.tempoResidencia),
+      tipoConstrucaoOutro: dados.construcao?.tipoConstrucao === "outro"
+        ? normalizarTextoOpcional(dados.construcao?.tipoConstrucaoOutro)
+        : null,
     },
     responsavel: {
       ...(dados.responsavel ?? {}),
+      nomeCompleto: normalizarTextoCapitalizado(dados.responsavel?.nomeCompleto),
+      nomeSocial: normalizarTextoOpcional(dados.responsavel?.nomeSocial),
+      apelido: normalizarTextoOpcional(dados.responsavel?.apelido),
       cpf: limparCpf(String(dados.responsavel?.cpf ?? "")) || null,
       dataNascimento: dataNascimentoParaISO(String(dados.responsavel?.dataNascimento ?? "")),
       telefone: formatarTelefone(String(dados.responsavel?.telefone ?? "")),
       telefoneEmergencia: formatarTelefone(String(dados.responsavel?.telefoneEmergencia ?? "")),
       renda: normalizarRendaParaBanco(dados.responsavel?.renda),
+      nomePai: normalizarTextoOpcional(dados.responsavel?.nomePai),
+      nomeMae: normalizarTextoOpcional(dados.responsavel?.nomeMae),
+      vulnerabilidade: {
+        ...(dados.responsavel?.vulnerabilidade ?? {}),
+        periodoGestacional: normalizarTextoOpcional(dados.responsavel?.vulnerabilidade?.periodoGestacional),
+        periodoAmamentacao: normalizarTextoOpcional(dados.responsavel?.vulnerabilidade?.periodoAmamentacao),
+        observacao: normalizarTextoOpcional(dados.responsavel?.vulnerabilidade?.observacao),
+      },
     },
     membros: (dados.membros ?? []).map((membro: any) => ({
       ...membro,
+      nomeCompleto: normalizarTextoCapitalizado(membro.nomeCompleto),
+      nomeSocial: normalizarTextoOpcional(membro.nomeSocial),
+      apelido: normalizarTextoOpcional(membro.apelido),
+      parentescoOutro: membro.parentesco === "outro_parente" ? normalizarTextoOpcional(membro.parentescoOutro) : null,
       cpf: limparCpf(String(membro.cpf ?? "")) || null,
       dataNascimento: dataNascimentoParaISO(String(membro.dataNascimento ?? "")),
       renda: normalizarRendaParaBanco(membro.renda),
+      vulnerabilidade: {
+        ...(membro.vulnerabilidade ?? {}),
+        observacao: normalizarTextoOpcional(membro.vulnerabilidade?.observacao),
+      },
+    })),
+    animais: (dados.animais ?? []).map((animal: any) => ({
+      ...animal,
+      observacoes: normalizarTextoOpcional(animal.observacoes),
     })),
   };
 }
@@ -232,12 +269,19 @@ export default function Fotos({
   onVoltar,
   onCancelar,
   onIrResidencia,
+  salvarSolicitado = 0,
+  onSalvarSolicitadoProcessado,
   onConcluir,
 }: FotosProps) {
   const inputCameraRef = useRef<HTMLInputElement>(null);
   const inputGaleriaRef = useRef<HTMLInputElement>(null);
+  const videoCameraRef = useRef<HTMLVideoElement>(null);
+  const streamCameraRef = useRef<MediaStream | null>(null);
 
   const [enviando, setEnviando] = useState(false);
+  const [cameraAberta, setCameraAberta] = useState(false);
+  const [abrindoCamera, setAbrindoCamera] = useState(false);
+  const [erroCamera, setErroCamera] = useState("");
   const [observacoes, setObservacoes] = useState("");
   const [sinaisSelecionados, setSinaisSelecionados] = useState<string[]>([]);
   const [tipoFotoSelecionado, setTipoFotoSelecionado] =
@@ -250,6 +294,12 @@ export default function Fotos({
   useEffect(() => {
     return aplicarEstadoVisualCampos(".fotos-page");
   }, [tipoFotoSelecionado, observacoes]);
+
+  useEffect(() => {
+    return () => {
+      pararCamera();
+    };
+  }, []);
 
   function prepararFotosParaPayload(listaFotos: FotoLocal[]) {
     return listaFotos.map((foto) => ({
@@ -309,6 +359,96 @@ export default function Fotos({
     });
   };
 
+  function pararCamera() {
+    streamCameraRef.current?.getTracks().forEach((track) => track.stop());
+    streamCameraRef.current = null;
+  }
+
+  async function abrirCamera() {
+    setErroCamera("");
+    setCameraAberta(true);
+    setAbrindoCamera(true);
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setFeedbackFotos({ tipo: "erro", texto: "Este navegador não permite abrir a câmera diretamente. Tente acessar por HTTPS ou pelo celular." });
+      setErroCamera("Este navegador não permite abrir a câmera diretamente.");
+      setAbrindoCamera(false);
+      return;
+    }
+
+    try {
+      pararCamera();
+
+      let stream: MediaStream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: false,
+        });
+      } catch {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: false,
+        });
+      }
+
+      streamCameraRef.current = stream;
+
+      requestAnimationFrame(() => {
+        if (videoCameraRef.current) {
+          videoCameraRef.current.srcObject = stream;
+          void videoCameraRef.current.play();
+        }
+      });
+    } catch (error) {
+      console.error("Não foi possível abrir a câmera:", error);
+      setErroCamera("Não foi possível abrir a câmera. Verifique a permissão do navegador e se existe uma câmera disponível.");
+      setFeedbackFotos({ tipo: "erro", texto: "Não foi possível abrir a câmera. Autorize o uso da câmera no navegador." });
+    } finally {
+      setAbrindoCamera(false);
+    }
+  }
+
+  function fecharCamera() {
+    pararCamera();
+    setCameraAberta(false);
+    setErroCamera("");
+  }
+
+  function capturarFotoDaCamera() {
+    const video = videoCameraRef.current;
+    if (!video || video.videoWidth === 0 || video.videoHeight === 0) {
+      setErroCamera("A câmera ainda está carregando. Aguarde a imagem aparecer antes de capturar.");
+      return;
+    }
+
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    const contexto = canvas.getContext("2d");
+    if (!contexto) {
+      setErroCamera("Não foi possível capturar a imagem da câmera.");
+      return;
+    }
+
+    contexto.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    const novaFoto: FotoLocal = {
+      id: gerarIdFoto(),
+      tipo: tipoFotoSelecionado,
+      nomeArquivo: `foto-camera-${new Date().toISOString().replace(/[:.]/g, "-")}.jpg`,
+      url: canvas.toDataURL("image/jpeg", 0.92),
+      anexadaEm: new Date().toISOString(),
+    };
+
+    const fotosAtualizadas = [...fotos, novaFoto];
+    setFotos(fotosAtualizadas);
+    salvarFotosNoCadastro(fotosAtualizadas);
+    setFeedbackFotos({ tipo: "sucesso", texto: "Foto capturada pela câmera com sucesso." });
+    fecharCamera();
+  }
+
   async function lidarComSelecaoDeArquivos(
     event: ChangeEvent<HTMLInputElement>
   ) {
@@ -362,29 +502,31 @@ export default function Fotos({
     });
   }
 
+  function montarMensagemValidacao(camposFaltando: string[], errosFormato: string[]) {
+    const partes = ["Não foi possível salvar o cadastro ainda."];
+
+    if (camposFaltando.length > 0) {
+      partes.push(`Campos obrigatórios faltando: ${camposFaltando.join("; ")}.`);
+    }
+
+    if (errosFormato.length > 0) {
+      partes.push(`Campos preenchidos de forma inválida: ${errosFormato.join(" ")}`);
+    }
+
+    return partes.join(" ");
+  }
+
   const lidarComConclusao = async () => {
     const camposFaltando = validarCamposObrigatoriosCadastro(dados);
-    if (camposFaltando.length > 0) {
-      setFeedbackFotos({
-        tipo: "erro",
-        texto: `Preencha os campos obrigatórios antes de concluir: ${camposFaltando.join(", ")}.`,
-      });
-      return;
-    }
-
-    const errosFormato = validarFormatosCadastro(dados);
-    if (errosFormato.length > 0) {
-      setFeedbackFotos({
-        tipo: "erro",
-        texto: `Corrija os campos fora do formato antes de concluir: ${errosFormato.join(" ")}`,
-      });
-      return;
-    }
-
     if (modo !== "editar" && fotos.length === 0) {
+      camposFaltando.push("ao menos uma foto da residência ou do entorno");
+    }
+    const errosFormato = validarFormatosCadastro(dados);
+
+    if (camposFaltando.length > 0 || errosFormato.length > 0) {
       setFeedbackFotos({
         tipo: "erro",
-        texto: "Anexe ao menos uma foto da residência ou do entorno antes de concluir.",
+        texto: montarMensagemValidacao(camposFaltando, errosFormato),
       });
       return;
     }
@@ -513,6 +655,12 @@ export default function Fotos({
     }
   };
 
+  useEffect(() => {
+    if (!salvarSolicitado) return;
+    onSalvarSolicitadoProcessado?.();
+    void lidarComConclusao();
+  }, [salvarSolicitado]);
+
   return (
     <main className="fotos-page">
       <header className="fotos-topbar cadastro-fluxo-topbar">
@@ -533,11 +681,7 @@ export default function Fotos({
         </nav>
 
         <div className="cadastro-topbar-actions">
-          <button className="cancelar" type="button" onClick={onCancelar} disabled={enviando}>Cancelar</button>
           <button type="button" onClick={onVoltar} disabled={enviando}>Voltar</button>
-          <button type="button" onClick={lidarComConclusao} disabled={enviando}>
-            Avançar
-          </button>
         </div>
       </header>
 
@@ -567,9 +711,8 @@ export default function Fotos({
           ref={inputCameraRef}
           className="fotos-input-arquivo"
           type="file"
-          accept="image/jpeg,image/png"
+          accept="image/*"
           capture="environment"
-          multiple
           onChange={lidarComSelecaoDeArquivos}
         />
 
@@ -586,10 +729,11 @@ export default function Fotos({
           <button
             className="tirar-foto-button"
             type="button"
-            onClick={() => inputCameraRef.current?.click()}
+            onClick={abrirCamera}
+            disabled={abrindoCamera}
           >
             <span className="camera-icon" aria-hidden="true" />
-            Tirar Foto
+            {abrindoCamera ? "Abrindo..." : "Tirar Foto"}
           </button>
 
           <button
@@ -679,6 +823,36 @@ export default function Fotos({
         </label>
       </section>
 
+      <button className="salvar-cadastro-fixo" type="button" onClick={lidarComConclusao} disabled={enviando}>
+        {enviando ? "Salvando..." : "Salvar cadastro"}
+      </button>
+
+      {cameraAberta ? (
+        <div className="camera-modal" role="dialog" aria-modal="true" aria-label="Câmera para tirar foto">
+          <section className="camera-modal-conteudo">
+            <div className="camera-modal-topo">
+              <strong>Câmera</strong>
+              <button type="button" onClick={fecharCamera} aria-label="Fechar câmera">x</button>
+            </div>
+
+            <video
+              ref={videoCameraRef}
+              className="camera-video"
+              playsInline
+              muted
+              autoPlay
+            />
+
+            {abrindoCamera ? <p className="camera-status" role="status">Abrindo câmera e solicitando permissão...</p> : null}
+            {erroCamera ? <p className="camera-erro" role="alert">{erroCamera}</p> : null}
+
+            <div className="camera-modal-actions">
+              <button type="button" onClick={capturarFotoDaCamera} disabled={abrindoCamera}>Capturar foto</button>
+              <button type="button" className="secundario" onClick={fecharCamera}>Fechar</button>
+            </div>
+          </section>
+        </div>
+      ) : null}
     </main>
   );
 }

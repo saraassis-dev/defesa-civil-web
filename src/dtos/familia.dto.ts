@@ -169,6 +169,7 @@ export function toCreateFamilyDto(payload: Record<string, any>): CreateFamilyDto
       // Ajuste atual: somente tipoConstrucao vem obrigatorio do front; demais campos seguem defaults persistiveis.
       numeroPavimentos: payload.construcao.numeroPavimentos ?? payload.construcao.numero_pavimentos ?? '1',
       tipoConstrucao: payload.construcao.tipoConstrucao ?? payload.construcao.tipo_construcao,
+      tipoConstrucaoOutro: payload.construcao.tipoConstrucaoOutro ?? payload.construcao.tipo_construcao_outro ?? null,
       usoImovel: payload.construcao.usoImovel ?? payload.construcao.uso_imovel ?? 'residencial',
       condicaoOcupacao: payload.construcao.condicaoOcupacao || payload.construcao.condicao_ocupacao || 'proprio',
       tempoResidencia: payload.construcao.tempoResidencia ?? payload.construcao.tempo_residencia ?? null,
@@ -200,6 +201,7 @@ export function toCreateFamilyDto(payload: Record<string, any>): CreateFamilyDto
     membros: membros.map((membro: Record<string, any>) => ({
       ...normalizePerson(membro),
       parentesco: membro.parentesco,
+      parentescoOutro: membro.parentescoOutro ?? membro.parentesco_outro ?? null,
       situacaoOperacional: membro.situacaoOperacional ?? membro.situacao_operacional ?? 'presente',
       vulnerabilidade: normalizeIncomingVulnerability(membro.vulnerabilidade)
     })),
@@ -672,6 +674,7 @@ function normalizePersonPatch(person: Record<string, any>) {
     tempoResidencia: person.tempoResidencia ?? person.tempo_residencia,
     telefoneEmergencia: person.telefoneEmergencia ?? person.telefone_emergencia,
     situacaoOperacional: person.situacaoOperacional ?? person.situacao_operacional,
+    parentescoOutro: person.parentescoOutro ?? person.parentesco_outro,
     vulnerabilidade: person.vulnerabilidade ? normalizeIncomingVulnerability(person.vulnerabilidade) : undefined
   };
 }

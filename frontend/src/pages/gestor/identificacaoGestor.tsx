@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { formatarCpf, limparCpf } from "../../helpers/mascaras.helper";
+import { normalizarTextoAoDigitar, normalizarTextoCapitalizado } from "../../helpers/texto.helper";
 import "../../styles/identificacaoAgente.css";
 
 type IdentificacaoGestorProps = {
@@ -17,7 +18,7 @@ export default function IdentificacaoGestor({ onVoltar, onIdentificado }: Identi
     setFeedback(null);
 
     try {
-      const nomeOperador = nome.trim();
+      const nomeOperador = normalizarTextoCapitalizado(nome);
       const cpfOperador = limparCpf(cpf);
       const nomeCompletoInformado = nomeOperador.split(/\s+/).filter(Boolean).length >= 2;
 
@@ -56,9 +57,9 @@ export default function IdentificacaoGestor({ onVoltar, onIdentificado }: Identi
           <input
             id="nome-gestor"
             type="text"
-            placeholder="Nome completo do gestor"
+            placeholder="Ex: Maria Silva Santos"
             value={nome}
-            onChange={(e) => setNome(e.target.value)}
+            onChange={(e) => setNome(normalizarTextoAoDigitar(e.target.value))}
             disabled={carregando}
             required
           />
@@ -71,7 +72,7 @@ export default function IdentificacaoGestor({ onVoltar, onIdentificado }: Identi
             type="text"
             inputMode="numeric"
             maxLength={14}
-            placeholder="000.000.000-00"
+            placeholder="Ex: 123.456.789-00"
             value={cpf}
             onChange={(e) => setCpf(formatarCpf(e.target.value))}
             disabled={carregando}

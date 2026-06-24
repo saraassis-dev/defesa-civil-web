@@ -1,6 +1,6 @@
 .usuarios-page {
   min-height: 100vh;
-  padding-bottom: 96px;
+  padding: 0 20px 96px;
   background: #f7f7f6;
 }
 
@@ -11,9 +11,10 @@
   z-index: 1000;
   background: #00336a;
   display: grid;
-  grid-template-columns: 112px minmax(220px, 926px) 61px 61px 150px;
-  gap: 14px;
+  grid-template-columns: 112px minmax(0, 1fr) 61px 61px auto;
+  gap: 20px;
   align-items: center;
+  margin: 0 -20px;
   padding: 0 22px;
 }
 
@@ -90,6 +91,15 @@
   position: relative;
 }
 
+.usuarios-arquivados.ativo {
+  background: #dc762f;
+  border-color: #f1a36c;
+}
+
+.usuarios-arquivados.ativo .usuarios-arquivados-icone {
+  border-color: #ffffff;
+}
+
 .usuarios-arquivados-icone {
   width: 31px;
   height: 25px;
@@ -151,7 +161,7 @@
 }
 
 .usuarios-main {
-  padding: 32px 20px;
+  padding: 32px 0;
 }
 
 .usuarios-main h1 {

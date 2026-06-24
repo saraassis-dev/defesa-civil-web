@@ -55,7 +55,7 @@ function mapearFamiliaParaFormulario(familia: any, base: any) {
     },
     avaliacaoRisco: {
       ...base.avaliacaoRisco,
-      ...(familia.avaliacaoRisco ?? {}),
+      ...(familia.avaliacaoRisco ?? familia.avaliacao_risco ?? {}),
     },
     responsavel: {
       ...base.responsavel,
@@ -126,6 +126,7 @@ function criarCadastroVazio() {
     construcao: {
       numeroPavimentos: "1",
       tipoConstrucao: "",
+      tipoConstrucaoOutro: "",
       usoImovel: "residencial",
       condicaoOcupacao: "",
       tempoResidencia: "",
@@ -229,6 +230,7 @@ export default function App() {
 
   const [indiceAnimalEditando, setIndiceAnimalEditando] = useState<number | null>(null);
   const [indiceMembroEditando, setIndiceMembroEditando] = useState<number | null>(null);
+  const [salvarCadastroSolicitado, setSalvarCadastroSolicitado] = useState(0);
 
   const [cadastroDados, setCadastroDados] = useState({
     idProfissional: undefined as number | undefined,
@@ -257,6 +259,7 @@ export default function App() {
     construcao: {
       numeroPavimentos: "1",
       tipoConstrucao: "",
+      tipoConstrucaoOutro: "",
       usoImovel: "residencial",
       condicaoOcupacao: "",
       tempoResidencia: "",
@@ -357,14 +360,27 @@ export default function App() {
   async function iniciarEdicaoGestor(id: string) {
     try {
       const resposta = await api.get(`/familias/${id}`);
-      setCadastroDados((prev) => mapearFamiliaParaFormulario(resposta.data.familia, prev));
+      const familia = resposta.data?.familia ?? resposta.data;
+      if (!familia) throw new Error("Resposta sem dados da família.");
+      setCadastroDados((prev) => mapearFamiliaParaFormulario(familia, prev));
       setCadastroGestorSelecionadoId(id);
       setIndiceAnimalEditando(null);
+      setIndiceMembroEditando(null);
       setTela("editarCadastro");
     } catch (error) {
       console.error("Erro ao carregar cadastro para edição:", error);
       alert("Não foi possível carregar o cadastro para edição.");
     }
+  }
+
+  function solicitarSalvarCadastroAgente() {
+    setSalvarCadastroSolicitado((valor) => valor + 1);
+    setTelaAgente("fotos");
+  }
+
+  function solicitarSalvarCadastroGestor() {
+    setSalvarCadastroSolicitado((valor) => valor + 1);
+    setTela("editarFotos");
   }
 
   if (fluxoAtivo === "agente") {
@@ -417,6 +433,7 @@ export default function App() {
           onCancelar={() => setTelaAgente("visaoGeral")}
           onProximo={() => setTelaAgente("composicaoFamiliar")}
           onIrFotos={() => setTelaAgente("fotos")}
+          onSalvarCadastro={solicitarSalvarCadastroAgente}
         />
       );
     }
@@ -431,6 +448,7 @@ export default function App() {
           onVoltar={() => setTelaAgente("cadastroNovo")}
           onCancelar={() => setTelaAgente("visaoGeral")}
           onProximo={() => setTelaAgente("fotos")}
+          onSalvarCadastro={solicitarSalvarCadastroAgente}
           onAdicionarMembro={() => {
             setIndiceMembroEditando(null);
             setTelaAgente("adicionarMembro");
@@ -510,6 +528,8 @@ export default function App() {
           onVoltar={() => setTelaAgente("composicaoFamiliar")}
           onCancelar={() => setTelaAgente("visaoGeral")}
           onIrResidencia={() => setTelaAgente("cadastroNovo")}
+          salvarSolicitado={salvarCadastroSolicitado}
+          onSalvarSolicitadoProcessado={() => setSalvarCadastroSolicitado(0)}
           onConcluir={() => {
             setIndiceAnimalEditando(null);
             setIndiceMembroEditando(null);
@@ -576,6 +596,7 @@ export default function App() {
         <InformacoesUsuarios
           apenasArquivados
           onVoltar={() => setTela("usuarios")}
+          onArquivados={() => setTela("usuarios")}
           onSelecionarUsuario={(id) => {
             setCadastroGestorSelecionadoId(id);
             setOrigemDetalhesGestor("arquivados");
@@ -617,6 +638,7 @@ export default function App() {
           onCancelar={() => setTela("detalhes")}
           onProximo={() => setTela("editarFamilia")}
           onIrFotos={() => setTela("editarFotos")}
+          onSalvarCadastro={solicitarSalvarCadastroGestor}
         />
       );
     }
@@ -631,6 +653,7 @@ export default function App() {
           onVoltar={() => setTela("editarCadastro")}
           onCancelar={() => setTela("detalhes")}
           onProximo={() => setTela("editarFotos")}
+          onSalvarCadastro={solicitarSalvarCadastroGestor}
           onAdicionarMembro={() => {
             setIndiceMembroEditando(null);
             setTela("editarMembro");
@@ -712,6 +735,8 @@ export default function App() {
           onVoltar={() => setTela("editarFamilia")}
           onCancelar={() => setTela("detalhes")}
           onIrResidencia={() => setTela("editarCadastro")}
+          salvarSolicitado={salvarCadastroSolicitado}
+          onSalvarSolicitadoProcessado={() => setSalvarCadastroSolicitado(0)}
           onConcluir={() => setTela("detalhes")}
         />
       );

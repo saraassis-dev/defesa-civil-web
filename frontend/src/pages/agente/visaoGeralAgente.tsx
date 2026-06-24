@@ -206,21 +206,19 @@ export default function VisaoGeralAgente({ onVoltar, onNovoCadastro, onFilaOffli
           Voltar
         </button>
 
+        <nav className="visao-agente-menu" aria-label="Atalhos do agente">
+          <button type="button" onClick={onNovoCadastro}>
+            Cadastrar
+          </button>
+          <button type="button" onClick={onFilaOffline}>
+            Fila offline
+          </button>
+        </nav>
+
         <div className="visao-agente-logo-container">
           <img className="visao-agente-logo-nova" src={logoSecundaria} alt="GeoRisco" />
         </div>
       </header>
-
-      <div className="visao-agente-atalhos">
-        <button className="novo-cadastro-button" type="button" onClick={onNovoCadastro}>
-          <span aria-hidden="true">+</span>
-          Novo Cadastro de Família
-        </button>
-
-        <button className="fila-offline-atalho-button" type="button" onClick={onFilaOffline}>
-          Fila Offline
-        </button>
-      </div>
 
       <section className="busca-familia-section">
         <h1>Buscar família</h1>

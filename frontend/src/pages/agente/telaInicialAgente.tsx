@@ -22,7 +22,9 @@ export default function TelaInicialAgente({ value, onChange, onEntrar }: TelaIni
           <input 
             id="código-acesso-agente" 
             type="text" 
-            placeholder="xxxxxxxxx" 
+            inputMode="numeric"
+            maxLength={3}
+            placeholder="Ex: 100 ou 001" 
             value={value}
             onChange={onChange}
           />

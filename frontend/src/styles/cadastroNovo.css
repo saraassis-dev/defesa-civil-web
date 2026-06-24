@@ -3,7 +3,7 @@
   max-width: 744px;
   min-height: 100vh;
   margin: 0 auto;
-  padding-bottom: 40px;
+  padding: 0 20px 96px;
   background: #f7f7f6;
   overflow-x: clip;
 }
@@ -21,6 +21,7 @@
   justify-content: space-between;
   flex-wrap: nowrap;
   gap: 10px;
+  margin: 0 -20px;
   padding: 14px 20px;
 }
 
@@ -30,6 +31,7 @@
 
 .cadastro-fluxo-topbar .cadastro-etapas {
   order: 2;
+  justify-self: center;
 }
 
 .cadastro-fluxo-topbar .visao-agente-logo-container {
@@ -112,7 +114,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 7px;
+  gap: 20px;
   flex: 0 0 auto;
 }
 
@@ -135,6 +137,29 @@
   border-color: #f1a36c;
 }
 
+.cadastro-topbar-actions > button.salvar-cadastro {
+  color: #ffffff;
+  background: #dc762f;
+  border-color: #f1a36c;
+}
+
+.salvar-cadastro-fixo {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1001;
+  width: 216px;
+  height: 50px;
+  background: #dc762f;
+  color: #ffffff;
+  border: 1px solid #f1a36c;
+  border-radius: 8px;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+}
+
 .cadastro-topbar-actions > button:disabled {
   cursor: not-allowed;
   opacity: 0.65;
@@ -143,11 +168,11 @@
 .cadastro-gps-card {
   margin-top: 12px;
   padding: 22px;
-  background: #fff4e8;
-  border: 1px solid #e8b183;
-  border-left: 5px solid #d98243;
+  background: #eaf4f6;
+  border: 1px solid #c2cfdc;
+  border-left: 5px solid #00336a;
   border-radius: var(--raio-caixa);
-  box-shadow: 0 8px 22px rgba(83, 52, 28, 0.08);
+  box-shadow: 0 8px 22px rgba(0, 51, 106, 0.08);
 }
 
 .cadastro-gps-card.com-erro {
@@ -173,14 +198,14 @@
 }
 
 .cadastro-gps-card p {
-  color: #4c4036;
+  color: #17324d;
   font-size: 15px;
   font-weight: 500;
   margin: 0;
 }
 
 .cadastro-gps-etiqueta {
-  color: #884313;
+  color: #00336a;
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -196,8 +221,9 @@
 }
 
 .cadastro-gps-status.pendente {
-  color: #7b3c10;
-  background: #f7d6b9;
+  color: #6f5a00;
+  background: rgba(224, 192, 16, 0.18);
+  border: 1px solid rgba(195, 166, 0, 0.5);
 }
 
 .cadastro-gps-status.sincronizado {
@@ -239,7 +265,7 @@
 
 .cadastro-gps-feedback {
   margin-top: 14px !important;
-  color: #70451f !important;
+  color: #00336a !important;
 }
 
 .cadastro-gps-card.com-erro .cadastro-gps-feedback {
@@ -256,9 +282,9 @@
 .cadastro-gps-actions button {
   min-height: 44px;
   padding: 0 18px;
-  background: #d47735;
+  background: #00336a;
   color: #ffffff;
-  border: 1px solid #bb6125;
+  border: 1px solid #004fa3;
   border-radius: var(--raio-caixa);
   font-size: 14px;
   font-weight: 700;
@@ -266,9 +292,9 @@
 }
 
 .cadastro-gps-actions button.secundario {
-  color: #79411b;
-  background: #fffaf5;
-  border-color: #d99a69;
+  color: #00336a;
+  background: #ffffff;
+  border-color: #004fa3;
 }
 
 .cadastro-gps-actions button:disabled {
@@ -296,7 +322,7 @@
   width: 100%;
   height: 42px;
   background: var(--campo-preenchido);
-  border: 1px solid #d7a77f;
+  border: 1px solid #8495a6;
   border-radius: 8px;
   color: #000000;
   font-size: 16px;
@@ -305,7 +331,7 @@
 }
 
 .cadastro-form {
-  padding: 34px 20px 0;
+  padding: 34px 0 0;
 }
 
 .cadastro-section {
@@ -450,11 +476,12 @@
     flex-wrap: nowrap;
     gap: 6px;
     padding: 10px 8px;
+    margin: 0 -20px;
   }
 
   .cadastro-topbar-actions {
     order: 1;
-    gap: 4px;
+    gap: 8px;
   }
 
   .cadastro-fluxo-topbar .visao-agente-logo-container {
@@ -489,6 +516,12 @@
     height: 44px;
     padding: 0 7px;
     font-size: 13px;
+  }
+
+  .salvar-cadastro-fixo {
+    left: 20px;
+    right: 20px;
+    width: auto;
   }
 
   .cadastro-gps-card,
