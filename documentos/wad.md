@@ -4432,8 +4432,6 @@ Os testes foram realizados com cinco participantes, em ambiente acadêmico, util
 
 #### 5.2.1.3. Participantes
 
-
-
 | Participante | Idade | Perfil declarado | Familiaridade observada |
 | --- | ---: | --- | --- |
 | Laura Faria Damasceno | 18 | Estudante | Familiaridade geral com tecnologia |
@@ -4441,6 +4439,8 @@ Os testes foram realizados com cinco participantes, em ambiente acadêmico, util
 | Vinicius Correia Bonani | 19 | Estudante | Familiaridade geral com tecnologia |
 | Mariana Azevedo | 18 | Estudante | Familiaridade geral com tecnologia |
 | Kawã Bazante | 21 | Estudante de Engenharia da Computação | Familiaridade alta com tecnologia |
+
+<a href=" Acesse aqui a tabela completa dos testes de usabilidade" target="_blank"> Acesse a planilha dos testes de usabilidade</a>
 
 #### 5.2.1.4. Tarefa 1 - Cadastrar campos obrigatórios de uma residência
 
