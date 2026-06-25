@@ -1,5 +1,4 @@
 ﻿import { useEffect, useMemo, useState } from "react";
-import iconeLogo from "../../assets/iconeLogoBranco.svg";
 import logoSecundaria from "../../../../assets/logosecundaria.svg";
 import {
   OfflineService,
@@ -11,19 +10,11 @@ type AbaFila = "pendentes" | "sincronizados" | "erros";
 
 type FilaOfflineProps = {
   onVoltar?: () => void;
+  onNovoCadastro?: () => void;
 };
 
-function LogoTopo() {
-  return (
-    <div className="fila-offline-logo" aria-label="GeoRisc">
-      <span className="fila-offline-logo-geo">GEO</span>
-      <img className="fila-offline-logo-icon" src={iconeLogo} alt="" aria-hidden="true" />
-      <span className="fila-offline-logo-risc">RISC</span>
-    </div>
-  );
-}
-
 function formatarData(valor?: string) {
+  // Datas da fila podem vir de gravação local, erro ou sincronização.
   if (!valor) return "Sem data";
 
   const data = new Date(valor);
@@ -50,7 +41,7 @@ function FilaVazia({ texto }: { texto: string }) {
   return <p className="fila-offline-vazia">{texto}</p>;
 }
 
-export default function FilaOffline({ onVoltar }: FilaOfflineProps) {
+export default function FilaOffline({ onVoltar, onNovoCadastro }: FilaOfflineProps) {
   const [abaAtiva, setAbaAtiva] = useState<AbaFila>("pendentes");
   const [online, setOnline] = useState(() => (typeof navigator === "undefined" ? true : navigator.onLine));
   const [pendentes, setPendentes] = useState<CadastroOffline[]>([]);
@@ -65,6 +56,7 @@ export default function FilaOffline({ onVoltar }: FilaOfflineProps) {
   }), [pendentes.length, sincronizados.length, comErro.length]);
 
   function atualizarTela() {
+    // A tela lê diretamente do armazenamento local usado pela fila offline.
     setPendentes(OfflineService.obterPendentes());
     setSincronizados(OfflineService.obterSincronizados());
     setComErro(OfflineService.obterComErro());
@@ -87,6 +79,7 @@ export default function FilaOffline({ onVoltar }: FilaOfflineProps) {
   }, []);
 
   async function sincronizarAgora() {
+    // Sincronização manual reaproveita a mesma rotina automática do serviço offline.
     setSincronizando(true);
 
     try {
@@ -119,7 +112,18 @@ export default function FilaOffline({ onVoltar }: FilaOfflineProps) {
           Voltar
         </button>
 
-        <LogoTopo />
+        <nav className="fila-offline-menu" aria-label="Atalhos do agente">
+          <button type="button" onClick={onNovoCadastro}>
+            <span aria-hidden="true">+</span> Cadastrar
+          </button>
+          <button className="ativa" type="button">
+            Fila offline
+          </button>
+        </nav>
+
+        <div className="fila-offline-logo-container">
+          <img className="fila-offline-logo-nova" src={logoSecundaria} alt="GeoRisco" />
+        </div>
       </header>
 
       <section className="fila-offline-header" aria-labelledby="fila-offline-titulo">

@@ -1,6 +1,7 @@
 const CAMPOS_DE_FORMULARIO =
   'input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea';
 
+// Define se o campo deve aparecer como preenchido ou vazio na identidade visual do formulário.
 function campoEstaPreenchido(campo: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) {
   const valor = campo.value.trim();
 
@@ -12,6 +13,7 @@ function campoEstaPreenchido(campo: HTMLInputElement | HTMLSelectElement | HTMLT
 }
 
 export function aplicarEstadoVisualCampos(rootSelector: string) {
+  // Aplica classes visuais nos campos de uma tela e devolve o cleanup para o useEffect.
   const root = document.querySelector(rootSelector);
 
   if (!root) {

@@ -1,9 +1,10 @@
+/* Estilos da etapa de fotos, câmera e avaliação visual de risco. */
 .fotos-page {
   width: 100%;
   max-width: 744px;
   min-height: 100vh;
   margin: 0 auto;
-  padding-bottom: 40px;
+  padding: 0 20px 96px;
   background: #f7f7f6;
   overflow-x: clip;
 }
@@ -73,7 +74,7 @@
 }
 
 .fotos-section {
-  padding: 24px 20px 0;
+  padding: 24px 0 0;
 }
 
 .fotos-section h1,
@@ -131,7 +132,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
+  gap: 20px;
   margin-bottom: 14px;
 }
 
@@ -185,8 +186,8 @@
 }
 
 .foto-card button {
-  width: 82px;
-  height: 30px;
+  width: 38px;
+  height: 38px;
   justify-self: end;
   margin-bottom: -38px;
   position: relative;
@@ -195,13 +196,23 @@
   color: #004fa3;
   border: 1px solid #004fa3;
   border-radius: var(--raio-caixa);
-  font-size: 10px;
+  font-size: 0;
   font-weight: 500;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.foto-excluir-button .material-symbols-outlined {
+  font-size: 22px;
+  line-height: 1;
 }
 
 .foto-preview {
   aspect-ratio: 1;
+  min-height: 150px;
+  max-height: 150px;
   background: var(--campo-preenchido);
   border-radius: 8px;
 }
@@ -344,10 +355,38 @@
   border: 1px solid #d94a64;
 }
 
+.fotos-feedback.erro::before {
+  content: "X";
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-right: 8px;
+  border-radius: 999px;
+  background: #b00020;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 900;
+}
+
 .fotos-feedback.sucesso {
   background: #e4f5ea;
   color: #176b36;
   border: 1px solid #58a86f;
+}
+
+.fotos-feedback.sucesso::after {
+  content: "✓";
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-left: 8px;
+  border-radius: 999px;
+  background: #176b36;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 900;
 }
 
 .fotos-feedback.info {
@@ -365,7 +404,7 @@
 
 .foto-preview {
   width: 100%;
-  aspect-ratio: 1;
+  height: 150px;
   object-fit: cover;
   background: var(--campo-preenchido);
   border-radius: 8px;
@@ -377,6 +416,110 @@
   font-size: 11px;
   font-weight: 500;
   word-break: break-word;
+}
+
+.camera-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.82);
+}
+
+.camera-modal-conteudo {
+  width: min(720px, 100%);
+  max-height: calc(100vh - 40px);
+  display: grid;
+  gap: 14px;
+  background: #00336a;
+  border-radius: 8px;
+  padding: 16px;
+  color: #ffffff;
+}
+
+.camera-modal-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.camera-modal-topo strong {
+  font-size: 20px;
+}
+
+.camera-modal-topo button {
+  width: 40px;
+  height: 40px;
+  border: 1px solid #ffffff;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #00336a;
+  font-size: 22px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.camera-video {
+  width: 100%;
+  max-height: min(64vh, 520px);
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: #000000;
+  border-radius: 8px;
+}
+
+.camera-erro {
+  margin: 0;
+  border-radius: 8px;
+  background: #fbe7eb;
+  color: #b00020;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.camera-status {
+  margin: 0;
+  border-radius: 8px;
+  background: #e8f0f8;
+  color: #00336a;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.camera-modal-actions {
+  display: flex;
+  gap: 20px;
+  justify-content: flex-end;
+}
+
+.camera-modal-actions button {
+  min-width: 160px;
+  height: 48px;
+  border: 1px solid #f1a36c;
+  border-radius: 8px;
+  background: #dc762f;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.camera-modal-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.camera-modal-actions button.secundario {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: #00336a;
 }
 
 @media (max-width: 640px) {
@@ -416,6 +559,26 @@
   }
 
   .fotos-actions button {
+    width: 100%;
+  }
+
+  .camera-modal {
+    padding: 12px;
+  }
+
+  .camera-modal-conteudo {
+    max-height: calc(100vh - 24px);
+  }
+
+  .camera-video {
+    max-height: 58vh;
+  }
+
+  .camera-modal-actions {
+    flex-direction: column;
+  }
+
+  .camera-modal-actions button {
     width: 100%;
   }
 }

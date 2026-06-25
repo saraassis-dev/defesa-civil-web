@@ -80,7 +80,7 @@ export function validateCreateFamilyDto(payload: unknown): string[] {
   if (!body.endereco || typeof body.endereco !== 'object') {
     errors.push('endereco e obrigatorio para iniciar o cadastro (RN01)');
   } else {
-    // Ajuste atual: o cadastro minimo exige GPS sincronizado/manual e bairro/regiao.
+    // O cadastro mínimo exige GPS sincronizado/manual e bairro/região.
     if (!hasValidCoordinates(body.endereco.coordenadas)) errors.push('endereco.coordenadas deve ser informado por GPS ou insercao manual');
     if (!body.endereco.bairro) errors.push('endereco.bairro e obrigatorio');
   }
@@ -88,7 +88,7 @@ export function validateCreateFamilyDto(payload: unknown): string[] {
   if (!body.construcao || typeof body.construcao !== 'object') {
     errors.push('construcao e obrigatoria');
   } else {
-    // Ajuste atual: somente tipoConstrucao fica obrigatorio; os demais campos recebem padrao seguro antes do banco.
+    // Somente tipoConstrucao fica obrigatório; os demais campos recebem padrão seguro antes do banco.
     if (!VALID_CONSTRUCTION_TYPES.includes(body.construcao.tipoConstrucao)) errors.push('construcao.tipoConstrucao invalido');
     if (body.construcao.usoImovel && !VALID_PROPERTY_USES.includes(body.construcao.usoImovel)) errors.push('construcao.usoImovel invalido');
     if (body.construcao.condicaoOcupacao && !VALID_OCCUPANCY_CONDITIONS.includes(body.construcao.condicaoOcupacao)) errors.push('construcao.condicaoOcupacao invalida');
@@ -96,7 +96,7 @@ export function validateCreateFamilyDto(payload: unknown): string[] {
   }
 
   validatePerson(body.responsavel, 'responsavel', errors);
-  // Ajuste atual: telefone e obrigatorio apenas para o chefe de familia.
+  // Telefone é obrigatório apenas para o chefe de família.
   if (!body.responsavel?.telefone) errors.push('responsavel.telefone e obrigatorio');
   validateVulnerability(body.responsavel?.vulnerabilidade, 'responsavel.vulnerabilidade', errors);
 
@@ -151,7 +151,7 @@ export function toCreateFamilyDto(payload: Record<string, any>): CreateFamilyDto
       possuiVeiculo: payload.moradia?.possuiVeiculo ?? payload.moradia?.possui_veiculo ?? null
     },
     endereco: {
-      // Ajuste atual: campos nao obrigatorios recebem padroes para respeitar NOT NULL do banco.
+      // Campos não obrigatórios recebem padrões para respeitar NOT NULL do banco.
       rua: payload.endereco.rua || 'nao_informado',
       numero: String(payload.endereco.numero || 'S/N'),
       bairro: payload.endereco.bairro,
@@ -166,16 +166,17 @@ export function toCreateFamilyDto(payload: Record<string, any>): CreateFamilyDto
       justificativaLocalizacaoManual: payload.endereco.justificativaLocalizacaoManual ?? payload.endereco.justificativa_localizacao_manual ?? null
     },
     construcao: {
-      // Ajuste atual: somente tipoConstrucao vem obrigatorio do front; demais campos seguem defaults persistiveis.
+      // Somente tipoConstrucao vem obrigatório do front; demais campos seguem defaults persistíveis.
       numeroPavimentos: payload.construcao.numeroPavimentos ?? payload.construcao.numero_pavimentos ?? '1',
       tipoConstrucao: payload.construcao.tipoConstrucao ?? payload.construcao.tipo_construcao,
+      tipoConstrucaoOutro: payload.construcao.tipoConstrucaoOutro ?? payload.construcao.tipo_construcao_outro ?? null,
       usoImovel: payload.construcao.usoImovel ?? payload.construcao.uso_imovel ?? 'residencial',
       condicaoOcupacao: payload.construcao.condicaoOcupacao || payload.construcao.condicao_ocupacao || 'proprio',
       tempoResidencia: payload.construcao.tempoResidencia ?? payload.construcao.tempo_residencia ?? null,
       grauRisco: payload.construcao.grauRisco ?? payload.construcao.grau_risco ?? 'R1'
     },
     avaliacaoRisco: {
-      // Ajuste atual: areaRisco deixa de ser obrigatoria e usa o bairro como area inicial.
+      // areaRisco usa o bairro como área inicial quando não vier preenchida.
       areaRisco: payload.avaliacaoRisco?.areaRisco ?? payload.avaliacaoRisco?.area_risco ?? payload.moradia?.setorRisco ?? payload.endereco.bairro,
       observacoes: payload.avaliacaoRisco?.observacoes ?? null,
       historicoOcorrencias: payload.avaliacaoRisco?.sinaisRisco ?? payload.avaliacaoRisco?.sinais_risco ?? payload.avaliacaoRisco?.historicoOcorrencias ?? payload.avaliacaoRisco?.historico_ocorrencias ?? null
@@ -200,6 +201,7 @@ export function toCreateFamilyDto(payload: Record<string, any>): CreateFamilyDto
     membros: membros.map((membro: Record<string, any>) => ({
       ...normalizePerson(membro),
       parentesco: membro.parentesco,
+      parentescoOutro: membro.parentescoOutro ?? membro.parentesco_outro ?? null,
       situacaoOperacional: membro.situacaoOperacional ?? membro.situacao_operacional ?? 'presente',
       vulnerabilidade: normalizeIncomingVulnerability(membro.vulnerabilidade)
     })),
@@ -393,7 +395,7 @@ export function toPhotoDto(payload: Record<string, any>): PhotoDto {
 export function toAnimalDto(payload: Record<string, any>): AnimalDto {
   return {
     especie: payload.especie,
-    // Ajuste atual: aceita a grafia antiga do frontend e persiste no valor aceito pelo banco.
+    // Aceita a grafia antiga do frontend e persiste no valor aceito pelo banco.
     porte: normalizeAnimalSizeAlias(payload.porte) ?? null,
     quantidade: Number(payload.quantidade ?? 1),
     observacoes: payload.observacoes ?? null,
@@ -672,6 +674,7 @@ function normalizePersonPatch(person: Record<string, any>) {
     tempoResidencia: person.tempoResidencia ?? person.tempo_residencia,
     telefoneEmergencia: person.telefoneEmergencia ?? person.telefone_emergencia,
     situacaoOperacional: person.situacaoOperacional ?? person.situacao_operacional,
+    parentescoOutro: person.parentescoOutro ?? person.parentesco_outro,
     vulnerabilidade: person.vulnerabilidade ? normalizeIncomingVulnerability(person.vulnerabilidade) : undefined
   };
 }

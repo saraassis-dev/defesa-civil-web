@@ -93,6 +93,7 @@ export interface ResponsibleDto extends PersonDto {
 
 export interface MemberDto extends PersonDto {
   parentesco: Kinship;
+  parentescoOutro?: string | null;
   situacaoOperacional?: OperationalSituation;
 }
 
@@ -121,6 +122,7 @@ export interface AddressDto {
 export interface ConstructionDto {
   numeroPavimentos: string;
   tipoConstrucao: ConstructionType;
+  tipoConstrucaoOutro?: string | null;
   usoImovel: PropertyUse;
   condicaoOcupacao: OccupancyCondition;
   tempoResidencia?: string | null;

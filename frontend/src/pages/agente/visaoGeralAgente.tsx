@@ -30,6 +30,7 @@ const prioridadeLabel: Record<PrioridadeCadastro, string> = {
 };
 
 function obterDataLocalHoje() {
+  // Usa a data local do dispositivo para bater com a rotina diária do agente.
   const hoje = new Date();
   const ano = hoje.getFullYear();
   const mes = String(hoje.getMonth() + 1).padStart(2, "0");
@@ -49,6 +50,7 @@ function dataLocalIso(valor: unknown) {
 }
 
 function obterPrioridadeCadastro(item: any): PrioridadeCadastro {
+  // A lista recente recebe dados do banco e da fila offline, por isso aceita formatos variados.
   const riscoOriginal = String(item.construcao?.grauRisco || item.prioridadeEvacuacao || item.grauRisco || "")
     .toLowerCase()
     .trim();
@@ -89,6 +91,7 @@ function obterIdentificadorCadastro(item: any) {
 }
 
 function mapearCadastroRecente(item: any, sincronizacao: SincronizacaoCadastro): CadastroRecente {
+  // Reduz o agregado completo para as colunas exibidas na visão geral.
   return {
     nome: item.responsavel?.nomeCompleto || item.responsavel?.nome_completo || "Não informado",
     prioridade: obterPrioridadeCadastro(item),
@@ -111,6 +114,7 @@ export default function VisaoGeralAgente({ onVoltar, onNovoCadastro, onFilaOffli
   const [pesquisaRegiao, setPesquisaRegiao] = useState("");
 
   const carregarCadastrosDoDia = async (termoBusca = "") => {
+    // Junta cadastros já sincronizados com os que ainda estão na fila local.
     setCarregando(true);
     try {
       const hoje = obterDataLocalHoje();
@@ -206,21 +210,19 @@ export default function VisaoGeralAgente({ onVoltar, onNovoCadastro, onFilaOffli
           Voltar
         </button>
 
+        <nav className="visao-agente-menu" aria-label="Atalhos do agente">
+          <button type="button" onClick={onNovoCadastro}>
+            <span aria-hidden="true">+</span> Cadastrar
+          </button>
+          <button type="button" onClick={onFilaOffline}>
+            Fila offline
+          </button>
+        </nav>
+
         <div className="visao-agente-logo-container">
           <img className="visao-agente-logo-nova" src={logoSecundaria} alt="GeoRisco" />
         </div>
       </header>
-
-      <div className="visao-agente-atalhos">
-        <button className="novo-cadastro-button" type="button" onClick={onNovoCadastro}>
-          <span aria-hidden="true">+</span>
-          Novo Cadastro de Família
-        </button>
-
-        <button className="fila-offline-atalho-button" type="button" onClick={onFilaOffline}>
-          Fila Offline
-        </button>
-      </div>
 
       <section className="busca-familia-section">
         <h1>Buscar família</h1>
@@ -237,7 +239,6 @@ export default function VisaoGeralAgente({ onVoltar, onNovoCadastro, onFilaOffli
               placeholder="Digite o nome do bairro ou região..."
               aria-label="Buscar família por região"
             />
-            <img src={pesquisarIcone} alt="" aria-hidden="true" />
           </label>
           <button className="buscar-familia-button" type="button" onClick={pesquisarCadastrosRecentes}>
             <img src={pesquisarIcone} alt="" aria-hidden="true" />

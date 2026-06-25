@@ -1,3 +1,4 @@
+// Reexporta a validação offline compartilhada com o backend para manter as regras iguais.
 export {
   CONDICOES_OCUPACAO_VALIDAS,
   GRAUS_RISCO_VALIDOS,
