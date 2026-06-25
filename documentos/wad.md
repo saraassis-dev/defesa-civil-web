@@ -2792,7 +2792,7 @@ O conjunto dessas telas demonstra como o sistema atende simultaneamente às nece
 <div align="center">
 <sub>Figura 13 - Guia De Estilos GeoRisco</sub>
 
-![Tela Gestor](./assets/GuiaDeEstilos.jpg)
+![Guia de estilos](../assets/guiaDeEstilos.png)
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
@@ -2803,20 +2803,22 @@ O conjunto dessas telas demonstra como o sistema atende simultaneamente às nece
 
 <div align="center">
 <sub>Figura 14 - Protótipo Telas de Acesso</sub>
-![Tela Gestor](/g05/assets/paginaDeAcesso.png)
+
+![Tela Acesso](../assets/paginaDeAcesso.png)
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
 <div align="center">
 <sub>Figura 15 - Protótipo Telas do perfil Gestor</sub>
 
-![Tela Gestor](/g05/assets/protótipoGestor.png)
+![Tela Gestor](../assets/protótipoGestor.png)
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
 <div align="center">
 <sub>Figura 16 - Protótipo Telas do perfil Agente de Campo</sub>
-![Tela Agente](/g05/assets/protótipoAgente.png)
+
+![Tela Agente](../assets/protótipoAgente.png)
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
