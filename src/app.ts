@@ -1,5 +1,6 @@
 import cors from 'cors';
 import express from 'express';
+import path from 'path';
 import { authProfileMiddleware } from './middlewares/perfil-autenticacao.middleware';
 import { errorHandler, notFoundHandler } from './middlewares/erro.middleware';
 import { createApiRouter } from './routes';
@@ -14,6 +15,15 @@ export function createApp() {
   app.use(express.json({ limit: '2mb' }));
   app.use(authProfileMiddleware);
   app.use(createApiRouter());
+
+  if (process.env.NODE_ENV === 'production') {
+    const frontendDistPath = path.resolve(process.cwd(), 'frontend', 'dist');
+
+    app.use(express.static(frontendDistPath));
+    app.get('*', (_req, res) => {
+      res.sendFile(path.join(frontendDistPath, 'index.html'));
+    });
+  }
 
   // Estes dois ficam por ultimo para capturar rota inexistente e erro das camadas.
   app.use(notFoundHandler);
