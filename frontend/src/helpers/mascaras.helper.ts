@@ -1,9 +1,11 @@
-export function somenteDigitos(valor: string, limite?: number) {
-  const digitos = valor.replace(/\D/g, "");
+export function somenteDigitos(valor: unknown, limite?: number) {
+  // Aceita null/undefined porque dados vindos do backend podem chegar incompletos em edição.
+  const digitos = String(valor ?? "").replace(/\D/g, "");
   return limite ? digitos.slice(0, limite) : digitos;
 }
 
-export function formatarCpf(valor: string) {
+export function formatarCpf(valor: unknown) {
+  // Máscara progressiva usada enquanto o usuário digita o CPF.
   const digitos = somenteDigitos(valor, 11);
   if (digitos.length <= 3) return digitos;
   if (digitos.length <= 6) return `${digitos.slice(0, 3)}.${digitos.slice(3)}`;
@@ -11,24 +13,26 @@ export function formatarCpf(valor: string) {
   return `${digitos.slice(0, 3)}.${digitos.slice(3, 6)}.${digitos.slice(6, 9)}-${digitos.slice(9)}`;
 }
 
-export function limparCpf(valor: string) {
+export function limparCpf(valor: unknown) {
   return somenteDigitos(valor, 11);
 }
 
-export function formatarTelefone(valor: string) {
+export function formatarTelefone(valor: unknown) {
+  // Mantém o padrão brasileiro de celular com DDD.
   const digitos = somenteDigitos(valor, 11);
   if (digitos.length <= 2) return digitos ? `(${digitos}` : "";
   if (digitos.length <= 7) return `(${digitos.slice(0, 2)}) ${digitos.slice(2)}`;
   return `(${digitos.slice(0, 2)}) ${digitos.slice(2, 7)}-${digitos.slice(7)}`;
 }
 
-export function formatarCep(valor: string) {
+export function formatarCep(valor: unknown) {
   const digitos = somenteDigitos(valor, 8);
   if (digitos.length <= 5) return digitos;
   return `${digitos.slice(0, 5)}-${digitos.slice(5)}`;
 }
 
 export function formatarMoedaReal(valor: unknown) {
+  // Exibe valores numéricos ou strings monetárias no padrão brasileiro.
   const texto = String(valor ?? "").trim();
   if (!texto) return "";
 
@@ -83,7 +87,7 @@ export function moedaRealValida(valor: unknown) {
   return normalizarMoedaRealParaNumero(valor) !== null;
 }
 
-export function formatarDataNascimento(valor: string) {
+export function formatarDataNascimento(valor: unknown) {
   const texto = String(valor ?? "").trim();
 
   if (/^\d{4}-\d{2}-\d{2}$/.test(texto)) {
@@ -97,7 +101,7 @@ export function formatarDataNascimento(valor: string) {
   return `${digitos.slice(0, 2)}/${digitos.slice(2, 4)}/${digitos.slice(4)}`;
 }
 
-export function dataNascimentoParaISO(valor: string) {
+export function dataNascimentoParaISO(valor: unknown) {
   const texto = String(valor ?? "").trim();
   if (!texto) return "";
   if (/^\d{4}-\d{2}-\d{2}$/.test(texto)) return texto;
@@ -109,7 +113,8 @@ export function dataNascimentoParaISO(valor: string) {
   return `${ano}-${mes}-${dia}`;
 }
 
-export function dataNascimentoValida(valor: string) {
+export function dataNascimentoValida(valor: unknown) {
+  // Valida datas reais, evitando aceitar combinações impossíveis como 31/02.
   const iso = dataNascimentoParaISO(valor);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
 

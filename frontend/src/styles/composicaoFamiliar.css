@@ -1,9 +1,10 @@
+/* Estilos da etapa de composição familiar, moradores, saúde e animais. */
 .composicao-page {
   width: 100%;
   max-width: 744px;
   min-height: 100vh;
   margin: 0 auto;
-  padding-bottom: 40px;
+  padding: 0 20px 96px;
   background: #f7f7f6;
   overflow-x: clip;
 }
@@ -73,7 +74,7 @@
 }
 
 .composicao-section {
-  padding: 24px 20px 0;
+  padding: 24px 0 0;
 }
 
 .composicao-section h1,
@@ -131,7 +132,7 @@
 .membros-lista,
 .animais-lista {
   display: grid;
-  gap: 5px;
+  gap: 20px;
 }
 
 .membro-card,

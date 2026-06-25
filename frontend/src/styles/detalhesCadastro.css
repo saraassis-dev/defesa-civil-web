@@ -1,3 +1,4 @@
+/* Estilos da visualização detalhada de um cadastro no painel do gestor. */
 :root {
   --azul-principal: #00336a;
   --azul-claro: #c2cfdc;
@@ -10,7 +11,7 @@
 
 .detalhes-page {
   min-height: 100vh;
-  padding-bottom: 110px;
+  padding: 0 20px 110px;
   background: var(--branco);
 }
 
@@ -24,6 +25,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 24px;
+  margin: 0 -20px;
   padding: 0 22px;
 }
 
@@ -75,7 +77,7 @@
 }
 
 .detalhes-container {
-  padding: 32px 20px;
+  padding: 32px 0;
 }
 
 .detalhes-container h1 {
@@ -108,10 +110,38 @@
   border: 1px solid #58a86f;
 }
 
+.detalhes-feedback.sucesso::after {
+  content: "✓";
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-left: 8px;
+  border-radius: 999px;
+  background: #176b36;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 900;
+}
+
 .detalhes-feedback.erro {
   background: #fbe7eb;
   color: #b00020;
   border: 1px solid #d94a64;
+}
+
+.detalhes-feedback.erro::before {
+  content: "X";
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-right: 8px;
+  border-radius: 999px;
+  background: #b00020;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 900;
 }
 
 .cadastro-card {
@@ -224,17 +254,22 @@
 .riscos-resumo-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  gap: 20px;
 }
 
 .risco-resumo-card {
   min-width: 0;
-  background: #f7fbfc;
-  border-left: 8px solid #176b36;
+  background: var(--azul-claro);
+  border: 1px solid transparent;
   border-radius: 8px;
-  padding: 20px;
+  padding: 18px;
   color: #17324d;
-  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.18);
+  box-shadow: none;
+}
+
+.risco-resumo-card:hover,
+.risco-resumo-card:focus-within {
+  border-color: var(--azul-principal);
 }
 
 .risco-resumo-card > strong {
@@ -245,19 +280,20 @@
 }
 
 .risco-resumo-card.alta {
-  border-left-color: #dc762f;
+  border-color: rgba(220, 118, 47, 0.65);
 }
 
 .risco-resumo-card.baixa {
-  border-left-color: #176b36;
+  border-color: rgba(23, 107, 54, 0.45);
 }
 
 .risco-resumo-card.media {
-  border-left-color: var(--roxo);
+  border-color: rgba(220, 118, 47, 0.65);
 }
 
 .risco-resumo-card.maxima {
-  border-left-color: #a92f2f;
+  border-color: rgba(169, 47, 47, 0.75);
+  background: #fbe7eb;
 }
 
 .risco-resumo-destaque {
@@ -362,14 +398,14 @@
 
 .prioridade-card {
   min-width: 0;
-  min-height: 170px;
-  background: #fafafa;
-  border-radius: var(--raio-caixa);
-  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
-  padding: 18px;
+  min-height: 150px;
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: none;
+  padding: 16px;
   font-weight: 600;
   color: #17324d;
-  border-left: 6px solid #176b36;
+  border: 1px solid rgba(0, 51, 106, 0.18);
 }
 
 .prioridade-card > strong {
@@ -401,31 +437,34 @@
 
 .prioridade-card.alta {
   color: var(--vermelho);
-  border-left-color: #a92f2f;
+  border-color: rgba(169, 47, 47, 0.55);
 }
 
 .prioridade-card.maxima {
-  background: #a92f2f;
-  color: var(--branco);
-  border-left-color: #ffdddd;
+  background: #fbe7eb;
+  color: var(--vermelho);
+  border-color: rgba(169, 47, 47, 0.65);
 }
 
 .prioridade-card.maxima .prioridade-pessoa-linha,
 .prioridade-card.maxima p,
 .prioridade-card.maxima li {
-  color: var(--branco);
+  color: var(--vermelho);
 }
 
 .prioridade-card.media {
-  color: var(--roxo);
-  border-left-color: var(--roxo);
+  color: #9d4f1d;
+  border-color: rgba(220, 118, 47, 0.65);
 }
 
 .fotos-box {
   background: var(--azul-claro);
   border-radius: 8px;
   padding: 18px;
-  min-height: 430px;
+  min-height: auto;
+  display: grid;
+  gap: 12px;
+  align-content: start;
 }
 
 .detalhes-bloco.fotos-box > h2 {
@@ -456,13 +495,19 @@ img.foto-placeholder {
 }
 
 .fotos-box .foto-placeholder {
-  min-height: 360px;
+  min-height: 220px;
+  aspect-ratio: 1 / 1;
 }
 
 .fotos-box img.foto-placeholder {
   width: 100%;
-  height: 360px;
+  height: 100%;
   object-fit: cover;
+  background: #dddddd;
+}
+
+.fotos-box .detalhes-galeria {
+  max-width: none;
 }
 
 img.animal-placeholder {
@@ -473,6 +518,36 @@ img.animal-placeholder {
 
 .detalhes-galeria {
   width: 100%;
+}
+
+.detalhes-galeria-trilha {
+  width: 100%;
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding: 2px 2px 8px;
+  scroll-snap-type: x proximity;
+}
+
+.detalhes-foto-botao {
+  width: 220px;
+  flex: 0 0 220px;
+  scroll-snap-align: start;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.detalhes-foto-botao .foto-placeholder,
+.detalhes-foto-botao .animal-placeholder {
+  width: 100%;
+  height: 220px;
+}
+
+.detalhes-foto-botao.atual {
+  border-color: transparent;
 }
 
 .detalhes-galeria-controles {
@@ -525,40 +600,128 @@ img.animal-placeholder {
 
 .familia-card {
   background: var(--azul-claro);
+  border: 1px solid transparent;
   border-radius: 8px;
-  padding: 16px;
+  padding: 18px 24px 18px 16px;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) 132px;
+  gap: 20px;
+  align-items: center;
   color: var(--azul-principal);
   font-size: 16px;
   font-weight: 600;
+  min-height: 118px;
+  text-align: left;
+}
+
+.familia-card:hover,
+.familia-card:focus-within {
+  border-color: var(--azul-principal);
 }
 
 .familia-card-header,
 .familia-vulnerabilidades {
-  grid-column: 1 / -1;
+  grid-column: auto;
 }
 
 .familia-card-header {
+  width: 100%;
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid rgba(0, 51, 106, 0.18);
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0;
+  justify-self: start;
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 
 .familia-card div {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  align-items: flex-start;
+  text-align: left;
 }
 
 .familia-card strong {
   color: var(--azul-principal);
-  font-size: 17px;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.familia-card-detalhes {
+  display: contents;
+}
+
+.familia-card-detalhes summary {
+  grid-column: 2;
+  width: 132px;
+  height: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  list-style: none;
+  cursor: pointer;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  background: #dc762f;
+  border: 1px solid #f1a36c;
+  border-radius: 8px;
+  padding: 0 14px;
+  align-self: center;
+  justify-self: end;
+}
+
+.familia-card-detalhes summary::-webkit-details-marker {
+  display: none;
+}
+
+.familia-card-ver-menos,
+.familia-card-detalhes[open] .familia-card-ver-mais {
+  display: none;
+}
+
+.familia-card-detalhes[open] .familia-card-ver-menos {
+  display: inline;
+}
+
+.familia-card-seta {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 51, 106, 0.3);
+  color: var(--azul-principal);
+  font-size: 24px;
+  line-height: 1;
+  transition: transform 0.18s ease;
+}
+
+.familia-card-detalhes[open] .familia-card-seta {
+  transform: rotate(90deg);
+}
+
+.familia-card-conteudo {
+  grid-column: 1 / -1;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(0, 51, 106, 0.18);
+}
+
+.familia-detalhe-grupo {
+  min-width: 0;
+  background: #ffffff;
+  border: 1px solid rgba(0, 51, 106, 0.14);
+  border-radius: 8px;
+  padding: 12px;
 }
 
 .familia-vulnerabilidades ul {
@@ -621,6 +784,7 @@ img.animal-placeholder {
 .footer-actions button {
   width: 216px;
   height: 50px;
+  padding: 0 14px;
   background: #dc762f;
   color: var(--branco);
   border: 1px solid #f1a36c;
@@ -628,6 +792,16 @@ img.animal-placeholder {
   font-size: 20px;
   font-weight: 600;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.1;
+  white-space: normal;
+}
+
+.footer-actions button:first-child {
+  width: 280px;
 }
 
 .footer-actions button:hover {
@@ -642,14 +816,42 @@ img.animal-placeholder {
   justify-self: start;
 }
 
-.footer-actions button:first-child {
-  background: #dc762f;
-  border-color: #f1a36c;
-}
-
 .footer-actions button:disabled {
   cursor: not-allowed;
   opacity: 0.65;
+}
+
+.foto-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  padding: 56px 20px 24px;
+  background: rgba(0, 0, 0, 0.86);
+}
+
+.foto-modal img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #111111;
+}
+
+.foto-modal-fechar {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #ffffff;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #00336a;
+  font-size: 24px;
+  font-weight: 800;
+  cursor: pointer;
 }
 
 @media (max-width: 1100px) {
@@ -673,6 +875,21 @@ img.animal-placeholder {
   }
 
   .familia-card {
+    grid-template-columns: 1fr;
+    padding: 16px 16px 16px 12px;
+    font-size: 16px;
+  }
+
+  .familia-card-detalhes summary {
+    grid-column: 1;
+    width: 132px;
+    min-height: 44px;
+    font-size: 16px;
+    border-radius: 8px;
+    justify-self: start;
+  }
+
+  .familia-card-conteudo {
     grid-template-columns: 1fr;
   }
 

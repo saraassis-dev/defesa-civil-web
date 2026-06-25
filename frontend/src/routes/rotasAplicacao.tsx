@@ -1,4 +1,4 @@
-// Rotas planejadas para quando o fluxo local de aplicativo.tsx for trocado por React Router.
+// Mapa central de rotas planejadas para quando o fluxo local for migrado para React Router.
 export const rotasAplicacao = {
   login: "/login",
   gestor: "/gestor",

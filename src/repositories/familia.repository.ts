@@ -56,7 +56,7 @@ export async function createFamilyAggregate(dto: CreateFamilyDto): Promise<Famil
   const idMoradia = moradia.id;
   
   const endereco = await insertEnderecoRow(client, toAddressRow(dto.endereco, idMoradia), 'criar endereco');
-  await insertSingle(client, TABLES.construcao, toConstructionRow(dto.construcao, idMoradia), 'criar informacoes de construcao');
+  await insertSingleWithOptionalColumns(client, TABLES.construcao, toConstructionRow(dto.construcao, idMoradia), 'criar informacoes de construcao', ['tipo_construcao_outro']);
   await insertSingle(client, TABLES.avaliacaoRisco, toRiskAssessmentRow(dto.avaliacaoRisco, idMoradia), 'criar avaliacao de risco');
 
   
@@ -271,10 +271,11 @@ export async function updatePessoa(pessoaId: string, dto: Partial<ResponsibleDto
       escolaridade: dto.escolaridade,
       status_vida: dto.statusVida,
       parentesco: 'parentesco' in dto ? dto.parentesco : undefined,
+      parentesco_outro: 'parentescoOutro' in dto ? emptyToNull(dto.parentescoOutro) : undefined,
       situacao_operacional: 'situacaoOperacional' in dto ? dto.situacaoOperacional : undefined
     }),
     'atualizar pessoa',
-    ['nome_social', 'apelido', 'cpf']
+    ['nome_social', 'apelido', 'cpf', 'parentesco_outro']
   );
 }
 
@@ -316,14 +317,15 @@ export async function updateEndereco(moradiaId: string, dto: Partial<AddressDto>
 // Atualiza caracteristicas construtivas usadas tambem no calculo de prioridade.
 export async function updateConstrucao(moradiaId: string, dto: Partial<CreateFamilyDto['construcao']>): Promise<void> {
   const client: any = getSupabaseClient();
-  await updateRows(client, TABLES.construcao, { id_moradia: moradiaId }, cleanRow({
+  await updateRowsWithOptionalColumns(client, TABLES.construcao, { id_moradia: moradiaId }, cleanRow({
     numero_pavimentos: dto.numeroPavimentos,
     tipo_construcao: dto.tipoConstrucao,
+    tipo_construcao_outro: emptyToNull(dto.tipoConstrucaoOutro),
     uso_imovel: dto.usoImovel,
     condicao_ocupacao: dto.condicaoOcupacao,
     tempo_residencia: dto.tempoResidencia,
     grau_risco: dto.grauRisco
-  }), 'atualizar informacoes de construcao');
+  }), 'atualizar informacoes de construcao', ['tipo_construcao_outro']);
 }
 
 // Mantem uma entrada clara para atualizar avaliacao de risco via service.
@@ -409,6 +411,7 @@ async function insertMemberInFamily(client: any, moradiaId: string, membro: Part
     escolaridade: membro.escolaridade ?? null,
     statusVida: membro.statusVida || 'ativo',
     parentesco: membro.parentesco || 'outro_parente',
+    parentescoOutro: membro.parentescoOutro ?? null,
     situacaoOperacional: membro.situacaoOperacional || 'presente',
     vulnerabilidade: membro.vulnerabilidade || {}
   } as MemberDto & { vulnerabilidade: Partial<VulnerabilityDto> };
@@ -890,7 +893,7 @@ async function updateRows(client: any, table: string, match: Row, values: Row, a
 }
 
 async function updateRowsWithOptionalColumns(client: any, table: string, match: Row, values: Row, action: string, optionalColumns: string[]): Promise<void> {
-  // Ajuste atual: permite editar cadastros mesmo quando o Supabase ainda nao recebeu colunas opcionais novas.
+  // Permite editar cadastros mesmo quando o Supabase ainda não recebeu colunas opcionais novas.
   try {
     await updateRows(client, table, match, values, action);
   } catch (error) {
@@ -974,6 +977,7 @@ function toConstructionRow(dto: CreateFamilyDto['construcao'], idMoradia: string
     id_moradia: idMoradia,
     numero_pavimentos: dto.numeroPavimentos,
     tipo_construcao: dto.tipoConstrucao,
+    tipo_construcao_outro: emptyToNull(dto.tipoConstrucaoOutro),
     uso_imovel: dto.usoImovel,
     condicao_ocupacao: dto.condicaoOcupacao,
     tempo_residencia: dto.tempoResidencia ?? null,
@@ -1003,6 +1007,7 @@ function toPersonRow(dto: ResponsibleDto | MemberDto, idMoradia: string | number
     escolaridade: dto.escolaridade ?? null,
     status_vida: dto.statusVida || 'ativo',
     parentesco: 'parentesco' in dto ? dto.parentesco : null,
+    parentesco_outro: 'parentescoOutro' in dto ? emptyToNull(dto.parentescoOutro) : null,
     situacao_operacional: 'situacaoOperacional' in dto ? (dto.situacaoOperacional || 'presente') : 'presente'
   };
 }
@@ -1045,7 +1050,7 @@ function toVulnerabilityRow(idPessoa: string | number, dto: VulnerabilityDto): R
     necessita_medicacao: Boolean(dto.necessitaMedicacao),
     medicacao: dto.medicacao ?? null,
     gestante: Boolean(dto.gestante),
-    // Ajuste atual: quando gestante/lactante for falso, o banco exige periodo nulo.
+    // Quando gestante/lactante for falso, o banco exige período nulo.
     periodo_gestacao: dto.gestante ? emptyToNull(dto.periodoGestacional) : null,
     lactante: Boolean(dto.lactante),
     periodo_amamentacao: dto.lactante ? emptyToNull(dto.periodoAmamentacao) : null
@@ -1103,7 +1108,7 @@ function groupDisabilitiesByPerson(rows: Row[]): Map<string, string> {
 }
 
 async function insertEnderecoRow(client: any, values: Row, action: string): Promise<Row> {
-  // Ajuste atual: evita falha em bancos que ainda nao aplicaram colunas opcionais novas.
+  // Evita falha em bancos que ainda não aplicaram colunas opcionais novas.
   return insertSingleWithOptionalColumns(client, TABLES.endereco, values, action, [
     'pais',
     'localizacao_manual',
@@ -1118,12 +1123,13 @@ async function insertPersonRow(client: any, values: Row, action: string): Promis
   return insertSingleWithOptionalColumns(client, TABLES.pessoa, values, action, [
     'nome_social',
     'apelido',
-    'cpf'
+    'cpf',
+    'parentesco_outro'
   ]);
 }
 
 async function insertMoradiaRow(client: any, values: Row, action: string): Promise<Row> {
-  // Ajuste atual: evita falha em bancos que ainda nao aplicaram a coluna possui_veiculo.
+  // Evita falha em bancos que ainda não aplicaram a coluna possui_veiculo.
   try {
     return await insertSingle(client, TABLES.moradia, values, action);
   } catch (error) {
@@ -1186,6 +1192,7 @@ function mapMember(person: Row, vulnerability?: VulnerabilityDto): MemberDto & {
   return {
     ...mapPersonBase(person),
     parentesco: person.parentesco || 'nao_parente',
+    parentescoOutro: person.parentesco_outro ?? null,
     situacaoOperacional: person.situacao_operacional || 'presente',
     vulnerabilidade: vulnerability || normalizeVulnerability()
   };
@@ -1228,6 +1235,7 @@ function normalizeConstructionRow(row: Row | null): CreateFamilyDto['construcao'
   return {
     numeroPavimentos: row?.numero_pavimentos || '1',
     tipoConstrucao: row?.tipo_construcao || 'alvenaria',
+    tipoConstrucaoOutro: row?.tipo_construcao_outro ?? null,
     usoImovel: row?.uso_imovel || 'residencial',
     condicaoOcupacao: row?.condicao_ocupacao || 'proprio',
     tempoResidencia: row?.tempo_residencia ?? null,
@@ -1405,11 +1413,11 @@ function toRepositoryError(action: string, error: SupabaseError): Error {
 }
 
 function isMissingColumnError(error: SupabaseError): boolean {
-  return error.code === '42703' || error.code === 'PGRST204' || error.message?.includes('offline_id') || error.message?.includes('sincronizado_em') || error.message?.includes('possui_veiculo') || error.message?.includes('ultima_mutacao_cliente') || error.message?.includes('versao') || error.message?.includes('fotos') || error.message?.includes('pais') || error.message?.includes('rg') || error.message?.includes('nome_social') || error.message?.includes('apelido') || error.message?.includes('cpf') || error.message?.includes('operador_nome') || error.message?.includes('operador_cpf') || error.message?.includes('operador_cadastro_nome') || error.message?.includes('operador_cadastro_cpf') || error.message?.includes('operador_atualizacao_nome') || error.message?.includes('operador_atualizacao_cpf') || error.message?.includes('localizacao_manual') || error.message?.includes('justificativa_localizacao_manual') || error.message?.includes('gps_accuracy') || error.message?.includes('gps_origem') || error.message?.includes('gps_capturado_em');
+  return error.code === '42703' || error.code === 'PGRST204' || error.message?.includes('offline_id') || error.message?.includes('sincronizado_em') || error.message?.includes('possui_veiculo') || error.message?.includes('ultima_mutacao_cliente') || error.message?.includes('versao') || error.message?.includes('fotos') || error.message?.includes('pais') || error.message?.includes('rg') || error.message?.includes('nome_social') || error.message?.includes('apelido') || error.message?.includes('cpf') || error.message?.includes('parentesco_outro') || error.message?.includes('tipo_construcao_outro') || error.message?.includes('operador_nome') || error.message?.includes('operador_cpf') || error.message?.includes('operador_cadastro_nome') || error.message?.includes('operador_cadastro_cpf') || error.message?.includes('operador_atualizacao_nome') || error.message?.includes('operador_atualizacao_cpf') || error.message?.includes('localizacao_manual') || error.message?.includes('justificativa_localizacao_manual') || error.message?.includes('gps_accuracy') || error.message?.includes('gps_origem') || error.message?.includes('gps_capturado_em');
 }
 
 function isMissingColumnMessage(error: unknown): boolean {
-  return error instanceof Error && (error.message.includes('PGRST204') || error.message.includes('offline_id') || error.message.includes('sincronizado_em') || error.message.includes('possui_veiculo') || error.message.includes('ultima_mutacao_cliente') || error.message.includes('versao') || error.message.includes('fotos') || error.message.includes('pais') || error.message.includes('rg') || error.message.includes('nome_social') || error.message.includes('apelido') || error.message.includes('cpf') || error.message.includes('operador_nome') || error.message.includes('operador_cpf') || error.message.includes('operador_cadastro_nome') || error.message.includes('operador_cadastro_cpf') || error.message.includes('operador_atualizacao_nome') || error.message.includes('operador_atualizacao_cpf') || error.message.includes('localizacao_manual') || error.message.includes('justificativa_localizacao_manual') || error.message.includes('gps_accuracy') || error.message.includes('gps_origem') || error.message.includes('gps_capturado_em'));
+  return error instanceof Error && (error.message.includes('PGRST204') || error.message.includes('offline_id') || error.message.includes('sincronizado_em') || error.message.includes('possui_veiculo') || error.message.includes('ultima_mutacao_cliente') || error.message.includes('versao') || error.message.includes('fotos') || error.message.includes('pais') || error.message.includes('rg') || error.message.includes('nome_social') || error.message.includes('apelido') || error.message.includes('cpf') || error.message.includes('parentesco_outro') || error.message.includes('tipo_construcao_outro') || error.message.includes('operador_nome') || error.message.includes('operador_cpf') || error.message.includes('operador_cadastro_nome') || error.message.includes('operador_cadastro_cpf') || error.message.includes('operador_atualizacao_nome') || error.message.includes('operador_atualizacao_cpf') || error.message.includes('localizacao_manual') || error.message.includes('justificativa_localizacao_manual') || error.message.includes('gps_accuracy') || error.message.includes('gps_origem') || error.message.includes('gps_capturado_em'));
 }
 
 function isMissingRelationMessage(error: unknown): boolean {

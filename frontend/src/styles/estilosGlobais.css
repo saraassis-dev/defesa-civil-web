@@ -90,7 +90,7 @@ input[type="date"].campo-preenchido::-webkit-datetime-edit {
 
 input.campo-preenchido,
 textarea.campo-preenchido {
-  /* Ajuste atual: campos preenchidos usam o mesmo branco em todas as telas de cadastro. */
+  /* Campos preenchidos usam o mesmo branco em todas as telas de cadastro. */
   background: var(--campo-preenchido) !important;
   background-color: var(--campo-preenchido) !important;
   background-image: none !important;
@@ -99,7 +99,7 @@ textarea.campo-preenchido {
 }
 
 select.campo-preenchido {
-  /* Ajuste atual: selects preenchidos mantêm a seta dropdown visível. */
+  /* Selects preenchidos mantêm a seta dropdown visível. */
   background-color: var(--campo-preenchido) !important;
   color: #000000 !important;
 }

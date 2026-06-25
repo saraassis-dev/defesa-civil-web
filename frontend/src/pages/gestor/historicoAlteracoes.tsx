@@ -114,6 +114,7 @@ const CAMPOS_TECNICOS = new Set([
 ]);
 
 function formatarValor(valor: unknown) {
+  // O histórico pode registrar texto, booleano, JSON ou imagens; tudo vira resumo legível.
   if (valor === null || valor === undefined || valor === "") return NAO_INFORMADO;
   if (typeof valor === "boolean") return valor ? "Sim" : "N\u00e3o";
   const valorNormalizado = normalizarValorHistorico(valor);
@@ -141,6 +142,7 @@ function campoFinal(campo?: string | null) {
 }
 
 function ehCampoTecnico(campo?: string | null) {
+  // Campos técnicos são úteis para auditoria interna, mas poluem a leitura do gestor.
   if (!campo) return true;
   return campo
     .split(".")
@@ -279,6 +281,7 @@ export default function HistoricoAlteracoes({ cadastroId, onVoltar }: HistoricoA
   }, [carregarHistorico]);
 
   const historicoLimpo = useMemo(() => {
+    // Remove eventos sem alteração real e campos internos antes de montar a linha do tempo.
     return historico.filter((item) => {
       return String(item.idMoradia) === String(cadastroId)
         && houveAlteracao(item)

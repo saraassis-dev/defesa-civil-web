@@ -22,7 +22,7 @@
   box-sizing: border-box;
 }
 
-/* NOVO: Reaproveita a estrutura flexível global para alinhar a logo unificada */
+/* Mantém a logo alinhada com o padrão visual das telas do agente. */
 .editar-animal-logo {
   order: 3;
   width: 120px;
@@ -385,6 +385,18 @@
   top: 8px;
   right: 8px;
   z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  font-size: 0;
+}
+
+.editar-animal-excluir-foto .material-symbols-outlined {
+  font-size: 22px;
+  line-height: 1;
 }
 
 .editar-animal-sem-foto {
@@ -415,4 +427,113 @@
   font-size: 14px;
   font-weight: 700;
   margin: 8px 0 0;
+}
+
+.editar-animal-camera-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.82);
+}
+
+.editar-animal-camera-conteudo {
+  width: min(720px, 100%);
+  max-height: calc(100vh - 40px);
+  display: grid;
+  gap: 14px;
+  background: #00336a;
+  border-radius: 8px;
+  padding: 16px;
+  color: #ffffff;
+}
+
+.editar-animal-camera-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.editar-animal-camera-topo h2 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 20px;
+}
+
+.editar-animal-camera-topo button {
+  width: 40px;
+  height: 40px;
+  border: 1px solid #ffffff;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #00336a;
+  font-size: 22px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.editar-animal-camera-preview {
+  display: grid;
+  gap: 10px;
+}
+
+.editar-animal-camera-preview video {
+  width: 100%;
+  max-height: min(64vh, 520px);
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: #000000;
+  border-radius: 8px;
+}
+
+.editar-animal-camera-preview span,
+.editar-animal-camera-preview p {
+  margin: 0;
+  border-radius: 8px;
+  padding: 10px 12px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.editar-animal-camera-preview span {
+  background: #e8f0f8;
+  color: #00336a;
+}
+
+.editar-animal-camera-preview p {
+  background: #fbe7eb;
+  color: #b00020;
+}
+
+.editar-animal-camera-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 20px;
+}
+
+.editar-animal-camera-acoes button {
+  min-width: 160px;
+  height: 48px;
+  border: 1px solid #f1a36c;
+  border-radius: 8px;
+  background: #dc762f;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.editar-animal-camera-acoes button:first-child {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: #00336a;
+}
+
+.editar-animal-camera-acoes button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
 }

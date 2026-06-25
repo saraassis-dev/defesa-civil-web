@@ -113,7 +113,7 @@ export const openApiDocument = {
         detalhes: {
           oneOf: [{ type: 'array', items: { type: 'string' } }, { type: 'object' }, { type: 'string' }],
           nullable: true,
-          // Ajuste atual: exemplo acompanha os novos campos obrigatorios do cadastro minimo.
+          // Exemplo acompanha os campos obrigatórios do cadastro mínimo.
           example: ['endereco.coordenadas deve ser informado por GPS ou insercao manual']
         }
       }),
@@ -214,7 +214,7 @@ export const openApiDocument = {
         localizacao_manual: { type: 'boolean', example: false, description: 'Alias snake_case de localizacaoManual.' },
         justificativaLocalizacaoManual: { type: 'string', nullable: true, example: 'GPS indisponÃ­vel em campo' },
         justificativa_localizacao_manual: { type: 'string', nullable: true, example: 'GPS indisponÃ­vel em campo', description: 'Alias snake_case de justificativaLocalizacaoManual.' }
-      // Ajuste atual: somente bairro e coordenadas sao obrigatorios no endereco de cadastro.
+      // Somente bairro e coordenadas são obrigatórios no endereço de cadastro.
       }, ['bairro', 'coordenadas']),
       Construction: object({
         numeroPavimentos: { type: 'string', example: '1' },
@@ -229,7 +229,7 @@ export const openApiDocument = {
         tempo_residencia: { type: 'string', nullable: true, example: '2 anos', description: 'Alias snake_case de tempoResidencia.' },
         grauRisco: { type: 'string', enum: riskLevels, example: 'R4' },
         grau_risco: { type: 'string', enum: riskLevels, example: 'R4', description: 'Alias snake_case de grauRisco.' }
-      // Ajuste atual: somente tipoConstrucao e obrigatorio no cadastro inicial.
+      // Somente tipoConstrucao é obrigatório no cadastro inicial.
       }, ['tipoConstrucao']),
       RiskAssessment: object({
         areaRisco: { type: 'string', example: 'Setor 1' },

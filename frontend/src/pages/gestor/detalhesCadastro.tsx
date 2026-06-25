@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import iconeLogo from "../../assets/iconeLogoBranco.svg";
+import logoSecundaria from "../../../../assets/logosecundaria.svg";
 import { formatarMoedaReal } from "../../helpers/mascaras.helper";
 import { baixarRelatorioCsv } from "../../helpers/relatorio.helper";
 import api from "../../services/api";
@@ -132,6 +132,7 @@ const VALORES_MEMBRO_VAZIOS = new Set([
   "baixa",
 ]);
 
+// Evita mostrar, no detalhe expandido, campos que não acrescentam informação real.
 function valorMembroPreenchido(value: unknown) {
   const texto = String(value ?? "").trim();
   if (!texto) return false;
@@ -151,11 +152,12 @@ function GrupoCamposMembro({
   titulo: string;
   campos: Array<{ label: string; value: string }>;
 }) {
+  // Cada grupo só aparece quando existe pelo menos um campo preenchido.
   const camposVisiveis = campos.filter((campo) => valorMembroPreenchido(campo.value));
   if (!camposVisiveis.length) return null;
 
   return (
-    <div>
+    <div className="familia-detalhe-grupo">
       <strong>{titulo}</strong>
       {camposVisiveis.map((campo) => (
         <span key={`${titulo}-${campo.label}`}>{campo.label}: {campo.value}</span>
@@ -169,6 +171,7 @@ function GaleriaFotos({
   indice,
   onAnterior,
   onProxima,
+  onAbrirFoto,
   className,
   vazio,
   alt,
@@ -177,16 +180,28 @@ function GaleriaFotos({
   indice: number;
   onAnterior: () => void;
   onProxima: () => void;
+  onAbrirFoto?: (url: string) => void;
   className: string;
   vazio: string;
   alt: string;
 }) {
-  const fotoAtual = fotos[indice];
-
+  // A mesma galeria atende fotos da residência e fotos dos animais, mantendo navegação consistente.
   return (
     <div className="detalhes-galeria">
-      {fotoAtual ? (
-        <img className={className} src={fotoAtual.url} alt={alt} />
+      {fotos.length ? (
+        <div className="detalhes-galeria-trilha" aria-label={alt}>
+          {fotos.map((foto, fotoIndice) => (
+            <button
+              className={fotoIndice === indice ? "detalhes-foto-botao atual" : "detalhes-foto-botao"}
+              type="button"
+              key={`${foto.url}-${fotoIndice}`}
+              onClick={() => onAbrirFoto?.(foto.url)}
+              aria-label={`Abrir foto ${fotoIndice + 1} em tela cheia`}
+            >
+              <img className={className} src={foto.url} alt={`${alt} ${fotoIndice + 1}`} />
+            </button>
+          ))}
+        </div>
       ) : (
         <div className={className}>{vazio}</div>
       )}
@@ -216,7 +231,7 @@ function formatarValor(value: unknown, fallback = "Não informado") {
 }
 
 function formatarEndereco(familia: any) {
-  // Ajuste atual: monta o endereco exibido a partir do agregado real vindo do banco.
+  // Monta o endereço exibido a partir do agregado real vindo do banco.
   const endereco = familia.endereco ?? {};
   return [
     endereco.rua,
@@ -352,6 +367,11 @@ function formatarEnum(value: unknown) {
   return chave.replace(/_/g, " ").replace(/(^|\s)\S/g, (letra) => letra.toUpperCase());
 }
 
+function formatarOutro(rotulo: string, detalhe: unknown) {
+  const texto = String(detalhe ?? "").trim();
+  return texto ? `${rotulo}: ${texto}` : rotulo;
+}
+
 function calcularIdade(dataNascimento: unknown) {
   if (!dataNascimento) return "Não informada";
   const nascimento = new Date(String(dataNascimento));
@@ -365,6 +385,7 @@ function calcularIdade(dataNascimento: unknown) {
 }
 
 function listarVulnerabilidades(pessoa: any) {
+  // A tela do gestor resume vulnerabilidades em termos úteis para decisão operacional.
   const vulnerabilidade = pessoa?.vulnerabilidade ?? {};
   const itens: string[] = [];
   const idade = Number.parseInt(calcularIdade(pessoa?.dataNascimento), 10);
@@ -434,7 +455,7 @@ function formatarGrauRisco(value: unknown) {
 }
 
 function primeiraFotoAnimal(animal: any) {
-  // Ajuste atual: aceita fotos vindas tanto do cadastro offline quanto do formato salvo no banco.
+  // Aceita fotos vindas tanto do cadastro offline quanto do formato salvo no banco.
   if (typeof animal.fotoUrl === "string" && animal.fotoUrl) return animal.fotoUrl;
   if (typeof animal.urlFoto === "string" && animal.urlFoto) return animal.urlFoto;
   if (typeof animal.foto === "string" && animal.foto) return animal.foto;
@@ -482,6 +503,7 @@ function juntarObservacoes(...valores: unknown[]) {
 }
 
 function mapearFamiliaParaCadastro(familia: any): Cadastro {
+  // Transforma a resposta da API em um modelo pronto para renderização da tela de detalhes.
   const responsavel = familia.responsavel ?? {};
   const vulnerabilidade = responsavel.vulnerabilidade ?? {};
   const prioridade = familia.prioridadeEvacuacao ?? "baixa";
@@ -524,7 +546,9 @@ function mapearFamiliaParaCadastro(familia: any): Cadastro {
     possuiVeiculo: moradia.possuiVeiculo === null || moradia.possuiVeiculo === undefined ? "Não informado" : moradia.possuiVeiculo ? "Sim" : "Não",
     condicaoOcupacao: formatarEnum(construcao.condicaoOcupacao),
     tempoResidencia: formatarValor(construcao.tempoResidencia),
-    tipoConstrucao: formatarEnum(construcao.tipoConstrucao),
+    tipoConstrucao: construcao.tipoConstrucao === "outro"
+      ? formatarOutro("Outro", construcao.tipoConstrucaoOutro ?? construcao.tipo_construcao_outro)
+      : formatarEnum(construcao.tipoConstrucao),
     numeroPavimentos: formatarValor(construcao.numeroPavimentos),
     usoImovel: formatarEnum(construcao.usoImovel),
     grauRisco: formatarGrauRisco(grauRiscoOriginal),
@@ -579,7 +603,9 @@ function mapearFamiliaParaCadastro(familia: any): Cadastro {
       nome: formatarValor(membro.nomeCompleto),
       nomeSocial: formatarValor(membro.nomeSocial),
       apelido: formatarValor(membro.apelido),
-      parentesco: formatarEnum(membro.parentesco),
+      parentesco: membro.parentesco === "outro_parente"
+        ? formatarOutro("Outro parente", membro.parentescoOutro ?? membro.parentesco_outro)
+        : formatarEnum(membro.parentesco),
       nascimento: formatarValor(membro.dataNascimento),
       idade: calcularIdade(membro.dataNascimento),
       documento: formatarValor(membro.cpf),
@@ -618,6 +644,7 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onHis
   const [feedbackAcao, setFeedbackAcao] = useState<{ tipo: "info" | "sucesso" | "erro"; texto: string } | null>(null);
   const [indiceFotoResidencia, setIndiceFotoResidencia] = useState(0);
   const [indicesFotosAnimais, setIndicesFotosAnimais] = useState<Record<number, number>>({});
+  const [fotoAberta, setFotoAberta] = useState<string | null>(null);
 
   useEffect(() => {
     async function carregarDetalhes() {
@@ -697,6 +724,9 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onHis
 
   async function exportarCadastro() {
     if (processandoAcao) return;
+    // A confirmação evita gerar arquivo por clique acidental.
+    const confirmou = window.confirm("Tem certeza que deseja exportar o relatório individual deste cadastro com chefe da família, membros, vulnerabilidades e prioridades de evacuação?");
+    if (!confirmou) return;
 
     try {
       setProcessandoAcao("exportar");
@@ -718,10 +748,8 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onHis
           Voltar
         </button>
 
-        <div className="logo" aria-label="GeoRisc">
-          <span className="logo-geo">GEO</span>
-          <img className="logo-icon" src={iconeLogo} alt="" aria-hidden="true" />
-          <span className="logo-risc">RISC</span>
+        <div className="visao-agente-logo-container">
+          <img className="visao-agente-logo-nova" src={logoSecundaria} alt="GeoRisco" />
         </div>
       </header>
 
@@ -787,54 +815,62 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onHis
                       <span>Nascimento: {membro.nascimento} ({membro.idade})</span>
                     ) : null}
                   </div>
-                  <span className="status-badge">{membro.statusCadastro}</span>
                 </div>
 
-                <GrupoCamposMembro
-                  titulo="Identificação"
-                  campos={[
-                    { label: "Nome social", value: membro.nomeSocial },
-                    { label: "Apelido", value: membro.apelido },
-                    { label: "CPF", value: membro.documento },
-                    { label: "Gênero", value: membro.sexo },
-                  ]}
-                />
+                <details className="familia-card-detalhes">
+                  <summary>
+                    <span className="familia-card-ver-mais">Ver mais</span>
+                    <span className="familia-card-ver-menos">Ver menos</span>
+                  </summary>
 
-                <GrupoCamposMembro
-                  titulo="Dados sociais"
-                  campos={[
-                    { label: "Escolaridade", value: membro.escolaridade },
-                    { label: "Renda", value: membro.renda },
-                    { label: "Status de vida", value: membro.statusVida },
-                  ]}
-                />
+                  <div className="familia-card-conteudo">
+                    <GrupoCamposMembro
+                      titulo="Identificação"
+                      campos={[
+                        { label: "Nome social", value: membro.nomeSocial },
+                        { label: "Apelido", value: membro.apelido },
+                        { label: "CPF", value: membro.documento },
+                        { label: "Gênero", value: membro.sexo },
+                      ]}
+                    />
 
-                <GrupoCamposMembro
-                  titulo="Saúde e vulnerabilidades"
-                  campos={[
-                    { label: "Grau de risco", value: membro.grauRisco },
-                    { label: "Mobilidade", value: membro.mobilidade },
-                    { label: "Deficiência", value: membro.deficiencia },
-                    { label: "Gestante", value: membro.gestante },
-                    { label: "Tempo de gestação", value: membro.tempoGestacao },
-                    { label: "Lactante", value: membro.lactante },
-                    { label: "Tempo de lactante", value: membro.tempoLactante },
-                    { label: "Necessita medicação", value: membro.necessitaMedicacao },
-                    { label: "Medicação", value: membro.medicacao },
-                    { label: "Observações", value: membro.observacoesSaude },
-                  ]}
-                />
+                    <GrupoCamposMembro
+                      titulo="Dados sociais"
+                      campos={[
+                        { label: "Escolaridade", value: membro.escolaridade },
+                        { label: "Renda", value: membro.renda },
+                        { label: "Status de vida", value: membro.statusVida },
+                      ]}
+                    />
 
-                {membro.vulnerabilidades.some(valorMembroPreenchido) ? (
-                  <div className="familia-vulnerabilidades">
-                    <strong>Vulnerabilidades identificadas</strong>
-                    <ul>
-                      {membro.vulnerabilidades.filter(valorMembroPreenchido).map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
+                    <GrupoCamposMembro
+                      titulo="Saúde e vulnerabilidades"
+                      campos={[
+                        { label: "Grau de risco", value: membro.grauRisco },
+                        { label: "Mobilidade", value: membro.mobilidade },
+                        { label: "Deficiência", value: membro.deficiencia },
+                        { label: "Gestante", value: membro.gestante },
+                        { label: "Tempo de gestação", value: membro.tempoGestacao },
+                        { label: "Lactante", value: membro.lactante },
+                        { label: "Tempo de lactante", value: membro.tempoLactante },
+                        { label: "Necessita medicação", value: membro.necessitaMedicacao },
+                        { label: "Medicação", value: membro.medicacao },
+                        { label: "Observações", value: membro.observacoesSaude },
+                      ]}
+                    />
+
+                    {membro.vulnerabilidades.some(valorMembroPreenchido) ? (
+                      <div className="familia-vulnerabilidades">
+                        <strong>Vulnerabilidades identificadas</strong>
+                        <ul>
+                          {membro.vulnerabilidades.filter(valorMembroPreenchido).map((item) => (
+                            <li key={item}>{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : null}
                   </div>
-                ) : null}
+                </details>
               </article>
             ))}
           </section>
@@ -900,6 +936,7 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onHis
               indice={Math.min(indiceFotoResidencia, Math.max(cadastro.fotos.length - 1, 0))}
               onAnterior={() => setIndiceFotoResidencia((indice) => (indice - 1 + cadastro.fotos.length) % cadastro.fotos.length)}
               onProxima={() => setIndiceFotoResidencia((indice) => (indice + 1) % cadastro.fotos.length)}
+              onAbrirFoto={setFotoAberta}
               className="foto-placeholder"
               vazio="Nenhuma foto cadastrada"
               alt="Foto do cadastro"
@@ -931,6 +968,7 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onHis
                     ...indices,
                     [index]: ((indices[index] ?? 0) + 1) % animal.fotos.length,
                   }))}
+                  onAbrirFoto={setFotoAberta}
                   className="animal-placeholder"
                   vazio="Foto do animal"
                   alt={`Foto do animal: ${animal.especie}`}
@@ -964,6 +1002,15 @@ export default function DetalhesCadastro({ cadastroId, onVoltar, onEditar, onHis
           </button>
         )}
       </footer>
+
+      {fotoAberta ? (
+        <div className="foto-modal" role="dialog" aria-modal="true" aria-label="Foto em tela cheia">
+          <button className="foto-modal-fechar" type="button" onClick={() => setFotoAberta(null)} aria-label="Fechar foto">
+            x
+          </button>
+          <img src={fotoAberta} alt="Foto ampliada" />
+        </div>
+      ) : null}
     </div>
   );
 }

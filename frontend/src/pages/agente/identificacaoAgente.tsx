@@ -1,6 +1,7 @@
 ﻿import { useState } from "react";
 import api from "../../services/api";
 import { formatarCpf, limparCpf } from "../../helpers/mascaras.helper";
+import { normalizarTextoAoDigitar, normalizarTextoCapitalizado } from "../../helpers/texto.helper";
 import "../../styles/identificacaoAgente.css";
 
 type IdentificacaoAgenteProps = {
@@ -14,10 +15,11 @@ export default function IdentificacaoAgente({ onVoltar }: IdentificacaoAgentePro
   const [feedback, setFeedback] = useState<{ tipo: "erro" | "sucesso"; texto: string } | null>(null);
 
   const lidarComEntrada = () => {
+    // A identificação local alimenta os headers de auditoria enviados nas requisições.
     setFeedback(null);
 
     try {
-      const nomeOperador = nome.trim();
+      const nomeOperador = normalizarTextoCapitalizado(nome);
       const cpfOperador = limparCpf(cpf);
       const nomeCompletoInformado = nomeOperador.split(/\s+/).filter(Boolean).length >= 2;
 
@@ -52,13 +54,13 @@ export default function IdentificacaoAgente({ onVoltar }: IdentificacaoAgentePro
 
       <section className="agente-identificacao-card" aria-labelledby="identificacao-titulo">
         <label className="agente-identificacao-field nome" htmlFor="nome-agente">
-          <span id="identificacao-titulo">Insira seu nome:</span>
+          <span id="identificacao-titulo">Insira seu nome completo:</span>
           <input
             id="nome-agente"
             type="text"
-            placeholder="Nome completo do operador"
+            placeholder="Ex: Nome e Sobrenome"
             value={nome}
-            onChange={(e) => setNome(e.target.value)}
+            onChange={(e) => setNome(normalizarTextoAoDigitar(e.target.value))}
             disabled={carregando}
             required
           />
@@ -71,7 +73,7 @@ export default function IdentificacaoAgente({ onVoltar }: IdentificacaoAgentePro
             type="text"
             inputMode="numeric"
             maxLength={14}
-            placeholder="000.000.000-00"
+            placeholder="Ex: 000.000.000-00"
             value={cpf}
             onChange={(e) => setCpf(formatarCpf(e.target.value))}
             disabled={carregando}
