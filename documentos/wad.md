@@ -2834,21 +2834,21 @@ O Modelo Entidade-Relacionamento (MER) estabelece a arquitetura de persistência
 
 <div align="center">
 <sub>Figura 17 - Modelo de Entidade - Relacionamento (MER)</sub>
-<img src="./assets/modeloEntidade.png"  width="700">
-
-<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
-</div>
-
-<div align="center">
-<sub>Figura 18 - Modelo de Entidade - Relacionamento (MER)</sub>
 <img src="./assets/mer1.png"  width="700">
 
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
 <div align="center">
-<sub>Figura 19 - Modelo de Entidade - Relacionamento (MER)</sub>
+<sub>Figura 18 - Modelo de Entidade - Relacionamento (MER)</sub>
 <img src="./assets/mer2.png"  width="700">
+
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+<div align="center">
+<sub>Figura 19 - Modelo de Entidade - Relacionamento (MER)</sub>
+<img src="./assets/mer3.png"  width="700">
 
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -2856,7 +2856,7 @@ O Modelo Entidade-Relacionamento (MER) estabelece a arquitetura de persistência
 
 <div align="center">
 <sub>Figura 20 - Modelo de Entidade - Relacionamento (MER)</sub>
-<img src="./assets/mer3.png"  width="700">
+<img src="./assets/mer4.png"  width="700">
 
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
