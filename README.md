@@ -2,15 +2,15 @@
 
 Aplicacao web georreferenciada desenvolvida pelo grupo Garotas do ENIAC para apoiar a Defesa Civil de Santo Andre no cadastro, consulta e monitoramento de familias residentes em areas de risco.
 
-## Identificacao do projeto
+## Identificação do projeto
 
 | Campo | Informacao |
 | --- | --- |
 | Instituicao | Instituto de Tecnologia e Lideranca (Inteli) |
-| Curso | Modulo 2 |
+| Curso | Módulo 2 |
 | Grupo | Garotas do ENIAC |
 | Projeto | GeoRisco Santo Andre |
-| Parceiro | Defesa Civil de Santo Andre |
+| Parceiro | Defesa Civil de Santo André |
 | Ano | 2026 |
 
 ## Integrantes
@@ -162,7 +162,7 @@ g05/
 | `tests/controllers` | Integracao dos endpoints sem servidor externo |
 | `tests/services` | Testes unitarios das regras de negocio |
 
-## Configuracao do ambiente
+## Configuração do ambiente
 
 ### Pre-requisitos
 
@@ -182,7 +182,7 @@ node --version
 npm --version
 ```
 
-### Instalacao das dependencias
+### Instalação das dependencias
 
 Clone o repositorio e acesse a pasta:
 
@@ -202,7 +202,7 @@ cd ..
 
 Use `npm install` no lugar de `npm ci` somente quando for necessario atualizar o arquivo de lock.
 
-### Criacao do arquivo `.env`
+### Criação do arquivo `.env`
 
 Na raiz do projeto, copie o modelo:
 
@@ -262,7 +262,7 @@ RUN_SUPABASE_TESTS=false
 
 As configuracoes do pooler sao necessarias apenas para acesso PostgreSQL direto. A WebAPI usa `SUPABASE_URL` e `SUPABASE_ANON_KEY`.
 
-### Geracao da `SESSION_SECRET`
+### Geração da `SESSION_SECRET`
 
 Gere uma chave com pelo menos 32 bytes aleatorios.
 
@@ -292,7 +292,7 @@ src/database/migration/migracao.sql
 
 O arquivo cria ou atualiza as tabelas `USUARIOS`, `PROFISSIONAL`, `MORADIA`, `ENDERECO`, `INFORMACOES_CONSTRUCAO`, `AVALIACAO_RISCO`, `PESSOA`, `CHEFE_FAMILIA`, `VULNERABILIDADE`, `ANIMAL`, `FOTO` e `VINCULO_MORADIA_PESSOA`. Ele tambem cria indices, constraints e o trigger de atualizacao dos metadados da moradia.
 
-### Opcao 1: Supabase SQL Editor
+### Opção 1: Supabase SQL Editor
 
 1. Acesse o projeto no Supabase.
 2. Abra **SQL Editor**.
@@ -301,7 +301,7 @@ O arquivo cria ou atualiza as tabelas `USUARIOS`, `PROFISSIONAL`, `MORADIA`, `EN
 5. Execute a consulta.
 6. Confirme no **Table Editor** se as tabelas foram criadas.
 
-### Opcao 2: cliente `psql`
+### Opção 2: cliente `psql`
 
 Defina uma conexao PostgreSQL valida em `DATABASE_URL` e execute:
 
@@ -319,7 +319,7 @@ psql "$DATABASE_URL" -f src/database/migration/migracao.sql
 
 > O projeto ainda nao possui um migration runner no `package.json`. A aplicacao do DDL e manual. Antes de executar em um banco com dados reais, revise o script e mantenha um backup.
 
-## Inicializacao da aplicacao
+## Inicialização da aplicação
 
 O backend e o frontend devem ser executados em terminais separados.
 
@@ -404,12 +404,16 @@ Em seguida:
 5. Verifique `/health`.
 6. Abra o frontend e valide os fluxos descritos na secao de autenticacao.
 
-## Documentacao
+## Documentação
 
 - [Web Application Document](./documentos/wad.md)
 - API local: `http://localhost:3000/docs`
 - OpenAPI JSON: `http://localhost:3000/docs/swagger.json`
 - Health check: `http://localhost:3000/health`
+
+## Link de Demonstração: 
+
+[Demonstração das funcionalidades do sistema GeoRisco](https://youtu.be/b9oOdudoHgY?si=-84h6XHLsHB3mPpl)
 
 ## Historico de lancamentos
 
@@ -419,6 +423,6 @@ Em seguida:
 - **4.0 - 12/06/2026**
 - **5.0 - 26/06/2026**
 
-## Licenca
+## Licença
 
-GeoRisco Santo Andre (c) 2026, por Inteli e integrantes do grupo Garotas do ENIAC, licenciado sob a [Creative Commons Atribuicao 4.0 Internacional](https://creativecommons.org/licenses/by/4.0/deed.pt-br).
+GeoRisco Santo André © 2026, por Inteli, Ana Célia Augusta Santos do Amaral, Beatriz da Silva Queiroz, Isabella Cristhini Ferreira de Assis, Laís Victoria Lopes de Araújo, Ligia Mendes Correa, Mell Carneiro Aguiar, Sara Nunes de Assis e Yasmin Mineiro de Pinho, está licenciado sob a [Creative Commons Atribuicao 4.0 Internacional](https://creativecommons.org/licenses/by/4.0/deed.pt-br).
