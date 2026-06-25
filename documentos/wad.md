@@ -88,8 +88,9 @@
 &nbsp;&nbsp;&nbsp;&nbsp;<a href="#c5-1-3">5.1.3. Testes de Integração de Endpoints</a><br>
 &nbsp;&nbsp;&nbsp;&nbsp;<a href="#c5-1-4">5.1.4. Evidências de Execução</a><br>
 &nbsp;&nbsp;<a href="#c5-2">5.2. Testes de usabilidade</a><br>
-&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c5-2-1">5.2.1. Relatório de testes de guerrilha</a><br>
-&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c5-2-2">5.2.2. Relatório de testes SUS</a>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c5-2-1">5.2.1. Relatório da primeira rodada dos testes de guerrilha</a><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c5-2-2">5.2.2. Relatório da segunda rodada de testes de guerrilha</a><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="#c5-2-3">5.2.3. Relatório de testes SUS (System Usability Scale)</a>
 
 </details>
 
@@ -4227,15 +4228,363 @@ O comando encerrou com código 0 e os thresholds configurados foram atendidos.
 
 O mapeamento foi revisado contra a Matriz RF → RN → Endpoint da seção 3.1.4 e contra a RTM da seção 3.9. A documentação completa dos casos está em `documentos/relatorio-testes-automatizados.md`.
 
-## <a name="c5-1"></a>5.2. Testes de usabilidade 
+## <a name="c5-2"></a>5.2. Testes de usabilidade 
 
-### <a name="c5-2-1"></a>5.2.1. Relatório de testes de guerrilha
+Nesta subseção são apresentados os testes de usabilidade realizados na aplicação web GeoRisco, com foco nas funcionalidades essenciais para o uso em campo e para a gestão dos cadastros: cadastro de residência, cadastro do responsável familiar, consulta e edição de cadastro existente e exportação de relatório. A documentação abaixo cruza o modelo de relatório esperado para testes de guerrilha com os registros preenchidos na planilha de execução dos testes.
 
-*Posicione aqui as tabelas com enunciados de tarefas, etapas e resultados de testes de usabilidade. Ou utilize um link para seu relatório de testes (mantenha o link sempre público para visualização).*
+Os testes tiveram como objetivo avaliar se os usuários conseguiam concluir tarefas reais do sistema com clareza, autonomia e segurança. Diferentemente dos testes automatizados, que validam regras de negócio e respostas técnicas, os testes de usabilidade observam a experiência prática: dúvidas, hesitações, erros de interpretação, dificuldade de localizar controles, ausência de feedback e pontos em que a interface pode induzir ações incorretas.
 
-### <a name="c5-2-2"></a>5.2.2. Relatório de testes SUS (System Usability Scale)
+Foi adotada a metodologia de teste de guerrilha, com sessões rápidas e observação direta. Os participantes receberam enunciados de tarefa sem instruções excessivamente guiadas, para que fosse possível identificar se o próprio sistema comunicava bem os caminhos esperados. Durante a execução, foram registradas ocorrências por etapa, resultado geral da tarefa e oportunidades de melhoria.
 
-*Posicione aqui o relatório dos testes SUS realizados.*
+### <a name="c5-2-1"></a>5.2.1. Relatório da primeira rodada dos testes de guerrilha
+
+#### <a name="c5-2-1-1"></a>5.2.1.1. Contexto de aplicação
+
+Os testes foram realizados com cinco participantes, em ambiente acadêmico, utilizando a versão funcional do GeoRisco disponível para a sprint. A amostra representa usuários com familiaridade geral com tecnologia, mas que não participaram da construção direta da interface testada. Isso permitiu observar problemas de compreensão em um público que aprende o fluxo pela própria tela, cenário próximo ao treinamento inicial de agentes e gestores.
+
+| Item | Descrição |
+| --- | --- |
+| Método | Teste de guerrilha com observação direta |
+| Quantidade de participantes | 5 participantes |
+| Perfil geral | Estudantes entre 18 e 21 anos, com familiaridade média ou alta com tecnologia |
+| Funcionalidades avaliadas | Cadastro de residência, cadastro de responsável familiar, consulta/edição e exportação de relatório |
+| Critério geral de análise | Sucesso, sucesso com dificuldade, sucesso parcial ou falha, considerando as ocorrências registradas por etapa |
+
+#### <a name="c5-2-1-2"></a>5.2.1.2. Relação entre tarefas, histórias e funcionalidades
+
+| Tarefa | Enunciado aplicado | História de usuário relacionada | Funcionalidade avaliada |
+| --- | --- | --- | --- |
+| Tarefa 1 | Suponha que você é um agente da Defesa Civil cadastrando uma residência. Use o sistema para cadastrar essa residência. | US01 - Cadastro de famílias em áreas de risco com geolocalização | Cadastro de residência, localização, caracterização do imóvel e foto |
+| Tarefa 2 | Suponha que você é um agente da Defesa Civil cadastrando um responsável familiar. Use o sistema para cadastrar esse responsável. | US01 - Cadastro familiar; US02 - Registro de perfis vulneráveis | Dados do responsável familiar |
+| Tarefa 3 | Suponha que você está revisitando uma família já cadastrada e percebeu que uma informação mudou. Use o sistema para encontrar esse cadastro, consultar os dados e editar uma informação. | US04 - Consulta de registros; US08 - Atualização de cadastro | Consulta, visualização, edição e salvamento |
+| Tarefa 4 | Suponha que você é uma gestora da Defesa Civil e precisa enviar os dados cadastrados para outra pessoa. Use o sistema para exportar um relatório com essas informações. | US10 - Geração e exportação de relatórios | Exportação de dados para relatório |
+
+#### 5.2.1.3. Participantes
+
+| Participante | Idade | Perfil declarado | Familiaridade observada |
+| --- | ---: | --- | --- |
+| Laura Faria Damasceno | 18 | Estudante | Familiaridade geral com tecnologia |
+| Candido Luiz | 18 | Estudante | Familiaridade com tecnologia |
+| Vinicius Correia Bonani | 19 | Estudante | Familiaridade geral com tecnologia |
+| Mariana Azevedo | 18 | Estudante | Familiaridade geral com tecnologia |
+| Kawã Bazante | 21 | Estudante de Engenharia da Computação | Familiaridade alta com tecnologia |
+
+<a href=" Acesse aqui a tabela completa dos testes de usabilidade" target="_blank"> Acesse a planilha do primeiro teste de usabilidade</a>
+
+#### <a name="c5-2-1-4"></a>5.2.1.4. Tarefa 1 - Cadastrar campos obrigatórios de uma residência
+
+**Critério de sucesso:** a tarefa seria considerada concluída quando o participante conseguisse acessar o perfil de agente, iniciar um novo cadastro, capturar a localização, preencher bairro e tipo de construção, anexar foto da residência e avançar com o cadastro sem pendências obrigatórias.
+
+| Etapa | Resultado esperado |
+| --- | --- |
+| 1 | Entrar no perfil de agente |
+| 2 | Iniciar novo cadastro |
+| 3 | Capturar a localização da residência |
+| 4 | Preencher o campo `Bairro` |
+| 5 | Preencher o campo `Tipo de Construção` |
+| 6 | Preencher/anexar `Foto da residência` |
+
+| Participante | Resultado geral | Principais observações |
+| --- | --- | --- |
+| Laura Faria Damasceno | Conseguiu com dificuldade | Teve dúvida no acesso, tentou criar senha e só entrou após testar valores simples. Não percebeu a captura de localização no momento correto e só identificou a obrigatoriedade ao final. |
+| Candido Luiz | Conseguiu com dificuldade | Teve dificuldade com CPF/código de acesso e não capturou a localização até receber aviso. |
+| Vinicius Correia Bonani | Sucesso | Conseguiu completar a tarefa, mas apontou dificuldade coletiva no botão de adicionar animal/foto, ausência de notificação de sucesso e falta de clareza sobre “composição familiar”. |
+| Mariana Azevedo | Conseguiu com dificuldade | Entrou sem problemas, mas não percebeu a geolocalização até ser sinalizada e procurou o erro ao não perceber que a foto era obrigatória. |
+| Kawã Bazante | Conseguiu com dificuldade | Entrou usando registro existente, não percebeu sozinho a obrigatoriedade da localização e selecionou a foto sem perceber claramente que era obrigatória. |
+
+**Síntese da tarefa:** a funcionalidade é executável, mas a interface ainda não comunica com clareza três pontos críticos do cadastro: forma de acesso, captura de localização e obrigatoriedade de foto. Esses pontos afetam diretamente o cadastro em campo e devem ser priorizados.
+
+#### <a name="c5-2-1-5"></a>5.2.1.5. Tarefa 2 - Cadastrar campos obrigatórios de um responsável familiar
+
+
+**Critério de sucesso:** a tarefa seria considerada concluída quando o participante conseguisse acessar o perfil de agente, iniciar um cadastro e preencher nome completo, data de nascimento, telefone e sexo do responsável familiar.
+
+
+| Etapa | Resultado esperado |
+| --- | --- |
+| 1 | Entrar no perfil de agente |
+| 2 | Iniciar novo cadastro |
+| 3 | Preencher `Nome completo` |
+| 4 | Preencher `Data de nascimento` |
+| 5 | Preencher `Telefone` |
+| 6 | Preencher `Sexo` |
+
+
+| Participante | Resultado geral | Principais observações |
+| --- | --- | --- |
+| Laura Faria Damasceno | Sucesso | Não foram observados problemas relevantes nas etapas. |
+| Candido Luiz | Sucesso | Não foram observados problemas relevantes nas etapas. |
+| Vinicius Correia Bonani | Conseguiu com dificuldade | Não percebeu que podia digitar a data de nascimento, teve dúvida no botão de adicionar família e sentiu falta de indicação de cadastro mais recente. |
+| Mariana Azevedo | Sucesso | Não foram observados problemas relevantes nas etapas. |
+| Kawã Bazante | Sucesso | Os dados já estavam salvos e o participante seguiu o fluxo sem dificuldade. |
+
+
+**Síntese da tarefa:** o cadastro do responsável familiar foi o fluxo com melhor desempenho. A principal melhoria identificada está na affordance do campo de data e na clareza dos botões relacionados à composição familiar.
+
+
+#### <a name="c5-2-1-6"></a>5.2.1.6. Tarefa 3 - Consultar e editar cadastro existente
+
+
+**Critério de sucesso:** a tarefa seria considerada concluída quando o participante conseguisse acessar o perfil de gestor, selecionar um cadastro existente, acionar a edição, alterar uma informação e salvar a alteração com feedback claro.
+
+
+| Etapa | Resultado esperado |
+| --- | --- |
+| 1 | Entrar no perfil de gestor |
+| 2 | Clicar em um cadastro existente |
+| 3 | Apertar o botão de editar |
+| 4 | Alterar algum dado do cadastro |
+| 5 | Salvar as alterações |
+
+
+| Participante | Resultado geral | Principais observações |
+| --- | --- | --- |
+| Laura Faria Damasceno | Sucesso | Não entendeu imediatamente que clicar no cadastro abriria outra tela. Considerou os botões em geral intuitivos, mas não achou o botão de arquivar claro. |
+| Candido Luiz | Não conseguiu | O participante teve imprevisto e não concluiu o fluxo no perfil de gestor. |
+| Vinicius Correia Bonani | Sucesso parcial | Identificou o cadastro ao passar o mouse, mas encontrou erro de conexão com Supabase ao tentar salvar. |
+| Mariana Azevedo | Sucesso parcial | Não encontrou sozinha o botão de editar. Ao alterar dados, percebeu que alguns campos não permaneciam salvos ao retornar. |
+| Kawã Bazante | Conseguiu com dificuldade | Conseguiu trocar de perfil e selecionar o cadastro, mas demorou para encontrar o botão de editar. Após salvar, alguns campos esperados apareceram limpos. |
+
+
+**Síntese da tarefa:** a consulta é compreensível, mas a edição concentra problemas relevantes. Foram observados dificuldade de descoberta do botão de editar, incerteza sobre o comportamento de abrir cadastro ao clicar, falhas de persistência e feedback insuficiente após salvar.
+
+#### <a name="c5-2-1-7"></a>5.2.1.7. Tarefa 4 - Exportar relatório
+
+
+**Critério de sucesso:** a tarefa seria considerada concluída quando o participante conseguisse acessar o perfil de gestor, selecionar um cadastro, localizar o botão de exportação e abrir o arquivo gerado com entendimento claro do conteúdo exportado.
+
+
+| Etapa | Resultado esperado |
+| --- | --- |
+| 1 | Entrar no perfil de gestor |
+| 2 | Clicar em um cadastro existente |
+| 3 | Apertar o botão exportar |
+| 4 | Visualizar o arquivo com as informações exportadas |
+
+
+| Participante | Resultado geral | Principais observações |
+| --- | --- | --- |
+| Laura Faria Damasceno | Não conseguiu | O arquivo não abriu no computador utilizado, embora as demais etapas não tenham apresentado problemas. |
+| Candido Luiz | Não conseguiu | O participante teve imprevisto e não concluiu o fluxo no perfil de gestor. |
+| Vinicius Correia Bonani | Sucesso | Encontrou a exportação e considerou o botão intuitivo, mas não entendeu se todo o cadastro seria exportado. |
+| Mariana Azevedo | Sucesso | Exportou facilmente e conseguiu abrir o arquivo. |
+| Kawã Bazante | Sucesso | Encontrou o botão e abriu o arquivo, mas percebeu que a exportação parecia geral, não específica do cadastro selecionado. |
+
+
+**Síntese da tarefa:** a exportação é localizável para a maioria dos participantes, mas falta clareza sobre o escopo do relatório. A interface precisa explicitar se o arquivo contém um cadastro específico, uma lista filtrada ou a base completa.
+
+
+### <a name="c5-2-1-8"></a>5.2.1.8 Ocorrências identificadas e priorização das melhorias
+
+As ocorrências foram classificadas conforme a escala de severidade usada no modelo de avaliação: 1 - cosmética, 2 - simples, 3 - grave e 4 - catastrófica.
+
+| Prioridade | Severidade | Ocorrência identificada | Evidência nos testes | Melhoria proposta | Status |
+| ---: | ---: | --- | --- | --- | --- |
+| 1 | 4 | Alterações de cadastro nem sempre eram persistidas ou apresentavam erro de conexão ao salvar. | Tarefa 3, participantes: Vinicius Correia Bonani, Mariana Azevedo e Kawã Bazante. | Revisar integração de salvamento, exibir erro específico, confirmar campos salvos e bloquear falsa sensação de sucesso. | Prioritária |
+| 2 | 3 | Captura de localização não foi percebida como etapa obrigatória. | Tarefa 1, participantes: Laura Faria Damasceno, Candido Luiz, Mariana Azevedo e Kawã Bazante. | Destacar botão de localização, mostrar estado “localização capturada” e sinalizar obrigatoriedade antes do envio. | Prioritária |
+| 3 | 3 | Foto da residência obrigatória não ficou clara. | Tarefa 1, participantes: Vinicius Correia Bonani, Mariana Azevedo e Kawã Bazante. | Indicar a foto como campo obrigatório, aproximar mensagem de erro do campo e exibir progresso de etapas obrigatórias. | Prioritária |
+| 4 | 3 | Forma de acesso por perfil/código/CPF gerou confusão. | Tarefa 1, participantes: Laura Faria Damasceno e Candido Luiz; Tarefa 4, Kawã Bazante decorou o código. | Melhorar textos de login, separar claramente perfil, CPF e código, e evitar que o usuário precise inferir credenciais. | Prioritária |
+| 5 | 3 | Escopo da exportação não ficou claro. | Tarefa 4, participantes: Vinicius Correia Bonani e Kawã Bazante. | Exibir antes da exportação se o relatório é do cadastro selecionado, da lista filtrada ou de todos os registros. | Prioritária |
+| 6 | 2 | Botão de editar não foi encontrado imediatamente. | Tarefa 3, participantes: Mariana Azevedo e Kawã Bazante. | Reposicionar botão, usar ícone e rótulo mais evidentes e reforçar estado de hover/ação. | Recomendada |
+| 7 | 2 | Campo de data de nascimento não comunicava que aceitava digitação. | Tarefa 2, participante: Vinicius Correia Bonani. | Adicionar máscara, placeholder e opção visual de calendário sem impedir digitação. | Recomendada |
+| 8 | 2 | Botões de adicionar família, animal e foto geraram dúvida. | Tarefas 1 e 2, principalmente Vinicius Correia Bonani. | Padronizar rótulos de ação, agrupar botões por seção e inserir feedback após adicionar item. | Recomendada |
+| 9 | 2 | Ausência de feedback de sucesso ao finalizar cadastro. | Tarefa 1, participante: Vinicius Correia Bonani. | Exibir confirmação persistente após salvar, com resumo do cadastro e próximo passo. | Recomendada |
+| 10 | 2 | Termos como “composição familiar” e ícone de arquivar não ficaram autoexplicativos. | Tarefas 1 e 3. | Revisar microcopy e tooltips para termos menos usuais. | Recomendada |
+
+### <a name="c5-2-1-9"></a>5.2.1.9 Melhorias priorizadas
+
+A partir da criticidade observada, as melhorias mais importantes para a próxima iteração são:
+
+1. Garantir salvamento confiável na edição de cadastro, com validação de persistência e mensagem clara de sucesso ou falha.
+2. Tornar a captura de localização e a foto da residência visualmente obrigatórias antes da tentativa de envio.
+3. Reescrever o fluxo de acesso para reduzir dúvidas sobre perfil, CPF, código e senha.
+4. Explicitar o escopo da exportação de relatório antes da geração do arquivo.
+5. Melhorar a descoberta dos botões de editar, adicionar item e anexar foto.
+6. Inserir feedback visual consistente após ações críticas, como cadastro salvo, localização capturada, foto anexada e relatório exportado.
+
+### <a name="c5-2-1-9-1"></a>5.2.1.9.1 Conclusão dos testes de usabilidade
+
+Os testes demonstraram que as principais funcionalidades do GeoRisco são compreensíveis e executáveis, especialmente o cadastro de responsável familiar e a exportação para participantes que conseguiram abrir o arquivo. Contudo, os registros também evidenciaram pontos de atrito que podem comprometer o uso em campo: campos obrigatórios pouco evidentes, feedback insuficiente, dúvidas no acesso por perfil e falhas ou incertezas no salvamento de edições.
+
+A tarefa com maior risco operacional foi a consulta e edição de cadastro existente, pois envolve atualização de dados sensíveis e apresentou ocorrências relacionadas à persistência das alterações. Em seguida, o cadastro de residência exige atenção por depender de localização e foto, duas informações essenciais para a Defesa Civil e que nem todos os participantes perceberam como obrigatórias.
+
+Conclui-se que a aplicação possui uma base funcional adequada, mas deve priorizar refinamentos de clareza, feedback e confiabilidade nas ações críticas. Essas melhorias aumentam a segurança do usuário, reduzem erros durante o cadastro e aproximam o GeoRisco das necessidades reais de agentes de campo e gestores.
+
+### <a name="c5-2-2"></a>5.2.2. Relatório da segunda rodada de testes de guerrilha
+
+#### <a name="c5-2-2-1"></a>5.2.2.1. Contexto de aplicação
+
+A segunda rodada de testes foi realizada com quatro participantes, em ambiente acadêmico, utilizando uma versão atualizada do GeoRisco após os feedbacks identificados na primeira rodada. A amostra foi composta por estudantes com familiaridade geral com tecnologia, que não participaram diretamente da construção da interface testada. Isso permitiu verificar se as melhorias implementadas haviam reduzido as principais fricções observadas anteriormente, mantendo o mesmo cenário de aprendizado pela própria tela.
+
+| Item | Descrição |
+| --- | --- |
+| Método | Teste de guerrilha com observação direta |
+| Quantidade de participantes | 4 participantes |
+| Perfil geral | Estudantes entre 18 e 23 anos, com familiaridade geral com tecnologia |
+| Funcionalidades avaliadas | Cadastro completo de família, consulta e edição de cadastro e exportação de relatório |
+| Critério geral de análise | Sucesso, sucesso com dificuldade, sucesso parcial ou falha, considerando as ocorrências registradas por etapa |
+
+#### <a name="c5-2-2-2"></a>5.2.2.2. Relação entre tarefas, histórias e funcionalidades
+
+| Tarefa | Enunciado aplicado | História de usuário relacionada | Funcionalidade avaliada |
+| --- | --- | --- | --- |
+| Tarefa 1 | Suponha que você é um agente da Defesa Civil e precisa cadastrar uma nova família, incluindo os dados da residência e de seus moradores. Use o sistema para realizar o cadastro completo. | US01 - Cadastro de famílias em áreas de risco com geolocalização | Cadastro de residência, dados da família, localização e finalização do cadastro |
+| Tarefa 2 | Suponha que você está revisitando uma família já cadastrada e percebeu que uma informação mudou. Use o sistema para encontrar esse cadastro, consultar os dados e editar uma informação. | US04 - Consulta de registros; US08 - Atualização de cadastro | Consulta, visualização, edição e salvamento |
+| Tarefa 3 | Suponha que você é uma gestora da Defesa Civil e precisa enviar os dados cadastrados de uma família para outra pessoa. Use o sistema para exportar um relatório com essas informações. | US10 - Geração e exportação de relatórios | Exportação de dados para relatório |
+
+#### <a name="c5-2-2-3"></a>5.2.2.3. Participantes
+
+| Participante | Idade | Perfil declarado | Familiaridade observada |
+| --- | ---: | --- | --- |
+| Julia Amanda | 18 | Estudante, T-29 | Familiaridade geral com tecnologia |
+| Nathiele Laisa | 18 | Estudante, T-26 | Familiaridade geral com tecnologia |
+| Vanessa Carli | 23 | Estudante, T-29 | Familiaridade geral com tecnologia |
+| Heloisa Kadota | 18 | Estudante, T-24 | Familiaridade geral com tecnologia |
+
+<a href="https://docs.google.com/spreadsheets/d/1bcDBr9WfG7wrtAF6P2QLBzITj0ltkbbQjhdVb7NyuiE/edit?usp=sharing" target="_blank"> Acesse a planilha do segundo teste de usabilidade</a>
+
+#### <a name="c5-2-2-4"></a>5.2.2.4. Tarefa 1 - Realizar o cadastro completo de uma família
+
+**Critério de sucesso:** a tarefa seria considerada concluída quando o participante conseguisse acessar o perfil de agente, iniciar um novo cadastro, preencher os campos da residência e da família, capturar a localização e finalizar o cadastro.
+
+| Etapa | Resultado esperado |
+| --- | --- |
+| 1 | Entrar no perfil de agente |
+| 2 | Iniciar novo cadastro |
+| 3 | Preencher os campos da residência |
+| 4 | Preencher os campos da família e do responsável |
+| 5 | Capturar a localização |
+| 6 | Finalizar o cadastro |
+
+| Participante | Resultado geral | Principais observações |
+| --- | --- | --- |
+| Julia Amanda | Conseguiu com dificuldade | Acessou o perfil, iniciou o cadastro e preencheu os dados da residência e da família. Porém, não percebeu que precisava capturar a localização antes de avançar. Ao finalizar, observou que o cadastro não aparecia nos cadastros recentes. |
+| Nathiele Laisa | Sucesso | Conseguiu acessar o perfil, iniciar o cadastro, preencher os dados, capturar a localização e finalizar a tarefa sem dificuldades. Ao finalizar, observou que o cadastro não aparecia nos cadastros recentes. |
+| Vanessa Carli | Sucesso | Realizou todas as etapas do cadastro sem dificuldades, incluindo o preenchimento dos dados e a captura da localização. Ao finalizar, observou que o cadastro não aparecia nos cadastros recentes. |
+| Heloisa Kadota | Conseguiu com dificuldade | Preencheu os dados da residência e da família, mas não percebeu inicialmente que precisava capturar a localização antes de avançar. Ao finalizar, observou que o cadastro não aparecia nos cadastros recentes. |
+
+**Síntese da tarefa:** os participantes conseguiram realizar o preenchimento dos dados da residência e da família, demonstrando que o fluxo geral de cadastro está compreensível. Contudo, a captura de localização ainda não está suficientemente visível para todos os usuários. Além disso, todos os participantes observaram que o cadastro concluído não aparecia nos cadastros recentes, o que pode gerar insegurança sobre o salvamento das informações e deve ser tratado como melhoria prioritária.
+
+#### <a name="c5-2-2-5"></a>5.2.2.5. Tarefa 2 - Consultar e editar cadastro existente
+
+**Critério de sucesso:** a tarefa seria considerada concluída quando o participante conseguisse acessar o perfil de gestor, selecionar um cadastro existente, encontrar o botão de editar, alterar uma informação e salvar as alterações com feedback claro.
+
+| Etapa | Resultado esperado |
+| --- | --- |
+| 1 | Entrar no perfil de gestor |
+| 2 | Clicar em um cadastro existente |
+| 3 | Encontrar o botão de editar |
+| 4 | Alterar algum dado do cadastro |
+| 5 | Salvar as alterações |
+
+| Participante | Resultado geral | Principais observações |
+| --- | --- | --- |
+| Julia Amanda | Sucesso | Conseguiu acessar o perfil de gestor, selecionar um cadastro, editar uma informação e salvar as alterações sem dificuldades. |
+| Nathiele Laisa | Sucesso | Concluiu todas as etapas sem problemas, mas sugeriu reposicionar o botão de salvar para deixá-lo mais visível durante a edição. |
+| Vanessa Carli | Conseguiu com dificuldade | Conseguiu acessar o cadastro, editar uma informação e salvar as alterações, porém não identificou de imediato o botão para salvar. |
+| Heloisa Kadota | Conseguiu com dificuldade | Conseguiu editar e salvar uma informação, mas não percebeu claramente que a alteração havia sido salva após clicar no botão. |
+
+**Síntese da tarefa:** os participantes conseguiram consultar e editar cadastros existentes, indicando que as etapas de acesso, seleção e edição estão compreensíveis. As principais dificuldades ocorreram no salvamento das alterações: o botão não foi percebido imediatamente por todos os usuários e o feedback de confirmação após salvar não foi suficientemente claro. Recomenda-se dar mais destaque ao botão de salvar e apresentar uma confirmação visual explícita após a conclusão da ação.
+
+#### <a name="c5-2-2-6"></a>5.2.2.6. Tarefa 3 - Exportar relatório
+
+**Critério de sucesso:** a tarefa seria considerada concluída quando o participante conseguisse acessar o perfil de gestor, selecionar um cadastro existente, localizar o botão de exportação e visualizar o arquivo gerado com entendimento claro do conteúdo exportado.
+
+| Etapa | Resultado esperado |
+| --- | --- |
+| 1 | Entrar no perfil de gestor |
+| 2 | Clicar em um cadastro existente |
+| 3 | Apertar o botão de exportar |
+| 4 | Visualizar o arquivo com as informações exportadas |
+
+| Participante | Resultado geral | Principais observações |
+| --- | --- | --- |
+| Julia Amanda | Sucesso | Conseguiu acessar o perfil de gestor, selecionar um cadastro, encontrar o botão de exportar e visualizar o arquivo gerado sem dificuldades. |
+| Nathiele Laisa | Sucesso | Realizou todas as etapas da exportação sem dificuldades. |
+| Vanessa Carli | Sucesso | Encontrou o botão de exportar e conseguiu visualizar corretamente o arquivo com as informações exportadas. |
+| Heloisa Kadota | Sucesso | Concluiu todas as etapas da tarefa sem dificuldades. |
+
+**Síntese da tarefa:** a funcionalidade de exportação apresentou bom desempenho nesta rodada. Todos os participantes conseguiram acessar o perfil de gestor, selecionar um cadastro, localizar o botão de exportar e visualizar o arquivo gerado sem dificuldades relevantes. Não foram identificados problemas críticos nesse fluxo, o que indica que as melhorias implementadas foram eficazes para essa funcionalidade.
+
+### <a name="c5-2-2-7"></a>5.2.2.7. Ocorrências identificadas e priorização das melhorias
+
+As ocorrências foram classificadas conforme a escala de severidade usada no modelo de avaliação: 0 - Sem Importância, 1 - cosmética, 2 - simples, 3 - grave e 4 - catastrófica.
+
+| Prioridade | Severidade | Ocorrência identificada | Evidência nos testes | Melhoria proposta | Status |
+| ---: | ---: | --- | --- | --- | --- |
+| 1 | 3 | Cadastro concluído não aparecia na lista de cadastros recentes, gerando insegurança sobre o salvamento. | Tarefa 1, todos os participantes: Julia Amanda, Nathiele Laisa, Vanessa Carli e Heloisa Kadota. | Atualizar a listagem de cadastros recentes imediatamente após a finalização e exibir confirmação com resumo do cadastro criado. | Prioritária |
+| 2 | 3 | Captura de localização continuou não sendo percebida como etapa obrigatória por parte dos participantes. | Tarefa 1, participantes: Julia Amanda e Heloisa Kadota. | Reforçar o destaque visual do botão de localização, exibir estado "localização capturada" e bloquear avanço enquanto a etapa não for concluída. | Prioritária |
+| 3 | 2 | Botão de salvar não foi identificado imediatamente durante a edição de cadastro. | Tarefa 2, participantes: Vanessa Carli e Heloisa Kadota; sugestão de reposicionamento por Nathiele Laisa. | Reposicionar o botão de salvar para local de maior destaque e visibilidade durante o fluxo de edição. | Recomendada |
+| 4 | 2 | Ausência de feedback claro de confirmação após salvar alterações em cadastro. | Tarefa 2, participante: Heloisa Kadota. | Exibir confirmação visual explícita após o salvamento, com indicação de sucesso e campos atualizados. | Recomendada |
+
+### <a name="c5-2-2-8"></a>5.2.2.8. Melhorias priorizadas
+
+A partir da criticidade observada, as melhorias mais importantes para a próxima iteração são:
+
+1. Garantir que cadastros recém-finalizados apareçam imediatamente na listagem de cadastros recentes, eliminando a insegurança sobre o salvamento das informações.
+2. Tornar a captura de localização visualmente obrigatória e bloqueante, impedindo que o usuário avance sem concluir essa etapa.
+3. Reposicionar e destacar o botão de salvar durante a edição de cadastro, tornando-o perceptível sem necessidade de busca.
+4. Inserir feedback visual consistente após ações críticas, especialmente após salvar alterações em cadastro existente.
+
+### <a name="c5-2-2-9"></a>5.2.2.9. Conclusão dos testes de usabilidade
+
+Os testes da segunda rodada demonstraram evolução relevante em relação à primeira, especialmente nas funcionalidades de exportação de relatório e edição de cadastro, que anteriormente concentravam ocorrências de severidade alta. A exportação atingiu sucesso total entre os participantes, confirmando a eficácia das melhorias implementadas nesse fluxo. A edição de cadastro, embora ainda apresente pontos de atenção no botão de salvar e no feedback pós-ação, não registrou mais falhas de persistência ou erros de conexão.
+
+O ponto de maior risco operacional identificado nesta rodada foi a ausência do cadastro recém-criado na listagem de cadastros recentes, ocorrência que afetou todos os participantes na Tarefa 1 e que pode comprometer a confiança do agente no sistema durante o uso em campo. A captura de localização, apesar de melhorada, ainda gerou hesitação em metade dos participantes e requer atenção contínua.
+
+Conclui-se que a aplicação avançou em clareza e confiabilidade nas iterações entre as rodadas, mas deve prosseguir com o refinamento do feedback pós-ação e da visibilidade das etapas obrigatórias, para consolidar a experiência de uso tanto para agentes de campo quanto para gestores.
+
+### <a name="c5-2-3"></a>5.2.3. Relatório de testes SUS (System Usability Scale)
+
+#### <a name="c5-2-3-1"></a>5.2.3.1. Contexto de aplicação
+
+Ao término da segunda rodada de testes de guerrilha, os quatro participantes responderam ao questionário SUS (System Usability Scale), instrumento padronizado de avaliação de usabilidade composto por dez afirmações em escala Likert de cinco pontos (1 - Discordo totalmente a 5 - Concordo totalmente). O SUS alterna afirmações positivas e negativas para reduzir viés de resposta, e seu resultado final é expresso em uma pontuação de 0 a 100 que permite classificar a usabilidade percebida do sistema.
+
+O questionário foi aplicado individualmente após a conclusão das tarefas, sem interferência dos facilitadores, para que as respostas refletissem a percepção acumulada de cada participante ao longo da sessão.
+
+#### <a name="c5-2-3-2"></a>5.2.3.2. Afirmações e respostas
+
+As dez afirmações do questionário seguem a estrutura original do SUS, adaptada para o contexto do GeoRisco. A tabela abaixo apresenta a distribuição das respostas dos quatro participantes para cada afirmação.
+
+| # | Afirmação | 1 - Discordo totalmente | 2 - Discordo parcialmente | 3 - Neutro | 4 - Concordo parcialmente | 5 - Concordo totalmente |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | Eu acredito que gostaria de utilizar o sistema GeoRisco com frequência no trabalho da Defesa Civil. | — | — | — | 2 | 2 |
+| 2 | Eu achei o sistema GeoRisco mais complexo do que o necessário. | 3 | 1 | — | — | — |
+| 3 | Eu achei o sistema GeoRisco fácil de usar. | — | — | — | 2 | 2 |
+| 4 | Eu acredito que precisaria de ajuda de uma pessoa com conhecimentos técnicos para utilizar o sistema GeoRisco. | 1 | 2 | — | 1 | — |
+| 5 | Eu achei que as funcionalidades do GeoRisco, como cadastro, consulta, edição e exportação, estão bem integradas. | — | — | — | 1 | 3 |
+| 6 | Eu achei que o sistema GeoRisco apresenta inconsistências durante o uso. | 3 | 1 | — | — | — |
+| 7 | Eu acredito que os usuários aprenderão a utilizar o sistema GeoRisco rapidamente. | — | — | — | 3 | 1 |
+| 8 | Eu achei o sistema GeoRisco confuso ou atrapalhado de usar. | 2 | 2 | — | — | — |
+| 9 | Eu me senti confiante ao utilizar o sistema GeoRisco. | — | 1 | — | — | 3 |
+| 10 | Eu precisei aprender muitas coisas novas antes de conseguir utilizar o sistema GeoRisco. | 3 | 1 | — | — | — |
+
+#### <a name="c5-2-3-3"></a>5.2.3.3. Cálculo do score SUS
+
+O score SUS é calculado a partir das contribuições individuais de cada afirmação: para itens positivos (ímpares), subtrai-se 1 do valor atribuído; para itens negativos (pares), subtrai-se o valor atribuído de 5. A soma das dez contribuições é multiplicada por 2,5, resultando em uma pontuação final entre 0 e 100.
+
+| # | Tipo | Média das respostas | Contribuição SUS |
+| ---: | --- | ---: | ---: |
+| 1 | Positivo | 4,50 | 3,50 |
+| 2 | Negativo | 1,25 | 3,75 |
+| 3 | Positivo | 4,50 | 3,50 |
+| 4 | Negativo | 2,25 | 2,75 |
+| 5 | Positivo | 4,75 | 3,75 |
+| 6 | Negativo | 1,25 | 3,75 |
+| 7 | Positivo | 4,25 | 3,25 |
+| 8 | Negativo | 1,50 | 3,50 |
+| 9 | Positivo | 4,25 | 3,25 |
+| 10 | Negativo | 1,25 | 3,75 |
+| | **Soma** | | **34,75** |
+| | **Score SUS (× 2,5)** | | **86,9** |
+
+#### <a name="c5-2-3-4"></a>5.2.3.4. Interpretação do resultado
+
+O score obtido de **86,9** situa o GeoRisco na faixa de classificação **"Ótimo"** pela escala de adjetivos de Bangor et al. (2009), que posiciona sistemas acima de 80,3 nessa categoria. Pela escala de percentis, esse resultado corresponde aproximadamente ao percentil 90, indicando que o sistema supera a percepção de usabilidade da grande maioria dos sistemas avaliados com o mesmo instrumento.
+
+Os itens com melhor desempenho foram os relacionados à integração das funcionalidades (Q5), à ausência de inconsistências percebidas (Q6) e à baixa complexidade desnecessária (Q2), todos com contribuição máxima ou próxima do teto. O item com menor contribuição foi a afirmação sobre necessidade de ajuda técnica (Q4), que obteve resposta mais distribuída entre os participantes, refletindo o perfil heterogêneo da amostra em relação à familiaridade com sistemas similares.
+
+De forma geral, os resultados do SUS corroboram as observações qualitativas da segunda rodada: o sistema é percebido como funcional, integrado e acessível, com pontos de atenção concentrados em fluxos específicos — especialmente o salvamento de edições e a visibilidade da captura de localização — que não comprometeram a percepção global de usabilidade, mas devem ser tratados nas próximas iterações para consolidar a experiência em campo.
 
 # <a name="c6"></a>6. Estudo de Mercado e Plano de Marketing 
 
