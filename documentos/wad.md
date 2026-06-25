@@ -576,7 +576,9 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 
 ### 3.2.1. Diagrama de Arquitetura (sprints 3 e 4)
 
-&ensp;A arquitetura do sistema foi desenvolvida seguindo o padrão de Arquitetura em Camadas (Layered Architecture), utilizando TypeScript no ambiente Node.js. Essa abordagem garante a separação de responsabilidades, facilitando a manutenção do código, a criação de testes automatizados e a escalabilidade do projeto.
+&ensp;A arquitetura do sistema foi desenvolvida seguindo o padrão de Arquitetura em Camadas (Layered Architecture), utilizando TypeScript no ambiente Node.js. Essa abordagem garante separação de responsabilidades, facilita a manutenção do código, favorece a criação de testes automatizados e permite a evolução modular da solução. A estrutura real do projeto confirma essa organização por meio de diretórios específicos para `controllers`, `services`, `repositories`, `middlewares`, `dtos`, `routes`, `docs`, `utils`, `types` e `views`.
+
+&ensp;Uma particularidade importante desta arquitetura é a representação da camada **Model**. Embora o diagrama mantenha a camada Model para indicar as entidades de domínio e a direção das dependências (`Controller → Service → Repository → Model`), o código não utiliza uma camada Model tradicional baseada em classes com métodos de negócio. No projeto, essa responsabilidade é representada por interfaces e tipos TypeScript, como `georisco.model.ts`, `database.types.ts` e `dominio.types.ts`, além dos DTOs que transportam dados entre as camadas. Assim, os “models” funcionam como contratos tipados de domínio e persistência, enquanto as regras de negócio permanecem concentradas na camada Service.
 
 <p align="center"><sub>Figura 7 - Arquitetura em Camadas</sub></p>
 
@@ -587,15 +589,21 @@ As restrições do projeto incluem ausência de autenticação nesta versão, pr
 
 Abaixo são descritas as responsabilidades de cada uma das camadas principais que compõem a solução:
 
-* **Frontend / Interface Web:** Camada externa composta por telas HTML, CSS e JavaScript (formulários de campo, mapas e dashboards). Comunica-se com o backend exclusivamente por meio de requisições HTTP, trafegando dados no formato JSON.
-* **Camada Controller (`src/controllers`):** Ponto de entrada das requisições na API. Sua única responsabilidade é receber os dados da interface, validar o formato básico da requisição e encaminhar a demanda para a camada de negócio, retornando a resposta adequada (status HTTP e dados) para o cliente. 
+* **Frontend / Interface Web:** Camada externa composta pelas telas React, estilos CSS e serviços de comunicação HTTP. É responsável pela experiência do agente de campo e da gestora, incluindo formulários de cadastro, captura de GPS, upload de fotos, filtros, visualização de cadastros e exportação de relatórios. Comunica-se com o backend por requisições HTTP em JSON.
+* **Camada Routes (`src/routes`):** Define os caminhos da API e conecta cada endpoint ao controller correspondente. Essa camada organiza rotas como famílias, usuários, relatórios, saúde, território e visualização, mantendo a entrada HTTP separada da lógica de negócio.
+* **Camada Controller (`src/controllers`):** Ponto de entrada das requisições na API. Recebe os dados da interface, aciona DTOs e validações iniciais, chama os serviços adequados e retorna a resposta HTTP ao cliente.
   * *Exemplos:* `usuario.controller.ts`, `familia.controller.ts`, `territorio.controller.ts`, `saude.controller.ts`, `relatorio.controller.ts`.
-* **Camada Service (`src/services`):** Onde ficam isoladas todas as regras de negócio e validações complexas. É nesta camada que ocorrem as lógicas de consistência de dados, o cruzamento de vínculos de dependentes em relação ao chefe de família e a triagem de indicadores operacionais.
-  * *Exemplos:* `familia.service.ts`, `relatorio.service.ts`.
-* **Camada Model (`src/models`):** Responsável pela tipagem e representação lógica das entidades do sistema. Centralizada no arquivo `georisco.model.ts`, ela espelha fielmente a estrutura do banco de dados (como as interfaces `MoradiaModel`, `PessoaModel` e `VulnerabilidadeModel`), garantindo consistência e tipagem forte em todo o fluxo de dados.
-* **Camada Repository (`src/repositories`):** Camada de prevenção e abstração de dados encarregada de realizar a comunicação direta com o provedor de banco de dados. Ela isola as consultas, inserções e atualizações, permitindo que as regras de negócio não dependam de detalhes de infraestrutura.
+* **Camada DTO (`src/dtos`):** Centraliza a validação, normalização e transformação dos dados recebidos pela API. Essa camada reduz ambiguidades entre o formato enviado pelo frontend e o contrato interno utilizado pelos serviços.
+* **Camada Service (`src/services`):** Concentra as regras de negócio e validações complexas. É nela que ficam regras como permissões por perfil, sincronização offline, cálculo de prioridade, consistência de cadastros, geração de relatórios e registro de histórico operacional.
+  * *Exemplos:* `familia.service.ts`, `usuario.service.ts`, `relatorio.service.ts`.
+* **Camada Repository (`src/repositories`):** Abstrai o acesso ao Supabase/PostgreSQL. Os repositories executam consultas, inserções, atualizações e exclusões nas tabelas, evitando que controllers e services dependam diretamente dos detalhes de persistência.
   * *Exemplos:* `usuario.repository.ts`, `familia.repository.ts`, `territorio.repository.ts`, `relatorio.repository.ts`.
-* **Persistência (Supabase / PostgreSQL):** Camada final de armazenamento físico, estruturada através de tabelas relacionais em caixa alta (como `MORADIA`, `PESSOA`, `VULNERABILIDADE`), garantindo a integridade referencial dos cadastros sociohabitacionais e georreferenciados coletados em campo.
+* **Camada Model / Representação de Domínio (`src/database/models`, `src/database/database.types.ts`, `src/types`):** Representa os contratos tipados das entidades do domínio e da persistência, conforme a justificativa apresentada no início da seção.
+* **Middlewares (`src/middlewares`):** Executam tratamento transversal, como autenticação simulada por perfil, manipulação assíncrona e padronização de erros, mantendo essas preocupações fora dos controllers.
+* **Utils, Docs e Views (`src/utils`, `src/docs`, `src/views`):** Reúnem funções auxiliares, documentação OpenAPI e páginas de apoio/documentação. Esses módulos complementam a arquitetura sem assumir responsabilidades de regra de negócio.
+* **Persistência (Supabase / PostgreSQL):** Camada final de armazenamento físico, estruturada por tabelas relacionais em caixa alta, como `MORADIA`, `PESSOA`, `VULNERABILIDADE`, `PROFISSIONAL` e `VINCULO_MORADIA_PESSOA`, garantindo integridade referencial dos cadastros sociohabitacionais e georreferenciados coletados em campo.
+
+&ensp;Assim, o diagrama contempla as camadas Controller, Service, Repository e Model e indica corretamente a direção das dependências. A documentação também explicita que a camada Service concentra as regras de negócio, enquanto Repository concentra o acesso aos dados.
 
 
 ### 3.2.2. Diagrama de Casos de Uso 
@@ -1277,8 +1285,6 @@ class ChefeDeFamilia {
 
   +nomeMae : String
 
-  +profissao : String
-
   +tempoResidencia : String
 
   +telefoneEmergencia : String
@@ -1778,6 +1784,8 @@ Profissional "1" --> "0..*" HistoricoAlteracao : realiza
 &emsp;O Diagrama de Sequência UML é um diagrama comportamental utilizado para representar a interação entre os componentes de um sistema durante a execução de um fluxo específico. Ele demonstra, de forma cronológica, a troca de mensagens entre atores e camadas da aplicação, permitindo visualizar como as informações percorrem a arquitetura do sistema.
 &emsp;No projeto, os diagramas foram utilizados para representar a comunicação entre as camadas Frontend, Controller, Service, Repository e Banco de Dados, evidenciando o funcionamento dos fluxos principais da aplicação e a aplicação das regras de negócio definidas no WAD.
 
+&emsp;Para padronizar a leitura dos diagramas, os fluxos desta seção seguem a mesma lógica arquitetural: o **Frontend** inicia a interação, o **Controller** recebe a requisição HTTP e valida o formato inicial, o **Service** aplica regras de negócio e permissões, o **Repository** abstrai a persistência e o **Banco de Dados** confirma ou rejeita a operação. Os cenários alternativos foram descritos considerando três classes principais de exceção: erro de validação (`HTTP 400`), ausência de permissão (`HTTP 403`) e falha ou ausência de dados na persistência (`HTTP 404`, `HTTP 409` ou `HTTP 500`, conforme o caso).
+
 #### 3.2.4.1 Fluxo 1 - Cadastro de Família em Área de Risco
 &emsp;O primeiro fluxo modelado corresponde ao CSU01 - Cadastro de Família em Área de Risco, associado ao endpoint POST /familias. Esse fluxo foi priorizado por representar uma das funcionalidades centrais do sistema GeoRisco, sendo responsável pelo registro das famílias atendidas pela Defesa Civil em campo.
 &emsp;A modelagem desse fluxo permite representar o funcionamento principal da arquitetura da aplicação, incluindo o envio das informações pelo Frontend, o processamento das regras de negócio na camada Service, a persistência dos dados no Banco de Dados e o retorno da operação ao usuário.
@@ -1785,7 +1793,7 @@ Profissional "1" --> "0..*" HistoricoAlteracao : realiza
 
 ##### Exceções previstas
 
-&emsp;Caso o payload do cadastro esteja incompleto, o Controller retorna `HTTP 400`. Se a localização for inserida manualmente sem justificativa, a validação aplica a RN14 e bloqueia o cadastro. Quando o agente está offline, o Frontend salva localmente e sincroniza posteriormente pelo endpoint `POST /familias/sincronizar`, que retorna um resumo assíncrono com cadastros aceitos e rejeitados.
+&emsp;Caso o payload do cadastro esteja incompleto ou fora do formato esperado, o Controller retorna `HTTP 400` com indicação dos campos inválidos. Se a localização for inserida manualmente sem justificativa, a validação aplica a RN14 e bloqueia o cadastro. Quando o agente está offline, o Frontend salva localmente e sincroniza posteriormente pelo endpoint `POST /familias/sincronizar`, que retorna um resumo assíncrono com cadastros aceitos e rejeitados. Se ocorrer falha de persistência no Supabase/PostgreSQL, o Repository repassa o erro para Service e Controller, e a API retorna `HTTP 500` com mensagem padronizada.
 
 ```mermaid
 sequenceDiagram
@@ -2096,7 +2104,7 @@ sequenceDiagram
 
 ##### Exceções previstas
 
-&emsp;Caso o corpo da requisição não envie `animais` como array, o Controller retorna `HTTP 400`. Caso algum item não informe `especie`, o Service retorna `HTTP 400` conforme RN16. Caso o cadastro esteja inativo, o Service retorna `HTTP 403`, impedindo novos vínculos.
+&emsp;Caso o corpo da requisição não envie `animais` como array, o Controller retorna `HTTP 400`. Caso algum item não informe `especie`, o Service retorna `HTTP 400` conforme RN16. Caso o cadastro esteja inativo ou o perfil não possua autorização para alterar o registro, o Service retorna `HTTP 403`, impedindo novos vínculos. Se a moradia não existir, a resposta esperada é `HTTP 404`; se a gravação no banco falhar, o erro é tratado como `HTTP 500`.
 
 ```mermaid
 sequenceDiagram
@@ -2147,7 +2155,7 @@ O CSU06 - Registrar Caracterização do Imóvel e Sinais de Risco permite que o 
 
 ##### Fluxo alternativo setor não informado (FE01)
 
- Caso o setor ou área de risco não seja informado, o Frontend bloqueia o avanço antes do envio ou o backend retorna `HTTP 400` quando o payload estiver inválido. Caso o identificador do imóvel/família não exista, o Service retorna `HTTP 404`. Se a foto opcional estiver sem `tipo` ou `url`, a validação do DTO de foto também retorna `HTTP 400`.
+ Caso o setor, área de risco ou grau de risco esteja ausente ou fora do domínio esperado, o Frontend bloqueia o avanço antes do envio ou o backend retorna `HTTP 400` quando o payload estiver inválido. Caso o identificador do imóvel/família não exista, o Service retorna `HTTP 404`. Se a foto opcional estiver sem `tipo` ou `url`, a validação do DTO de foto também retorna `HTTP 400`. Falhas de escrita em avaliação de risco ou fotos são propagadas como `HTTP 500`, preservando o padrão de erro da API.
 
 ```mermaid
 sequenceDiagram
@@ -2243,7 +2251,7 @@ O CSU06 demonstra a integração entre avaliação estrutural do imóvel e prior
 
 ##### Exceções previstas
 
-&emsp;Caso o usuário não possua permissão de edição, o Service retorna `HTTP 403`. Caso o cadastro não exista, retorna `HTTP 404`. Caso a alteração precise registrar histórico e não seja informado `idProfissional`, o Service retorna `HTTP 400`, pois a auditoria depende da identificação do responsável.
+&emsp;Caso o usuário não possua permissão de edição, o Service retorna `HTTP 403`. Caso o cadastro não exista, retorna `HTTP 404`. Caso a alteração precise registrar histórico e não seja informado `idProfissional` ou o payload esteja fora do contrato esperado, o Service retorna `HTTP 400`, pois a auditoria depende da identificação do responsável. Se a atualização ou o registro de histórico falhar no banco, o Repository propaga a falha e o Controller retorna `HTTP 500`.
 
 <div align="center">
 <sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
@@ -2269,10 +2277,17 @@ sequenceDiagram
 
 
     Service->>Service: 4. assertCanEdit() - RN10
-    Service->>Repository: 5. consultarStatusCadastro(id)
-    Repository->>DB: 6. SELECT status
-    DB-->>Repository: 7. statusCadastro
-    Repository-->>Service: 8. retorno assincrono status
+
+    alt perfil sem permissao
+        Service-->>Controller: 5a. HTTP 403 Forbidden
+        Controller-->>Frontend: 6a. HTTP 403 Forbidden
+        Frontend-->>Gestor: 7a. Exibir acesso negado
+    else perfil autorizado
+        Service->>Repository: 5. consultarStatusCadastro(id)
+        Repository->>DB: 6. SELECT status
+        DB-->>Repository: 7. statusCadastro
+        Repository-->>Service: 8. retorno assincrono status
+    end
 
 
     alt cadastro ativo
@@ -2297,12 +2312,17 @@ sequenceDiagram
         Service-->>Controller: 9a. edicaoNaoPermitida
         Controller-->>Frontend: 10a. HTTP 403 - edição bloqueada
         Frontend-->>Gestor: 11a. Opção de edição desabilitada
+    else falha de persistencia
+        Repository-->>Service: 9b. erroPersistencia
+        Service-->>Controller: 10b. HTTP 500 Internal Server Error
+        Controller-->>Frontend: 11b. HTTP 500
+        Frontend-->>Gestor: 12b. Informar falha ao atualizar
     end
 ```
 
 
 
-&emsp;Os três fluxos modelados nesta seção: Fluxo 1 (Cadastrar Família), Fluxo 2 (Filtrar Famílias por Vulnerabilidade e Prioridade) e Fluxo 3 (Editar Cadastro Existente) cobrem o ciclo completo de vida dos dados cadastrais no GeoRisco: criação, consulta e manutenção.
+&emsp;Os fluxos modelados nesta seção cobrem o ciclo operacional do GeoRisco: cadastro de famílias, registro de vulnerabilidades, fotos, animais, caracterização do imóvel, consulta de histórico, edição, filtros operacionais, visualização georreferenciada, geração de relatório consolidado e inativação de cadastro.
 
 &emsp;Em conjunto, os diagramas evidenciam a aplicação consistente da arquitetura em camadas adotada pelo projeto — Frontend → Controller → Service → Repository → Banco de Dados com clara separação de responsabilidades e aplicação das regras de negócio na camada apropriada. A modelagem serviu não apenas como artefato de documentação, mas como ferramenta de validação arquitetural, permitindo alinhar a equipe quanto ao comportamento esperado do sistema antes da implementação.
 
@@ -2320,9 +2340,9 @@ sequenceDiagram
 
 &emsp;O Gestor aciona a visualização. O FrontEnd dispara `GET /familias/mapa`, o Controller delega ao Service via `buscarPontosGeo()`, que consulta o Repository com `SELECT coords`. As coordenadas retornam pela cadeia. Repository devolve retorno coords ao Service, que repassa ao Controller via retorno coords, que responde ao FrontEnd com `HTTP 200 OK`. Cadastros sem GPS são sinalizados como alertas laterais (FE01).
 
-##### Extensão opcional CSU10 (Gerar Relatório Consolidado)
+##### Extensão opcional CSU10 (Atalho para exportação de relatório)
 
-&emsp;O Gestor aciona a exportação. O FrontEnd dispara `GET /relatorios/exportar`, o `RelatorioController` delega ao `RelatorioService` via `generateReportCsv(filtros, perfil)`, que valida RN10 e consulta o `RelatorioRepository`. O banco retorna os dados, o Repository devolve ao Service de forma assíncrona, o Service gera o CSV e repassa ao Controller. O FrontEnd recebe `HTTP 200 OK` com o arquivo e apresenta o download.
+&emsp;A partir dos filtros já aplicados, o Gestor pode acionar um atalho para exportação. Esse trecho aparece como extensão do fluxo de filtros porque reutiliza os mesmos critérios operacionais, mas o fluxo principal e completo de geração de relatório é descrito separadamente no **Fluxo 10 - Gerar Relatório Consolidado**, evitando duplicidade conceitual.
 
 ##### Fluxo alternativo sem resultados (FA01)
 
@@ -2330,7 +2350,7 @@ sequenceDiagram
 
 ##### Exceções previstas
 
-&emsp;A busca operacional retorna `HTTP 200` mesmo sem resultados, com lista vazia. A extensão de relatório usa `GET /relatorios/exportar` e pode retornar `HTTP 403` caso o perfil não seja gestor ou analista, conforme RN10. A extensão de mapa mantém registros sem coordenadas como alertas, sem interromper a resposta.
+&emsp;A busca operacional retorna `HTTP 200` mesmo sem resultados, com lista vazia. Filtros em formato inválido retornam `HTTP 400`. Se houver falha de persistência ou consulta ao banco, o Repository propaga a falha e a API retorna `HTTP 500`. A extensão de relatório usa `GET /relatorios/exportar` e pode retornar `HTTP 403` caso o perfil não seja gestor ou analista, conforme RN10. A extensão de mapa mantém registros sem coordenadas como alertas, sem interromper a resposta.
 
 
 ```mermaid
@@ -2361,7 +2381,7 @@ sequenceDiagram
     Frontend-->>Gestor: 12. Exibe mapa agrupado<br/>e resultados prioritários
 
     rect rgb(230, 245, 230)
-        Note over Gestor,DB: CSU10 - Gerar relatorio consolidado
+        Note over Gestor,DB: Atalho para CSU10 - Gerar relatorio consolidado
 
         Gestor->>Frontend: 13. Acionar exportação de relatório
         Frontend->>ReportController: 14. GET /relatorios/exportar
@@ -2394,49 +2414,11 @@ sequenceDiagram
 
 #### 3.2.4.9 Fluxo 9 - Gerar Relatório Consolidado
 
-&emsp;O CSU09 - Visualizar Dados Georreferenciados em Mapa permite que o Gestor visualize os cadastros filtrados em um mapa operacional. O endpoint implementado para esse fluxo é `GET /familias/mapa`, exposto pelo `FamilyController`. O Service consulta os pontos georreferenciados, agrupa os dados por residência conforme RN15 e devolve também uma lista de alertas para cadastros sem coordenadas.
-
-##### Exceções previstas
-
-&emsp;Cadastros sem coordenadas não impedem a renderização do mapa. Eles são retornados em `alertas.semCoordenadas` para revisão posterior. Caso nenhum ponto possua coordenada, o endpoint ainda retorna `HTTP 200`, com `totalPontos` igual a zero e a lista de alertas preenchida.
-
-```mermaid
-sequenceDiagram
-    actor Gestor as Gestor
-    participant Frontend as Frontend
-    participant Controller as FamilyController
-    participant Service as FamilyService
-    participant Repository as FamilyRepository
-    participant DB as Banco de dados
-
-    Gestor->>Frontend: 1. Acionar visualizacao em mapa
-    Frontend->>Controller: 2. GET /familias/mapa
-    Controller->>Service: 3. getGroupedMapPoints(filtros)
-    Service->>Repository: 4. findMapPoints(filtros)
-    Repository->>DB: 5. SELECT familias com coordenadas e filtros
-    DB-->>Repository: 6. registrosMapa
-    Repository-->>Service: 7. retorno assincrono registros
-    Service->>Service: 8. agruparMarcadoresPorResidencia() - RN15
-    Service->>Service: 9. separarAlertasSemCoordenadas()
-    Service-->>Controller: 10. pontos e alertas
-    Controller-->>Frontend: 11. HTTP 200 OK
-
-    alt existem pontos com coordenadas
-        Frontend->>Frontend: 12. renderizarMapa(pontos)
-        Frontend-->>Gestor: 13. Exibir mapa e pontos agrupados
-    else nenhum ponto com coordenada
-        Frontend-->>Gestor: 12a. Exibir alertas sem coordenadas
-    end
-```
-
-
-#### 3.2.4.10 Fluxo 10 - Gerar Relatório Consolidado
-
 &emsp;O CSU10 - Gerar Relatório Consolidado permite que o Gestor ou Analista exporte dados quantitativos consolidados em CSV a partir dos filtros operacionais. O endpoint implementado é `GET /relatorios/exportar`, exposto pelo `RelatorioController`. O Service aplica a RN10 por meio da validação de perfil, consulta os dados filtrados no Repository e gera o conteúdo CSV de forma assíncrona antes de devolver o arquivo na resposta HTTP.
 
 ##### Exceções previstas
 
-&emsp;Caso o perfil seja `agente_campo`, o Service retorna `HTTP 403`, pois a exportação é restrita a gestores e analistas. Como a implementação atual exporta CSV, não há seleção de formato no endpoint; filtros inválidos ou ausentes são tratados como filtros vazios, mantendo a resposta em CSV.
+&emsp;Caso o perfil seja `agente_campo`, o Service retorna `HTTP 403`, pois a exportação é restrita a gestores e analistas. Como a implementação atual exporta CSV, não há seleção de formato no endpoint; filtros ausentes são tratados como filtros vazios, mantendo a resposta em CSV. Filtros em formato inválido retornam `HTTP 400`, e falhas de consulta ou geração do arquivo retornam `HTTP 500`.
 
 ```mermaid
 sequenceDiagram
@@ -2456,6 +2438,10 @@ sequenceDiagram
         Service-->>Controller: 5a. HTTP 403 Forbidden
         Controller-->>Frontend: 6a. HTTP 403 Forbidden
         Frontend-->>Usuario: 7a. Exibir acesso negado
+    else filtros invalidos
+        Service-->>Controller: 5b. HTTP 400 Bad Request
+        Controller-->>Frontend: 6b. HTTP 400
+        Frontend-->>Usuario: 7b. Exibir correção dos filtros
     else perfil autorizado
         Service->>Repository: 5. consultarDadosRelatorio(filtros)
         Repository->>DB: 6. SELECT familias filtradas
@@ -2465,15 +2451,24 @@ sequenceDiagram
         Service-->>Controller: 10. csv
         Controller-->>Frontend: 11. HTTP 200 OK text/csv
         Frontend-->>Usuario: 12. Disponibilizar download
+    else falha de persistencia
+        Repository-->>Service: 5c. erroPersistencia
+        Service-->>Controller: 6c. HTTP 500 Internal Server Error
+        Controller-->>Frontend: 7c. HTTP 500
+        Frontend-->>Usuario: 8c. Informar falha na exportação
     end
 ```
 
 
-#### 3.2.4.11 Fluxo 11 - Inativar Cadastro
+#### 3.2.4.10 Fluxo 10 - Inativar Cadastro
 
  O CSU11 - Inativar Cadastro permite que o Gestor da Defesa Civil altere o status de um cadastro para inativo, preservando todo o histórico da família no sistema. O caso de uso estende o CSU04 (Consultar Cadastro) e possui como pré-condição a localização de um cadastro ativo. Como pós-condição, o cadastro torna-se oculto nas buscas padrão, permanecendo armazenado no banco de dados conforme a RN09.
 
  O fluxo inicia quando o gestor aciona a opção de inativação na tela de consulta. O FrontEnd solicita confirmação da operação e, após a confirmação do usuário, envia `PUT /familias/{id}/inativar` ao `FamilyController`, endpoint implementado no backend. O Controller delega a requisição ao `FamilyService` por meio de `inactivateFamily(id, actor, motivo)`, aplicando a RN10 relacionada ao controle de acesso. O Service consulta o status do cadastro, valida se ainda está ativo, atualiza a moradia para `inativo` e registra o histórico da inativação. O retorno da atualização e do registro de histórico é assíncrono, e a resposta final devolve a família atualizada e o histórico gerado.
+
+##### Exceções previstas
+
+&emsp;Caso o usuário não tenha perfil de gestor ou analista, o Service retorna `HTTP 403`. Caso o cadastro já esteja inativo, a resposta é `HTTP 409 Conflict`. Caso o cadastro não exista, o retorno esperado é `HTTP 404`. Se faltar justificativa ou identificador do profissional responsável pela auditoria, o backend retorna `HTTP 400`. Falhas na atualização da moradia ou na gravação do histórico são tratadas como `HTTP 500`.
 
 
 
@@ -2513,10 +2508,18 @@ sequenceDiagram
         FS-->>FC: 7a. HTTP 403 Forbidden
         FC-->>FE: 8a. HTTP 403 Forbidden
         FE-->>G: 9a. Exibir acesso negado
+    else dados de auditoria invalidos
+        FS-->>FC: 7b. HTTP 400 Bad Request
+        FC-->>FE: 8b. HTTP 400 Bad Request
+        FE-->>G: 9b. Solicitar justificativa e profissional responsavel
+    else cadastro nao encontrado
+        FS-->>FC: 7c. HTTP 404 Not Found
+        FC-->>FE: 8c. HTTP 404 Not Found
+        FE-->>G: 9c. Informar cadastro inexistente
     else cadastro ja inativo
-        FS-->>FC: 7b. HTTP 409 Conflict
-        FC-->>FE: 8b. HTTP 409 Conflict
-        FE-->>G: 9b. Informar cadastro ja inativo
+        FS-->>FC: 7d. HTTP 409 Conflict
+        FC-->>FE: 8d. HTTP 409 Conflict
+        FE-->>G: 9d. Informar cadastro ja inativo
     else cadastro ativo
         FS->>FS: validarInativacao() - RN08 / RN09
 
@@ -2545,6 +2548,11 @@ sequenceDiagram
         FC-->>FE: 10. HTTP 200 OK
 
         FE-->>G: 11. exibir confirmacao de inativacao
+    else falha de persistencia
+        FR-->>FS: 7e. erroPersistencia
+        FS-->>FC: 8e. HTTP 500 Internal Server Error
+        FC-->>FE: 9e. HTTP 500
+        FE-->>G: 10e. Informar falha na inativacao
     end
 
     Note over G,DB: Pos-condicoes: cadastro inativo e historico preservado
@@ -2561,9 +2569,6 @@ Fluxo alternativo cadastro já inativo (FE01)
 
 *Ao menos um fluxo relevante em UML ou BPMN. Use a notação da ferramenta escolhida de forma consistente (sem misturar convenções).*
 
-### 3.2.6. Diagrama de Implantação (sprints 4 e 5)
-
-*Diagrama UML de deployment mostrando nós físicos, artefatos e canais de comunicação. Representa a visão Engineering + Technology do RM-ODP.*
 
 ### 3.2.7. Padrões de Projeto Aplicados (sprints 3 a 5)
 
@@ -2616,59 +2621,6 @@ Interface simples e objetiva, desenvolvida para permitir autenticação rápida 
 </p>
 
 <p align="center"><sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup></p>
-
-
-```mermaid
-sequenceDiagram
-    actor Gestor as Gestor
-    participant Frontend as Frontend
-    participant Controller as FamilyController
-    participant Service as FamilyService
-    participant Repository as FamilyRepository
-    participant DB as Banco de dados
-
-
-    Gestor->>Frontend: 1. Editar cadastro
-    Frontend->>Controller: 2. PUT /familias/{id}<br/>dados atualizados
-    Controller->>Service: 3. validarPermissaoEdicao(id)
-
-
-    Note over Controller,Service: RN10 - Validar permissão de edição
-
-
-    Service->>Repository: 4. consultarStatusCadastro(id)
-    Repository->>DB: 5. SELECT status
-    DB-->>Repository: 6. statusCadastro
-    Repository-->>Service: 7. cadastroEncontrado
-
-
-    alt cadastro ativo
-        Service->>Service: 8. validarAlteracoes()
-        Service->>Repository: 9. atualizarFamilia(dados)
-        Repository->>DB: 10. UPDATE familia
-        DB-->>Repository: 11. confirmacaoAtualizacao
-        Repository-->>Service: 12. dadosAtualizados
-
-
-        Service->>Service: 13. registrarHistorico()
-        Service->>Repository: 14. INSERT historico_edicao
-        Repository-->>Service: 15. historicoRegistrado
-
-
-        Service-->>Controller: 16. auditoriaConcluida
-        Controller-->>Frontend: 17. cadastroAtualizado
-        Frontend-->>Gestor: 18. HTTP 200 OK
-        Frontend-->>Gestor: 19. Exibir confirmação de atualização
-
-
-    else cadastro inativo
-        Service-->>Controller: 8a. edicaoNaoPermitida
-        Controller-->>Frontend: 9a. HTTP 403 - edição bloqueada
-        Frontend-->>Gestor: 10a. Opção de edição desabilitada
-    end
-```
-
-
 
 
 O fluxo principal de navegação foi estruturado para garantir agilidade tanto no uso em campo quanto no ambiente administrativo. O processo se inicia na Tela de Acesso, onde o gestor realiza sua autenticação por meio do código funcional. Após a validação, o usuário é direcionado ao Painel do Gestor ou ao Painel de Cadastro do Agente de campo.
@@ -2938,111 +2890,103 @@ O Modelo Entidade-Relacionamento (MER) estabelece a arquitetura de persistência
 </div>
 
 
-&ensp;Para uma análise detalhada e em alta resolução deste fluxo, acesse o link: [Visualizar MER](https://drive.google.com/file/d/13JNqNTljgVF5_48cK5pVcwawP4rNzWYV/view?usp=sharing)
+&ensp;Para uma análise detalhada e em alta resolução deste fluxo, acesse o link: [Visualizar MER](https://drive.google.com/file/d/1xbgjVHZ-CQXQzDS9XKyForh8MlhvbB2a/view?usp=sharing)
 
 
 ### 3.6.1.2. Estrutura das Entidades
-As entidades foram modeladas para garantir alta coesão e 
-isolamento de domínios:
+As entidades foram modeladas para garantir coesão de domínio, rastreabilidade e separação entre dados territoriais, familiares, estruturais e operacionais:
 
+**PROFISSIONAL**: Representa os profissionais que cadastram e gerenciam as moradias.
 
-**Moradia**: Entidade centralizadora. Justifica-se pela 
-RN01, que define o domicílio como unidade base operacional.
+**MORADIA**: Entidade central do modelo, representa o domicílio cadastrado e funciona como agregado principal do sistema.
 
+**ENDERECO**: Armazena a localização física e georreferenciada da moradia.
 
-**Pessoa, Chefe de Família e Membro**: Utilizam arquitetura 
-de herança. Pessoa retém dados comuns (superclasse), 
-evitando valores nulos (NULLs) para dependentes, enquanto 
-Chefe de Família armazena dados de governança específicos 
-(NIS, nome social).
+**INFORMACOES_CONSTRUCAO**: Descreve as características físicas e construtivas do imóvel.
 
+**AVALIACAO_RISCO**: Registra a avaliação de risco associada à moradia.
 
-**Endereço e Informações da Construção**: Segregam atributos 
-espaciais e físicos da moradia para otimização do banco.
+**ANIMAL**: Representa os animais presentes na moradia.
 
+**PESSOA**: Representa os moradores do domicílio, incluindo responsável e demais integrantes, sem a necessidade de uma tabela MEMBRO separada.
 
-**Vulnerabilidade e Avaliação de Risco**: Isolam as 
-condições limitantes de saúde e os registros de ocorrências 
-para viabilizar o cálculo de risco.
+**CHEFE_FAMILIA**: Representa o papel de responsável pelo domicílio, sempre vinculado a uma pessoa já cadastrada.
 
+**VULNERABILIDADE**: Registra as condições de vulnerabilidade de uma pessoa.
 
-**Profissional e Histórico de Alteração**: Garantem o 
-controle de acesso e a auditoria de modificações lógicas 
-(RN08 e RN09).
+**FOTO**: Armazena as fotos vinculadas ao endereço da moradia.
+
+**VINCULO_MORADIA_PESSOA**: Entidade associativa que registra vínculos e histórico de alterações entre moradias, pessoas e profissionais.
 
 
 ### 3.6.1.3. Atributos das Entidades
-Os atributos focam na utilidade algorítmica e na 
-conformidade com a LGPD:
+Os atributos focam na utilidade operacional do cadastro, no georreferenciamento, na sincronização offline e no cálculo de prioridade:
 
+**PROFISSIONAL**: id (chave primária), cpf, nome_completo, cargo e criado_em.
 
-Data de nascimento (Pessoa): Substitui a idade estática, 
-permitindo o cálculo dinâmico de faixas etárias (RN13).
+**MORADIA**: id (chave primária), status, data_criacao, destino_evacuacao, meio_recebimento_alerta, possui_veiculo, offline_id, sincronizado_em, data_ultima_confirmacao, data_atualizacao, versao e ultima_mutacao_cliente.
 
+**ENDERECO**: id (chave primária), rua, numero, bairro, complemento, cidade, cep, estado, pais, referencia e coordenadas.
 
-Coordenadas (Endereço): Viabiliza a renderização de mapas 
-georreferenciados (RF006).
+**INFORMACOES_CONSTRUCAO**: id (chave primária), tipo_construcao, numero_pavimentos, uso_imovel, condicao_ocupacao, tempo_residencia e grau_risco.
 
+**AVALIACAO_RISCO**: id (chave primária), area_risco, observacoes e historico_ocorrencias.
 
-CPF e Nome Social: Atributos opcionais para garantir 
-flexibilidade no cadastro de campo (RF007 e RF014).
+**ANIMAL**: id (chave primária), especie, porte, quantidade, observacoes e fotos.
 
+**PESSOA**: id (chave primária), nome_completo, nome_social, apelido, cpf, data_nascimento, sexo, renda, escolaridade, status_vida, parentesco, situacao_operacional e criado_em.
 
-Tipo de mobilidade / Gestante (Vulnerabilidade): Atuam como 
-gatilhos lógicos (booleanos ou categóricos) para elevar o 
-nível de prioridade (RN06).
+**CHEFE_FAMILIA**: id (chave primária), telefone, email, nis, cor_raca, estado_civil, nome_pai, nome_mae, escolaridade, tempo_residencia e telefone_emergencia.
+
+**VULNERABILIDADE**: id (chave primária), tipo_deficiencia, tipo_mobilidade, observacao, necessita_medicacao, medicacao, gestante, periodo_gestacao, lactante e periodo_amamentacao.
+
+**FOTO**: id (chave primária), tipo e url.
+
+**VINCULO_MORADIA_PESSOA**: id (chave primária), entidade_alterada, campo_alterado, valor_anterior, valor_novo, motivo_alteracao, data_alteracao, status_vinculo, data_inicio e data_fim.
 
 
 ### 3.6.1.4. Chaves Primárias 
-Chaves Primárias (PK): O uso de identificadores artificiais 
-(atributo id) garante a unicidade em um sistema distribuído, 
-evitando colisões durante a sincronização de dados gerados 
-offline (RF002).
+Todas as entidades principais utilizam o atributo `id` como chave primária. O uso de identificadores artificiais garante unicidade, simplifica os relacionamentos por chave estrangeira e apoia a sincronização de cadastros gerados em campo. Para o fluxo offline, a entidade MORADIA também utiliza `offline_id`, permitindo reconhecer cadastros criados no dispositivo antes da sincronização com o banco.
 
 
 ### 3.6.1.5. Relacionamentos
-1:N (Um-para-Muitos): Moradia abriga múltiplas instâncias de 
-Pessoa, cumprindo a restrição de que um cidadão só tem uma 
-residência ativa (RN04). Um Profissional cadastra múltiplas 
-moradias (rastreabilidade). Uma Pessoa apresenta múltiplas 
-Vulnerabilidades.
+**Profissional — Cadastra — Moradia**: Um profissional pode cadastrar nenhuma ou várias moradias (0,n), e uma moradia deve ser cadastrada por exatamente um profissional (1,1).
 
+**Moradia — Ocupa — Endereço**: Uma moradia ocupa exatamente um endereço (1,1), e um endereço pertence a exatamente uma moradia (1,1).
 
-1:1 (Um-para-Um): Uma Moradia possui um Endereço, uma 
-Informação da Construção e um Chefe de Família. Essa 
-cardinalidade garante a estrutura hierárquica e unívoca do 
-imóvel.
+**Moradia — Tem — Informações da Construção**: Uma moradia possui um registro de informações de construção (1,1), e esse registro pertence a exatamente uma moradia (1,1).
+
+**Moradia — Recebe — Avaliação de Risco**: Uma moradia recebe uma avaliação de risco (1,1), e essa avaliação pertence a exatamente uma moradia (1,1).
+
+**Moradia — Acomoda — Animal**: Uma moradia pode acomodar nenhum ou vários animais (0,n), e cada animal pertence a exatamente uma moradia (1,1).
+
+**Moradia — Abriga — Pessoa**: Uma moradia pode abrigar nenhuma ou várias pessoas (0,n), e cada pessoa pertence a exatamente uma moradia (1,1).
+
+**Moradia — Contém — Chefe de Família**: Uma moradia contém exatamente um chefe de família (1,1), e o chefe de família pertence a exatamente uma moradia (1,1).
+
+**Endereço — Exibe — Foto**: Um endereço pode exibir nenhuma ou várias fotos (0,n), e cada foto pertence a exatamente um endereço (1,1).
+
+**Pessoa — Assume — Chefe de Família**: Uma pessoa pode ou não assumir o papel de chefe de família (0,1), e o chefe de família é exatamente uma pessoa (1,1).
+
+**Pessoa — Apresenta — Vulnerabilidade**: Uma pessoa pode apresentar nenhuma ou uma vulnerabilidade (0,1), e cada vulnerabilidade pertence a exatamente uma pessoa (1,1), conforme a restrição UNIQUE sobre `id_pessoa`.
+
+**Profissional — Realiza — Vínculo Moradia/Pessoa**: Um profissional pode realizar nenhum ou vários vínculos ou registros de auditoria (0,n), e cada vínculo pode registrar o profissional responsável.
+
+**Moradia — Vincula — Vínculo Moradia/Pessoa**: Uma moradia pode ter nenhum ou vários vínculos (0,n), e cada vínculo pertence a exatamente uma moradia (1,1).
+
+**Pessoa — Relaciona — Vínculo Moradia/Pessoa**: Uma pessoa pode estar relacionada a nenhum ou vários vínculos (0,n), e cada vínculo pode estar associado a uma pessoa.
 
 
 ### 3.6.1.6. Normalização e Organização dos Dados
-O modelo alcança a Terceira Forma Normal (3FN). A segregação 
-de dados estruturais em Informações da Construção e Endereço 
-elimina dependências transitivas que inflariam a tabela 
-Moradia. O isolamento do Histórico de Alteração otimiza a 
-performance (I/O) das consultas de leitura (SELECTs) na 
-tabela principal, suportando o volume de até 10.000 
-registros sem degradação, conforme o requisito de Capacidade 
-(CAP).
+O modelo busca manter os dados em estruturas coesas e normalizadas. MORADIA centraliza o agregado do domicílio, enquanto ENDERECO, INFORMACOES_CONSTRUCAO e AVALIACAO_RISCO separam informações de localização, estrutura física e risco. PESSOA concentra os dados dos moradores, CHEFE_FAMILIA representa apenas o papel de responsável, e VULNERABILIDADE isola os dados de saúde e mobilidade usados no cálculo de prioridade. A tabela VINCULO_MORADIA_PESSOA substitui uma tabela de histórico isolada, registrando vínculos, transferências e alterações relevantes sem sobrecarregar as tabelas principais.
 
 
 ### 3.6.1.7. Integração com o Sistema
-A estrutura mapeia de forma direta para a camada de 
-persistência orientada a objetos (via ORM). O isolamento de 
-sub-entidades facilita a construção de payloads JSON para 
-armazenamento local (IndexedDB/SQLite) e posterior 
-sincronização via API (RN02). Em nível de banco, junções 
-(JOINs) eficientes entre Moradia, Construção e 
-Vulnerabilidade alimentarão a lógica de backend responsável 
-por calcular o nível de alerta do RF005.
+A estrutura mapeia diretamente para a camada de repositórios do backend, que persiste os dados no Supabase/PostgreSQL. O isolamento das entidades facilita a montagem de payloads JSON para cadastro completo, armazenamento local em modo offline e sincronização posterior via API. Em nível de banco, as junções entre MORADIA, ENDERECO, INFORMACOES_CONSTRUCAO, AVALIACAO_RISCO, PESSOA e VULNERABILIDADE alimentam buscas, filtros, visualização territorial e cálculo de prioridade de evacuação.
 
 
 ### 3.6.1.8. Conclusão Técnica
-O MER apresenta um banco de dados altamente normalizado, 
-livre de anomalias de atualização ou exclusão. A modelagem 
-provê a base estrutural exata para suportar os desafios 
-técnicos do sistema: consistência referencial estrita, 
-auditoria transparente e arquitetura de dados otimizada para 
-processamento offline.
+O MER representa a base estrutural atual do GeoRisco, com MORADIA como entidade central e tabelas especializadas para localização, construção, risco, moradores, vulnerabilidades, fotos, animais e auditoria/vínculos. A modelagem sustenta os desafios técnicos do sistema: consistência referencial, rastreabilidade das alterações, operação em campo, sincronização offline e priorização de evacuação baseada em dados.
 
 
 
@@ -3050,29 +2994,183 @@ processamento offline.
 
 &emsp;O DER (Diagrama Entidade-Relacionamento) é uma representação visual utilizada na modelagem de bancos de dados para organizar e estruturar informações de um sistema. Ele mostra quais são as entidades do projeto, seus atributos e como elas se relacionam entre si. O objetivo principal do DER é facilitar o planejamento do banco de dados antes da implementação, garantindo maior organização, consistência e integridade das informações.
 
-<div align="center">
-<sub>Figura 28 - Diagrama entidade-relacionamento - Defesa Civil</sub>
-<img src="./assets/DER-Diagrama-ER.png">
-<sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
-</div>
+```mermaid
+erDiagram
+    PROFISSIONAL {
+        BIGSERIAL id PK
+        VARCHAR_14 cpf
+        VARCHAR_255 nome_completo
+        VARCHAR_100 cargo
+        TIMESTAMP criado_em
+    }
 
-&emsp;O Diagrama Entidade-Relacionamento apresentado representa um sistema de monitoramento social e habitacional voltado ao acompanhamento de famílias, moradias e situações de vulnerabilidade. A entidade central do modelo é MORADIA, responsável por conectar informações relacionadas aos moradores, endereço, avaliações de risco, animais, fotos e dados estruturais da construção.
+    MORADIA {
+        BIGSERIAL id PK
+        BIGINT id_profissional FK
+        TEXT destino_evacuacao
+        TIMESTAMP data_criacao
+        VARCHAR_100 meio_recebimento_alerta
+        VARCHAR_20 status
+        VARCHAR_100 offline_id
+        TIMESTAMP sincronizado_em
+        TIMESTAMP data_ultima_confirmacao
+        TIMESTAMP data_atualizacao
+        INTEGER versao
+        VARCHAR_100 ultima_mutacao_cliente
+        BOOLEAN possui_veiculo
+    }
 
-&emsp;A entidade PROFISSIONAL representa os responsáveis pelo cadastro e atualização das informações do sistema, enquanto a entidade PESSOA armazena os dados dos moradores da residência. A partir dela ocorre uma especialização em CHEFE_FAMILIA, que representa o responsável pela família, e MEMBRO, que representa os demais integrantes da residência.
+    ENDERECO {
+        BIGSERIAL id PK
+        BIGINT id_moradia FK
+        VARCHAR_255 rua
+        VARCHAR_20 numero
+        VARCHAR_150 bairro
+        TEXT complemento
+        VARCHAR_150 cidade
+        VARCHAR_9 cep
+        VARCHAR_80 pais
+        TEXT referencia
+        POINT coordenadas
+        VARCHAR_2 estado
+    }
 
-&emsp;O sistema também possui entidades como VULNERABILIDADE, utilizada para registrar condições médicas e sociais dos moradores; INFORMACOES_CONSTRUCAO e AVALIACAO_RISCO, responsáveis pelos dados estruturais e riscos da moradia; além de ENDERECO e FOTO, que armazenam informações de localização e registros visuais da residência. Por fim, a entidade HISTORICO_ALTERACAO registra todas as modificações realizadas no sistema, garantindo controle e rastreabilidade das informações cadastradas.
+    INFORMACOES_CONSTRUCAO {
+        BIGSERIAL id PK
+        BIGINT id_moradia FK
+        VARCHAR_10 numero_pavimentos
+        VARCHAR_100 tipo_construcao
+        VARCHAR_100 uso_imovel
+        VARCHAR_100 condicao_ocupacao
+        VARCHAR_50 tempo_residencia
+        VARCHAR_2 grau_risco
+    }
 
-&ensp; Para uma análise detalhada e em alta resolução deste fluxo, acesse o link: [Visualizar DER](https://drive.google.com/file/d/14Vj3XbaMZEEq74h5G6NmVU8xM7LLE12i/view?usp=sharing)
+    AVALIACAO_RISCO {
+        BIGSERIAL id PK
+        BIGINT id_moradia FK
+        TEXT observacoes
+        TEXT historico_ocorrencias
+        VARCHAR_150 area_risco
+    }
+
+    PESSOA {
+        BIGSERIAL id PK
+        BIGINT id_moradia FK
+        VARCHAR_255 nome_completo
+        VARCHAR_255 nome_social
+        VARCHAR_255 apelido
+        VARCHAR_14 cpf
+        DATE data_nascimento
+        VARCHAR_20 sexo
+        NUMERIC_10_2 renda
+        VARCHAR_100 escolaridade
+        VARCHAR_20 status_vida
+        VARCHAR_100 parentesco
+        VARCHAR_50 situacao_operacional
+        TIMESTAMP criado_em
+    }
+
+    CHEFE_FAMILIA {
+        BIGSERIAL id PK
+        BIGINT id_moradia FK
+        BIGINT id_pessoa FK
+        VARCHAR_20 telefone
+        VARCHAR_255 email
+        VARCHAR_11 nis
+        VARCHAR_50 cor_raca
+        VARCHAR_30 estado_civil
+        VARCHAR_255 nome_pai
+        VARCHAR_255 nome_mae
+        VARCHAR_150 escolaridade
+        VARCHAR_50 tempo_residencia
+        VARCHAR_20 telefone_emergencia
+    }
+
+    VULNERABILIDADE {
+        BIGSERIAL id PK
+        BIGINT id_pessoa FK
+        VARCHAR_50 tipo_deficiencia
+        TEXT observacao
+        VARCHAR_50 tipo_mobilidade
+        BOOLEAN necessita_medicacao
+        TEXT medicacao
+        BOOLEAN gestante
+        BOOLEAN lactante
+        VARCHAR_50 periodo_gestacao
+        VARCHAR_50 periodo_amamentacao
+    }
+
+    ANIMAL {
+        BIGSERIAL id PK
+        BIGINT id_moradia FK
+        VARCHAR_20 porte
+        VARCHAR_100 especie
+        INTEGER quantidade
+        TEXT observacoes
+        JSONB fotos
+    }
+
+    FOTO {
+        BIGSERIAL id PK
+        BIGINT id_endereco FK
+        VARCHAR_50 tipo
+        TEXT url
+    }
+
+    VINCULO_MORADIA_PESSOA {
+        BIGSERIAL id PK
+        BIGINT id_moradia FK
+        BIGINT id_profissional FK
+        BIGINT id_pessoa FK
+        VARCHAR_100 entidade_alterada
+        VARCHAR_100 campo_alterado
+        TEXT valor_anterior
+        TEXT valor_novo
+        TEXT motivo_alteracao
+        TIMESTAMP data_alteracao
+        VARCHAR_50 status_vinculo
+        TIMESTAMP data_fim
+        TIMESTAMP data_inicio
+    }
+
+    PROFISSIONAL ||--o{ MORADIA : cadastra
+    PROFISSIONAL o|--o{ VINCULO_MORADIA_PESSOA : registra
+
+    MORADIA ||--o| ENDERECO : possui
+    MORADIA ||--o| INFORMACOES_CONSTRUCAO : caracteriza
+    MORADIA ||--o| AVALIACAO_RISCO : recebe
+    MORADIA ||--o{ PESSOA : abriga
+    MORADIA ||--o| CHEFE_FAMILIA : possui
+    MORADIA ||--o{ ANIMAL : acomoda
+    MORADIA ||--o{ VINCULO_MORADIA_PESSOA : mantem
+
+    ENDERECO ||--o{ FOTO : possui
+
+    PESSOA ||--o| CHEFE_FAMILIA : pode_ser
+    PESSOA ||--o| VULNERABILIDADE : apresenta
+    PESSOA o|--o{ VINCULO_MORADIA_PESSOA : participa
+```
+&emsp;O Diagrama Entidade-Relacionamento apresentado representa o banco de dados do sistema de monitoramento social e habitacional voltado ao acompanhamento de famílias, moradias e situações de vulnerabilidade. A entidade central do modelo é MORADIA, responsável por conectar os registros do profissional cadastrador, dos moradores, do endereço, das características da construção, da avaliação de risco, dos animais e dos vínculos de auditoria. As fotografias da residência são associadas ao respectivo endereço.
+
+&emsp;A entidade PROFISSIONAL representa os agentes, analistas e gestores responsáveis pelos cadastros e pelas alterações realizadas no sistema. PESSOA armazena os dados de identificação comuns a todos os moradores, como nome completo, nome social, apelido, CPF, data de nascimento, sexo, renda e escolaridade. Também registra o parentesco, o status de vida e a situação operacional de cada integrante da residência.
+
+&emsp;O responsável pelo núcleo familiar também é registrado em PESSOA e recebe um registro complementar em CHEFE_FAMILIA. Essa entidade armazena informações relacionadas ao papel de responsável, como telefone, e-mail, NIS, cor ou raça, estado civil, filiação, escolaridade, tempo de residência e telefone de emergência. Não existe uma entidade MEMBRO separada: todos os integrantes da família são representados diretamente por PESSOA.
+
+&emsp;VULNERABILIDADE registra condições de deficiência, mobilidade, uso de medicação, gestação e lactação dos moradores. INFORMACOES_CONSTRUCAO e AVALIACAO_RISCO armazenam, respectivamente, as características estruturais do imóvel e a avaliação da área de risco. ENDERECO registra a localização postal e geográfica da moradia, enquanto FOTO mantém os registros visuais associados ao endereço. ANIMAL armazena os animais vinculados à moradia.
+
+&emsp;VINCULO_MORADIA_PESSOA concentra os vínculos residenciais, as transferências de moradores e o histórico das alterações realizadas, garantindo a rastreabilidade das informações. USUARIOS armazena dados gerais de contas de acesso e, no modelo físico atual, não possui relacionamento por chave estrangeira com as demais entidades.
 
 ### 3.6.3. Modelo Relacional e Modelo Físico 
-Esta seção apresenta o modelo relacional completo do sistema GeoRisco Santo André, seguido das migrations DDL numeradas e reproduzíveis prontas para execução no Supabase (PostgreSQL). As tabelas foram criadas em ordem de dependência (tabelas referenciadas antes das que as referenciam), com constraints NOT NULL, UNIQUE, FOREIGN KEY e CHECK refletindo as Regras de Negócio levantadas na seção 3.1.2.
+Esta seção apresenta o modelo relacional do domínio principal do sistema GeoRisco Santo André, seguido das migrations DDL numeradas e reproduzíveis prontas para execução no Supabase (PostgreSQL). As tabelas foram criadas em ordem de dependência (tabelas referenciadas antes das que as referenciam), com constraints `NOT NULL`, `UNIQUE`, `FOREIGN KEY` e `CHECK` refletindo a migration atual do projeto.
 
 #### 3.6.3.1. Modelo Relacional - Esquema de Tabelas e Relações
  
-O modelo é composto por 11 tabelas organizadas em torno da entidade central MORADIA. Cada tabela tem responsabilidade única e as relações entre elas são explicitadas a seguir.
+O modelo de domínio é composto por 11 tabelas organizadas em torno da entidade central MORADIA. A migration também cria a tabela auxiliar `USUARIOS`, usada como apoio à identificação/login e mantida fora do agregado de domínio descrito nesta seção. Cada tabela tem responsabilidade única e as relações entre elas são explicitadas a seguir.
  
-**3.6.3.1.1 Diagrama de Relações**
- 
+  
+#### 3.6.3.1.1 Diagrama de Relações
+
 | Tabela Origem | Tabela Destino | Cardinalidade | Constraint / Regra |
 | ----- | ----- | :---: | ----- |
 | **profissional** | **moradia** | 1 : N | Um profissional cadastra várias moradias. FK id\_profissional. |
@@ -3090,14 +3188,19 @@ O modelo é composto por 11 tabelas organizadas em torno da entidade central MOR
 | **endereco** | **foto** | 1 : N | Um endereço pode ter várias fotos (RF013). |
  
 <br>
-**3.6.3.1.2 Esquema Detalhado por Tabela**
- 
+
+
+#### 3.6.3.1.2 Esquema Detalhado por Tabela
+
+
 <div align="center">
 <sub>Figura 29 - Modelo Relacional - Defesa Civil</sub>
 <img src="./assets/modelo_relacional.png">
 <sup>Fonte: Equipe 5 
 Faculdade Inteli 2026</sup>
 </div>
+
+
 **Tabela: profissional - Migration 01**
  
 De modo geral, a tabela profissional armazena os dados dos usuários operadores do sistema da Defesa Civil, categorizando-os pelos cargos de agente de campo, analista ou gestor. Além do cargo, menciona-se o id (chave primária), cpf e nome_completo, que são essenciais para a identificação da equipe. Esta tabela se relaciona diretamente com as tabelas moradia e vinculo_moradia_pessoa. Dessa forma, esses relacionamentos garantem a rastreabilidade, permitindo auditar qual profissional foi responsável por criar ou editar os dados de uma família em área de risco.
@@ -3105,28 +3208,31 @@ De modo geral, a tabela profissional armazena os dados dos usuários operadores 
 | Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
 | ----- | ----- | ----- | ----- |
 | id | BIGSERIAL | PRIMARY KEY | Identificador sequencial único. |
-| cpf | VARCHAR(14) | NOT NULL, UNIQUE, CHECK (regex) | CPF no formato XXX.XXX.XXX-XX. |
-| nome\_completo | VARCHAR(255) | NOT NULL, CHECK (len >= 2) | Nome completo do profissional. |
+| cpf | VARCHAR(14) | NOT NULL, UNIQUE | CPF do profissional, validado pela aplicação. |
+| nome\_completo | VARCHAR(255) | NOT NULL | Nome completo do profissional. |
 | cargo | VARCHAR(100) | NOT NULL, CHECK (enum) | agente\_campo \| analista \| gestor (RN10). |
-| criado\_em | TIMESTAMP | NOT NULL, DEFAULT NOW() | Data/hora de criação do registro. |
+| criado\_em | TIMESTAMP | DEFAULT CURRENT\_TIMESTAMP | Data/hora de criação do registro. |
  
 <br>
 **Tabela: moradia - Migration 02**
  
-A tabela moradia atua como a entidade central do sistema, representando o núcleo familiar e seu respectivo imóvel cadastrado. Ela possui atributos como o id, destino_evacuacao e o status (garantindo que registros não sejam apagados, apenas inativados). Inclui também campos de suporte à operação offline (offline_id e sincronizado_em), que permitem o cadastro em campo sem conectividade. Por ser o eixo principal, relaciona-se com quase todas as outras tabelas: profissional, endereco, informacoes_construcao, avaliacao_risco, pessoa, animal e vinculo_moradia_pessoa. O papel dessa tabela é centralizar todas as informações de um domicílio, servindo de base para cruzar vulnerabilidades e planejar as prioridades de evacuação no território.
+A tabela moradia atua como a entidade central do sistema, representando o núcleo familiar e seu respectivo imóvel cadastrado. Ela possui atributos como o id, destino_evacuacao e o status (garantindo que registros não sejam apagados, apenas inativados). Inclui também campos de suporte à operação offline e sincronização, como offline_id, sincronizado_em, versao, ultima_mutacao_cliente e data_atualizacao. Por ser o eixo principal, relaciona-se com quase todas as outras tabelas: profissional, endereco, informacoes_construcao, avaliacao_risco, pessoa, animal e vinculo_moradia_pessoa. O papel dessa tabela é centralizar todas as informações de um domicílio, servindo de base para cruzar vulnerabilidades e planejar as prioridades de evacuação no território.
  
 | Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
 | ----- | ----- | ----- | ----- |
 | id | BIGSERIAL | PRIMARY KEY | Identificador único da moradia. |
-| id\_profissional | BIGINT | NOT NULL, FK → profissional.id | Profissional que cadastrou (RESTRICT delete). |
+| id\_profissional | BIGINT | NOT NULL, FK → profissional.id | Profissional responsável pelo cadastro. |
 | destino\_evacuacao | TEXT | — | Abrigo ou destino de evacuação planejado. |
-| data\_criacao | TIMESTAMP | NOT NULL, DEFAULT NOW() | Data/hora de criação do registro. |
+| data\_criacao | TIMESTAMP | DEFAULT CURRENT\_TIMESTAMP | Data/hora de criação do registro. |
 | meio\_recebimento\_alerta | VARCHAR(100) | — | Canal de alerta da família. |
-| status | VARCHAR(20) | NOT NULL, DEFAULT 'ativo', CHECK (enum) | ativo \| inativo. Nunca deletar (RN08). |
+| status | VARCHAR(20) | DEFAULT 'ativo', CHECK (enum) | ativo \| inativo. Nunca deletar (RN08). |
 | offline\_id | VARCHAR(100) | UNIQUE | Identificador gerado offline para sincronização posterior. |
 | sincronizado\_em | TIMESTAMP | — | Data/hora em que o registro offline foi sincronizado. |
-| data\_ultima\_confirmacao | TIMESTAMP | NOT NULL, DEFAULT NOW() | Última confirmação de dados pela equipe de campo. |
-| data\_atualizacao | TIMESTAMP | NOT NULL, DEFAULT NOW() | Data/hora da última atualização do registro. |
+| data\_ultima\_confirmacao | TIMESTAMP | DEFAULT CURRENT\_TIMESTAMP | Última confirmação de dados pela equipe de campo. |
+| data\_atualizacao | TIMESTAMP | DEFAULT CURRENT\_TIMESTAMP | Data/hora da última atualização do registro. |
+| versao | INTEGER | NOT NULL, DEFAULT 1 | Versão do cadastro para controle de atualização/sincronização. |
+| ultima\_mutacao\_cliente | VARCHAR(100) | — | Identificador da última mutação enviada pelo cliente. |
+| possui\_veiculo | BOOLEAN | — | Indica se a família possui veículo próprio para deslocamento. |
  
 <br>
 **Tabela: endereco - Migration 03**
@@ -3137,15 +3243,16 @@ A tabela endereco armazena a localização geográfica precisa e os dados postai
 | ----- | ----- | ----- | ----- |
 | id | BIGSERIAL | PRIMARY KEY | Identificador. |
 | id\_moradia | BIGINT | NOT NULL, UNIQUE, FK → moradia.id | Relação 1:1 com moradia (CASCADE delete). |
-| rua | VARCHAR(255) | NOT NULL, CHECK (len >= 2) | Logradouro. |
+| rua | VARCHAR(255) | NOT NULL | Logradouro. |
 | numero | VARCHAR(20) | NOT NULL | Número do imóvel. |
-| bairro | VARCHAR(150) | NOT NULL, CHECK (len >= 2) | Bairro — filtro RF011, RF005. |
+| bairro | VARCHAR(150) | NOT NULL | Bairro — filtro RF011, RF005. |
 | complemento | TEXT | — | Complemento opcional. |
-| cidade | VARCHAR(150) | NOT NULL, DEFAULT 'Santo André' | Cidade. |
-| cep | VARCHAR(9) | CHECK (regex ou NULL) | Formato XXXXX-XXX. |
+| cidade | VARCHAR(150) | DEFAULT 'Santo Andre' | Cidade. |
+| cep | VARCHAR(9) | — | Formato esperado pela aplicação: XXXXX-XXX. |
+| pais | VARCHAR(80) | DEFAULT 'Brasil' | País do endereço. |
 | referencia | TEXT | — | Ponto de referência local. |
-| coordenadas | POINT | — (índice GIST) | GPS (long, lat). NULL quando indisponível (RN14). |
-| estado | VARCHAR(2) | NOT NULL, DEFAULT 'SP', CHECK regex | Sigla UF. |
+| coordenadas | POINT | — | GPS em formato `POINT`. NULL quando indisponível (RN14). |
+| estado | VARCHAR(2) | DEFAULT 'SP' | Sigla UF, validada pela aplicação. |
  
 <br>
 **Tabela: informacoes\_construcao - Migration 04**
@@ -3179,42 +3286,43 @@ A avaliacao_risco guarda o parecer técnico qualitativo sobre a região afetada 
 <br>
 **Tabela: pessoa - Migration 06**
  
-A tabela pessoa registra individualmente cada habitante do imóvel, independentemente do seu papel na família. Seus atributos principais são nome_completo, data_nascimento (essencial para o cálculo automático de faixas etárias como crianças e idosos) e o status_vida (evacuado, desaparecido, etc.). Com o DER atualizado, a tabela passou a incorporar também os campos parentesco e situacao_operacional, que antes existiam na extinta tabela membro. Ela é dependente de uma moradia e conecta-se a vulnerabilidade, chefe_familia e vinculo_moradia_pessoa. No sistema, isso permite quantificar a população afetada e identificar rapidamente os indivíduos que requerem atenção prioritária.
+A tabela pessoa registra individualmente cada habitante do imóvel, independentemente do seu papel na família. Seus atributos principais são nome_completo, nome_social, apelido, cpf, data_nascimento (essencial para o cálculo automático de faixas etárias como crianças e idosos) e o status_vida (evacuado, desaparecido, etc.). Com o DER atualizado, a tabela passou a incorporar também os campos parentesco e situacao_operacional, que antes existiam na extinta tabela membro. Ela é dependente de uma moradia e conecta-se a vulnerabilidade, chefe_familia e vinculo_moradia_pessoa. No sistema, isso permite quantificar a população afetada e identificar rapidamente os indivíduos que requerem atenção prioritária.
  
 | Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
 | ----- | ----- | ----- | ----- |
 | id | BIGSERIAL | PRIMARY KEY | Identificador. |
-| id\_moradia | BIGINT | NOT NULL, FK → moradia.id | Moradia atual (uma por vez — RN04). RESTRICT delete. |
-| nome\_completo | VARCHAR(255) | NOT NULL, CHECK (len >= 2) | Nome do morador. |
-| data\_nascimento | DATE | NOT NULL, CHECK (<= hoje) | Base p/ cálculo de faixa etária (RN13). |
+| id\_moradia | BIGINT | NOT NULL, FK → moradia.id | Moradia atual (uma por vez — RN04). |
+| nome\_completo | VARCHAR(255) | NOT NULL | Nome do morador. |
+| nome\_social | VARCHAR(255) | — | Nome social da pessoa cadastrada. |
+| apelido | VARCHAR(255) | — | Apelido ou nome comunitário da pessoa cadastrada. |
+| cpf | VARCHAR(14) | — | CPF da pessoa cadastrada, quando informado. |
+| data\_nascimento | DATE | NOT NULL | Base p/ cálculo de faixa etária (RN13). |
 | sexo | VARCHAR(20) | NOT NULL, CHECK (enum) | masculino \| feminino \| nao\_informado. |
-| renda | NUMERIC(10,2) | CHECK (>= 0 ou NULL) | Renda mensal declarada. |
+| renda | NUMERIC(10,2) | — | Renda mensal declarada. |
 | escolaridade | VARCHAR(100) | — | Nível de escolaridade. |
-| status\_vida | VARCHAR(20) | NOT NULL, DEFAULT 'ativo', CHECK (enum) | ativo \| falecido \| evacuado \| desaparecido. |
+| status\_vida | VARCHAR(20) | DEFAULT 'ativo', CHECK (enum) | ativo \| falecido \| evacuado \| desaparecido. |
 | parentesco | VARCHAR(100) | CHECK (enum ou NULL) | Grau de parentesco em relação ao chefe. NULL para o próprio chefe (RN12). |
-| situacao\_operacional | VARCHAR(50) | NOT NULL, DEFAULT 'presente', CHECK (enum) | presente \| evacuado \| desaparecido \| hospitalizado \| falecido \| transferido. |
-| criado\_em | TIMESTAMP | NOT NULL, DEFAULT NOW() | Data/hora de criação do registro. |
+| situacao\_operacional | VARCHAR(50) | DEFAULT 'presente', CHECK (enum) | presente \| evacuado \| desaparecido \| hospitalizado \| falecido \| transferido. |
+| criado\_em | TIMESTAMP | DEFAULT CURRENT\_TIMESTAMP | Data/hora de criação do registro. |
  
 <br>
 **Tabela: chefe\_familia - Migration 07**
  
-Esta tabela isola os dados do responsável legal ou principal pelo domicílio. Ela estende a tabela pessoa com dados focados em contato e identificação como cpf, nis, telefone e informações secundárias como nome dos pais (importantes para evitar duplicidade de cadastros). Vincula-se unicamente a uma moradia e a uma pessoa. O objetivo é estabelecer um ponto de contato focal para comunicados de emergência e gestão de assistência humanitária (como entrega de cestas e direcionamento a abrigos).
+Esta tabela isola os dados complementares do responsável legal ou principal pelo domicílio. Ela referencia uma pessoa e registra informações focadas em contato e identificação familiar, como nis, telefone, escolaridade declarada no registro do chefe e informações secundárias como nome dos pais. Vincula-se unicamente a uma moradia e a uma pessoa. O objetivo é estabelecer um ponto de contato focal para comunicados de emergência e gestão de assistência humanitária (como entrega de cestas e direcionamento a abrigos).
  
 | Coluna | Tipo | Constraints | Descrição / Regra de Negócio |
 | ----- | ----- | ----- | ----- |
 | id | BIGSERIAL | PRIMARY KEY | Identificador. |
-| id\_moradia | BIGINT | NOT NULL, UNIQUE, FK → moradia.id | Somente um chefe por moradia. RESTRICT delete. |
-| id\_pessoa | BIGINT | NOT NULL, UNIQUE, FK → pessoa.id | Uma pessoa só pode ser chefe em um núcleo. RESTRICT delete. |
-| nome\_social | VARCHAR(255) | — | Somente coletado para o chefe (RN05). |
-| cpf | VARCHAR(14) | UNIQUE, CHECK (regex ou NULL) | Opcional (RF007). Único quando preenchido. |
+| id\_moradia | BIGINT | NOT NULL, UNIQUE, FK → moradia.id | Somente um chefe por moradia. |
+| id\_pessoa | BIGINT | NOT NULL, UNIQUE, FK → pessoa.id | Uma pessoa só pode ser chefe em um núcleo. |
 | telefone | VARCHAR(20) | — | Contato principal. |
 | email | VARCHAR(255) | — | E-mail do responsável. |
-| nis | VARCHAR(11) | CHECK (11 dígitos ou NULL) | NIS/PIS do responsável. |
+| nis | VARCHAR(11) | — | NIS/PIS do responsável. |
 | cor\_raca | VARCHAR(50) | CHECK (enum ou NULL) | branca \| preta \| parda \| amarela \| indigena \| nao\_informado. |
 | estado\_civil | VARCHAR(30) | CHECK (enum ou NULL) | solteiro \| casado \| divorciado \| viuvo \| uniao\_estavel \| outro. |
 | nome\_pai | VARCHAR(255) | — | Nome do pai (identificação secundária). |
 | nome\_mae | VARCHAR(255) | — | Nome da mãe (identificação secundária). |
-| profissao | VARCHAR(150) | — | Profissão declarada. |
+| escolaridade | VARCHAR(150) | — | Escolaridade informada no cadastro do chefe de família. |
 | tempo\_residencia | VARCHAR(50) | — | Tempo no endereço (RF015). |
 | telefone\_emergencia | VARCHAR(20) | — | Contato alternativo de emergência. |
  
@@ -3227,14 +3335,14 @@ A tabela vulnerabilidade armazena as condições críticas de saúde e mobilidad
 | ----- | ----- | ----- | ----- |
 | id | BIGSERIAL | PRIMARY KEY | Identificador. |
 | id\_pessoa | BIGINT | NOT NULL, UNIQUE, FK → pessoa.id | Relação 1:1. CASCADE delete. |
-| tipo\_deficiencia | VARCHAR(50) | NOT NULL, DEFAULT 'nenhuma', CHECK (enum) | motora \| visual \| auditiva \| intelectual \| multipla \| nenhuma. |
+| tipo\_deficiencia | VARCHAR(50) | DEFAULT 'nenhuma', CHECK (enum) | motora \| visual \| auditiva \| intelectual \| multipla \| nenhuma. |
 | observacao | TEXT | — | Observações adicionais. |
-| tipo\_mobilidade | VARCHAR(50) | NOT NULL, DEFAULT 'normal', CHECK (enum) | normal \| reduzida \| acamado → prioridade máx (RN06). |
-| necessita\_medicacao | BOOLEAN | NOT NULL, DEFAULT FALSE | Indica uso de medicação contínua. |
-| medicacao | TEXT | CHECK (NULL se não necessita) | Nomes dos medicamentos. |
-| gestante | BOOLEAN | NOT NULL, DEFAULT FALSE | Indica gestação em curso. |
+| tipo\_mobilidade | VARCHAR(50) | DEFAULT 'normal', CHECK (enum) | normal \| reduzida \| acamado → prioridade máx (RN06). |
+| necessita\_medicacao | BOOLEAN | DEFAULT FALSE | Indica uso de medicação contínua. |
+| medicacao | TEXT | — | Nomes dos medicamentos. |
+| gestante | BOOLEAN | DEFAULT FALSE | Indica gestação em curso. |
 | periodo\_gestacao | VARCHAR(50) | CHECK (NOT NULL se gestante = TRUE) | Obrigatório quando gestante (RN11). |
-| lactante | BOOLEAN | NOT NULL, DEFAULT FALSE | Indica amamentação em curso. |
+| lactante | BOOLEAN | DEFAULT FALSE | Indica amamentação em curso. |
 | periodo\_amamentacao | VARCHAR(50) | CHECK (NOT NULL se lactante = TRUE) | Obrigatório quando lactante (RN11). |
  
 <br>
@@ -3248,8 +3356,9 @@ A entidade animal mapeia os animais de estimação pertencentes a uma família c
 | id\_moradia | BIGINT | NOT NULL, FK → moradia.id | Moradia proprietária. CASCADE delete. |
 | especie | VARCHAR(100) | NOT NULL, CHECK (enum) | cao \| gato \| ave \| roedor \| reptil \| outro (RN16). |
 | porte | VARCHAR(20) | CHECK (enum ou NULL) | pequeno \| medio \| grande \| nao\_aplicavel. |
-| quantidade | INTEGER | NOT NULL, DEFAULT 1, CHECK > 0 | Quantidade de animais desta espécie. |
+| quantidade | INTEGER | DEFAULT 1, CHECK > 0 | Quantidade de animais desta espécie. |
 | observacoes | TEXT | — | Necessidades especiais do animal. |
+| fotos | JSONB | — | Lista opcional de fotos do animal quando o banco estiver com a coluna aplicada. |
  
 <br>
 **Tabela: foto - Migration 10**
@@ -3261,7 +3370,7 @@ A tabela foto gerencia os registros visuais coletados pelos agentes em campo. Ar
 | id | BIGSERIAL | PRIMARY KEY | Identificador. |
 | id\_endereco | BIGINT | NOT NULL, FK → endereco.id | Endereço ao qual a foto está vinculada. CASCADE. |
 | tipo | VARCHAR(50) | NOT NULL, CHECK (enum) | fachada \| entorno \| interior \| sinal\_risco \| outro. |
-| url | TEXT | NOT NULL, CHECK (len > 0) | URL do arquivo no Supabase Storage. |
+| url | TEXT | NOT NULL | URL do arquivo no Supabase Storage. |
  
 <br>
 **Tabela: vinculo\_moradia\_pessoa - Migration 11**
@@ -3272,445 +3381,437 @@ A tabela vinculo_moradia_pessoa substitui e unifica as antigas tabelas membro e 
 | ----- | ----- | ----- | ----- |
 | id | BIGSERIAL | PRIMARY KEY | Identificador. |
 | id\_moradia | BIGINT | NOT NULL, FK → moradia.id | Moradia à qual o vínculo/auditoria se refere. CASCADE delete. |
-| id\_profissional | BIGINT | FK → profissional.id | Profissional que realizou a ação. SET NULL se removido. |
+| id\_profissional | BIGINT | FK → profissional.id | Profissional que realizou a ação. |
 | id\_pessoa | BIGINT | FK → pessoa.id | Pessoa vinculada. SET NULL se removida. |
 | entidade\_alterada | VARCHAR(100) | — | Nome da tabela modificada (uso de auditoria). |
 | campo\_alterado | VARCHAR(100) | — | Nome do campo modificado (uso de auditoria). |
 | valor\_anterior | TEXT | — | Valor antes da edição. |
 | valor\_novo | TEXT | — | Valor após a edição. |
 | motivo\_alteracao | TEXT | — | Justificativa opcional para a mudança. |
-| data\_alteracao | TIMESTAMP | NOT NULL, DEFAULT NOW() | Data e hora da alteração ou criação do vínculo. |
-| status\_vinculo | VARCHAR(50) | NOT NULL, DEFAULT 'ativo', CHECK (enum) | ativo \| inativo \| transferido \| historico. |
-| data\_inicio | TIMESTAMP | NOT NULL, DEFAULT NOW() | Início do vínculo entre pessoa e moradia. |
-| data\_fim | TIMESTAMP | CHECK (>= data\_inicio ou NULL) | Fim do vínculo. NULL = vínculo ativo. |
+| data\_alteracao | TIMESTAMP | DEFAULT CURRENT\_TIMESTAMP | Data e hora da alteração ou criação do vínculo. |
+| status\_vinculo | VARCHAR(50) | DEFAULT 'ativo', CHECK (enum) | ativo \| inativo \| transferido \| historico. |
+| data\_inicio | TIMESTAMP | DEFAULT CURRENT\_TIMESTAMP | Início do vínculo entre pessoa e moradia. |
+| data\_fim | TIMESTAMP | — | Fim do vínculo. NULL = vínculo ativo. |
  
 <br>
 
-### 3.6.3.2. Modelo Físico
+#### 3.6.3.2. Modelo Físico
+
+As migrations do domínio estão numeradas com prefixo sequencial (01 a 11) e devem ser executadas nesta ordem no Supabase SQL Editor ou via ferramenta de migração (ex: Flyway, Knex migrations). O arquivo completo `migracao.sql` acompanha este documento e também inclui a criação da tabela auxiliar `USUARIOS`.
  
-As migrations estão numeradas com prefixo sequencial (01 a 11) e devem ser executadas nesta ordem no Supabase SQL Editor ou via ferramenta de migração (ex: Flyway, Knex migrations). O arquivo completo migration.sql acompanha este documento.
- 
-  [clique aqui para acessar o arquivo](../src/migration/migration.sql)
+  [clique aqui para acessar o arquivo](../src/database/migration/migracao.sql)
  
 **Migration 01 - profissional**
  
 <div align="center">
-<sub>Figura 30 - Migration 1 - Defesa Civil</sub>
-<img src="./assets/profissional.png">
+<sub>Figura 0x - Migration 1 - Defesa Civil</sub>
+<img src="./assets/migration_profissional.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
-
 ```sql
 CREATE TABLE IF NOT EXISTS "PROFISSIONAL" (
-    id            BIGSERIAL     PRIMARY KEY,
-    cpf           VARCHAR(14)   NOT NULL UNIQUE,
-    nome_completo VARCHAR(255)  NOT NULL,
-    cargo         VARCHAR(100)  NOT NULL,
-    criado_em     TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT chk_profissional_cpf
-        CHECK (cpf ~ '^\d{3}\.\d{3}\.\d{3}-\d{2}$'),
+    id BIGSERIAL PRIMARY KEY,
+    cpf VARCHAR(14) UNIQUE NOT NULL,
+    nome_completo VARCHAR(255) NOT NULL,
+    cargo VARCHAR(100) NOT NULL,
+    criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT chk_profissional_cargo
         CHECK (cargo IN ('agente_campo', 'analista', 'gestor'))
 );
  
-CREATE INDEX IF NOT EXISTS idx_profissional_cpf   ON "PROFISSIONAL" (cpf);
-CREATE INDEX IF NOT EXISTS idx_profissional_cargo ON "PROFISSIONAL" (cargo);
+CREATE INDEX IF NOT EXISTS idx_profissional_cpf ON "PROFISSIONAL"(cpf);
+CREATE INDEX IF NOT EXISTS idx_profissional_cargo ON "PROFISSIONAL"(cargo);
 ```
  
 **Migration 02 - moradia**
  
 <div align="center">
-<sub>Figura 31 - Migration 2 - Defesa Civil</sub>
-<img src="./assets/moradia.png">
+<sub>Figura 0x - Migration 2 - Defesa Civil</sub>
+<img src="./assets/migration_moradia.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
-
 ```sql
 CREATE TABLE IF NOT EXISTS "MORADIA" (
-    id                        BIGSERIAL    PRIMARY KEY,
-    id_profissional           BIGINT       NOT NULL,
-    destino_evacuacao         TEXT,
-    data_criacao              TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    meio_recebimento_alerta   VARCHAR(100),
-    status                    VARCHAR(20)  NOT NULL DEFAULT 'ativo',
-    offline_id                VARCHAR(100) UNIQUE,
-    sincronizado_em           TIMESTAMP,
-    data_ultima_confirmacao   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    data_atualizacao          TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    id BIGSERIAL PRIMARY KEY,
+    id_profissional BIGINT NOT NULL,
+    destino_evacuacao TEXT,
+    data_criacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    meio_recebimento_alerta VARCHAR(100),
+    status VARCHAR(20) DEFAULT 'ativo',
+    offline_id VARCHAR(100) UNIQUE,
+    sincronizado_em TIMESTAMP,
+    data_ultima_confirmacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    data_atualizacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    versao INTEGER NOT NULL DEFAULT 1,
+    ultima_mutacao_cliente VARCHAR(100),
     CONSTRAINT fk_moradia_profissional
-        FOREIGN KEY (id_profissional) REFERENCES "PROFISSIONAL" (id)
-        ON DELETE RESTRICT,
+        FOREIGN KEY (id_profissional) REFERENCES "PROFISSIONAL"(id),
     CONSTRAINT chk_moradia_status
         CHECK (status IN ('ativo', 'inativo'))
-    -- RN08: nunca deletar — apenas inativar
 );
+
+ALTER TABLE "MORADIA"
+    ADD COLUMN IF NOT EXISTS data_atualizacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP;
+
+ALTER TABLE "MORADIA"
+    ADD COLUMN IF NOT EXISTS versao INTEGER NOT NULL DEFAULT 1;
+
+ALTER TABLE "MORADIA"
+    ADD COLUMN IF NOT EXISTS ultima_mutacao_cliente VARCHAR(100);
+
+ALTER TABLE "MORADIA"
+    ADD COLUMN IF NOT EXISTS possui_veiculo BOOLEAN;
+
+ALTER TABLE "MORADIA"
+    ALTER COLUMN data_atualizacao SET DEFAULT CURRENT_TIMESTAMP;
+
+CREATE OR REPLACE FUNCTION atualizar_metadados_moradia()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF ROW(
+        NEW.id_profissional,
+        NEW.destino_evacuacao,
+        NEW.meio_recebimento_alerta,
+        NEW.status,
+        NEW.offline_id,
+        NEW.sincronizado_em,
+        NEW.data_ultima_confirmacao,
+        NEW.ultima_mutacao_cliente
+    ) IS DISTINCT FROM ROW(
+        OLD.id_profissional,
+        OLD.destino_evacuacao,
+        OLD.meio_recebimento_alerta,
+        OLD.status,
+        OLD.offline_id,
+        OLD.sincronizado_em,
+        OLD.data_ultima_confirmacao,
+        OLD.ultima_mutacao_cliente
+    ) THEN
+        NEW.data_atualizacao = CURRENT_TIMESTAMP;
+        NEW.versao = COALESCE(OLD.versao, 1) + 1;
+    END IF;
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_trigger
+        WHERE tgname = 'trg_moradia_atualizar_metadados'
+          AND tgrelid = '"MORADIA"'::regclass
+    ) THEN
+        CREATE TRIGGER trg_moradia_atualizar_metadados
+            BEFORE UPDATE ON "MORADIA"
+            FOR EACH ROW
+            EXECUTE FUNCTION atualizar_metadados_moradia();
+    END IF;
+END;
+$$;
  
-CREATE INDEX IF NOT EXISTS idx_moradia_profissional ON "MORADIA" (id_profissional);
-CREATE INDEX IF NOT EXISTS idx_moradia_status        ON "MORADIA" (status);
-CREATE INDEX IF NOT EXISTS idx_moradia_data_criacao  ON "MORADIA" (data_criacao);
+CREATE INDEX IF NOT EXISTS idx_moradia_profissional ON "MORADIA"(id_profissional);
+CREATE INDEX IF NOT EXISTS idx_moradia_status ON "MORADIA"(status);
 ```
  
 **Migration 03 - endereco**
  
 <div align="center">
-<sub>Figura 32 - Migration 3 - Defesa Civil</sub>
-<img src="./assets/endereco.png">
+<sub>Figura 0x - Migration 3 - Defesa Civil</sub>
+<img src="./assets/migration_endereco.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
-
 ```sql
 CREATE TABLE IF NOT EXISTS "ENDERECO" (
-    id          BIGSERIAL    PRIMARY KEY,
-    id_moradia  BIGINT       NOT NULL UNIQUE,
-    rua         VARCHAR(255) NOT NULL,
-    numero      VARCHAR(20)  NOT NULL,
-    bairro      VARCHAR(150) NOT NULL,
+    id BIGSERIAL PRIMARY KEY,
+    id_moradia BIGINT UNIQUE NOT NULL,
+    rua VARCHAR(255) NOT NULL,
+    numero VARCHAR(20) NOT NULL,
+    bairro VARCHAR(150) NOT NULL,
     complemento TEXT,
-    cidade      VARCHAR(150) NOT NULL DEFAULT 'Santo Andre',
-    cep         VARCHAR(9),
-    referencia  TEXT,
-    coordenadas POINT,       -- GPS (long, lat); NULL quando indisponível, não inverter ordem na inserção (RN14)
-    estado      VARCHAR(2)   NOT NULL DEFAULT 'SP',
+    cidade VARCHAR(150) DEFAULT 'Santo Andre',
+    cep VARCHAR(9),
+    pais VARCHAR(80) DEFAULT 'Brasil',
+    referencia TEXT,
+    coordenadas POINT,
+    estado VARCHAR(2) DEFAULT 'SP',
     CONSTRAINT fk_endereco_moradia
-        FOREIGN KEY (id_moradia) REFERENCES "MORADIA" (id)
-        ON DELETE CASCADE,
-    CONSTRAINT chk_endereco_cep
-        CHECK (cep IS NULL OR cep ~ '^\d{5}-\d{3}$'),
-    CONSTRAINT chk_endereco_estado
-        CHECK (estado ~ '^[A-Z]{2}$'),
-    CONSTRAINT chk_endereco_rua
-        CHECK (LENGTH(TRIM(rua)) >= 2),
-    CONSTRAINT chk_endereco_bairro
-        CHECK (LENGTH(TRIM(bairro)) >= 2)
+        FOREIGN KEY (id_moradia) REFERENCES "MORADIA"(id) ON DELETE CASCADE
 );
+
  
 CREATE INDEX IF NOT EXISTS idx_endereco_moradia ON "ENDERECO" (id_moradia);
 CREATE INDEX IF NOT EXISTS idx_endereco_bairro  ON "ENDERECO" (bairro);
-CREATE INDEX IF NOT EXISTS idx_endereco_coords  ON "ENDERECO" USING GIST (coordenadas);
 ```
  
-**Migration 04 - informacoes\_construcao**
+**Migration 04 - Informações Construção**
  
 <div align="center">
-<sub>Figura 33 - Migration 4 - Defesa Civil</sub>
-<img src="./assets/construcao.png">
+<sub>Figura 0x - Migration 4 - Defesa Civil</sub>
+<img src="./assets/migration_construcao.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
 ```sql
 CREATE TABLE IF NOT EXISTS "INFORMACOES_CONSTRUCAO" (
-    id                 BIGSERIAL    PRIMARY KEY,
-    id_moradia         BIGINT       NOT NULL UNIQUE,
-    numero_pavimentos  VARCHAR(10)  NOT NULL,
-    tipo_construcao    VARCHAR(100) NOT NULL,
-    uso_imovel         VARCHAR(100) NOT NULL,
-    condicao_ocupacao  VARCHAR(100) NOT NULL,
-    tempo_residencia   VARCHAR(50),
-    grau_risco         VARCHAR(2)   NOT NULL,
+    id BIGSERIAL PRIMARY KEY,
+    id_moradia BIGINT UNIQUE NOT NULL,
+    numero_pavimentos VARCHAR(10) NOT NULL,
+    tipo_construcao VARCHAR(100) NOT NULL,
+    uso_imovel VARCHAR(100) NOT NULL,
+    condicao_ocupacao VARCHAR(100) NOT NULL,
+    tempo_residencia VARCHAR(50),
+    grau_risco VARCHAR(2) NOT NULL,
     CONSTRAINT fk_construcao_moradia
-        FOREIGN KEY (id_moradia) REFERENCES "MORADIA" (id)
-        ON DELETE CASCADE,
+        FOREIGN KEY (id_moradia) REFERENCES "MORADIA"(id) ON DELETE CASCADE,
     CONSTRAINT chk_construcao_pavimentos
-        CHECK (numero_pavimentos IN ('1','2','3','4','5','6+')),
+        CHECK (numero_pavimentos IN ('1', '2', '3', '4', '5', '6+')),
     CONSTRAINT chk_construcao_tipo
-        CHECK (tipo_construcao IN ('alvenaria','madeira','misto','metalica','outro')),
+        CHECK (tipo_construcao IN ('alvenaria', 'madeira', 'misto', 'metalica', 'outro')),
     CONSTRAINT chk_construcao_uso
-        CHECK (uso_imovel IN ('residencial','comercial','misto','abandonado')),
+        CHECK (uso_imovel IN ('residencial', 'comercial', 'misto', 'abandonado')),
     CONSTRAINT chk_construcao_ocupacao
-        CHECK (condicao_ocupacao IN ('proprio','alugado','cedido','irregular','invasao')),
+        CHECK (condicao_ocupacao IN ('proprio', 'alugado', 'cedido', 'irregular', 'invasao')),
     CONSTRAINT chk_construcao_risco
-        CHECK (grau_risco IN ('R1','R2','R3','R4'))
-    -- RN07: grau_risco obrigatório, compõe cálculo de prioridade
+        CHECK (grau_risco IN ('R1', 'R2', 'R3', 'R4'))
 );
+
  
 CREATE INDEX IF NOT EXISTS idx_construcao_moradia    ON "INFORMACOES_CONSTRUCAO" (id_moradia);
-CREATE INDEX IF NOT EXISTS idx_construcao_grau_risco ON "INFORMACOES_CONSTRUCAO" (grau_risco);
+CREATE INDEX IF NOT EXISTS idx_construcao_risco ON "INFORMACOES_CONSTRUCAO" (grau_risco);
 ```
  
 **Migration 05 - avaliacao\_risco**
  
 <div align="center">
-<sub>Figura 34 - Migration 5 - Defesa Civil</sub>
-<img src="./assets/avaliacaorisco.png">
+<sub>Figura 0x - Migration 5 - Defesa Civil</sub>
+<img src="./assets/migration_avaliacao_risco.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
-
 ```sql
 CREATE TABLE IF NOT EXISTS "AVALIACAO_RISCO" (
-    id                    BIGSERIAL    PRIMARY KEY,
-    id_moradia            BIGINT       NOT NULL UNIQUE,
-    observacoes           TEXT,
+    id BIGSERIAL PRIMARY KEY,
+    id_moradia BIGINT UNIQUE NOT NULL,
+    observacoes TEXT,
     historico_ocorrencias TEXT,
-    area_risco            VARCHAR(150) NOT NULL,
+    area_risco VARCHAR(150) NOT NULL,
     CONSTRAINT fk_avaliacao_moradia
-        FOREIGN KEY (id_moradia) REFERENCES "MORADIA" (id)
-        ON DELETE CASCADE
+        FOREIGN KEY (id_moradia) REFERENCES "MORADIA"(id) ON DELETE CASCADE
 );
  
 CREATE INDEX IF NOT EXISTS idx_avaliacao_moradia    ON "AVALIACAO_RISCO" (id_moradia);
-CREATE INDEX IF NOT EXISTS idx_avaliacao_area_risco ON "AVALIACAO_RISCO" (area_risco);
+CREATE INDEX IF NOT EXISTS idx_avaliacao_area ON "AVALIACAO_RISCO" (area_risco);
 ```
  
 **Migration 06 - pessoa**
  
 <div align="center">
-<sub>Figura 35 - Migration 6 - Defesa Civil</sub>
-<img src="./assets/pessoa.png">
+<sub>Figura 0x - Migration 6 - Defesa Civil</sub>
+<img src="./assets/migration_pessoa.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
 ```sql
 CREATE TABLE IF NOT EXISTS "PESSOA" (
-    id                   BIGSERIAL     PRIMARY KEY,
-    id_moradia           BIGINT        NOT NULL,
-    nome_completo        VARCHAR(255)  NOT NULL,
-    data_nascimento      DATE          NOT NULL,
-    sexo                 VARCHAR(20)   NOT NULL,
-    renda                NUMERIC(10,2),
-    escolaridade         VARCHAR(100),
-    status_vida          VARCHAR(20)   NOT NULL DEFAULT 'ativo',
-    parentesco           VARCHAR(100),
-    situacao_operacional VARCHAR(50)   NOT NULL DEFAULT 'presente',
-    criado_em            TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    id BIGSERIAL PRIMARY KEY,
+    id_moradia BIGINT NOT NULL,
+    nome_completo VARCHAR(255) NOT NULL,
+    nome_social VARCHAR(255),
+    apelido VARCHAR(255),
+    cpf VARCHAR(14),
+    data_nascimento DATE NOT NULL,
+    sexo VARCHAR(20) NOT NULL,
+    renda NUMERIC(10, 2),
+    escolaridade VARCHAR(100),
+    status_vida VARCHAR(20) DEFAULT 'ativo',
+    parentesco VARCHAR(100),
+    situacao_operacional VARCHAR(50) DEFAULT 'presente',
+    criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_pessoa_moradia
-        FOREIGN KEY (id_moradia) REFERENCES "MORADIA" (id)
-        ON DELETE RESTRICT,
-    CONSTRAINT chk_pessoa_nome
-        CHECK (LENGTH(TRIM(nome_completo)) >= 2),
-    CONSTRAINT chk_pessoa_nascimento
-        CHECK (data_nascimento <= CURRENT_DATE),
+        FOREIGN KEY (id_moradia) REFERENCES "MORADIA"(id),
     CONSTRAINT chk_pessoa_sexo
-        CHECK (sexo IN ('masculino','feminino','nao_informado')),
-    CONSTRAINT chk_pessoa_renda
-        CHECK (renda IS NULL OR renda >= 0),
+        CHECK (sexo IN ('masculino', 'feminino', 'nao_informado')),
     CONSTRAINT chk_pessoa_status_vida
-        CHECK (status_vida IN ('ativo','falecido','evacuado','desaparecido')),
+        CHECK (status_vida IN ('ativo', 'falecido', 'evacuado', 'desaparecido')),
     CONSTRAINT chk_pessoa_parentesco
-        CHECK (parentesco IS NULL OR parentesco IN (
-            'conjuge','filho','filha','pai','mae',
-            'irmao','irma','avo','avoa','neto','neta',
-            'tio','tia','sobrinho','sobrinha',
-            'outro_parente','nao_parente')),
-    -- NULL permitido pois o próprio chefe não tem parentesco relativo a si (RN12)
+        CHECK (parentesco IS NULL OR parentesco IN ('conjuge', 'filho', 'filha', 'pai', 'mae', 'irmao', 'irma', 'avo', 'avoa', 'neto', 'neta', 'tio', 'tia', 'sobrinho', 'sobrinha', 'outro_parente', 'nao_parente')),
     CONSTRAINT chk_pessoa_situacao_operacional
-        CHECK (situacao_operacional IN (
-            'presente','evacuado','desaparecido',
-            'hospitalizado','falecido','transferido'))
-    -- RN04: uma moradia ativa por pessoa; RN13: data_nascimento → faixa etária
+        CHECK (situacao_operacional IN ('presente', 'evacuado', 'desaparecido', 'hospitalizado', 'falecido', 'transferido'))
 );
+
  
 CREATE INDEX IF NOT EXISTS idx_pessoa_moradia               ON "PESSOA" (id_moradia);
 CREATE INDEX IF NOT EXISTS idx_pessoa_nascimento            ON "PESSOA" (data_nascimento);
-CREATE INDEX IF NOT EXISTS idx_pessoa_status_vida           ON "PESSOA" (status_vida);
 CREATE INDEX IF NOT EXISTS idx_pessoa_parentesco            ON "PESSOA" (parentesco);
-CREATE INDEX IF NOT EXISTS idx_pessoa_situacao_operacional  ON "PESSOA" (situacao_operacional);
 ```
  
 **Migration 07 - chefe\_familia**
  
 <div align="center">
-<sub>Figura 36 - Migration 7 - Defesa Civil</sub>
-<img src="./assets/chefeFamilia.png">
+<sub>Figura 0x - Migration 7 - Defesa Civil</sub>
+<img src="./assets/migration_chefe.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
-
 ```sql
 CREATE TABLE IF NOT EXISTS "CHEFE_FAMILIA" (
-    id                  BIGSERIAL    PRIMARY KEY,
-    id_moradia          BIGINT       NOT NULL UNIQUE,
-    id_pessoa           BIGINT       NOT NULL UNIQUE,
-    nome_social         VARCHAR(255),
-    cpf                 VARCHAR(14)  UNIQUE,
-    telefone            VARCHAR(20),
-    email               VARCHAR(255),
-    nis                 VARCHAR(11),
-    cor_raca            VARCHAR(50),
-    estado_civil        VARCHAR(30),
-    nome_pai            VARCHAR(255),
-    nome_mae            VARCHAR(255),
-    profissao           VARCHAR(150),
-    tempo_residencia    VARCHAR(50),
+    id BIGSERIAL PRIMARY KEY,
+    id_moradia BIGINT UNIQUE NOT NULL,
+    id_pessoa BIGINT UNIQUE NOT NULL,
+    telefone VARCHAR(20),
+    email VARCHAR(255),
+    nis VARCHAR(11),
+    cor_raca VARCHAR(50),
+    estado_civil VARCHAR(30),
+    nome_pai VARCHAR(255),
+    nome_mae VARCHAR(255),
+    escolaridade VARCHAR(150),
+    tempo_residencia VARCHAR(50),
     telefone_emergencia VARCHAR(20),
     CONSTRAINT fk_chefe_moradia
-        FOREIGN KEY (id_moradia) REFERENCES "MORADIA" (id)
-        ON DELETE RESTRICT,
+        FOREIGN KEY (id_moradia) REFERENCES "MORADIA"(id),
     CONSTRAINT fk_chefe_pessoa
-        FOREIGN KEY (id_pessoa) REFERENCES "PESSOA" (id)
-        ON DELETE RESTRICT,
-    CONSTRAINT chk_chefe_cpf
-        CHECK (cpf IS NULL OR cpf ~ '^\d{3}\.\d{3}\.\d{3}-\d{2}$'),
-    CONSTRAINT chk_chefe_nis
-        CHECK (nis IS NULL OR nis ~ '^\d{11}$'),
+        FOREIGN KEY (id_pessoa) REFERENCES "PESSOA"(id),
     CONSTRAINT chk_chefe_cor_raca
-        CHECK (cor_raca IS NULL OR cor_raca IN (
-            'branca','preta','parda','amarela','indigena','nao_informado')),
+        CHECK (cor_raca IS NULL OR cor_raca IN ('branca', 'preta', 'parda', 'amarela', 'indigena', 'nao_informado')),
     CONSTRAINT chk_chefe_estado_civil
-        CHECK (estado_civil IS NULL OR estado_civil IN (
-            'solteiro','casado','divorciado','viuvo','uniao_estavel','outro'))
-    -- RN05: nome_social coletado somente para o chefe da família
+        CHECK (estado_civil IS NULL OR estado_civil IN ('solteiro', 'casado', 'divorciado', 'viuvo', 'uniao_estavel', 'outro'))
 );
  
 CREATE INDEX IF NOT EXISTS idx_chefe_moradia ON "CHEFE_FAMILIA" (id_moradia);
 CREATE INDEX IF NOT EXISTS idx_chefe_pessoa  ON "CHEFE_FAMILIA" (id_pessoa);
-CREATE INDEX IF NOT EXISTS idx_chefe_cpf     ON "CHEFE_FAMILIA" (cpf);
 ```
  
 **Migration 08 - vulnerabilidade**
  
 <div align="center">
-<sub>Figura 37 - Migration 8 - Defesa Civil</sub>
-<img src="./assets/vulnerabilidade.png">
+<sub>Figura 0x - Migration 8 - Defesa Civil</sub>
+<img src="./assets/migration_vulnerabilidade.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
-
 ```sql
 CREATE TABLE IF NOT EXISTS "VULNERABILIDADE" (
-    id                   BIGSERIAL   PRIMARY KEY,
-    id_pessoa            BIGINT      NOT NULL UNIQUE,
-    tipo_deficiencia     VARCHAR(50) NOT NULL DEFAULT 'nenhuma',
-    observacao           TEXT,
-    tipo_mobilidade      VARCHAR(50) NOT NULL DEFAULT 'normal',
-    necessita_medicacao  BOOLEAN     NOT NULL DEFAULT FALSE,
-    medicacao            TEXT,
-    gestante             BOOLEAN     NOT NULL DEFAULT FALSE,
-    lactante             BOOLEAN     NOT NULL DEFAULT FALSE,
-    periodo_gestacao     VARCHAR(50),
-    periodo_amamentacao  VARCHAR(50),
+    id BIGSERIAL PRIMARY KEY,
+    id_pessoa BIGINT UNIQUE NOT NULL,
+    tipo_deficiencia VARCHAR(50) DEFAULT 'nenhuma',
+    observacao TEXT,
+    tipo_mobilidade VARCHAR(50) DEFAULT 'normal',
+    necessita_medicacao BOOLEAN DEFAULT FALSE,
+    medicacao TEXT,
+    gestante BOOLEAN DEFAULT FALSE,
+    lactante BOOLEAN DEFAULT FALSE,
+    periodo_gestacao VARCHAR(50),
+    periodo_amamentacao VARCHAR(50),
     CONSTRAINT fk_vulnerabilidade_pessoa
-        FOREIGN KEY (id_pessoa) REFERENCES "PESSOA" (id)
-        ON DELETE CASCADE,
+        FOREIGN KEY (id_pessoa) REFERENCES "PESSOA"(id) ON DELETE CASCADE,
     CONSTRAINT chk_vulnerabilidade_deficiencia
-        CHECK (tipo_deficiencia IN (
-            'motora','visual','auditiva','intelectual','multipla','nenhuma')),
+        CHECK (tipo_deficiencia IN ('motora', 'visual', 'auditiva', 'intelectual', 'multipla', 'nenhuma')),
     CONSTRAINT chk_vulnerabilidade_mobilidade
-        CHECK (tipo_mobilidade IN ('normal','reduzida','acamado')),
-    CONSTRAINT chk_vulnerabilidade_medicacao
-        CHECK (
-            (necessita_medicacao = FALSE AND medicacao IS NULL)
-            OR necessita_medicacao = TRUE),
+        CHECK (tipo_mobilidade IN ('normal', 'reduzida', 'acamado')),
     CONSTRAINT chk_vulnerabilidade_gestante
-        CHECK (
-            (gestante = FALSE AND periodo_gestacao IS NULL)
-            OR (gestante = TRUE AND periodo_gestacao IS NOT NULL)),
-    -- RN11: período gestacional obrigatório se gestante = TRUE
+        CHECK ((gestante = FALSE AND periodo_gestacao IS NULL) OR (gestante = TRUE AND periodo_gestacao IS NOT NULL)),
     CONSTRAINT chk_vulnerabilidade_lactante
-        CHECK (
-            (lactante = FALSE AND periodo_amamentacao IS NULL)
-            OR (lactante = TRUE AND periodo_amamentacao IS NOT NULL))
-    -- RN11: período amamentação obrigatório se lactante = TRUE
+        CHECK ((lactante = FALSE AND periodo_amamentacao IS NULL) OR (lactante = TRUE AND periodo_amamentacao IS NOT NULL))
 );
  
 CREATE INDEX IF NOT EXISTS idx_vulnerabilidade_pessoa      ON "VULNERABILIDADE" (id_pessoa);
-CREATE INDEX IF NOT EXISTS idx_vulnerabilidade_mobilidade  ON "VULNERABILIDADE" (tipo_mobilidade);
-CREATE INDEX IF NOT EXISTS idx_vulnerabilidade_gestante    ON "VULNERABILIDADE" (gestante);
-CREATE INDEX IF NOT EXISTS idx_vulnerabilidade_deficiencia ON "VULNERABILIDADE" (tipo_deficiencia);
 ```
  
 **Migration 09 - animal**
  
 <div align="center">
-<sub>Figura 38 - Migration 9 - Defesa Civil</sub>
-<img src="./assets/animal.png">
+<sub>Figura 0x - Migration 9 - Defesa Civil</sub>
+<img src="./assets/migration_animal.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
-
 ```sql
 CREATE TABLE IF NOT EXISTS "ANIMAL" (
-    id          BIGSERIAL    PRIMARY KEY,
-    id_moradia  BIGINT       NOT NULL,
-    especie     VARCHAR(100) NOT NULL,
-    porte       VARCHAR(20),
-    quantidade  INTEGER      NOT NULL DEFAULT 1,
+    id BIGSERIAL PRIMARY KEY,
+    id_moradia BIGINT NOT NULL,
+    porte VARCHAR(20),
+    especie VARCHAR(100) NOT NULL,
+    quantidade INTEGER DEFAULT 1,
     observacoes TEXT,
+    fotos JSONB,
     CONSTRAINT fk_animal_moradia
-        FOREIGN KEY (id_moradia) REFERENCES "MORADIA" (id)
-        ON DELETE CASCADE,
+        FOREIGN KEY (id_moradia) REFERENCES "MORADIA"(id) ON DELETE CASCADE,
     CONSTRAINT chk_animal_especie
-        CHECK (especie IN ('cao','gato','ave','roedor','reptil','outro')),  -- RN16
+        CHECK (especie IN ('cao', 'gato', 'ave', 'roedor', 'reptil', 'outro')),
     CONSTRAINT chk_animal_porte
-        CHECK (porte IS NULL OR porte IN ('pequeno','medio','grande','nao_aplicavel')),
+        CHECK (porte IS NULL OR porte IN ('pequeno', 'medio', 'grande', 'nao_aplicavel')),
     CONSTRAINT chk_animal_quantidade
         CHECK (quantidade > 0)
 );
+
+ALTER TABLE "ANIMAL"
+    ADD COLUMN IF NOT EXISTS fotos JSONB;
  
 CREATE INDEX IF NOT EXISTS idx_animal_moradia ON "ANIMAL" (id_moradia);
-CREATE INDEX IF NOT EXISTS idx_animal_especie ON "ANIMAL" (especie);
 ```
  
 **Migration 10 - foto**
  
 <div align="center">
-<sub>Figura 39 - Migration 10 - Defesa Civil</sub>
-<img src="./assets/foto.png">
+<sub>Figura 0x - Migration 10 - Defesa Civil</sub>
+<img src="./assets/migration_foto.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
-
 ```sql
 CREATE TABLE IF NOT EXISTS "FOTO" (
-    id          BIGSERIAL   PRIMARY KEY,
-    id_endereco BIGINT      NOT NULL,
-    tipo        VARCHAR(50) NOT NULL,
-    url         TEXT        NOT NULL,
+    id BIGSERIAL PRIMARY KEY,
+    id_endereco BIGINT NOT NULL,
+    tipo VARCHAR(50) NOT NULL,
+    url TEXT NOT NULL,
     CONSTRAINT fk_foto_endereco
-        FOREIGN KEY (id_endereco) REFERENCES "ENDERECO" (id)
-        ON DELETE CASCADE,
+        FOREIGN KEY (id_endereco) REFERENCES "ENDERECO"(id) ON DELETE CASCADE,
     CONSTRAINT chk_foto_tipo
-        CHECK (tipo IN ('fachada','entorno','interior','sinal_risco','outro')),
-    CONSTRAINT chk_foto_url
-        CHECK (LENGTH(TRIM(url)) > 0)
+        CHECK (tipo IN ('fachada', 'entorno', 'interior', 'sinal_risco', 'outro'))
 );
  
 CREATE INDEX IF NOT EXISTS idx_foto_endereco ON "FOTO" (id_endereco);
-CREATE INDEX IF NOT EXISTS idx_foto_tipo     ON "FOTO" (tipo);
 ```
  
 **Migration 11 - vinculo\_moradia\_pessoa**
  
 <div align="center">
-<sub>Figura 40 - Migration 11 - Defesa Civil</sub>
-<img src="./assets/moradiapessoa.png">
+<sub>Figura 0x - Migration 11 - Defesa Civil</sub>
+<img src="./assets/migration_vinculo.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
-
 ```sql
 CREATE TABLE IF NOT EXISTS "VINCULO_MORADIA_PESSOA" (
-    id                BIGSERIAL    PRIMARY KEY,
-    id_moradia        BIGINT       NOT NULL,
-    id_profissional   BIGINT,
-    id_pessoa         BIGINT,
+    id BIGSERIAL PRIMARY KEY,
+    id_moradia BIGINT NOT NULL,
+    id_profissional BIGINT,
+    id_pessoa BIGINT,
     entidade_alterada VARCHAR(100),
-    campo_alterado    VARCHAR(100),
-    valor_anterior    TEXT,
-    valor_novo        TEXT,
-    motivo_alteracao  TEXT,
-    data_alteracao    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    status_vinculo    VARCHAR(50)  NOT NULL DEFAULT 'ativo',
-    data_inicio       TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    data_fim          TIMESTAMP,
+    campo_alterado VARCHAR(100),
+    valor_anterior TEXT,
+    valor_novo TEXT,
+    motivo_alteracao TEXT,
+    data_alteracao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    status_vinculo VARCHAR(50) DEFAULT 'ativo',
+    data_fim TIMESTAMP,
+    data_inicio TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_vinculo_moradia
-        FOREIGN KEY (id_moradia) REFERENCES "MORADIA" (id)
-        ON DELETE CASCADE,
+        FOREIGN KEY (id_moradia) REFERENCES "MORADIA"(id) ON DELETE CASCADE,
     CONSTRAINT fk_vinculo_profissional
-        FOREIGN KEY (id_profissional) REFERENCES "PROFISSIONAL" (id)
-        ON DELETE SET NULL,
+        FOREIGN KEY (id_profissional) REFERENCES "PROFISSIONAL"(id),
     CONSTRAINT fk_vinculo_pessoa
-        FOREIGN KEY (id_pessoa) REFERENCES "PESSOA" (id)
-        ON DELETE SET NULL,
+        FOREIGN KEY (id_pessoa) REFERENCES "PESSOA"(id) ON DELETE SET NULL,
     CONSTRAINT chk_vinculo_status
-        CHECK (status_vinculo IN ('ativo','inativo','transferido','historico')),
-    CONSTRAINT chk_vinculo_data_fim
-        CHECK (data_fim IS NULL OR data_fim >= data_inicio)
-    -- RN08 e RN09: registros de auditoria nunca são excluídos
+        CHECK (status_vinculo IN ('ativo', 'inativo', 'transferido', 'historico'))
 );
+
  
 CREATE INDEX IF NOT EXISTS idx_vinculo_moradia      ON "VINCULO_MORADIA_PESSOA" (id_moradia);
 CREATE INDEX IF NOT EXISTS idx_vinculo_pessoa       ON "VINCULO_MORADIA_PESSOA" (id_pessoa);
 CREATE INDEX IF NOT EXISTS idx_vinculo_profissional ON "VINCULO_MORADIA_PESSOA" (id_profissional);
 CREATE INDEX IF NOT EXISTS idx_vinculo_status       ON "VINCULO_MORADIA_PESSOA" (status_vinculo);
-CREATE INDEX IF NOT EXISTS idx_vinculo_data         ON "VINCULO_MORADIA_PESSOA" (data_alteracao DESC);
+CREATE INDEX IF NOT EXISTS idx_vinculo_data         ON "VINCULO_MORADIA_PESSOA" (data_alteracao);
 ```
 
-### 3.6.4. Consultas SQL e lógica proposicional (sprint 2)
+### 3.6.4. Consultas SQL e lógica proposicional 
 
 &nbsp; Os métodos de consulta em um banco de dados permitem buscar, filtrar, atualizar e remover informações de acordo com condições definidas. No contexto do GeoRisco Santo André, essas consultas são utilizadas para apoiar funcionalidades como busca de famílias em áreas de risco, identificação de perfis vulneráveis, atualização de prioridade de atendimento e limpeza de registros temporários do sistema.
 
@@ -3745,17 +3846,17 @@ FROM moradores m
 WHERE m.gestante = TRUE
 OR m.acamado = TRUE;
 
--- Consulta 2: Seleção de relatórios solicitados por usuários autorizados
+-- Consulta 2: Seleção de relatórios solicitados por profissionais autorizados
 SELECT
     r.id,
     r.data_geracao,
-    u.nome,
-    u.perfil
+    p.nome_completo,
+    p.cargo
 FROM relatorios r
-JOIN usuarios u ON r.id_usuario = u.id
+JOIN profissional p ON r.id_profissional = p.id
 WHERE (
-    u.perfil IN ('Gestor', 'Coordenador')
-    OR u.nome LIKE 'Ana%'
+    p.cargo IN ('gestor', 'analista')
+    OR p.nome_completo LIKE 'Ana%'
 )
 AND r.solicitacao_relatorio = TRUE;
 
@@ -3803,11 +3904,11 @@ AND NOT (possui_erro_critico = TRUE);
 <div align="center">
 <sub>Quadro 16: Tabela verdade 2</sub>
 
-#2 | Essa consulta seleciona relatórios solicitados por usuários autorizados. O relatório será retornado quando existir uma solicitação de relatório e, além disso, o usuário tiver perfil pertencente ao conjunto permitido ou nome iniciado por “Ana”.
+#2 | Essa consulta seleciona relatórios solicitados por profissionais autorizados. O relatório será retornado quando existir uma solicitação de relatório e, além disso, o profissional tiver cargo pertencente ao conjunto permitido ou nome iniciado por “Ana”.
 --- | ---
-**Expressão SQL** | SELECT r.id, r.data_geracao, u.nome, u.perfil <br> FROM relatorios r <br> JOIN usuarios u ON r.id_usuario = u.id <br> WHERE (u.perfil IN ('Gestor', 'Coordenador') <br> OR u.nome LIKE 'Ana%') <br> AND r.solicitacao_relatorio = TRUE;
-**Proposições lógicas** | $A$: `u.perfil IN ('Gestor', 'Coordenador')`, ou seja, o perfil do usuário pertence ao conjunto de perfis autorizados <br> $B$: `u.nome LIKE 'Ana%'`, ou seja, o nome do usuário começa com “Ana” <br> $C$: `r.solicitacao_relatorio = TRUE`, ou seja, existe solicitação de relatório
-**Conectivos lógicos utilizados** | `IN` representa pertencimento a um conjunto; `LIKE` representa correspondência textual; `OR`, representado por $\lor$, indica alternativa entre perfil autorizado ou nome correspondente; `AND`, representado por $\land$, exige que também exista solicitação de relatório.
+**Expressão SQL** | SELECT r.id, r.data_geracao, p.nome_completo, p.cargo <br> FROM relatorios r <br> JOIN profissional p ON r.id_profissional = p.id <br> WHERE (p.cargo IN ('gestor', 'analista') <br> OR p.nome_completo LIKE 'Ana%') <br> AND r.solicitacao_relatorio = TRUE;
+**Proposições lógicas** | $A$: `p.cargo IN ('gestor', 'analista')`, ou seja, o cargo do profissional pertence ao conjunto de cargos autorizados <br> $B$: `p.nome_completo LIKE 'Ana%'`, ou seja, o nome do profissional começa com “Ana” <br> $C$: `r.solicitacao_relatorio = TRUE`, ou seja, existe solicitação de relatório
+**Conectivos lógicos utilizados** | `IN` representa pertencimento a um conjunto; `LIKE` representa correspondência textual; `OR`, representado por $\lor$, indica alternativa entre cargo autorizado ou nome correspondente; `AND`, representado por $\land$, exige que também exista solicitação de relatório.
 **Expressão lógica proposicional** | $(A \lor B) \land C$
 **Tabela Verdade** | <table> <thead> <tr> <th>$A$</th> <th>$B$</th> <th>$C$</th> <th>$(A \lor B)$</th> <th>$((A \lor B) \land C)$</th> </tr> </thead> <tbody> <tr> <td>V</td> <td>V</td> <td>V</td> <td>V</td> <td>V</td> </tr> <tr> <td>V</td> <td>V</td> <td>F</td> <td>V</td> <td>F</td> </tr> <tr> <td>V</td> <td>F</td> <td>V</td> <td>V</td> <td>V</td> </tr> <tr> <td>V</td> <td>F</td> <td>F</td> <td>V</td> <td>F</td> </tr> <tr> <td>F</td> <td>V</td> <td>V</td> <td>V</td> <td>V</td> </tr> <tr> <td>F</td> <td>V</td> <td>F</td> <td>V</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>V</td> <td>F</td> <td>F</td> </tr> <tr> <td>F</td> <td>F</td> <td>F</td> <td>F</td> <td>F</td> </tr> </tbody> </table>
 
@@ -3970,7 +4071,7 @@ Todas as entregas planejadas para a Sprint 3 foram concluídas dentro do períod
 
 ### Dificuldades técnicas enfrentadas
 
-**Curva de aprendizado na arquitetura em camadas:** Identificou-se uma curva de aprendizado inicial na compreensão da separação de responsabilidades da arquitetura adotada no backend. A distinção entre as responsabilidades de cada camada — *Controllers* (recebimento e roteamento de requisições), *Routes* (definição de caminhos), *Services* (implementação das regras de negócio), *DTOs* (validação e transformação de dados), *Repositories* (acesso ao banco de dados) e *Utils* (funções auxiliares) — demandou esforço de nivelamento técnico antes que a produtividade de desenvolvimento atingisse ritmo sustentável. Tal dificuldade foi superada ao longo da sprint com a prática incremental e a revisão conjunta dos artefatos de código.
+**Curva de aprendizado na arquitetura em camadas:** Identificou-se uma curva de aprendizado inicial na compreensão da separação de responsabilidades da arquitetura adotada no backend. A distinção entre as responsabilidades de cada camada — *Controllers* (recebimento e roteamento de requisições), *Routes* (definição de caminhos), *Services* (implementação das regras de negócio), *DTOs* (validação e transformação de dados), *Repositories* (acesso ao banco de dados) e *Utils* (funções auxiliares), demandou esforço de nivelamento técnico antes que a produtividade de desenvolvimento atingisse ritmo sustentável. Tal dificuldade foi superada ao longo da sprint com a prática incremental e a revisão conjunta dos artefatos de código.
 
 **Desafios de arquitetura e integração:** A aplicação prática de conceitos teóricos revelou-se um ponto de fricção, especialmente no que diz respeito à modelagem de alocação de dados e às preocupações com o potencial de sobrecarga da API decorrente do volume de requisições. A necessidade de adaptar referências teóricas às tecnologias específicas do projeto, mantendo como critérios norteadores a escalabilidade e a performance, exigiu iterações de revisão arquitetural que foram endereçadas e resolvidas no decorrer da sprint.
 
@@ -4077,6 +4178,7 @@ Foi consolidado junto à Defesa Civil de Santo André duas diretrizes mandatóri
 ### Próximos passos
 
 **Refinamentos de Interface:** Concluir pequenos ajustes de layout nas telas e aprimorar as mensagens de feedback visual exibidas aos usuários após o envio de lotes offline.
+
 
 ## 4.3. Versão final da aplicação web (sprint 5)
 
@@ -4320,21 +4422,21 @@ Concluiu-se que, como resultado, será possível localizar e priorizar rapidamen
 
 ## 6.2 Análise de Mercado
 
-*a) Visão Geral do Setor*
+a) Visão Geral do Setor
 O setor de GovTech corresponde ao ecossistema de inovação dedicado ao desenvolvimento de soluções tecnológicas para a modernização, a transparência e a eficiência da administração pública. No âmbito do projeto GeoRisco Santo André, esse segmento direciona-se especificamente à gestão de riscos socioambientais e à proteção civil.
 
 Do ponto de vista tecnológico, observa-se uma convergência entre sistemas de informação geográfica (SIG), coleta móvel de dados em tempo real e inteligência artificial aplicada à previsão de desastres meteorológicos. A viabilidade dessa integração é evidenciada pelo uso de sistemas preditivos por órgãos nacionais como o Cemaden, que emite alertas com até seis horas de antecedência à Defesa Civil⁴.
 
 Sob a perspectiva regulatória, a atuação municipal é balizada pela Política Nacional de Proteção e Defesa Civil (Lei nº 12.608/2012)² e pela Lei nº 14.750/2023³, que determinam a obrigatoriedade do mapeamento de áreas vulneráveis e do cadastramento de populações expostas a risco. Adicionalmente, as diretrizes de conformidade com a Lei Geral de Proteção de Dados - LGPD, Lei nº 13.709/2018⁸ - e as orientações da Estratégia de Governo Digital (Decreto nº 11.350/2023)⁹ estabelecem os parâmetros para a governança de dados sensíveis e para a transição de fluxos operacionais analógicos para plataformas digitais. Conclui-se que o setor apresenta um panorama regulatório e tecnológico favorável à introdução da solução proposta.
 
-*b) Tamanho e Crescimento do Mercado*
+b) Tamanho e Crescimento do Mercado
 Em termos quantitativos, o mercado global de GovTech foi avaliado em US$ 606 bilhões em 2024, com projeção de atingir US$ 1,42 trilhão até 2034, impulsionado por uma taxa de crescimento anual composta (CAGR) de 8%¹⁷. No cenário nacional, o Mapa Govtech 2024, elaborado pela BrazilLab em parceria com a Oracle, registrou um aumento de 493% no número de startups e pequenas e médias empresas que oferecem soluções tecnológicas para o setor público entre 2020 e 2024¹⁸, o que consolidou um ambiente propício à expansão dessas ferramentas.
 
 Localmente, a dimensão da demanda foi caracterizada a partir das atualizações do Plano Municipal de Redução de Riscos (PMRR) de Santo André, fornecidas pela Defesa Civil municipal⁵. Constatou-se uma redução no número de moradias classificadas nos graus de risco alto e muito alto (R3 e R4), atribuída a intervenções estruturais de drenagem, contenção de encostas e políticas habitacionais preventivas.
 
 Observou-se, contudo, que a permanência de habitações em setores de monitoramento contínuo justifica a necessidade de uma ferramenta estruturada de cadastro. O desafio central deslocou-se da identificação do perigo imediato para a atualização, o acompanhamento e a organização permanente dos dados socioestruturais das famílias residentes em territórios vulneráveis. Consolidou-se, assim, um mercado expansivo que demanda a articulação entre a Defesa Civil, programas de regularização fundiária e a produção de Habitações de Interesse Social (HIS), no qual o GeoRisco atuará como base analítica atualizada.
 
-*c) Tendências de Mercado*
+c) Tendências de Mercado
 Identificaram-se macrotendências tecnológicas e mercadológicas com impacto direto na adoção e na sustentabilidade do projeto GeoRisco. A primeira refere-se ao emprego intensivo de inteligência artificial, sensoriamento remoto e imageamento por satélite de alta resolução voltados à modelagem preditiva e à gestão de crises climáticas, estabelecendo um horizonte para futuras expansões modulares da plataforma em análises de cenários.
 
 A segunda tendência refere-se à digitalização e à unificação de ecossistemas de dados governamentais, amparada pelas diretrizes nacionais de governo digital estabelecidas pelo Decreto nº 11.350/2023⁹. Esse movimento valida o escopo inicial da aplicação, voltado à substituição de processos manuais pela centralização em uma base única, estruturada e compartilhável entre secretarias, alinhando-se ao avanço observado na adoção de soluções digitais pela gestão pública brasileira¹⁴.
@@ -4347,7 +4449,7 @@ Por fim, observou-se uma exigência crescente por mecanismos rigorosos de govern
 
 ## 6.3 Público-Alvo
 
-*a) Segmentação de Mercado*
+a) Segmentação de Mercado
 
 A segmentação foi delimitada ao ambiente institucional e geográfico do município de Santo André, abrangendo os atores impactados diretamente pela ferramenta. Mapearam-se três segmentos interdependentes, que caracterizam um modelo de segmentação multilateral, no qual o valor gerado para um grupo depende diretamente do uso da plataforma pelos demais segmentos:
 
@@ -4358,7 +4460,7 @@ Segmento Comunitário: Núcleos Comunitários de Proteção e Defesa Civil (NUPD
 Geograficamente, os beneficiários diretos concentram-se nos setores prioritários de risco mapeados pelo município, destacando-se bairros como Jardim Irene, Recreio da Borda do Campo, Cata Preta, Sítio dos Vianas, Vila América e Paranapiacaba. Conclui-se que o público-alvo institucional da aplicação restringe-se à estrutura administrativa governamental de Santo André e à população residente em territórios de vulnerabilidade socioambiental cadastrados.
 
 
-*b) Perfil do Público-Alvo*
+b) Perfil do Público-Alvo
 
 O perfil do público-alvo foi delineado a partir das proto-personas construídas para o projeto: Jorge Faria, agente de campo, e Nayara Macedo, gestora.
 
@@ -4371,7 +4473,7 @@ Quanto às necessidades específicas, os agentes de campo demandam uma interface
 
 ## 6.4 Posicionamento
 
-*a) Proposta de Valor Única*
+a) Proposta de Valor Única
 
 &ensp;Identificou-se que o principal valor entregue pelo GeoRisco à Defesa Civil de Santo André é a transformação de informações dispersas em inteligência operacional capaz de apoiar decisões rápidas e precisas durante situações de emergência. Constatou-se que, sem uma solução integrada, gestores dependem de planilhas desatualizadas, formulários físicos e registros descentralizados, o que prolonga o tempo de localização de famílias vulneráveis e reduz a eficácia das operações de campo. Como diferencial competitivo, verificou-se que a solução integra geolocalização, dados socioestruturais e informações de vulnerabilidade em um único ambiente digital, permitindo uma visão abrangente e atualizada do território e da população atendida.
 &ensp;Foi observado que a aplicação permite o cadastro georreferenciado de famílias, associando a localização exata das residências a informações socioestruturais e perfis de vulnerabilidade, como idosos, crianças, gestantes, pessoas com deficiência e indivíduos com mobilidade reduzida. Dessa forma, identificou-se que os gestores conseguem visualizar e localizar rapidamente os grupos que demandam atendimento prioritário em cenários de evacuação e resposta a desastres.
@@ -4381,7 +4483,7 @@ Verificou-se ainda que, além de reduzir a dependência de registros físicos e 
 
 
 
-*b) Estratégia de Diferenciação*
+b) Estratégia de Diferenciação
 
 &ensp;Foi identificado que o GeoRisco se posiciona como uma solução de inteligência geográfica especializada na gestão de riscos e na proteção de populações vulneráveis em contexto municipal. Pretende-se que a aplicação seja percebida não como uma ferramenta genérica de mapeamento, mas como um instrumento de apoio à decisão crítica, voltado especificamente às necessidades operacionais da Defesa Civil.
 No que diz respeito à análise competitiva, verificou-se que os concorrentes indiretos incluem planilhas eletrônicas, formulários físicos e plataformas de monitoramento climático, como o sistema de alertas do Centro Nacional de Monitoramento e Alertas de Desastres Naturais (CEMADEN), que fornecem informações territoriais, mas não realizam o cruzamento entre localização, composição familiar e vulnerabilidades sociais. Como concorrentes diretos, foram identificados sistemas de informação geográfica de uso geral amplamente adotados pelo setor público brasileiro, como o QGIS e o ArcGIS (Esri), além de soluções desenvolvidas internamente por municípios, como o SIGER, implantado pela Defesa Civil de Aracaju em 2026. Constatou-se, contudo, que essas plataformas não foram desenvolvidas com foco no perfil sociofamiliar das populações em risco nem oferecem mecanismos nativos de priorização para evacuação.
@@ -4405,14 +4507,14 @@ O Business Model Canvas foi estruturado e adaptado à natureza de uma solução 
 
 ## 6.6 Estratégia de Marketing 
 
-*a) Produto/Serviço*
+a) Produto/Serviço
 
 &ensp;Identificou-se que o GeoRisco é uma aplicação web desenvolvida para apoiar a Defesa Civil no cadastramento, monitoramento e gerenciamento de populações residentes em áreas de risco. Verificou-se que a solução integra informações territoriais, sociais e geográficas em uma única plataforma, permitindo uma gestão mais eficiente das ações preventivas e emergenciais.
 Constatou-se que, entre as principais funcionalidades, estão o cadastro georreferenciado de famílias por meio de coordenadas GPS, a consulta de informações por filtros avançados e a identificação de perfis prioritários para evacuação, como idosos, crianças, gestantes, pessoas com deficiência e indivíduos com mobilidade reduzida. Foi observado que o sistema disponibiliza um painel de visualização que auxilia na tomada de decisão durante operações de campo.
 
 &ensp;Verificou-se que os principais benefícios incluem a centralização de informações, a redução da dependência de registros físicos e a melhoria da velocidade de resposta em situações de emergência. Concluiu-se que, como diferencial, o GeoRisco permite mapear residências localizadas em áreas sem endereçamento formal, ampliando a cobertura territorial da Defesa Civil e possibilitando uma gestão baseada em dados.
 
-*b) Preço*
+b) Preço
 
 &ensp;Identificou-se que, por se tratar de uma solução voltada ao setor público, o modelo de monetização proposto baseia-se no licenciamento institucional por órgão ou município. Verificou-se que a cobrança ocorre por meio de assinatura anual, contemplando acesso à plataforma, suporte técnico, atualizações, manutenção da infraestrutura tecnológica e evolução contínua das funcionalidades.
 Constatou-se que esse modelo é adequado ao mercado da Defesa Civil, pois oferece previsibilidade orçamentária para a administração pública e facilita processos de contratação por meio de licitações e contratos administrativos. Foi observado que o modelo contribui para a redução de custos relacionados à manutenção de sistemas fragmentados, ao armazenamento de documentos físicos e ao retrabalho decorrente da descentralização das informações.
@@ -4421,7 +4523,7 @@ Constatou-se que esse modelo é adequado ao mercado da Defesa Civil, pois oferec
 
 
 
-*c) Praça (Distribuição)*
+c) Praça (Distribuição)
 
 ensp;Verificou-se que o GeoRisco será disponibilizado por meio de uma plataforma web hospedada em ambiente de nuvem, permitindo acesso remoto por gestores, agentes da Defesa Civil e demais órgãos autorizados. Constatou-se que essa abordagem elimina a necessidade de instalações complexas e facilita a adoção da solução em diferentes unidades administrativas.
 Identificou-se que a distribuição ocorrerá prioritariamente por meio de parcerias institucionais com prefeituras, coordenadorias municipais de Defesa Civil e secretarias relacionadas à gestão de riscos e proteção ambiental. Foi observado que o sistema poderá ser acessado por computadores, tablets e dispositivos móveis, favorecendo tanto o uso administrativo quanto as atividades realizadas em campo.
@@ -4429,14 +4531,11 @@ Identificou-se que a distribuição ocorrerá prioritariamente por meio de parce
 &ensp;Verificou-se ainda que, além da disponibilização direta para órgãos públicos, a estratégia de distribuição contempla a participação em programas de transformação digital do setor público, editais de inovação governamental e iniciativas voltadas à construção de cidades resilientes. Concluiu-se que a adoção de infraestrutura em nuvem garante escalabilidade, segurança das informações e facilidade de atualização, permitindo que novos municípios utilizem a plataforma sem necessidade de investimentos significativos em infraestrutura própria.
 
 
-*d) Promoção (até 200 palavras)*
+d) Promoção (até 200 palavras)
 
 &ensp;Identificou-se que, por se tratar de uma solução sem fins lucrativos voltada ao setor público municipal, a estratégia de promoção do GeoRisco é direcionada à demonstração de valor institucional, e não à captação comercial de clientes.
 Constatou-se que a principal ação promocional prevista é a apresentação dos resultados obtidos no projeto-piloto em Santo André para outras coordenadorias de Defesa Civil do estado de São Paulo. Foi planejada a participação no Encontro Estadual de Defesa Civil de São Paulo, evento que reúne anualmente representantes dos municípios paulistas, como canal prioritário de visibilidade da solução. Verificou-se que a apresentação de dados concretos obtidos durante a operação do sistema em Santo André constitui o principal argumento de disseminação junto a outros gestores públicos.
 &ensp;Verificou-se ainda que a produção de um relatório técnico sobre os resultados do piloto, a ser distribuído junto a secretarias municipais e estaduais de proteção civil, contribui para ampliar o reconhecimento da solução sem necessidade de investimento em mídia paga. Concluiu-se que a divulgação em portais institucionais voltados à gestão pública e a participação em eventos do setor de defesa civil e cidades resilientes são os canais mais adequados para ampliar a visibilidade do projeto de forma orgânica e condizente com seu perfil institucional.
-
-
-
 
 # <a name="c7"></a>7. Conclusões e trabalhos futuros (sprint 5)
 
@@ -4480,10 +4579,6 @@ sssry3n1-007. <br>
 <sup>15</sup>STANDISH GROUP. CHAOS Report. West Yarmouth, MA: Standish Group International, 1994–2013. Disponível em: https://www.standishgroup.com. Acesso em: 29 abr. 2026. [Síntese disponível em: https://caosdeuso.wordpress.com/2010/05/31/relatorio-do-caos/] <br>
 
 <sup>16</sup>TEIXEIRA, E. et al. RAPHE: Um Framework para Gestão de Riscos em Projetos Acadêmicos. Revista Ibérica de Sistemas e Tecnologias de Informação (RISTI), n. E59, p. 51–66, set. 2023. Disponível em: https://scielo.pt/scielo.php?script=sci_arttext&pid=S1646-98952023000300051. Acesso em: 29 abr. 2026. <br>
-
-<sup>17</sup>WORLD ECONOMIC FORUM (WEF). GovTech will be US$1.4 trillion opportunity by 2034. GovInsider, jan. 2025. Disponível em: https://govinsider.asia/intl-en/article/govtech-will-be-usdollar14-trillion-opportunity-by-2034-says-wef. Acesso em: 12 jun. 2026. <br>
-
-<sup>18</sup>BRAZILLAB; ORACLE. Mapa Govtech Brasil 2024. São Paulo: BrazilLab, 2024. Disponível em: https://www.brazillab.org.br/mapa-govtech. Acesso em: 12 jun. 2026. <br>
 
 # <a name="c9"></a>Anexos
 

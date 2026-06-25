@@ -4,6 +4,8 @@
   background: #ffffff;
   --campo-vazio: #c2cfdc;
   --campo-preenchido: #dbe4ec;
+  --raio-caixa: 8px;
+  --raio-pilula: 999px;
   --select-arrow: url("data:image/svg+xml,%3Csvg width='14' height='9' viewBox='0 0 14 9' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2 2L7 7L12 2' fill='none' stroke='%2300336a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -19,11 +21,36 @@ body {
   margin: 0;
 }
 
+/* Cabeçalhos de contexto permanecem acessíveis durante formulários e listas longas. */
+.cadastro-topbar,
+.composicao-topbar,
+.fotos-topbar,
+.editar-membro-topbar,
+.editar-animal-topbar,
+.visao-agente-topbar,
+.fila-offline-topbar,
+.usuarios-topbar,
+.topbar,
+.historico-topbar {
+  position: sticky !important;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 2px 8px rgba(0, 23, 48, 0.2);
+}
+
 button,
 input,
 select,
 textarea {
   font: inherit;
+}
+
+button {
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, filter 160ms ease;
+}
+
+button:not(:disabled):hover {
+  filter: brightness(0.76);
 }
 
 select {
@@ -44,14 +71,17 @@ select::-ms-expand {
 input.campo-vazio,
 select.campo-vazio,
 textarea.campo-vazio {
-  /* Ajuste atual: campos de cadastro vazios ficam em cinza. */
-  background: var(--campo-vazio) !important;
-  background-color: var(--campo-vazio) !important;
-  color: #667085 !important;
+  background: var(--campo-preenchido) !important;
+  background-color: var(--campo-preenchido) !important;
+  color: var(--campo-vazio) !important;
+  font-style: italic;
+  font-weight: 400;
 }
 
 input[type="date"].campo-vazio::-webkit-datetime-edit {
-  color: #667085;
+  color: var(--campo-vazio);
+  font-style: italic;
+  font-weight: 400;
 }
 
 input[type="date"].campo-preenchido::-webkit-datetime-edit {
@@ -60,7 +90,7 @@ input[type="date"].campo-preenchido::-webkit-datetime-edit {
 
 input.campo-preenchido,
 textarea.campo-preenchido {
-  /* Ajuste atual: campos preenchidos usam o mesmo branco em todas as telas de cadastro. */
+  /* Campos preenchidos usam o mesmo branco em todas as telas de cadastro. */
   background: var(--campo-preenchido) !important;
   background-color: var(--campo-preenchido) !important;
   background-image: none !important;
@@ -69,7 +99,7 @@ textarea.campo-preenchido {
 }
 
 select.campo-preenchido {
-  /* Ajuste atual: selects preenchidos mantêm a seta dropdown visível. */
+  /* Selects preenchidos mantêm a seta dropdown visível. */
   background-color: var(--campo-preenchido) !important;
   color: #000000 !important;
 }
@@ -84,8 +114,44 @@ select.campo-preenchido {
 
 input::placeholder,
 textarea::placeholder {
-  color: #667085;
+  color: var(--campo-vazio);
   opacity: 1;
+  font-style: italic;
+  font-weight: 400;
+}
+
+select.campo-vazio option {
+  color: #000000;
+  font-style: normal;
+  font-weight: 400;
+}
+
+/* Padroniza o cinza das caixas de preenchimento em todo o fluxo de cadastro. */
+.cadastro-novo-page input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.cadastro-novo-page select,
+.cadastro-novo-page textarea,
+.composicao-page input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.composicao-page select,
+.composicao-page textarea,
+.fotos-page input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.fotos-page select,
+.fotos-page textarea,
+.editar-membro-page input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.editar-membro-page select,
+.editar-membro-page textarea,
+.editar-animal-page input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.editar-animal-page select,
+.editar-animal-page textarea,
+.saude-card label,
+.saude-card fieldset,
+.membro-card,
+.animal-composicao-card,
+.resumo-familia-card,
+.foto-preview,
+.observacoes-fotos-field,
+.editar-animal-camera,
+.editar-animal-preview {
+  background-color: var(--campo-preenchido) !important;
 }
 
 input[type="radio"] {
@@ -93,7 +159,7 @@ input[type="radio"] {
 }
 
 input[type="checkbox"] {
-  border-radius: 4px;
+  border-radius: var(--raio-caixa);
 }
 
 input.campo-preenchido:-webkit-autofill,
@@ -108,10 +174,45 @@ select.campo-preenchido:-webkit-autofill {
   display: flex;
   align-items: center;
   height: 100%;
+  flex: 0 0 auto;
+  margin-left: auto;
 }
 
 .visao-agente-logo-nova {
-  height: 61px; /* Tamanho ajustado e com presença */
+  height: 52px; /* Padrão visual da logo nos cabeçalhos */
   width: auto;
   object-fit: contain;
+}
+
+.cadastro-fluxo-topbar .cadastro-topbar-actions {
+  order: 1;
+  justify-content: flex-start;
+}
+
+.cadastro-fluxo-topbar .cadastro-etapas {
+  order: 2;
+}
+
+.cadastro-fluxo-topbar .visao-agente-logo-container {
+  order: 3;
+  justify-content: flex-end;
+  margin-left: auto;
+}
+
+.editar-membro-topbar .visao-agente-logo-container,
+.editar-animal-topbar .visao-agente-logo-container {
+  order: 3;
+}
+
+.editar-membro-etapas,
+.editar-animal-etapas {
+  order: 2;
+}
+
+.logo,
+.historico-logo,
+.usuarios-logo,
+.fila-offline-logo {
+  flex: 0 0 auto;
+  margin-left: auto;
 }

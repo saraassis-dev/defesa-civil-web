@@ -221,11 +221,21 @@ describe('Service de família e sincronização', () => {
     });
   });
 
-  test('CT18/RN09: exige profissional para registrar histórico de inativação', async () => {
+  test('CT18/RN09: registra historico com operador livre sem exigir profissional', async () => {
     repositorio.findFamilyAggregateById.mockResolvedValue(familyAggregate());
+    repositorio.updateMoradiaStatus.mockResolvedValue();
+    repositorio.insertHistory.mockImplementation(async (entrada) => ({ ...entrada, id: 'h1' }));
 
-    await expect(inactivateFamily('1', { profile: 'gestor' }))
-      .rejects.toMatchObject({ statusCode: 400 });
+    await expect(inactivateFamily('1', {
+      profile: 'gestor',
+      operadorNome: 'Operador Campo',
+      operadorCpf: '123.456.789-00'
+    })).resolves.toMatchObject({
+      historicoAlteracao: [{
+        operadorNome: 'Operador Campo',
+        operadorCpf: '123.456.789-00'
+      }]
+    });
   });
 
   test('CT19/RN17: calcula corte determinístico de doze meses para cadastros desatualizados', async () => {
