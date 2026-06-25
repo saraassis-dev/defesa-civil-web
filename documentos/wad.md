@@ -2785,34 +2785,38 @@ O conjunto dessas telas demonstra como o sistema atende simultaneamente às nece
 
 ## <a name="c3-4"></a>3.4. Guia de estilos 
 
-Um guia de estilos é um documento que padroniza os elementos visuais de uma aplicação, como cores, tipografia, espaçamentos e componentes, funcionando como referência compartilhada entre designers, desenvolvedores e demais membros do time.
+&ensp;Um guia de estilos é um documento fundamental para padronizar os elementos visuais de uma aplicação, funcionando como uma referência compartilhada entre designers, desenvolvedores e demais membros do time. No processo de prototipação e desenvolvimento, essa documentação elimina retrabalhos e ambiguidades, permitindo que a equipe de design parta de decisões preestabelecidas em vez de recriá-las a cada tela, o que assegura a consistência visual ao longo de todo o projeto. Da mesma forma, a equipe de desenvolvimento recebe especificações exatas com valores de cores, espaçamentos e tipografias já definidos, otimizando o tempo de implementação do front-end sem a necessidade de interpretações subjetivas do layout.
 
-Na prototipação, ele elimina retrabalho e ambiguidade. O designer parte de decisões já tomadas em vez de recriá-las a cada tela, mantendo a consistência visual ao longo de todo o projeto. O desenvolvedor, por sua vez, recebe especificações exatas com valores de cor, espaçamento e tipografia já definidos, sem precisar interpretar o design para implementá-lo.
-
-Em projetos que evoluem ao longo de sprints ou envolvem múltiplos designers, o guia também garante que pessoas diferentes produzam telas coerentes entre si, mesmo trabalhando de forma paralela. O resultado é um produto mais consistente, entregas mais ágeis e menos ciclos de revisão entre design e desenvolvimento.
+&ensp;Como representação prática desse alinhamento, a Figura 21 ilustra o guia de estilos oficial desenvolvido para a plataforma GeoRisco. Este documento reúne de forma estruturada todos os componentes visuais da interface, detalhando as especificações técnicas da aplicação. Nele, estão determinados os códigos hexadecimais das cores primárias e secundárias para estados e feedbacks, a hierarquia de tamanhos da tipografia Inter, as variantes e comportamentos do sistema de botões, além das regras de espaçamento interno (padding), border radius, iconografia funcional e as versões oficiais do logotipo do projeto.
 
 <div align="center">
-<sub>Figura 21 - Guia De Estilos GeoRisco</sub>
+<sub>Figura 13 - Guia De Estilos GeoRisco</sub>
 
-![Tela Gestor](./assets/guiaDeEstilo.png)
+![Tela Gestor](./assets/GuiaDeEstilos.jpg)
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
+
 
 ## <a name="c3-5"></a>3.5 Protótipo de alta fidelidade 
 &ensp;Nessa seção são apresentadas algumas imagens demonstrativas do protótipo de alta fidelidade desenvolvido, utilizando o Figma para representar visualmente a interface final do sistema. O protótipo contempla telas com identidade visual definida, componentes interativos, navegação entre páginas e organização das funcionalidades principais da plataforma.
 &ensp;A seguir, estão algumas imagens demonstrativas do protótipo desenvolvido:
 
-
 <div align="center">
-<sub>Figura 22 - Protótipo Telas do perfil Gestor</sub>
-
-![Tela Gestor](./assets/telaDoGestor.png)
+<sub>Figura 14 - Protótipo Telas de Acesso</sub>
+![Tela Gestor](/g05/assets/paginaDeAcesso.png)
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
 <div align="center">
-<sub>Figura 23 - Protótipo Telas do perfil Agente de Campo</sub>
-![Tela Agente](./assets/telaAgente.png)
+<sub>Figura 15 - Protótipo Telas do perfil Gestor</sub>
+
+![Tela Gestor](/g05/assets/protótipoGestor.png)
+<sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
+</div>
+
+<div align="center">
+<sub>Figura 16 - Protótipo Telas do perfil Agente de Campo</sub>
+![Tela Agente](/g05/assets/protótipoAgente.png)
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
@@ -2829,21 +2833,21 @@ O Modelo Entidade-Relacionamento (MER) estabelece a arquitetura de persistência
 
 
 <div align="center">
-<sub>Figura 24 - Modelo de Entidade - Relacionamento (MER)</sub>
+<sub>Figura 17 - Modelo de Entidade - Relacionamento (MER)</sub>
 <img src="./assets/modeloEntidade.png"  width="700">
 
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
 <div align="center">
-<sub>Figura 25 - Modelo de Entidade - Relacionamento (MER)</sub>
+<sub>Figura 18 - Modelo de Entidade - Relacionamento (MER)</sub>
 <img src="./assets/mer1.png"  width="700">
 
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
 <div align="center">
-<sub>Figura 26 - Modelo de Entidade - Relacionamento (MER)</sub>
+<sub>Figura 19 - Modelo de Entidade - Relacionamento (MER)</sub>
 <img src="./assets/mer2.png"  width="700">
 
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
@@ -2851,7 +2855,7 @@ O Modelo Entidade-Relacionamento (MER) estabelece a arquitetura de persistência
 
 
 <div align="center">
-<sub>Figura 27 - Modelo de Entidade - Relacionamento (MER)</sub>
+<sub>Figura 20 - Modelo de Entidade - Relacionamento (MER)</sub>
 <img src="./assets/mer3.png"  width="700">
 
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
@@ -2971,7 +2975,7 @@ processamento offline.
 &emsp;O DER (Diagrama Entidade-Relacionamento) é uma representação visual utilizada na modelagem de bancos de dados para organizar e estruturar informações de um sistema. Ele mostra quais são as entidades do projeto, seus atributos e como elas se relacionam entre si. O objetivo principal do DER é facilitar o planejamento do banco de dados antes da implementação, garantindo maior organização, consistência e integridade das informações.
 
 <div align="center">
-<sub>Figura 28 - Diagrama entidade-relacionamento - Defesa Civil</sub>
+<sub>Figura 21 - Diagrama entidade-relacionamento - Defesa Civil</sub>
 <img src="./assets/DER-Diagrama-ER.png">
 <sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
 </div>
@@ -3014,7 +3018,7 @@ O modelo é composto por 11 tabelas organizadas em torno da entidade central MOR
 ###### <a name="c3-6-3"></a>3.6.3.1.2 Esquema Detalhado por Tabela
  
 <div align="center">
-<sub>Figura 29 - Modelo Relacional - Defesa Civil</sub>
+<sub>Figura 22 - Modelo Relacional - Defesa Civil</sub>
 <img src="./assets/modelo_relacional.png">
 <sup>Fonte: Equipe 5 
 Faculdade Inteli 2026</sup>
@@ -3219,7 +3223,7 @@ As migrations estão numeradas com prefixo sequencial (01 a 11) e devem ser exec
 **Migration 01 - profissional**
  
 <div align="center">
-<sub>Figura 30 - Migration 1 - Defesa Civil</sub>
+<sub>Figura 23 - Migration 1 - Defesa Civil</sub>
 <img src="./assets/profissional.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -3244,7 +3248,7 @@ CREATE INDEX IF NOT EXISTS idx_profissional_cargo ON "PROFISSIONAL" (cargo);
 **Migration 02 - moradia**
  
 <div align="center">
-<sub>Figura 31 - Migration 2 - Defesa Civil</sub>
+<sub>Figura 24 - Migration 2 - Defesa Civil</sub>
 <img src="./assets/moradia.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -3277,7 +3281,7 @@ CREATE INDEX IF NOT EXISTS idx_moradia_data_criacao  ON "MORADIA" (data_criacao)
 **Migration 03 - endereco**
  
 <div align="center">
-<sub>Figura 32 - Migration 3 - Defesa Civil</sub>
+<sub>Figura 25 - Migration 3 - Defesa Civil</sub>
 <img src="./assets/endereco.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -3316,7 +3320,7 @@ CREATE INDEX IF NOT EXISTS idx_endereco_coords  ON "ENDERECO" USING GIST (coorde
 **Migration 04 - informacoes\_construcao**
  
 <div align="center">
-<sub>Figura 33 - Migration 4 - Defesa Civil</sub>
+<sub>Figura 26 - Migration 4 - Defesa Civil</sub>
 <img src="./assets/construcao.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -3354,7 +3358,7 @@ CREATE INDEX IF NOT EXISTS idx_construcao_grau_risco ON "INFORMACOES_CONSTRUCAO"
 **Migration 05 - avaliacao\_risco**
  
 <div align="center">
-<sub>Figura 34 - Migration 5 - Defesa Civil</sub>
+<sub>Figura 27 - Migration 5 - Defesa Civil</sub>
 <img src="./assets/avaliacaorisco.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -3378,7 +3382,7 @@ CREATE INDEX IF NOT EXISTS idx_avaliacao_area_risco ON "AVALIACAO_RISCO" (area_r
 **Migration 06 - pessoa**
  
 <div align="center">
-<sub>Figura 35 - Migration 6 - Defesa Civil</sub>
+<sub>Figura 28 - Migration 6 - Defesa Civil</sub>
 <img src="./assets/pessoa.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -3433,7 +3437,7 @@ CREATE INDEX IF NOT EXISTS idx_pessoa_situacao_operacional  ON "PESSOA" (situaca
 **Migration 07 - chefe\_familia**
  
 <div align="center">
-<sub>Figura 36 - Migration 7 - Defesa Civil</sub>
+<sub>Figura 29 - Migration 7 - Defesa Civil</sub>
 <img src="./assets/chefeFamilia.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -3482,7 +3486,7 @@ CREATE INDEX IF NOT EXISTS idx_chefe_cpf     ON "CHEFE_FAMILIA" (cpf);
 **Migration 08 - vulnerabilidade**
  
 <div align="center">
-<sub>Figura 37 - Migration 8 - Defesa Civil</sub>
+<sub>Figura 30 - Migration 8 - Defesa Civil</sub>
 <img src="./assets/vulnerabilidade.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -3533,7 +3537,7 @@ CREATE INDEX IF NOT EXISTS idx_vulnerabilidade_deficiencia ON "VULNERABILIDADE" 
 **Migration 09 - animal**
  
 <div align="center">
-<sub>Figura 38 - Migration 9 - Defesa Civil</sub>
+<sub>Figura 31 - Migration 9 - Defesa Civil</sub>
 <img src="./assets/animal.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -3564,7 +3568,7 @@ CREATE INDEX IF NOT EXISTS idx_animal_especie ON "ANIMAL" (especie);
 **Migration 10 - foto**
  
 <div align="center">
-<sub>Figura 39 - Migration 10 - Defesa Civil</sub>
+<sub>Figura 32 - Migration 10 - Defesa Civil</sub>
 <img src="./assets/foto.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -3591,7 +3595,7 @@ CREATE INDEX IF NOT EXISTS idx_foto_tipo     ON "FOTO" (tipo);
 **Migration 11 - vinculo\_moradia\_pessoa**
  
 <div align="center">
-<sub>Figura 40 - Migration 11 - Defesa Civil</sub>
+<sub>Figura 33 - Migration 11 - Defesa Civil</sub>
 <img src="./assets/moradiapessoa.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -3944,19 +3948,19 @@ Durante a Sprint 4, as atividades concentraram-se na integração dos componente
 **Busca Composta e Desduplicação Visual:** Desenvolveu-se a interface de busca avançada do perfil de gestão, permitindo a realização de pesquisas por meio de filtros combinados (como nome, bairro e vulnerabilidades). Paralelamente, solucionou-se uma inconsistência visual no painel do agente onde os registros recentes apareciam duplicados em decorrência de oscilações na conectividade; a falha foi corrigida com a implementação de um mecanismo de filtragem ativa no código para impedir a renderização repetida do mesmo cadastro.
 
 <div align="center">
-<sub>Figura 41 - Painel de gestão com listagem estruturada de famílias cadastradas.</sub>
+<sub>Figura 34 - Painel de gestão com listagem estruturada de famílias cadastradas.</sub>
 <img src="assets/visaoGeralGestor.jpeg">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
 <div align="center">
-<sub>Figura 42 - Interface de busca composta com filtros.</sub>
+<sub>Figura 35 - Interface de busca composta com filtros.</sub>
 <img src="assets/filtros.jpeg">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
 <div align="center">
-<sub>Figura 43 - Campo de inclusão de nome social e apelido.</sub>
+<sub>Figura 36 - Campo de inclusão de nome social e apelido.</sub>
 <img src="assets/nomeSocial.jpeg">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -3974,7 +3978,7 @@ Finalizou-se com sucesso o desenvolvimento e a integração de todos os 19 requi
 **Geolocalização Nativa e Precisão de Dados:** A implementação da captura de coordenadas via API nativa do navegador trouxe desafios no controle de latência e variações de precisão. A confiabilidade dos dados coletados mostrou-se altamente dependente do hardware do dispositivo (existência de GPS dedicado) e da infraestrutura de rede local (triangulação via redes Wi-Fi).
 
 <div align="center">
-<sub>Figura 44 - Componente de captura e exibição de coordenadas geográficas nativas do dispositivo. </sub>
+<sub>Figura 37 - Componente de captura e exibição de coordenadas geográficas nativas do dispositivo. </sub>
 <img src="assets/capturaGPS.jpeg">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -3993,7 +3997,7 @@ Foi consolidado junto à Defesa Civil de Santo André duas diretrizes mandatóri
 
 
 <div align="center">
-<sub>Figura 44 - Validação mandatória para especificação da espécie de animais domésticos. </sub>
+<sub>Figura 38 - Validação mandatória para especificação da espécie de animais domésticos. </sub>
 <img src="assets/especieAnimal.jpeg">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
@@ -4320,7 +4324,7 @@ No que diz respeito à análise competitiva, verificou-se que os concorrentes in
 O Business Model Canvas foi estruturado e adaptado à natureza de uma solução voltada ao setor público (GovTech). Os conceitos de cliente, receita e valor foram interpretados sob a ótica da eficiência operacional, modernização administrativa e impacto social na gestão de desastres urbanos.
 
 <div align="center">
-<sub>Figura 45 - Business Model Canvas. </sub>
+<sub>Figura 39 - Business Model Canvas. </sub>
 <img src="assets/canvasModel.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
