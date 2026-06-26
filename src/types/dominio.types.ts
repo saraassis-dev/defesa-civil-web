@@ -1,7 +1,7 @@
 export type UserProfile = 'agente_campo' | 'analista' | 'gestor';
 export type Priority = 'baixa' | 'media' | 'alta' | 'maxima';
 export type FamilyStatus = 'ativo' | 'inativo';
-export type RiskLevel = 'R1' | 'R2' | 'R3' | 'R4';
+export type RiskLevel = 'R1' | 'R3' | 'R4';
 export type MobilityType = 'normal' | 'reduzida' | 'mobilidade_reduzida' | 'acamado';
 export type NormalizedMobilityType = 'normal' | 'reduzida' | 'acamado';
 export type Sex = 'masculino' | 'feminino' | 'nao_informado';
@@ -39,11 +39,16 @@ export interface Actor {
   // Perfil vem do middleware de prototipo e guia as permissoes do service.
   profile: UserProfile;
   idProfissional?: number;
+  operadorNome?: string | null;
+  operadorCpf?: string | null;
 }
 
 export interface Coordinates {
   latitude: number;
   longitude: number;
+  accuracy?: number | null;
+  origem?: string | null;
+  capturadoEm?: string | null;
 }
 
 export interface VulnerabilityDto {
@@ -61,6 +66,9 @@ export interface VulnerabilityDto {
 export interface PersonDto {
   id?: string;
   nomeCompleto: string;
+  nomeSocial?: string | null;
+  apelido?: string | null;
+  cpf?: string | null;
   dataNascimento: string;
   sexo: Sex;
   renda?: number | null;
@@ -70,9 +78,6 @@ export interface PersonDto {
 }
 
 export interface ResponsibleDto extends PersonDto {
-  nomeSocial?: string | null;
-  apelido?: string | null;
-  cpf?: string | null;
   rg?: string | null;
   telefone?: string | null;
   email?: string | null;
@@ -88,6 +93,7 @@ export interface ResponsibleDto extends PersonDto {
 
 export interface MemberDto extends PersonDto {
   parentesco: Kinship;
+  parentescoOutro?: string | null;
   situacaoOperacional?: OperationalSituation;
 }
 
@@ -116,6 +122,7 @@ export interface AddressDto {
 export interface ConstructionDto {
   numeroPavimentos: string;
   tipoConstrucao: ConstructionType;
+  tipoConstrucaoOutro?: string | null;
   usoImovel: PropertyUse;
   condicaoOcupacao: OccupancyCondition;
   tempoResidencia?: string | null;
@@ -126,11 +133,14 @@ export interface RiskAssessmentDto {
   areaRisco: string;
   observacoes?: string | null;
   historicoOcorrencias?: string | null;
+  sinaisRisco?: string | null;
 }
 
 export interface PhotoDto {
   tipo: PhotoType;
   url: string;
+  nomeArquivo?: string | null;
+  anexadaEm?: string | null;
 }
 
 export interface AnimalDto {
@@ -143,7 +153,9 @@ export interface AnimalDto {
 
 export interface CreateFamilyDto {
   // Agregado completo necessario para iniciar cadastro conforme RN01.
-  idProfissional: number;
+  idProfissional?: number;
+  operadorNome?: string | null;
+  operadorCpf?: string | null;
   offlineId?: string;
   moradia: HousingDto;
   endereco: AddressDto;
@@ -159,7 +171,11 @@ export interface FamilyAggregate {
   // Representacao consolidada que a API devolve ao front.
   id: string;
   idMoradia: string;
-  idProfissional: string;
+  idProfissional?: string | null;
+  operadorCadastroNome?: string | null;
+  operadorCadastroCpf?: string | null;
+  operadorAtualizacaoNome?: string | null;
+  operadorAtualizacaoCpf?: string | null;
   offlineId?: string | null;
   moradia: Required<Pick<HousingDto, 'status'>> & Omit<HousingDto, 'status'> & {
     grauRisco: RiskLevel;
@@ -199,7 +215,9 @@ export interface HealthDto extends VulnerabilityDto {
 export interface HistoryEntry {
   id?: string;
   idMoradia: string;
-  idProfissional: string;
+  idProfissional?: string | null;
+  operadorNome?: string | null;
+  operadorCpf?: string | null;
   idPessoa?: string | null;
   entidadeAlterada: string;
   campoAlterado: string;
@@ -216,6 +234,8 @@ export interface TransferResidentsDto {
   idMoradiaDestino?: string;
   idChefeDestino?: string;
   idProfissional?: number;
+  operadorNome?: string | null;
+  operadorCpf?: string | null;
   motivoAlteracao?: string;
 }
 
@@ -223,12 +243,14 @@ export interface FamilyFilters {
   // Filtros compartilhados por listagem, busca, mapa e relatorio.
   pagina?: number;
   limite?: number;
+  idMoradia?: string;
   incluirInativos?: boolean;
   nome?: string;
   bairro?: string;
   areaRisco?: string;
   setorRisco?: string;
   grauRisco?: RiskLevel;
+  tipoConstrucao?: ConstructionType;
   vulnerabilidade?: string;
   tipoMobilidade?: string;
   tipoDeficiencia?: string;
@@ -238,12 +260,17 @@ export interface FamilyFilters {
   idoso?: boolean;
   chefeFamilia?: string;
   dataAlteracao?: string;
+  dataInicio?: string;
+  dataFim?: string;
+  idProfissional?: number;
   status?: FamilyStatus;
   prioridade?: Priority;
 }
 
 export interface UpdateFamilyDto {
   idProfissional?: number;
+  operadorNome?: string | null;
+  operadorCpf?: string | null;
   motivoAlteracao?: string;
   baseVersion?: number;
   clientMutationId?: string;

@@ -6,6 +6,7 @@ type CampoTextoProps = {
   onChange?: (value: string) => void;
 };
 
+// Campo de texto controlado: recebe o valor de fora e devolve apenas a string digitada.
 export default function CampoTexto({ id, label, value, placeholder, onChange }: CampoTextoProps) {
   return (
     <label htmlFor={id}>

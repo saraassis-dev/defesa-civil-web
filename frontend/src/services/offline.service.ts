@@ -44,6 +44,7 @@ let tentativasRestantes = MAX_TENTATIVAS;
 let delayAtual = 1000;
 
 function prepararCadastroParaSincronizacao(cadastro: CadastroOffline): Record<string, any> {
+  // Remove metadados locais antes de enviar o cadastro para a API.
   const {
     status,
     dataGravacao,
@@ -152,6 +153,7 @@ export const OfflineService = {
         );
 
         retryAgendado = true;
+        // Backoff simples: cada nova tentativa espera o dobro do tempo anterior.
         setTimeout(() => {
           isSyncing = false;
           delayAtual *= 2;
@@ -171,6 +173,7 @@ export const OfflineService = {
 };
 
 if (typeof window !== "undefined") {
+  // Sempre que a internet volta, tentamos esvaziar a fila automaticamente.
   window.addEventListener("online", () => {
     tentativasRestantes = MAX_TENTATIVAS;
     delayAtual = 1000;

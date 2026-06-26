@@ -1,6 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
-import iconeLogo from "../../assets/iconeLogoBranco.svg";
-import setaIcone from "../../assets/seta.svg";
+﻿import { useEffect, useMemo, useState } from "react";
 import logoSecundaria from "../../../../assets/logosecundaria.svg";
 import {
   OfflineService,
@@ -12,23 +10,15 @@ type AbaFila = "pendentes" | "sincronizados" | "erros";
 
 type FilaOfflineProps = {
   onVoltar?: () => void;
+  onNovoCadastro?: () => void;
 };
 
-function LogoTopo() {
-  return (
-    <div className="fila-offline-logo" aria-label="GeoRisc">
-      <span className="fila-offline-logo-geo">GEO</span>
-      <img className="fila-offline-logo-icon" src={iconeLogo} alt="" aria-hidden="true" />
-      <span className="fila-offline-logo-risc">RISC</span>
-    </div>
-  );
-}
-
 function formatarData(valor?: string) {
+  // Datas da fila podem vir de gravação local, erro ou sincronização.
   if (!valor) return "Sem data";
 
   const data = new Date(valor);
-  if (Number.isNaN(data.getTime())) return "Data invalida";
+  if (Number.isNaN(data.getTime())) return "Data inválida";
 
   return new Intl.DateTimeFormat("pt-BR", {
     day: "2-digit",
@@ -40,18 +30,18 @@ function formatarData(valor?: string) {
 }
 
 function obterNome(cadastro: CadastroOffline) {
-  return cadastro.responsavel?.nomeCompleto || cadastro.responsavel?.nome_completo || "Responsavel sem nome";
+  return cadastro.responsavel?.nomeCompleto || cadastro.responsavel?.nome_completo || "Responsável sem nome";
 }
 
 function obterBairro(cadastro: CadastroOffline) {
-  return cadastro.endereco?.bairro || "Bairro nao informado";
+  return cadastro.endereco?.bairro || "Bairro não informado";
 }
 
 function FilaVazia({ texto }: { texto: string }) {
   return <p className="fila-offline-vazia">{texto}</p>;
 }
 
-export default function FilaOffline({ onVoltar }: FilaOfflineProps) {
+export default function FilaOffline({ onVoltar, onNovoCadastro }: FilaOfflineProps) {
   const [abaAtiva, setAbaAtiva] = useState<AbaFila>("pendentes");
   const [online, setOnline] = useState(() => (typeof navigator === "undefined" ? true : navigator.onLine));
   const [pendentes, setPendentes] = useState<CadastroOffline[]>([]);
@@ -66,6 +56,7 @@ export default function FilaOffline({ onVoltar }: FilaOfflineProps) {
   }), [pendentes.length, sincronizados.length, comErro.length]);
 
   function atualizarTela() {
+    // A tela lê diretamente do armazenamento local usado pela fila offline.
     setPendentes(OfflineService.obterPendentes());
     setSincronizados(OfflineService.obterSincronizados());
     setComErro(OfflineService.obterComErro());
@@ -88,6 +79,7 @@ export default function FilaOffline({ onVoltar }: FilaOfflineProps) {
   }, []);
 
   async function sincronizarAgora() {
+    // Sincronização manual reaproveita a mesma rotina automática do serviço offline.
     setSincronizando(true);
 
     try {
@@ -116,11 +108,22 @@ export default function FilaOffline({ onVoltar }: FilaOfflineProps) {
   return (
     <main className="fila-offline-page">
       <header className="fila-offline-topbar">
-        <LogoTopo />
-
-        <button className="fila-offline-voltar" type="button" onClick={onVoltar} aria-label="Voltar">
-          <img src={setaIcone} alt="" aria-hidden="true" />
+        <button className="fila-offline-voltar" type="button" onClick={onVoltar}>
+          Voltar
         </button>
+
+        <nav className="fila-offline-menu" aria-label="Atalhos do agente">
+          <button type="button" onClick={onNovoCadastro}>
+            <span aria-hidden="true">+</span> Cadastrar
+          </button>
+          <button className="ativa" type="button">
+            Fila offline
+          </button>
+        </nav>
+
+        <div className="fila-offline-logo-container">
+          <img className="fila-offline-logo-nova" src={logoSecundaria} alt="GeoRisco" />
+        </div>
       </header>
 
       <section className="fila-offline-header" aria-labelledby="fila-offline-titulo">
@@ -202,7 +205,7 @@ export default function FilaOffline({ onVoltar }: FilaOfflineProps) {
               <div className="fila-offline-card-info">
                 <strong>{obterNome(cadastro)}</strong>
                 <span>{obterBairro(cadastro)}</span>
-                <span>Sincronizado em {formatarData(cadastro.dataSincronizacao)}</span>
+                <span>Sincronizado em {formatarData(cadastro.dataSincronização)}</span>
                 <span>{cadastro.idMoradia ? `Moradia #${cadastro.idMoradia}` : "Moradia sincronizada"}</span>
                 <small>{cadastro.offlineId}</small>
               </div>

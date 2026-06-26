@@ -9,11 +9,16 @@ export function authProfileMiddleware(req: Request, res: Response, next: NextFun
   const rawProfile = req.header('x-user-profile') || req.query.perfil || 'agente_campo';
   const profile = normalizeProfile(String(rawProfile));
   const rawProfessionalId = req.header('x-profissional-id') || req.query.idProfissional || req.query.id_profissional;
+  const idProfissional = profile === 'agente_campo' ? undefined : rawProfessionalId ? Number(rawProfessionalId) : undefined;
+  const operadorNome = req.header('x-operador-nome') || req.query.operadorNome || req.query.operador_nome;
+  const operadorCpf = req.header('x-operador-cpf') || req.query.operadorCpf || req.query.operador_cpf;
 
   // Enquanto nao ha auth real, o perfil vem do header/query para testar RN10.
   (req as Request & { actor: Actor }).actor = {
     profile,
-    idProfissional: rawProfessionalId ? Number(rawProfessionalId) : undefined
+    idProfissional,
+    operadorNome: operadorNome ? String(operadorNome) : null,
+    operadorCpf: operadorCpf ? String(operadorCpf) : null
   };
 
   next();

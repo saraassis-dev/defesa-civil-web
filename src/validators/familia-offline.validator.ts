@@ -1,7 +1,7 @@
 export const TIPOS_CONSTRUCAO_VALIDOS = ['alvenaria', 'madeira', 'misto', 'metalica', 'outro'] as const;
 export const USOS_IMOVEL_VALIDOS = ['residencial', 'comercial', 'misto', 'abandonado'] as const;
 export const CONDICOES_OCUPACAO_VALIDAS = ['proprio', 'alugado', 'cedido', 'irregular', 'invasao'] as const;
-export const GRAUS_RISCO_VALIDOS = ['R1', 'R2', 'R3', 'R4'] as const;
+export const GRAUS_RISCO_VALIDOS = ['R1', 'R3', 'R4'] as const;
 export const SEXOS_VALIDOS = ['masculino', 'feminino', 'nao_informado'] as const;
 export const PARENTESCOS_VALIDOS = [
   'conjuge',
@@ -32,7 +32,6 @@ export function validarCadastroParaOffline(familia: any): string[] {
     return ['Cadastro deve ser um objeto'];
   }
 
-  validarIdProfissional(familia, erros);
   validarMoradia(familia, erros);
   validarEndereco(familia, erros);
   validarConstrucao(familia, erros);
@@ -43,15 +42,6 @@ export function validarCadastroParaOffline(familia: any): string[] {
   validarArrayOpcional(familia.animais, 'Animais', erros);
 
   return erros;
-}
-
-function validarIdProfissional(familia: CadastroOffline, erros: string[]) {
-  const idProfissional = familia.idProfissional ?? familia.id_profissional;
-  const idNumerico = Number(idProfissional);
-
-  if (!Number.isInteger(idNumerico) || idNumerico <= 0) {
-    erros.push('ID do profissional deve ser um número inteiro positivo');
-  }
 }
 
 function validarMoradia(familia: CadastroOffline, erros: string[]) {
@@ -109,7 +99,7 @@ function validarConstrucao(familia: CadastroOffline, erros: string[]) {
   }
 
   if (!GRAUS_RISCO_VALIDOS.includes(grauRisco)) {
-    erros.push('Grau de risco deve ser R1, R2, R3 ou R4');
+    erros.push('Grau de risco deve ser R1, R3 ou R4');
   }
 }
 

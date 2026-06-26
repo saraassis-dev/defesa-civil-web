@@ -3,6 +3,7 @@ type SecaoFormularioAgenteProps = {
   children: React.ReactNode;
 };
 
+// Agrupa campos relacionados dentro dos formulários do agente.
 export default function SecaoFormularioAgente({ titulo, children }: SecaoFormularioAgenteProps) {
   return (
     <section>

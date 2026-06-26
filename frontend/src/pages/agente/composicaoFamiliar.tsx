@@ -1,12 +1,15 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import "../../styles/composicaoFamiliar.css";
+import { dataNascimentoParaISO, formatarDataBrasileira } from "../../helpers/mascaras.helper";
 import logoSecundaria from "../../../../assets/logosecundaria.svg";
 
 type ComposicaoFamiliarProps = {
   dados: any;
   onAtualizarDados: (novosDados: any) => void;
   onVoltar?: () => void;
+  onCancelar?: () => void;
   onProximo?: () => void;
+  onSalvarCadastro?: () => void;
   onAdicionarMembro?: () => void;
   onEditarMembro?: (indice?: number) => void;
   onEditarAnimal?: (indice?: number) => void;
@@ -14,8 +17,20 @@ type ComposicaoFamiliarProps = {
 
 const deficiencias = ["Motora", "Visual", "Auditiva", "Intelectual"];
 const mobilidades = ["Sem restrição", "Mobilidade reduzida", "Acamado"];
+const mapaDeficiencias: Record<string, string> = {
+  Motora: "motora",
+  Visual: "visual",
+  Auditiva: "auditiva",
+  Intelectual: "intelectual",
+};
+const mapaDeficienciasVisual: Record<string, string> = {
+  motora: "Motora",
+  visual: "Visual",
+  auditiva: "Auditiva",
+  intelectual: "Intelectual",
+};
 
-// ALTERADO APENAS AQUI: Ajuste estrutural focado na logo unificada global
+// Cabeçalho visual reutilizado nas etapas do cadastro do agente.
 function LogoTopo() {
   return (
     <div className="visao-agente-logo-container">
@@ -45,13 +60,14 @@ export default function ComposicaoFamiliar({
   onAtualizarDados,
   onVoltar,
   onProximo,
+  onSalvarCadastro,
   onAdicionarMembro,
   onEditarMembro,
   onEditarAnimal,
 }: ComposicaoFamiliarProps) {
   const anoAtual = new Date().getFullYear();
 
-  // ===================== ESTADOS REATIVOS DA SEÇÃO DE SAÚDE DINÂMICA =====================
+  // Estado usado para editar as informações de saúde do morador selecionado.
   const [moradorSelecionadoId, setMoradorSelecionadoId] = useState("responsavel");
   const [deficienciasMarcadas, setDeficienciasMarcadas] = useState<string[]>([]);
   const [mobilidadeSelecionada, setMobilidadeSelecionada] = useState("Sem restrição");
@@ -71,8 +87,9 @@ export default function ComposicaoFamiliar({
 
   todosMoradores.forEach((morador) => {
     if (morador.dataNascimento) {
+      const dataNascimentoIso = dataNascimentoParaISO(morador.dataNascimento);
       const anoNasc =
-        Number(morador.dataNascimento.split("-")[0]) ||
+        Number(dataNascimentoIso.split("-")[0]) ||
         Number(morador.dataNascimento.split("/")[2]);
 
       if (anoNasc) {
@@ -96,7 +113,7 @@ export default function ComposicaoFamiliar({
     { label: "Total", valor: totalMembros },
   ];
 
-  // ===================== MONITOR DE TROCA DE MORADOR (DROPDOWN) =====================
+  // Atualiza os campos de saúde quando o usuário troca o morador selecionado.
   useEffect(() => {
     let moradorAtual: any = null;
 
@@ -109,25 +126,20 @@ export default function ComposicaoFamiliar({
     if (moradorAtual) {
       const vul = moradorAtual.vulnerabilidade || {};
 
-      // Traduz o formato do banco de volta para a exibição visual amigável do componente
-      const mobBanco = vul.tipoMobilidade || "sem_restricao";
-      if (mobBanco === "mobilidade_reduzida") setMobilidadeSelecionada("Mobilidade reduzida");
+      // Traduz o formato do banco para os rótulos exibidos na tela.
+      const mobBanco = vul.tipoMobilidade || "normal";
+      if (mobBanco === "mobilidade_reduzida" || mobBanco === "reduzida") setMobilidadeSelecionada("Mobilidade reduzida");
       else if (mobBanco === "acamado") setMobilidadeSelecionada("Acamado");
       else setMobilidadeSelecionada("Sem restrição");
 
-      setObservacoesSaude(vul.doencasCronicas || vul.observacoes || "");
+      setObservacoesSaude(vul.observacao || vul.doencasCronicas || vul.observacoes || "");
 
-      // Traduz as deficiências vindas do banco de dados (ex: "motora,visual") para o estado do formulário
+      // Converte deficiências salvas como lista em texto para o estado do formulário.
       if (vul.tipoDeficiencia) {
-        const arrayBanco = vul.tipoDeficiencia.split(",");
-        const arrayFormatado = arrayBanco.map((d: string) => {
-          const termo = d.trim().toLowerCase();
-          if (termo === "motora") return "Motora";
-          if (termo === "visual") return "Visual";
-          if (termo === "auditiva") return "Auditiva";
-          if (termo === "intelectual") return "Intelectual";
-          return d;
-        });
+        const arrayFormatado = String(vul.tipoDeficiencia)
+          .split(",")
+          .map((d: string) => mapaDeficienciasVisual[d.trim().toLowerCase()])
+          .filter(Boolean);
         setDeficienciasMarcadas(arrayFormatado);
       } else {
         setDeficienciasMarcadas([]);
@@ -135,21 +147,32 @@ export default function ComposicaoFamiliar({
     }
   }, [moradorSelecionadoId, dados.responsavel, dados.membros]);
 
-  // ===================== SALVAMENTO EM TEMPO REAL NO ESTADO GLOBAL COM MAPEAMENTO BACKEND =====================
+  // Salva as informações de saúde no estado global usando os valores aceitos pela API.
   const atualizarSaudeMorador = (tipoMobilidadeVisual: string, tipoDeficienciaArray: string[], observacoes: string) => {
 
-    // Converte o texto da tela para as chaves normalizadas aceitas pelo banco/API (Evita o erro de validação offline)
-    let mobilidadeMapeada = "sem_restricao";
+    // Converte o texto da tela para as chaves normalizadas aceitas pelo banco e pela fila offline.
+    let mobilidadeMapeada = "normal";
     if (tipoMobilidadeVisual === "Mobilidade reduzida") {
-      mobilidadeMapeada = "mobilidade_reduzida";
+      mobilidadeMapeada = "reduzida";
     } else if (tipoMobilidadeVisual === "Acamado") {
       mobilidadeMapeada = "acamado";
     }
 
+    const deficienciasNormalizadas = tipoDeficienciaArray
+      .map((deficiencia) => mapaDeficiencias[deficiencia] ?? deficiencia.toLowerCase())
+      .filter(Boolean);
+
+    const moradorAtual = moradorSelecionadoId === "responsavel"
+      ? dados.responsavel
+      : dados.membros[Number(moradorSelecionadoId)];
+
     const dadosVulnerabilidade = {
+      ...(moradorAtual?.vulnerabilidade ?? {}),
       tipoMobilidade: mobilidadeMapeada,
-      tipoDeficiencia: tipoDeficienciaArray.filter(Boolean).join(",").toLowerCase(),
-      doencasCronicas: observacoes
+      tipoDeficiencia: deficienciasNormalizadas.length > 0
+        ? deficienciasNormalizadas.join(",")
+        : "nenhuma",
+      observacao: observacoes
     };
 
     if (moradorSelecionadoId === "responsavel") {
@@ -183,7 +206,7 @@ export default function ComposicaoFamiliar({
 
   return (
     <main className="composicao-page">
-      <header className="composicao-topbar">
+      <header className="composicao-topbar cadastro-fluxo-topbar">
         <LogoTopo />
 
         <nav className="cadastro-etapas" aria-label="Etapas do cadastro">
@@ -199,15 +222,16 @@ export default function ComposicaoFamiliar({
             Fotos
           </button>
         </nav>
+
+        <div className="cadastro-topbar-actions">
+          <button type="button" onClick={onVoltar}>Voltar</button>
+          <button type="button" onClick={onProximo}>Avançar</button>
+        </div>
       </header>
 
       <section className="composicao-section">
         <div className="composicao-section-header">
           <h1>Composição Familiar</h1>
-
-          <button type="button" onClick={onAdicionarMembro}>
-            <span aria-hidden="true">+</span> Adicionar Membro
-          </button>
         </div>
 
         <div className="membros-lista">
@@ -219,7 +243,7 @@ export default function ComposicaoFamiliar({
               <div>
                 <strong>{dados.responsavel.nomeCompleto}</strong>
                 <span>Responsável Familiar</span>
-                <span>{dados.responsavel.dataNascimento}</span>
+                <span>{formatarDataBrasileira(dados.responsavel.dataNascimento)}</span>
               </div>
 
               <span
@@ -231,6 +255,10 @@ export default function ComposicaoFamiliar({
             </article>
           )}
 
+          <button className="composicao-adicionar-button" type="button" onClick={onAdicionarMembro}>
+            <span aria-hidden="true">+</span> Adicionar Membro
+          </button>
+
           {dados.membros.length === 0 ? (
             <p style={{ color: "#7f8c8d", fontStyle: "italic", padding: "10px 0" }}>
               Nenhum membro foi cadastrado.
@@ -241,7 +269,7 @@ export default function ComposicaoFamiliar({
                 <div>
                   <strong>{membro.nomeCompleto || membro.nome || "Não informado"}</strong>
                   <span>{membro.parentesco || "Outro"}</span>
-                  <span>{membro.dataNascimento}</span>
+                  <span>{formatarDataBrasileira(membro.dataNascimento)}</span>
                 </div>
 
                 <span className="membro-status">Ativo</span>
@@ -343,13 +371,13 @@ export default function ComposicaoFamiliar({
       <section className="composicao-section">
         <div className="composicao-section-header">
           <h2>Animais domésticos</h2>
-
-          <button type="button" onClick={() => onEditarAnimal?.()}>
-            <span aria-hidden="true">+</span> Adicionar Animal
-          </button>
         </div>
 
         <div className="animais-lista">
+          <button className="composicao-adicionar-button" type="button" onClick={() => onEditarAnimal?.()}>
+            <span aria-hidden="true">+</span> Adicionar Animal
+          </button>
+
           {dados.animais.length === 0 ? (
             <p style={{ color: "#7f8c8d", fontStyle: "italic", padding: "10px 0" }}>
               Nenhum animal registrado para esta residência.
@@ -378,16 +406,7 @@ export default function ComposicaoFamiliar({
           )}
         </div>
       </section>
-
-      <footer className="composicao-actions">
-        <button type="button" onClick={onVoltar}>
-          Voltar
-        </button>
-
-        <button type="button" onClick={onProximo}>
-          Próximo
-        </button>
-      </footer>
+      <button className="salvar-cadastro-fixo" type="button" onClick={onSalvarCadastro}>Salvar cadastro</button>
     </main>
   );
 }

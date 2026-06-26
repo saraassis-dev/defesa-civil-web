@@ -1,7 +1,7 @@
 export type StatusCadastro = 'ativo' | 'inativo';
 export type PerfilProfissional = 'agente_campo' | 'analista' | 'gestor';
 export type Sexo = 'masculino' | 'feminino' | 'nao_informado';
-export type GrauRisco = 'R1' | 'R2' | 'R3' | 'R4';
+export type GrauRisco = 'R1' | 'R3' | 'R4';
 export type TipoMobilidade = 'normal' | 'reduzida' | 'acamado';
 export type TipoFoto = 'fachada' | 'entorno' | 'interior' | 'sinal_risco' | 'outro';
 export type EspecieAnimal = 'cao' | 'gato' | 'ave' | 'roedor' | 'reptil' | 'outro';
