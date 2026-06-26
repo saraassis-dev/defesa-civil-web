@@ -347,8 +347,14 @@ export default function CadastroNovo({ dados, onAtualizarDados, onCancelar, onPr
               <select
                 value={dados.construcao.tipoConstrucao}
                 onChange={(e) => {
-                  mudarCampoSubObjeto("construcao", "tipoConstrucao", e.target.value);
-                  if (e.target.value !== "outro") mudarCampoSubObjeto("construcao", "tipoConstrucaoOutro", "");
+                  const tipoConstrucao = e.target.value;
+                  onAtualizarDados({
+                    construcao: {
+                      ...dados.construcao,
+                      tipoConstrucao,
+                      tipoConstrucaoOutro: tipoConstrucao === "outro" ? dados.construcao.tipoConstrucaoOutro : "",
+                    },
+                  });
                 }}
               >
                 <option value="">Selecione</option>
