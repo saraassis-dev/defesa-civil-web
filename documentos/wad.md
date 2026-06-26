@@ -2977,19 +2977,200 @@ processamento offline.
 
 &emsp;O DER (Diagrama Entidade-Relacionamento) é uma representação visual utilizada na modelagem de bancos de dados para organizar e estruturar informações de um sistema. Ele mostra quais são as entidades do projeto, seus atributos e como elas se relacionam entre si. O objetivo principal do DER é facilitar o planejamento do banco de dados antes da implementação, garantindo maior organização, consistência e integridade das informações.
 
+```mermaid
+erDiagram
+    PROFISSIONAL {
+        BIGSERIAL id PK
+        VARCHAR_14 cpf UK
+        VARCHAR_255 nome_completo
+        VARCHAR_100 cargo
+        TIMESTAMP criado_em
+    }
 <div align="center">
 <sub>Figura 21 - Diagrama entidade-relacionamento - Defesa Civil</sub>
 <img src="./assets/DER-Diagrama-ER.png">
 <sup>Fonte: Grupo 5, Faculdade Inteli 2026</sup>
 </div>
 
-&emsp;O Diagrama Entidade-Relacionamento apresentado representa um sistema de monitoramento social e habitacional voltado ao acompanhamento de famílias, moradias e situações de vulnerabilidade. A entidade central do modelo é MORADIA, responsável por conectar informações relacionadas aos moradores, endereço, avaliações de risco, animais, fotos e dados estruturais da construção.
+    MORADIA {
+        BIGSERIAL id PK
+        BIGINT id_profissional
+        VARCHAR_255 operador_cadastro_nome
+        VARCHAR_30 operador_cadastro_cpf
+        VARCHAR_255 operador_atualizacao_nome
+        VARCHAR_30 operador_atualizacao_cpf
+        TEXT destino_evacuacao
+        TIMESTAMP data_criacao
+        VARCHAR_100 meio_recebimento_alerta
+        VARCHAR_20 status
+        VARCHAR_100 offline_id UK
+        TIMESTAMP sincronizado_em
+        TIMESTAMP data_ultima_confirmacao
+        TIMESTAMP data_atualizacao
+        INTEGER versao
+        VARCHAR_100 ultima_mutacao_cliente
+        BOOLEAN possui_veiculo
+    }
 
-&emsp;A entidade PROFISSIONAL representa os responsáveis pelo cadastro e atualização das informações do sistema, enquanto a entidade PESSOA armazena os dados dos moradores da residência. A partir dela ocorre uma especialização em CHEFE_FAMILIA, que representa o responsável pela família, e MEMBRO, que representa os demais integrantes da residência.
+    ENDERECO {
+        BIGSERIAL id PK
+        BIGINT id_moradia FK
+        VARCHAR_255 rua
+        VARCHAR_20 numero
+        VARCHAR_150 bairro
+        TEXT complemento
+        VARCHAR_150 cidade
+        VARCHAR_9 cep
+        VARCHAR_80 pais
+        TEXT referencia
+        POINT coordenadas
+        VARCHAR_2 estado
+        BOOLEAN localizacao_manual
+        TEXT justificativa_localizacao_manual
+        NUMERIC_12_4 gps_accuracy
+        VARCHAR_30 gps_origem
+        TIMESTAMP gps_capturado_em
+    }
 
-&emsp;O sistema também possui entidades como VULNERABILIDADE, utilizada para registrar condições médicas e sociais dos moradores; INFORMACOES_CONSTRUCAO e AVALIACAO_RISCO, responsáveis pelos dados estruturais e riscos da moradia; além de ENDERECO e FOTO, que armazenam informações de localização e registros visuais da residência. Por fim, a entidade HISTORICO_ALTERACAO registra todas as modificações realizadas no sistema, garantindo controle e rastreabilidade das informações cadastradas.
+    INFORMACOES_CONSTRUCAO {
+        BIGSERIAL id PK
+        BIGINT id_moradia FK
+        VARCHAR_10 numero_pavimentos
+        VARCHAR_100 tipo_construcao
+        VARCHAR_255 tipo_construcao_outro
+        VARCHAR_100 uso_imovel
+        VARCHAR_100 condicao_ocupacao
+        VARCHAR_50 tempo_residencia
+        VARCHAR_2 grau_risco
+    }
 
-&ensp; Para uma análise detalhada e em alta resolução deste fluxo, acesse o link: [Visualizar DER](https://drive.google.com/file/d/14Vj3XbaMZEEq74h5G6NmVU8xM7LLE12i/view?usp=sharing)
+    AVALIACAO_RISCO {
+        BIGSERIAL id PK
+        BIGINT id_moradia FK
+        TEXT observacoes
+        TEXT historico_ocorrencias
+        VARCHAR_150 area_risco
+    }
+
+    PESSOA {
+        BIGSERIAL id PK
+        BIGINT id_moradia FK
+        VARCHAR_255 nome_completo
+        VARCHAR_255 nome_social
+        VARCHAR_100 apelido
+        VARCHAR_14 cpf
+        DATE data_nascimento
+        VARCHAR_20 sexo
+        NUMERIC_12_2 renda
+        VARCHAR_100 escolaridade
+        VARCHAR_30 status_vida
+        VARCHAR_100 parentesco
+        VARCHAR_255 parentesco_outro
+        VARCHAR_50 situacao_operacional
+        TIMESTAMP criado_em
+    }
+
+    CHEFE_FAMILIA {
+        BIGSERIAL id PK
+        BIGINT id_moradia FK
+        BIGINT id_pessoa FK
+        VARCHAR_255 nome_social
+        VARCHAR_100 apelido
+        VARCHAR_14 cpf
+        VARCHAR_30 rg
+        VARCHAR_20 telefone
+        VARCHAR_20 telefone_emergencia
+        VARCHAR_255 email
+        VARCHAR_20 nis
+        VARCHAR_50 cor_raca
+        VARCHAR_30 estado_civil
+        VARCHAR_255 nome_pai
+        VARCHAR_255 nome_mae
+        VARCHAR_150 profissao
+        VARCHAR_50 tempo_residencia
+    }
+
+    VULNERABILIDADE {
+        BIGSERIAL id PK
+        BIGINT id_pessoa FK
+        TEXT tipo_deficiencia
+        TEXT observacao
+        VARCHAR_50 tipo_mobilidade
+        BOOLEAN necessita_medicacao
+        TEXT medicacao
+        BOOLEAN gestante
+        BOOLEAN lactante
+        VARCHAR_50 periodo_gestacao
+        VARCHAR_50 periodo_amamentacao
+    }
+
+    PESSOA_DEFICIENCIA {
+        BIGSERIAL id PK
+        BIGINT id_pessoa FK
+        VARCHAR_50 tipo_deficiencia
+        TIMESTAMP criado_em
+    }
+
+    ANIMAL {
+        BIGSERIAL id PK
+        BIGINT id_moradia FK
+        VARCHAR_20 porte
+        VARCHAR_100 especie
+        INTEGER quantidade
+        TEXT observacoes
+        JSONB fotos
+        TIMESTAMP cadastrado_em
+        TIMESTAMP atualizado_em
+    }
+
+    FOTO {
+        BIGSERIAL id PK
+        BIGINT id_endereco FK
+        VARCHAR_50 tipo
+        TEXT url
+        TEXT nome_arquivo
+        TIMESTAMP anexada_em
+    }
+
+    VINCULO_MORADIA_PESSOA {
+        BIGSERIAL id PK
+        BIGINT id_moradia FK
+        BIGINT id_profissional
+        VARCHAR_255 operador_nome
+        VARCHAR_30 operador_cpf
+        BIGINT id_pessoa FK
+        VARCHAR_100 entidade_alterada
+        VARCHAR_100 campo_alterado
+        TEXT valor_anterior
+        TEXT valor_novo
+        TEXT motivo_alteracao
+        TIMESTAMP data_alteracao
+        VARCHAR_50 status_vinculo
+        TIMESTAMP data_inicio
+        TIMESTAMP data_fim
+    }
+
+    MORADIA ||--o| ENDERECO : possui
+    MORADIA ||--o| INFORMACOES_CONSTRUCAO : caracteriza
+    MORADIA ||--o| AVALIACAO_RISCO : recebe
+    MORADIA ||--o{ PESSOA : abriga
+    MORADIA ||--o| CHEFE_FAMILIA : possui
+    MORADIA ||--o{ ANIMAL : acomoda
+    MORADIA ||--o{ VINCULO_MORADIA_PESSOA : mantem
+    ENDERECO ||--o{ FOTO : possui
+    PESSOA ||--o| CHEFE_FAMILIA : pode_ser
+    PESSOA ||--o| VULNERABILIDADE : apresenta
+    PESSOA ||--o{ PESSOA_DEFICIENCIA : possui
+    PESSOA o|--o{ VINCULO_MORADIA_PESSOA : participa
+```
+
+&emsp;O DER foi refeito a partir da migration da branch `chore/refatoracao-backend`. MORADIA é a entidade central do domínio: ela registra os metadados do cadastro e da sincronização offline e concentra as relações com endereço, dados construtivos, avaliação de risco, moradores, responsável familiar, animais e histórico de vínculos. As fotos da residência pertencem ao respectivo endereço.
+
+&emsp;PESSOA representa todos os moradores do domicílio. CHEFE_FAMILIA complementa apenas o papel de responsável pelo núcleo familiar e possui relação um para um opcional com PESSOA e MORADIA. Assim, não há uma entidade MEMBRO separada: parentesco, parentesco_outro e situação operacional são atributos da própria PESSOA.
+
+&emsp;VULNERABILIDADE reúne mobilidade, medicação, gestação e lactação. PESSOA_DEFICIENCIA é a estrutura normalizada para os tipos de deficiência e permite que uma pessoa possua mais de um registro; o campo tipo_deficiencia em VULNERABILIDADE é mantido pela migration por compatibilidade com dados legados. INFORMACOES_CONSTRUCAO e AVALIACAO_RISCO armazenam as características físicas e o risco associado ao imóvel, enquanto ENDERECO inclui a geolocalização, a alternativa de localização manual e os metadados de captura do GPS.
+
+&emsp;VINCULO_MORADIA_PESSOA mantém os vínculos residenciais, transferências e alterações realizadas. Embora MORADIA e VINCULO_MORADIA_PESSOA contenham id_profissional, a migration de referência não estabelece chave estrangeira para PROFISSIONAL; por isso, essas associações não aparecem como relações no DER. PROFISSIONAL permanece uma tabela independente no modelo físico representado. A tabela USUARIOS não é exibida porque não é utilizada pela aplicação no fluxo atual.
 
 ### <a name="c3-6-3"></a>3.6.3. Modelo Relacional e Modelo Físico 
 Esta seção apresenta o modelo relacional completo do sistema GeoRisco Santo André, seguido das migrations DDL numeradas e reproduzíveis prontas para execução no Supabase (PostgreSQL). As tabelas foram criadas em ordem de dependência (tabelas referenciadas antes das que as referenciam), com constraints NOT NULL, UNIQUE, FOREIGN KEY e CHECK refletindo as Regras de Negócio levantadas na seção 3.1.2.
@@ -4719,11 +4900,49 @@ Constatou-se que a principal ação promocional prevista é a apresentação dos
 
 # <a name="c7"></a>7. Conclusões e trabalhos futuros (sprint 5)
 
-*Escreva de que formas a solução da aplicação web atingiu os objetivos descritos na seção 2 deste documento. Indique pontos fortes e pontos a melhorar de maneira geral.*
+## 7.1. Conclusões
 
-*Relacione os pontos de melhorias evidenciados nos testes com planos de ações para serem implementadas. O grupo não precisa implementá-las, pode deixar registrado aqui o plano para ações futuras*
+&emsp;O projeto GeoRisco Santo André foi desenvolvido com o objetivo de mitigar a fragmentação de dados socioestruturais que comprometia a pronta-resposta da Defesa Civil de Santo André em cenários de risco e emergência, conforme problema delimitado na Seção 2 deste documento e no Termo de Abertura do Projeto (TAPI). Ao longo das cinco sprints, foi entregue o Módulo de Mapeamento Socioestrutural Georreferenciado (Campo), definido como MVP no TAPI, contemplando o cadastro completo de famílias em áreas de risco, a captura georreferenciada de coordenadas via GPS, o registro fotográfico de fachada e entorno, a classificação automática de prioridade de evacuação e o painel de busca com filtros compostos por setor de risco, bairro, faixa etária, vulnerabilidade e deficiência.
 
-*Relacione também quaisquer outras ideias que o grupo tenha para melhorias futuras*
+&emsp;Constatou-se que os 19 requisitos funcionais planejados para este módulo foram implementados e encontram-se integrados ao banco de dados Supabase/PostgreSQL, conforme registrado na Matriz de Rastreabilidade (RTM, Seção 3.9) e evidenciado pelos endpoints documentados na Seção 3.7. A arquitetura em camadas (Controller, Service, Repository, Model, DTO) mostrou-se adequada à complexidade das regras de negócio do domínio, em especial ao cálculo de prioridade de evacuação, à validação de núcleo familiar e à sincronização de cadastros offline. Foi validada a robustez dessa última funcionalidade por meio do endpoint `POST /familias/sincronizar`, que assegura idempotência no reenvio de lotes de cadastros coletados sem conectividade, prevenindo duplicidade de registros quando o agente de campo retoma a conexão.
+
+&emsp;Quanto à qualidade técnica, foi alcançada cobertura de testes automatizados (Jest, abordagens *white-box* e *black-box* via Supertest) com aprovação integral da suíte executada, conferindo confiabilidade ao contrato HTTP dos endpoints e às regras de negócio críticas isoladas na camada de Service. Complementarmente, foram conduzidos testes de usabilidade por meio de testes de guerrilha com usuários representativos dos perfis de Agente de Campo e Gestor, e por meio da aplicação do questionário SUS (System Usability Scale). Os resultados qualitativos desses testes indicaram boa aceitação dos fluxos de cadastro e busca, ao mesmo tempo em que evidenciaram pontos de atenção relacionados à clareza de feedback visual em operações de sincronização offline — situação já parcialmente mitigada durante a Sprint 4, conforme descrito na Seção 4.2, por meio de ajustes na transição visual dos cards de pendência.
+
+&emsp;Verificou-se, contudo, que a camada de autenticação e autorização não foi implementada com mecanismos de login e senha (hash de credenciais, sessão ou token). Essa ausência está em conformidade com o TAPI, que delimita explicitamente, em suas restrições de escopo, que o projeto não contemplaria sistemas de autenticação de usuários (*sign in* e *log in*). O modelo adotado, identificação da requisição por meio dos headers `x-user-profile` e `x-profissional-id` , atende à necessidade de diferenciação de perfis (Agente de Campo, Analista, Gestor) para fins de autorização por rota, sem extrapolar o escopo acordado com o parceiro. Da mesma forma, as estratégias de resiliência implementadas restringiram-se à idempotência de operações críticas de sincronização; mecanismos adicionais como retry com backoff exponencial e circuit breaker não foram desenvolvidos nesta entrega.
+
+&emsp;Conclui-se que o GeoRisco Santo André atingiu o objetivo central estabelecido para o MVP: transformar o cadastro manual e fragmentado de famílias em áreas de risco em um processo digital, georreferenciado e estruturado, fornecendo à Defesa Civil de Santo André uma base de dados íntegra para priorização de evacuações. Os Módulos de Gestão de Acolhimento e Abrigos e de Logística Humanitária e Bens, também descritos no escopo macro do TAPI, não foram desenvolvidos nesta etapa, por não integrarem o recorte definido como MVP, permanecendo como direcionamento para trabalhos futuros.
+
+## 7.2. Trabalhos futuros
+
+&emsp;A partir da análise dos resultados obtidos e das limitações identificadas na Seção 7.1, foram delineadas as seguintes frentes de evolução técnica para o GeoRisco Santo André:
+
+**a) Implementação de autenticação e autorização robustas**
+
+&emsp;Recomenda-se a substituição do modelo de identificação por headers por um mecanismo de autenticação real, com persistência de credenciais via hash (bcrypt ou argon2) e controle de sessão ou token, caso o escopo do projeto venha a ser ampliado pelo parceiro em uma fase futura para incluir múltiplos usuários externos ou exposição pública da API. Enquanto o uso permanecer restrito a agentes e gestores em ambiente controlado, conforme delimitado pelo TAPI, recomenda-se a manutenção do modelo simplificado, formalizando-o como decisão arquitetural deliberada.
+
+**b) Estratégias de resiliência complementares**
+
+&emsp;Propõe-se a implementação de retry com backoff exponencial nas chamadas de sincronização offline, de modo a tratar automaticamente falhas transitórias de rede sem exigir nova ação manual do agente de campo, bem como a avaliação da aplicabilidade de um circuit breaker para os endpoints de persistência, reduzindo o impacto de instabilidades momentâneas do Supabase sobre a experiência do usuário.
+
+**c) Desenvolvimento do Módulo de Gestão de Acolhimento e Abrigos**
+
+&emsp;Conforme escopo macro do TAPI, recomenda-se o desenvolvimento do módulo responsável pelo monitoramento em tempo real da ocupação de abrigos, pelo check-in e triagem multidisciplinar dos desabrigados vinculados ao cadastro socioestrutural já existente, e pelo preenchimento do Prontuário SUAS, reaproveitando a base de dados de famílias e vulnerabilidades já consolidada no Módulo de Mapeamento.
+
+**d) Desenvolvimento do Módulo de Logística Humanitária e Bens**
+
+&emsp;Recomenda-se a implementação da custódia de patrimônio (registro e inventário de bens sob guarda da Defesa Civil, com emissão de comprovantes) e da gestão de donativos (controle de estoque e distribuição baseada nas necessidades identificadas nos cadastros), consolidando o ciclo completo de resposta a desastres previsto no objetivo do TAPI.
+
+**e) Evolução do Painel de Visualização de Dados**
+
+&emsp;Sugere-se a evolução do painel de filtros atual para incorporar visualização espacial por mapas de calor de densidade de vulnerabilidade por região, conforme previsto no TAPI, e a adição de exportação de dados em formato PDF, complementando a exportação em CSV já disponível pelo endpoint `GET /relatorios/exportar`.
+
+**f) Ampliação da cobertura de testes de usabilidade**
+
+&emsp;Recomenda-se a aplicação de novas rodadas de teste de guerrilha e SUS após a implementação dos itens acima, com coleta sistemática de métricas quantitativas (nota SUS, taxa de conclusão de tarefas), de modo a permitir comparação objetiva de evolução entre versões do sistema nas próximas iterações do projeto.
+
+**g) Diagrama de Implantação**
+
+&emsp;Recomenda-se a elaboração do diagrama de implantação (deployment), representando os nós físicos de hospedagem do backend, frontend e banco de dados Supabase, bem como os canais de comunicação entre eles, de modo a documentar formalmente a topologia de infraestrutura do sistema em produção.
 
 # <a name="c8"></a>8. Referências (sprints 1 a 5)
 
