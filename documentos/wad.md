@@ -3408,7 +3408,7 @@ As migrations estão numeradas com prefixo sequencial (01 a 11) e devem ser exec
  
 <div align="center">
 <sub>Figura 23 - Migration 1 - Defesa Civil</sub>
-<img src="./assets/profissional.png">
+<img src="./assets/migration_profissional.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
@@ -3433,7 +3433,7 @@ CREATE INDEX IF NOT EXISTS idx_profissional_cargo ON "PROFISSIONAL" (cargo);
  
 <div align="center">
 <sub>Figura 24 - Migration 2 - Defesa Civil</sub>
-<img src="./assets/moradia.png">
+<img src="./assets/migration_moradia.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
@@ -3466,7 +3466,7 @@ CREATE INDEX IF NOT EXISTS idx_moradia_data_criacao  ON "MORADIA" (data_criacao)
  
 <div align="center">
 <sub>Figura 25 - Migration 3 - Defesa Civil</sub>
-<img src="./assets/endereco.png">
+<img src="./assets/migration_endereco.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
@@ -3505,7 +3505,7 @@ CREATE INDEX IF NOT EXISTS idx_endereco_coords  ON "ENDERECO" USING GIST (coorde
  
 <div align="center">
 <sub>Figura 26 - Migration 4 - Defesa Civil</sub>
-<img src="./assets/construcao.png">
+<img src="./assets/migration_construcao.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
@@ -3543,7 +3543,7 @@ CREATE INDEX IF NOT EXISTS idx_construcao_grau_risco ON "INFORMACOES_CONSTRUCAO"
  
 <div align="center">
 <sub>Figura 27 - Migration 5 - Defesa Civil</sub>
-<img src="./assets/avaliacaorisco.png">
+<img src="./assets/migration_avaliacao_risco.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
@@ -3567,7 +3567,7 @@ CREATE INDEX IF NOT EXISTS idx_avaliacao_area_risco ON "AVALIACAO_RISCO" (area_r
  
 <div align="center">
 <sub>Figura 28 - Migration 6 - Defesa Civil</sub>
-<img src="./assets/pessoa.png">
+<img src="./assets/migration_pessoa.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
@@ -3622,7 +3622,7 @@ CREATE INDEX IF NOT EXISTS idx_pessoa_situacao_operacional  ON "PESSOA" (situaca
  
 <div align="center">
 <sub>Figura 29 - Migration 7 - Defesa Civil</sub>
-<img src="./assets/chefeFamilia.png">
+<img src="./assets/migration_chefe.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
@@ -3671,7 +3671,7 @@ CREATE INDEX IF NOT EXISTS idx_chefe_cpf     ON "CHEFE_FAMILIA" (cpf);
  
 <div align="center">
 <sub>Figura 30 - Migration 8 - Defesa Civil</sub>
-<img src="./assets/vulnerabilidade.png">
+<img src="./assets/migration_vulnerabilidade.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
@@ -3722,7 +3722,7 @@ CREATE INDEX IF NOT EXISTS idx_vulnerabilidade_deficiencia ON "VULNERABILIDADE" 
  
 <div align="center">
 <sub>Figura 31 - Migration 9 - Defesa Civil</sub>
-<img src="./assets/animal.png">
+<img src="./assets/migration_animal.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
@@ -3753,7 +3753,7 @@ CREATE INDEX IF NOT EXISTS idx_animal_especie ON "ANIMAL" (especie);
  
 <div align="center">
 <sub>Figura 32 - Migration 10 - Defesa Civil</sub>
-<img src="./assets/foto.png">
+<img src="./assets/migration_foto.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
@@ -3780,7 +3780,7 @@ CREATE INDEX IF NOT EXISTS idx_foto_tipo     ON "FOTO" (tipo);
  
 <div align="center">
 <sub>Figura 33 - Migration 11 - Defesa Civil</sub>
-<img src="./assets/moradiapessoa.png">
+<img src="./assets/migration_vinculo.png">
 <sup>Fonte: Equipe 5, Faculdade Inteli 2026</sup>
 </div>
 
