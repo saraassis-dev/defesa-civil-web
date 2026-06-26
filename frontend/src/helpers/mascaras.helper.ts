@@ -90,8 +90,9 @@ export function moedaRealValida(valor: unknown) {
 export function formatarDataNascimento(valor: unknown) {
   const texto = String(valor ?? "").trim();
 
-  if (/^\d{4}-\d{2}-\d{2}$/.test(texto)) {
-    const [ano, mes, dia] = texto.split("-");
+  const dataIso = texto.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (dataIso) {
+    const [, ano, mes, dia] = dataIso;
     return `${dia}/${mes}/${ano}`;
   }
 
@@ -104,7 +105,8 @@ export function formatarDataNascimento(valor: unknown) {
 export function dataNascimentoParaISO(valor: unknown) {
   const texto = String(valor ?? "").trim();
   if (!texto) return "";
-  if (/^\d{4}-\d{2}-\d{2}$/.test(texto)) return texto;
+  const dataIso = texto.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (dataIso) return `${dataIso[1]}-${dataIso[2]}-${dataIso[3]}`;
 
   const match = texto.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
   if (!match) return texto;
@@ -124,4 +126,23 @@ export function dataNascimentoValida(valor: unknown) {
   return data.getUTCFullYear() === ano
     && data.getUTCMonth() === mes - 1
     && data.getUTCDate() === dia;
+}
+
+export function formatarDataBrasileira(valor: unknown, fallback = "Não informado") {
+  const texto = String(valor ?? "").trim();
+  if (!texto) return fallback;
+
+  const dataIso = texto.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (dataIso) return `${dataIso[3]}/${dataIso[2]}/${dataIso[1]}`;
+
+  if (/^\d{2}\/\d{2}\/\d{4}$/.test(texto)) return texto;
+
+  const data = new Date(texto);
+  if (Number.isNaN(data.getTime())) return fallback;
+
+  return data.toLocaleDateString("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
 }

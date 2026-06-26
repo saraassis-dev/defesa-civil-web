@@ -518,6 +518,9 @@ img.animal-placeholder {
 
 .detalhes-galeria {
   width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .detalhes-galeria-trilha {
@@ -530,14 +533,15 @@ img.animal-placeholder {
 }
 
 .detalhes-foto-botao {
-  width: 220px;
-  flex: 0 0 220px;
+  width: 100%;
+  max-width: 520px;
   scroll-snap-align: start;
   padding: 0;
   border: 0;
   border-radius: 8px;
   background: transparent;
   cursor: zoom-in;
+  display: block;
 }
 
 .detalhes-foto-botao .foto-placeholder,

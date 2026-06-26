@@ -1,5 +1,6 @@
 ﻿import { useState, useEffect } from "react";
 import "../../styles/composicaoFamiliar.css";
+import { dataNascimentoParaISO, formatarDataBrasileira } from "../../helpers/mascaras.helper";
 import logoSecundaria from "../../../../assets/logosecundaria.svg";
 
 type ComposicaoFamiliarProps = {
@@ -86,8 +87,9 @@ export default function ComposicaoFamiliar({
 
   todosMoradores.forEach((morador) => {
     if (morador.dataNascimento) {
+      const dataNascimentoIso = dataNascimentoParaISO(morador.dataNascimento);
       const anoNasc =
-        Number(morador.dataNascimento.split("-")[0]) ||
+        Number(dataNascimentoIso.split("-")[0]) ||
         Number(morador.dataNascimento.split("/")[2]);
 
       if (anoNasc) {
@@ -241,7 +243,7 @@ export default function ComposicaoFamiliar({
               <div>
                 <strong>{dados.responsavel.nomeCompleto}</strong>
                 <span>Responsável Familiar</span>
-                <span>{dados.responsavel.dataNascimento}</span>
+                <span>{formatarDataBrasileira(dados.responsavel.dataNascimento)}</span>
               </div>
 
               <span
@@ -267,7 +269,7 @@ export default function ComposicaoFamiliar({
                 <div>
                   <strong>{membro.nomeCompleto || membro.nome || "Não informado"}</strong>
                   <span>{membro.parentesco || "Outro"}</span>
-                  <span>{membro.dataNascimento}</span>
+                  <span>{formatarDataBrasileira(membro.dataNascimento)}</span>
                 </div>
 
                 <span className="membro-status">Ativo</span>

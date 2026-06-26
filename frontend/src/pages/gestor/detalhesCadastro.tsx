@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import logoSecundaria from "../../../../assets/logosecundaria.svg";
-import { formatarMoedaReal } from "../../helpers/mascaras.helper";
+import { dataNascimentoParaISO, formatarDataBrasileira, formatarMoedaReal } from "../../helpers/mascaras.helper";
 import { baixarRelatorioCsv } from "../../helpers/relatorio.helper";
 import api from "../../services/api";
 import "../../styles/detalhesCadastro.css";
@@ -98,7 +98,7 @@ type Cadastro = {
   prioridades: Prioridade[];
   prioridadeGeral: Prioridade;
   riscoMoradia: Prioridade;
-  fotos: Array<{ url: string; tipo: string }>;
+  fotos: Array<{ url: string; tipo: string; descricao?: string }>;
   membrosFamilia: MembroFamilia[];
   animais: Array<{ especie: string; porte: string; quantidade: string; observacoes: string; fotos: Array<{ url: string }> }>;
 };
@@ -176,7 +176,7 @@ function GaleriaFotos({
   vazio,
   alt,
 }: {
-  fotos: Array<{ url: string; tipo?: string }>;
+  fotos: Array<{ url: string; tipo?: string; descricao?: string }>;
   indice: number;
   onAnterior: () => void;
   onProxima: () => void;
@@ -185,23 +185,21 @@ function GaleriaFotos({
   vazio: string;
   alt: string;
 }) {
+  const indiceSeguro = fotos.length ? Math.min(Math.max(indice, 0), fotos.length - 1) : 0;
+  const fotoAtual = fotos[indiceSeguro];
+
   // A mesma galeria atende fotos da residência e fotos dos animais, mantendo navegação consistente.
   return (
     <div className="detalhes-galeria">
-      {fotos.length ? (
-        <div className="detalhes-galeria-trilha" aria-label={alt}>
-          {fotos.map((foto, fotoIndice) => (
-            <button
-              className={fotoIndice === indice ? "detalhes-foto-botao atual" : "detalhes-foto-botao"}
-              type="button"
-              key={`${foto.url}-${fotoIndice}`}
-              onClick={() => onAbrirFoto?.(foto.url)}
-              aria-label={`Abrir foto ${fotoIndice + 1} em tela cheia`}
-            >
-              <img className={className} src={foto.url} alt={`${alt} ${fotoIndice + 1}`} />
-            </button>
-          ))}
-        </div>
+      {fotoAtual ? (
+        <button
+          className="detalhes-foto-botao atual"
+          type="button"
+          onClick={() => onAbrirFoto?.(fotoAtual.url)}
+          aria-label={`Abrir foto ${indiceSeguro + 1} em tela cheia`}
+        >
+          <img className={className} src={fotoAtual.url} alt={`${alt} ${indiceSeguro + 1}`} />
+        </button>
       ) : (
         <div className={className}>{vazio}</div>
       )}
@@ -209,7 +207,7 @@ function GaleriaFotos({
       {fotos.length > 1 ? (
         <div className="detalhes-galeria-controles">
           <button type="button" onClick={onAnterior} aria-label="Foto anterior">‹</button>
-          <span>{indice + 1} / {fotos.length}</span>
+          <span>{indiceSeguro + 1} / {fotos.length}</span>
           <button type="button" onClick={onProxima} aria-label="Próxima foto">›</button>
         </div>
       ) : null}
@@ -374,12 +372,13 @@ function formatarOutro(rotulo: string, detalhe: unknown) {
 
 function calcularIdade(dataNascimento: unknown) {
   if (!dataNascimento) return "Não informada";
-  const nascimento = new Date(String(dataNascimento));
-  if (Number.isNaN(nascimento.getTime())) return "Não informada";
+  const iso = dataNascimentoParaISO(dataNascimento);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "Não informada";
+  const [ano, mes, dia] = iso.split("-").map(Number);
   const hoje = new Date();
-  let idade = hoje.getFullYear() - nascimento.getFullYear();
-  const aniversarioAindaNaoOcorreu = hoje.getMonth() < nascimento.getMonth()
-    || (hoje.getMonth() === nascimento.getMonth() && hoje.getDate() < nascimento.getDate());
+  let idade = hoje.getFullYear() - ano;
+  const aniversarioAindaNaoOcorreu = hoje.getMonth() + 1 < mes
+    || (hoje.getMonth() + 1 === mes && hoje.getDate() < dia);
   if (aniversarioAindaNaoOcorreu) idade -= 1;
   return `${Math.max(idade, 0)} anos`;
 }
@@ -523,7 +522,7 @@ function mapearFamiliaParaCadastro(familia: any): Cadastro {
     nomeSocial: formatarValor(responsavel.nomeSocial ?? responsavel.nome_social),
     apelido: formatarValor(responsavel.apelido),
     cpf: formatarValor(responsavel.cpf),
-    dataNascimento: formatarValor(responsavel.dataNascimento),
+    dataNascimento: formatarDataBrasileira(responsavel.dataNascimento),
     telefone: formatarValor(responsavel.telefone),
     telefoneEmergencia: formatarValor(responsavel.telefoneEmergencia),
     composicaoFamiliar: `${familia.totalMoradores ?? familia.moradores?.length ?? pessoas.length} pessoas`,
@@ -598,7 +597,11 @@ function mapearFamiliaParaCadastro(familia: any): Cadastro {
       detalhe: formatarValor(avaliacaoRisco.observacoes, "Sem observações adicionais sobre o risco"),
       tipo: tipoPrioridade(String(grauRiscoOriginal).toUpperCase() === "R4" ? "maxima" : String(grauRiscoOriginal).toUpperCase() === "R3" ? "alta" : "baixa"),
     },
-    fotos: fotos.map((foto: any) => ({ url: foto.url, tipo: formatarEnum(foto.tipo) })).filter((foto: { url: string }) => Boolean(foto.url)),
+    fotos: fotos.map((foto: any) => ({
+      url: foto.url ?? foto.fotoUrl ?? foto.base64,
+      tipo: formatarEnum(foto.tipo ?? foto.descricao ?? foto.legenda),
+      descricao: foto.descricao ?? foto.legenda,
+    })).filter((foto: { url: string }) => Boolean(foto.url)),
     membrosFamilia: (familia.membros ?? []).map((membro: any) => ({
       nome: formatarValor(membro.nomeCompleto),
       nomeSocial: formatarValor(membro.nomeSocial),
@@ -606,7 +609,7 @@ function mapearFamiliaParaCadastro(familia: any): Cadastro {
       parentesco: membro.parentesco === "outro_parente"
         ? formatarOutro("Outro parente", membro.parentescoOutro ?? membro.parentesco_outro)
         : formatarEnum(membro.parentesco),
-      nascimento: formatarValor(membro.dataNascimento),
+      nascimento: formatarDataBrasileira(membro.dataNascimento),
       idade: calcularIdade(membro.dataNascimento),
       documento: formatarValor(membro.cpf),
       sexo: formatarEnum(membro.sexo),
