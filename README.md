@@ -425,4 +425,9 @@ Em seguida:
 
 ## Licença
 
-GeoRisco Santo André © 2026, por Inteli, Ana Célia Augusta Santos do Amaral, Beatriz da Silva Queiroz, Isabella Cristhini Ferreira de Assis, Laís Victoria Lopes de Araújo, Ligia Mendes Correa, Mell Carneiro Aguiar, Sara Nunes de Assis e Yasmin Mineiro de Pinho, está licenciado sob a [Creative Commons Atribuicao 4.0 Internacional](https://creativecommons.org/licenses/by/4.0/deed.pt-br).
+GeoRisco Santo André © 2026, por Inteli, [Ana Celia Augusta Santos do Amaral](https://www.linkedin.com/in/ana-c%C3%A9lia-amaral/), [Beatriz da Silva Queiroz](https://www.linkedin.com/in/beatrizqueiroz2909/),
+ [Isabella Cristhini Ferreira de Assis](https://www.linkedin.com/in/isabellaaassis/),
+ [Lais Victoria Lopes de Araujo](https://www.linkedin.com/in/la%C3%ADs-victoria-9744a4238/),
+ [Ligia Mendes Correa](https://www.linkedin.com/in/ligia-mendes-correa/),  [Mell Carneiro Aguiar](https://www.linkedin.com/in/mell-aguiar/),
+[Sara Nunes de Assis](https://www.linkedin.com/in/saranunesdeassis/) e
+ [Yasmin Mineiro de Pinho](https://www.linkedin.com/in/yasmin-pinho-1112413a9/) , está licenciado sob a [Creative Commons Atribuicao 4.0 Internacional](https://creativecommons.org/licenses/by/4.0/deed.pt-br).
