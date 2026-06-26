@@ -129,7 +129,7 @@
 
 # <a name="c2"></a>2. Visão Geral da Aplicação Web 
 
-## <a name="c2-1"></a>2.1. Escopo do Projeto (sprints 1 e 4)
+## <a name="c2-1"></a>2.1. Escopo do Projeto 
 
 ### <a name="c2-1-1"></a>2.1.1. Modelo de 5 Forças de Porter 
 
@@ -189,7 +189,7 @@ Deste modo, a Defesa Civil de Santo André ocupa posição institucional sólida
 
 &emsp; Conclui-se que a instituição apresenta posicionamento sólido e diferenciado em âmbito nacional, com capacidade técnica reconhecida. Os principais desafios concentram-se na tecnlogias de monitoramento de eventos climáticos e na coleta e gestão dos dados dos cidadãos.
 
-### <a name="c2-1-3"></a>2.1.3. Solução (sprints 1 a 5)
+### <a name="c2-1-3"></a>2.1.3. Solução 
 
 &emsp;A presente seção detalha a resposta tecnológica desenvolvida para mitigar as lacunas operacionais da Defesa Civil de Santo André. O projeto GeoRisco fundamenta-se na integração de dados e na agilidade de resposta, transformando processos manuais e fragmentados em um ecossistema digital georreferenciado voltado à preservação de vidas e à eficiência logística em cenários de crise.
 
@@ -928,7 +928,7 @@ Altera o status de um cadastro para inativo, preservando o histórico completo.
 | CSU09 — Visualizar em Mapa | CSU08 | Plotagem em mapa é opcional após obter lista filtrada |
  
 
-### <a name="c3-2-3"></a>3.2.3. Diagrama de Classes do Domínio (sprint 2)
+### <a name="c3-2-3"></a>3.2.3. Diagrama de Classes do Domínio 
 
 &ensp;O diagrama UML de classes representa a estrutura estática do sistema, mostrando suas principais entidades, atributos, métodos e relacionamentos. Em outras palavras, ele funciona como um “desenho” do sistema antes da programação, ajudando a entender como tudo está organizado e como as partes se conectam.
 
@@ -1853,7 +1853,7 @@ Profissional "1" --> "0..*" HistoricoAlteracao : realiza
 | `RelatorioController` | `RelatorioService` | `RelatorioRepository` | `Moradia`, `Vulnerabilidade` | CSU10 | RF019 | RN10 |
 
 
-### <a name="c3-2-4"></a>3.2.4. Diagrama de Sequência UML (sprint 3)
+### <a name="c3-2-4"></a>3.2.4. Diagrama de Sequência UML
 
 &emsp;O Diagrama de Sequência UML é um diagrama comportamental utilizado para representar a interação entre os componentes de um sistema durante a execução de um fluxo específico. Ele demonstra, de forma cronológica, a troca de mensagens entre atores e camadas da aplicação, permitindo visualizar como as informações percorrem a arquitetura do sistema.
 &emsp;No projeto, os diagramas foram utilizados para representar a comunicação entre as camadas Frontend, Controller, Service, Repository e Banco de Dados, evidenciando o funcionamento dos fluxos principais da aplicação e a aplicação das regras de negócio definidas no WAD.
@@ -3822,7 +3822,7 @@ CREATE INDEX IF NOT EXISTS idx_vinculo_status       ON "VINCULO_MORADIA_PESSOA" 
 CREATE INDEX IF NOT EXISTS idx_vinculo_data         ON "VINCULO_MORADIA_PESSOA" (data_alteracao DESC);
 ```
 
-### <a name="c3-6-4"></a>3.6.4. Consultas SQL e lógica proposicional (sprint 2)
+### <a name="c3-6-4"></a>3.6.4. Consultas SQL e lógica proposicional 
 
 &nbsp; Os métodos de consulta em um banco de dados permitem buscar, filtrar, atualizar e remover informações de acordo com condições definidas. No contexto do GeoRisco Santo André, essas consultas são utilizadas para apoiar funcionalidades como busca de famílias em áreas de risco, identificação de perfis vulneráveis, atualização de prioridade de atendimento e limpeza de registros temporários do sistema.
 
@@ -3968,7 +3968,7 @@ AND NOT (possui_erro_critico = TRUE);
 <sup>Fonte: Material produzido pelos autores (2026).</sup>
 </div>
 
-## <a name="c3-7"></a>3.7. WebAPI e endpoints (sprints 3 e 4)
+## <a name="c3-7"></a>3.7. WebAPI e endpoints 
 
 &emsp;A documentação navegável da WebAPI foi implementada no próprio backend e pode ser acessada localmente pela rota `GET /docs`. A página HTML é gerada por `src/views/documentacao-api.view.ts`, servida pelo controller `src/controllers/visualizacao.controller.ts` e registrada em `src/routes/visualizacao.routes.ts`.
 
@@ -4015,25 +4015,7 @@ Formato padrão de erro:
 
 &emsp;Os exemplos completos de body com tipos de dados inline, formatos de resposta de sucesso e exemplos de resposta de erro estão disponíveis diretamente na página `http://localhost:3000/docs` quando o backend está em execução.
 
-## <a name="c3-8"></a>3.8. Autenticação, Autorização e Resiliência (sprint 5)
-
-### <a name="c3-8-1"></a>3.8.1. Autenticação
-
-*Descreva o fluxo de autenticação implementado: persistência de senha com hash bcrypt/argon2 (parâmetros de custo explícitos e justificados), validação de credenciais e criação de sessão. Senhas em texto plano no banco não são aceitas.*
-
-### <a name="c3-8-2"></a>3.8.2. Controle de sessão
-
-*Descreva o controle de sessão baseado em `session id` persistido em tabela própria, com expiração. Se optar por JWT, justifique a escolha explicando os trade-offs (stateless, não revogável, payload exposto).*
-
-### <a name="c3-8-3"></a>3.8.3. Autorização
-
-*Descreva as regras de autorização por rota e por operação, baseadas no perfil do usuário autenticado. A verificação deve ocorrer no backend — o frontend nunca é fonte de verdade para autorização.*
-
-### <a name="c3-8-4"></a>3.8.4. Estratégias de Resiliência
-
-*Descreva as estratégias aplicadas no tratamento de falhas de rede: timeout, retry com backoff exponencial, circuit breaker e idempotência em operações críticas (`PUT`, `DELETE`, operações de pagamento etc.).*
-
-## <a name="c3-9"></a>3.9. Matriz de Rastreabilidade (RTM) (sprints 3 a 5)
+## <a name="c3-9"></a>3.9. Matriz de Rastreabilidade (RTM) 
 
 &ensp;A Matriz de Rastreabilidade (RTM) consolida a conexão entre as necessidades dos usuários e os componentes técnicos desenvolvidos, garantindo a cobertura total do sistema em todas as suas etapas. Ela estabelece um fluxo lógico que vincula os requisitos funcionais e as regras de negócio aos seus respectivos endpoints, interfaces e planos de validação. Ao assegurar que cada funcionalidade possua uma comprovação técnica e evidência de teste correspondente, esta matriz atua como uma ferramenta de controle de qualidade que previne lacunas no desenvolvimento e garante que o software atenda rigorosamente aos critérios de segurança e eficiência exigidos na gestão de áreas de risco.
 
@@ -4062,7 +4044,7 @@ Formato padrão de erro:
 
 # <a name="c4"></a>4. Desenvolvimento da Aplicação Web
 
-## <a name="c4-1"></a>4.1. Primeira versão da aplicação web (sprint 3)
+## <a name="c4-1"></a>4.1. Primeira versão da aplicação web 
 
 ### O que foi implementado
 
@@ -4117,7 +4099,7 @@ A partir do feedback coletado com a Defesa Civil de Santo André durante a revie
 **Meta de funcionalidade:** Ao final da próxima sprint, o sistema deverá estar em condições de ser testado em campo ou em ambiente de simulação pela Defesa Civil, com fluxos principais executáveis, filtros operacionais e lógica de vulnerabilidade funcionando de forma integrada, com testes documentados que garantam a integridade das operações críticas.
 
 
-## <a name="c4-2"></a>4.2. Segunda versão da aplicação web (sprint 4)
+## <a name="c4-2"></a>4.2. Segunda versão da aplicação web 
 
 ### O que foi implementado
 
@@ -4192,7 +4174,29 @@ Foi consolidado junto à Defesa Civil de Santo André duas diretrizes mandatóri
 
 ## <a name="c4-3"></a>4.3. Versão final da aplicação web 
 
-*Descreva e ilustre aqui o desenvolvimento da versão final do sistema web, com foco em refatorações, correções finais e na camada de autenticação/autorização entregue. Utilize prints de tela para ilustrar. Indique obrigatoriamente: (a) o que foi refinado ou adicionado desde a sprint 4, (b) pendências remanescentes, (c) dificuldades técnicas enfrentadas.*
+### O que foi implementado
+
+Durante a Sprint 5, o foco esteve na finalização do sistema GeoRisco, com melhorias voltadas à usabilidade, ajustes de interface, organização dos dados administrativos e testes finais da aplicação. As entregas foram divididas em três frentes principais.
+
+**Design e padronização visual:** foi realizada a atualização do guia de estilos e do protótipo no Figma, incluindo novos ícones e ajustes na identidade visual. Também foi feita uma revisão textual em toda a interface, corrigindo erros ortográficos e padronizando os textos exibidos ao usuário.
+
+Também foram feitos ajustes voltados à experiência do usuário, como a remoção do campo “Vivo ou Morto”, simplificando o formulário, e a alteração no campo de data de nascimento, que passou a aceitar digitação manual. Além disso, a classificação de risco da moradia foi atualizada para exibir claramente o nível de prioridade (P1 a P3), junto a um alerta visual para casos com gestantes ou lactantes.
+
+**Módulo administrativo (desktop):** foi desenvolvida a tela de acesso do gestor, separando funcionalidades administrativas das demais áreas do sistema. O sistema de filtros foi aprimorado para exibir os critérios ativos e limpar corretamente as buscas realizadas, evitando inconsistências.
+
+Na tela de detalhes do cadastro, corrigiu-se o problema de exibição das imagens, que passaram a funcionar em formato de carrossel. Também foi finalizada a tela de histórico de alterações, conectada à tabela de logs do banco de dados.
+
+**Ajustes gerais:** o sistema de salvamento offline foi aperfeiçoado para garantir o armazenamento local dos dados até a sincronização. Além disso, todas as telas passaram por testes de responsividade em diferentes dispositivos, junto à implementação de melhorias de acessibilidade, como contraste adequado, estrutura semântica correta e suporte a leitores de tela.
+
+### O que não foi concluído
+
+Todas as entregas planejadas para a Sprint 5 foram concluídas. Não restaram pendências técnicas ou requisitos em aberto. Os módulos de acolhimento e doações permanecem apenas como possibilidades de expansão futura, conforme definido no escopo inicial do projeto.
+
+### Dificuldades técnicas enfrentadas
+
+A principal dificuldade da sprint esteve relacionada ao sistema de filtros do painel administrativo. Durante os testes, o componente de busca mantinha informações antigas em memória, gerando inconsistências nos resultados. O problema foi resolvido com a implementação de uma rotina de limpeza completa do estado da aplicação sempre que os filtros fossem removidos.
+
+Outro desafio foi garantir a responsividade dos formulários em tablets com telas menores. A substituição de campos de texto por seletores alterou o comportamento do layout, causando desalinhamentos. Para resolver isso, a estrutura foi reorganizada utilizando Flexbox e CSS Grid, garantindo melhor adaptação em diferentes dispositivos.
 
 # <a name="c5"></a>5. Testes
 
@@ -4898,7 +4902,7 @@ Constatou-se que a principal ação promocional prevista é a apresentação dos
 
 
 
-# <a name="c7"></a>7. Conclusões e trabalhos futuros (sprint 5)
+# <a name="c7"></a>7. Conclusões e trabalhos futuros
 
 ## 7.1. Conclusões
 
@@ -4944,7 +4948,7 @@ Constatou-se que a principal ação promocional prevista é a apresentação dos
 
 &emsp;Recomenda-se a elaboração do diagrama de implantação (deployment), representando os nós físicos de hospedagem do backend, frontend e banco de dados Supabase, bem como os canais de comunicação entre eles, de modo a documentar formalmente a topologia de infraestrutura do sistema em produção.
 
-# <a name="c8"></a>8. Referências (sprints 1 a 5)
+# <a name="c8"></a>8. Referências 
 
 <sup>1</sup> PORTER, Michael E. As Cinco Forças Competitivas que Moldam a Estratégia. *Harvard Business Review*, Disponível em: https://hbr.org/2008/01/the-five-competitive-forces-that-shape-strategy?language=pt. Acesso em: 26 abr. 2026. <br>
 
