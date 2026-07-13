@@ -425,9 +425,4 @@ Em seguida:
 
 ## Licença
 
-GeoRisco Santo André © 2026, por Inteli, [Ana Celia Augusta Santos do Amaral](https://www.linkedin.com/in/ana-c%C3%A9lia-amaral/), [Beatriz da Silva Queiroz](https://www.linkedin.com/in/beatrizqueiroz2909/),
- [Isabella Cristhini Ferreira de Assis](https://www.linkedin.com/in/isabellaaassis/),
- [Lais Victoria Lopes de Araujo](https://www.linkedin.com/in/la%C3%ADs-victoria-9744a4238/),
- [Ligia Mendes Correa](https://www.linkedin.com/in/ligia-mendes-correa/),  [Mell Carneiro Aguiar](https://www.linkedin.com/in/mell-aguiar/),
-[Sara Nunes de Assis](https://www.linkedin.com/in/saranunesdeassis/) e
- [Yasmin Mineiro de Pinho](https://www.linkedin.com/in/yasmin-pinho-1112413a9/) , está licenciado sob a [Creative Commons Atribuicao 4.0 Internacional](https://creativecommons.org/licenses/by/4.0/deed.pt-br).
+GeoRisco Santo André © 2026 by <a href="https://www.inteli.edu.br/">Inteli</a>, <a href="https://www.linkedin.com/in/ana-c%C3%A9lia-amaral/">Ana Celia Augusta Santos do Amaral</a>, <a href="https://www.linkedin.com/in/beatrizqueiroz2909/">Beatriz da Silva Queiroz</a>, <a href="https://www.linkedin.com/in/isabellaaassis/">Isabella Cristhini Ferreira de Assis</a>, <a href="https://www.linkedin.com/in/la%C3%ADs-victoria-9744a4238/">Lais Victoria Lopes de Araujo</a>, <a href="https://www.linkedin.com/in/ligia-mendes-correa/">Ligia Mendes Correa</a>, <a href="https://www.linkedin.com/in/mell-aguiar/">Mell Carneiro Aguiar</a>, <a href="https://www.linkedin.com/in/saranunesdeassis/">Sara Nunes de Assis</a>, <a href="https://www.linkedin.com/in/yasmin-pinho-1112413a9/">Yasmin Mineiro de Pinho</a> is licensed under <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International</a><img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;">
